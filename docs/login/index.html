@@ -7,29 +7,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202611290143">
+<link rel="stylesheet" href="../shared/sous.css?v=1">
 <style>
-.auth-wrap{max-width:440px;margin:0 auto;min-height:calc(100dvh - 200px);display:grid;align-content:center;padding:32px 0 80px}
-.auth-card{padding:28px;border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);display:grid;gap:20px}
-.auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--seg)}
-.auth-switch a,.auth-switch button{display:flex;align-items:center;justify-content:center;height:38px;border-radius:9px;font-size:14px;font-weight:600;color:var(--text-3);transition:background-color .16s var(--ease),color .16s var(--ease)}
-.auth-switch a:hover,.auth-switch button:hover{color:var(--text)}
-.auth-switch [aria-current="page"],.auth-switch [aria-pressed="true"]{background:var(--seg-on);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.auth-wrap{max-width:420px;margin:0 auto;min-height:calc(100dvh - 200px);display:grid;align-content:center;padding:32px 0 80px}
+.auth-card{padding:32px 28px;border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);display:grid;gap:20px}
 .auth-head{display:grid;gap:6px}
-.auth-head h1{font:700 38px/1 var(--font-display)}
+.auth-head h1{font:700 40px/1 var(--font-display)}
 .auth-head p{font-size:14px;color:var(--text-2)}
 .auth-fields{display:grid;gap:14px}
-.auth-type{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.auth-type button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:12px;background:var(--fill);color:var(--text-2);text-align:left;transition:background-color .16s var(--ease),box-shadow .16s var(--ease)}
-.auth-type button:hover{background:var(--fill-2);color:var(--text)}
-.auth-type button[aria-pressed="true"]{background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--primary)}
-.auth-type b{font-size:13px;font-weight:600;color:var(--text)}
-.auth-type small{font-size:11px;color:var(--text-3)}
 .pw-wrap{position:relative;display:flex;align-items:center}
 .pw-wrap .input{padding-right:44px}
 .pw-toggle{position:absolute;right:6px;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--text-3);transition:color .16s var(--ease),background-color .16s var(--ease)}
 .pw-toggle:hover{color:var(--text);background:var(--fill-2)}
 .auth-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+.auth-alt{justify-self:center;font-size:13px;font-weight:600;color:var(--text-2);transition:color .16s var(--ease)}
+.auth-alt:hover{color:var(--primary)}
 .otp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .otp-cell{width:100%;height:56px;border:0;border-radius:12px;background:var(--fill);color:var(--text);font:700 26px/1 var(--font-display);text-align:center;outline:none;transition:background-color .16s var(--ease),box-shadow .16s var(--ease)}
 .otp-cell:hover{background:var(--fill-2)}
@@ -37,7 +29,8 @@
 .otp-cell.err{box-shadow:inset 0 0 0 1.5px #e5484d}
 .auth-err{font-size:13px;color:#ff6b6b;font-weight:500}
 .auth-demo{font-size:12px;color:var(--text-3);text-align:center}
-.auth-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--text-3)}
+.auth-foot{display:grid;gap:10px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--text-3)}
+.auth-foot-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .auth-foot a,.auth-foot button{color:var(--text-2);font-weight:600;transition:color .16s var(--ease)}
 .auth-foot a:hover,.auth-foot button:hover{color:var(--primary)}
 .auth-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-2);width:fit-content}
@@ -49,8 +42,8 @@
 .auth-done-acts{display:grid;gap:8px;width:100%}
 @media (max-width:640px){
   .auth-wrap{min-height:0;padding:16px 0 88px}
-  .auth-card{padding:20px;gap:16px}
-  .auth-head h1{font-size:32px}
+  .auth-card{padding:22px 20px;gap:18px}
+  .auth-head h1{font-size:34px}
 }
 </style>
 </head>
@@ -62,20 +55,17 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
-<script src="../shared/pages.js?v=202611290143"></script>
-<script src="../shared/sous.js?v=202611290143"></script>
+<script src="../shared/pages.js?v=1"></script>
+<script src="../shared/sous.js?v=1"></script>
 <script>
-const ROLE_GROUPS = {
-  person: [
-    ["worker", "Специалист", "Резюме, вакансии и подработки"],
-    ["client", "Автовладелец", "Заявки на услуги и кешбэк"],
-  ],
-  org: [
-    ["employer", "Работодатель", "Вакансии, смены и команда"],
-    ["supplier", "Поставщик", "Товары и коллективные закупки"],
-    ["partner", "Партнёр", "Акции по QR и кешбэк"],
-  ],
-};
+const ROLES_LIST = [
+  ["employer", "Работодатель", "Студия, мойка или автосервис"],
+  ["worker", "Специалист", "Мастер, соискатель, подработка"],
+  ["client", "Автовладелец", "Заявки на услуги и кешбэк"],
+  ["supplier", "Поставщик", "Товары и коллективные закупки"],
+  ["partner", "Партнёр", "Акции по QR и программы лояльности"],
+];
+const ORG_ROLES = new Set(["employer", "supplier", "partner"]);
 
 const NEXT_BY_ROLE = {
   employer: ["/vacancies", "Перейти к вакансиям"],
@@ -87,7 +77,6 @@ const NEXT_BY_ROLE = {
 
 Object.assign(state, {
   loginMethod: "sms", // "sms" | "pass"
-  regKind: "org",
   regRole: "employer",
   phone: "+7 (999) 521-22-51",
   step: "form", // "form" | "code" | "newpass" | "done"
@@ -142,10 +131,10 @@ function otpView(title) {
       <button class="btn primary lg block" type="submit">Подтвердить</button>
       <p class="auth-demo">Демо-код: 1234</p>
     </form>
-    <div class="auth-foot">
+    <div class="auth-foot"><div class="auth-foot-row">
       <span>Не пришёл код?</span>
       ${state.timer > 0 ? `<span data-otp-timer>Повторно через ${state.timer} с</span>` : `<button type="button" data-act="resend">Отправить повторно</button>`}
-    </div>`;
+    </div></div>`;
 }
 
 function doneView() {
@@ -181,18 +170,11 @@ function loginView() {
       </form>`;
   }
   const bySms = state.loginMethod === "sms";
-  return `<nav class="auth-switch" aria-label="Вход или регистрация">
-      <a href="#/" aria-current="page">Вход</a>
-      <a href="#/register">Регистрация</a>
-    </nav>
-    <div class="auth-head"><h1>Вход</h1></div>
-    <div class="auth-switch" role="group" aria-label="Способ входа">
-      <button type="button" data-act="login-method" data-m="sms" aria-pressed="${bySms}">По СМС</button>
-      <button type="button" data-act="login-method" data-m="pass" aria-pressed="${!bySms}">По паролю</button>
-    </div>
+  return `<div class="auth-head"><h1>Вход</h1></div>
     ${bySms ? `<form class="auth-fields" data-act-submit="sms-login-send">
       <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
-      <button class="btn primary lg block" type="submit">Получить код</button>
+      <button class="btn primary lg block" type="submit">Получить код в СМС</button>
+      <button type="button" class="auth-alt" data-act="login-method" data-m="pass">Войти по паролю</button>
     </form>` : `<form class="auth-fields" data-act-submit="login-send">
       <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
       ${pwField("password", "Введите пароль", "current-password", "password")}
@@ -201,8 +183,12 @@ function loginView() {
         <button type="button" class="link" data-act="forgot">Забыли пароль?</button>
       </div>
       <button class="btn primary lg block" type="submit">Войти</button>
+      <button type="button" class="auth-alt" data-act="login-method" data-m="sms">Войти по коду из СМС</button>
     </form>`}
-    <div class="auth-foot"><span>Работаете в компании?</span><a href="#/employee">Вход сотрудника</a></div>`;
+    <div class="auth-foot">
+      <div class="auth-foot-row"><span>Нет аккаунта?</span><a href="#/register">Регистрация</a></div>
+      <div class="auth-foot-row"><span>Работаете в компании?</span><a href="#/employee">Вход сотрудника</a></div>
+    </div>`;
 }
 
 function employeeView() {
@@ -214,31 +200,23 @@ function employeeView() {
       <label class="field"><span>Рабочий телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
       <button class="btn primary lg block" type="submit">Получить код в СМС</button>
     </form>
-    <div class="auth-foot"><span>Нет доступа?</span><a href="#/register">Регистрация</a></div>`;
+    <div class="auth-foot"><div class="auth-foot-row"><span>Нет доступа?</span><a href="#/register">Регистрация</a></div></div>`;
 }
 
 function registerView() {
   if (state.step === "done") return doneView();
   if (state.step === "code") return otpView("Подтвердите номер");
-  const isOrg = state.regKind === "org";
-  const roles = ROLE_GROUPS[state.regKind];
-  return `<nav class="auth-switch" aria-label="Вход или регистрация">
-      <a href="#/">Вход</a>
-      <a href="#/register" aria-current="page">Регистрация</a>
-    </nav>
-    <div class="auth-head"><h1>Регистрация</h1></div>
-    <div class="auth-type" role="group" aria-label="Тип аккаунта">
-      <button type="button" data-act="reg-kind" data-kind="person" aria-pressed="${!isOrg}"><b>Частное лицо</b><small>Специалист, автовладелец</small></button>
-      <button type="button" data-act="reg-kind" data-kind="org" aria-pressed="${isOrg}"><b>Компания или ИП</b><small>Студия, поставщик, партнёр</small></button>
-    </div>
+  const isOrg = ORG_ROLES.has(state.regRole);
+  return `<div class="auth-head"><h1>Регистрация</h1></div>
     <form class="auth-fields" data-act-submit="reg-send">
-      <label class="field"><span>Роль</span>${dd({ key: "reg-role", value: state.regRole, options: roles, label: "Роль на платформе" })}</label>
+      <label class="field"><span>Роль</span>${dd({ key: "reg-role", value: state.regRole, options: ROLES_LIST, label: "Роль на платформе" })}</label>
       ${isOrg ? `<label class="field"><span>Выписка из ЕГРЮЛ или ЕГРИП</span>${filePick({ name: "egrul", accept: ".pdf,.jpg,.png", label: "Прикрепить выписку" })}</label>` : ""}
       <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
       ${pwField("password", "Минимум 6 символов", "new-password")}
-      <button class="btn primary lg block" type="submit">Получить код в СМС</button>
+      <button class="btn primary lg block" type="submit">Создать аккаунт</button>
     </form>
-    <p class="auth-legal">Нажимая кнопку, вы принимаете <a href="${pageHref("/terms")}">условия</a> и <a href="${pageHref("/privacy")}">политику данных</a></p>`;
+    <p class="auth-legal">Нажимая кнопку, вы принимаете <a href="${pageHref("/terms")}">условия</a> и <a href="${pageHref("/privacy")}">политику данных</a></p>
+    <div class="auth-foot"><div class="auth-foot-row"><span>Уже есть аккаунт?</span><a href="#/">Войти</a></div></div>`;
 }
 
 document.addEventListener("input", (e) => {
@@ -292,7 +270,7 @@ const PAGE = {
   section: "/login",
   currentPath: () => mode() === "employee" ? "/login/employee" : mode() === "register" ? "/register" : "/login",
   onRoute() { state.step = "form"; state.flow = mode(); state.otpErr = ""; clearInterval(timerId); },
-  onDD(key, v) { if (key === "reg-role") { state.regRole = v; return false; } },
+  onDD(key, v) { if (key === "reg-role") { state.regRole = v; render(); return true; } },
   render() {
     const m = mode();
     document.body.className = "auth-page";
@@ -319,11 +297,6 @@ const PAGE = {
       state.step = "done";
       setRole("employer");
       toast("Пароль обновлён", "Вы вошли в аккаунт");
-    },
-    "reg-kind": (el) => {
-      state.regKind = el.dataset.kind;
-      state.regRole = ROLE_GROUPS[state.regKind][0][0];
-      render();
     },
     "code-send": () => {
       const code = state.otp.join("");
