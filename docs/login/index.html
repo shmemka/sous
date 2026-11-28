@@ -29,10 +29,12 @@
 .otp-cell.err{box-shadow:inset 0 0 0 1.5px #e5484d}
 .auth-err{font-size:13px;color:#ff6b6b;font-weight:500}
 .auth-demo{font-size:12px;color:var(--text-3);text-align:center}
-.auth-foot{display:grid;gap:10px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--text-3)}
-.auth-foot-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.auth-foot a,.auth-foot button{color:var(--text-2);font-weight:600;transition:color .16s var(--ease)}
-.auth-foot a:hover,.auth-foot button:hover{color:var(--primary)}
+.auth-foot{display:grid;gap:8px;justify-items:center;text-align:center;font-size:13px;color:var(--text-3)}
+.auth-foot a,.auth-foot button{color:var(--primary);font-weight:600;transition:opacity .16s var(--ease)}
+.auth-foot a:hover,.auth-foot button:hover{opacity:.82}
+.auth-foot-sep{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.auth-foot-sep a{color:var(--text-2)}
+.auth-foot-sep a:hover{color:var(--text)}
 .auth-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-2);width:fit-content}
 .auth-back:hover{color:var(--text)}
 .auth-legal{font-size:12px;color:var(--text-3);text-align:center;line-height:1.5}
@@ -131,10 +133,9 @@ function otpView(title) {
       <button class="btn primary lg block" type="submit">Подтвердить</button>
       <p class="auth-demo">Демо-код: 1234</p>
     </form>
-    <div class="auth-foot"><div class="auth-foot-row">
-      <span>Не пришёл код?</span>
-      ${state.timer > 0 ? `<span data-otp-timer>Повторно через ${state.timer} с</span>` : `<button type="button" data-act="resend">Отправить повторно</button>`}
-    </div></div>`;
+    <div class="auth-foot">
+      <span>Не пришёл код? ${state.timer > 0 ? `<span data-otp-timer>Повторно через ${state.timer} с</span>` : `<button type="button" data-act="resend">Отправить повторно</button>`}</span>
+    </div>`;
 }
 
 function doneView() {
@@ -186,8 +187,8 @@ function loginView() {
       <button type="button" class="auth-alt" data-act="login-method" data-m="sms">Войти по коду из СМС</button>
     </form>`}
     <div class="auth-foot">
-      <div class="auth-foot-row"><span>Нет аккаунта?</span><a href="#/register">Регистрация</a></div>
-      <div class="auth-foot-row"><span>Работаете в компании?</span><a href="#/employee">Вход сотрудника</a></div>
+      <span>Нет аккаунта? <a href="#/register">Регистрация</a></span>
+      <div class="auth-foot-sep"><a href="#/employee">Войти как сотрудник компании</a></div>
     </div>`;
 }
 
@@ -200,7 +201,7 @@ function employeeView() {
       <label class="field"><span>Рабочий телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
       <button class="btn primary lg block" type="submit">Получить код в СМС</button>
     </form>
-    <div class="auth-foot"><div class="auth-foot-row"><span>Нет доступа?</span><a href="#/register">Регистрация</a></div></div>`;
+    <div class="auth-foot"><span>Нет доступа? <a href="#/register">Регистрация</a></span></div>`;
 }
 
 function registerView() {
@@ -216,7 +217,7 @@ function registerView() {
       <button class="btn primary lg block" type="submit">Создать аккаунт</button>
     </form>
     <p class="auth-legal">Нажимая кнопку, вы принимаете <a href="${pageHref("/terms")}">условия</a> и <a href="${pageHref("/privacy")}">политику данных</a></p>
-    <div class="auth-foot"><div class="auth-foot-row"><span>Уже есть аккаунт?</span><a href="#/">Войти</a></div></div>`;
+    <div class="auth-foot"><span>Уже есть аккаунт? <a href="#/">Войти</a></span></div>`;
 }
 
 document.addEventListener("input", (e) => {
