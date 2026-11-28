@@ -32,28 +32,26 @@ const ROLES = {
 
 /* Шапка: 4 группы по ролям и задачам + отдельная кнопка «Карта СОУС» */
 const NAV = [
-  ["Работа", [
-    ["/vacancies", "Вакансии", "Постоянная работа в студиях"],
-    ["/gigs", "Подработки", "Разовые смены и срочные подмены"],
-  ]],
-  ["Бизнес и база", [
-    ["/companies", "Компании", "Мойки, студии и автосервисы"],
-    ["/specialists", "Специалисты", "Резюме и мастера на подработку"],
-    ["/suppliers", "Поставщики", "Автохимия, оборудование, расходники"],
-    ["/supply-requests", "Заявки на закупку", "Поставщики предлагают цену"],
-    ["/analytics", "Аналитика", "Спрос, средний чек и конкуренты"],
-    ["/blacklist", "Чёрные списки", "Проверка недобросовестных контрагентов"],
+  ["Профессионалам", [
+    ["/companies", "Каталог компаний", "База автосервисов, моек и студий"],
+    ["/vacancies", "Вакансии и Сотрудники", "Работа, подработки и резюме"],
+    ["/supply-requests", "Закупки", "Заявки на закупку и коллективные закупки"],
+    ["/suppliers", "Поставщики и дистрибьюторы", "Автохимия, оборудование, расходники"],
   ]],
   ["Автовладельцам", [
-    ["/orders", "Заявки автовладельцев", "Поиск мастера и сравнение цен"],
-    ["/promos", "Кешбэк и акции", "Скидки по QR и возврат по чекам"],
+    ["/orders", "Заявки на услуги", "Поиск мастера и сравнение цен"],
+    ["/promos", "Акции и кэшбеки", "Скидки по QR и возврат по чекам"],
+  ]],
+  ["Инструменты", [
+    ["/calculator", "Калькулятор расхода", "Расчёт материалов под автомобиль"],
+    ["/analytics", "Аналитика для бизнеса", "Спрос, средний чек и конкуренты"],
   ]],
   ["Сообщество", [
-    ["/feed", "Лента и автоновости", "Новости и опыт коллег"],
+    ["/feed", "Лента новостей", "Новости и опыт коллег"],
     ["/chats", "Чаты", "Обсуждения по специализациям"],
-    ["/events", "Мероприятия", "Нетворкинги и встречи индустрии"],
+    ["/blacklist", "Чёрные списки", "Проверка недобросовестных контрагентов"],
     ["/training", "Учебный центр", "Курсы и сертификаты"],
-    ["/calculator", "Калькулятор расхода", "Расчёт материалов под автомобиль"],
+    ["/events", "Мероприятия", "Нетворкинги и встречи индустрии"],
   ]],
 ];
 
@@ -395,7 +393,11 @@ window.addEventListener("resize", closeDD);
 document.addEventListener("scroll", (e) => { if (ddOpen && !ddOpen.pop.contains(e.target)) placeDD(); }, true);
 
 /* ---------- Шапка, мобильное меню, футер ---------- */
-function navCurrent() { return NAV.findIndex(([, items]) => items.some(([path]) => path === PAGE.section)); }
+function navCurrent() {
+  if (["/vacancies", "/gigs", "/specialists", "/resume", "/companies"].includes(PAGE.section)) return 0;
+  if (["/orders", "/promos", "/sous-map"].includes(PAGE.section)) return 1;
+  return NAV.findIndex(([, items]) => items.some(([path]) => path === PAGE.section));
+}
 function renderHeader() {
   const r = state.role, user = ROLES[r], cur = navCurrent();
   const isDesignLight = Boolean(document.documentElement.dataset.vacancyDesign) && document.documentElement.dataset.theme === "light";
@@ -431,6 +433,13 @@ function mobileMenu() {
     <div class="drawer-body">
       ${r === "guest" ? `<div class="grid2"><button class="btn" data-act="login">Войти</button><button class="btn primary" data-act="register">Регистрация</button></div>`
         : `<div class="grid2"><a class="btn" href="${pageHref("/messages")}">${icon("message")}Сообщения</a><a class="btn" href="${pageHref("/dashboard")}">Кабинет</a></div>`}
+      <div class="m-group"><b>Разместить в 2 касания</b>
+        <a href="${pageHref("/vacancies")}">Разместить вакансию${icon("plus")}</a>
+        <a href="${pageHref("/gigs")}">Разместить подработку${icon("plus")}</a>
+        <a href="${pageHref("/resume/new")}">Создать резюме${icon("plus")}</a>
+        <a href="${pageHref("/orders")}">Заявка на автоуслугу${icon("plus")}</a>
+        <a href="${pageHref("/purchases/new")}">Коллективная закупка${icon("plus")}</a>
+      </div>
       ${NAV.map(([t, items]) => `<div class="m-group"><b>${t}</b>${items.map(([path, l]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}">${l}${icon("right")}</a>`).join("")}</div>`).join("")}
       <div class="m-group"><b>Навигация</b><a href="${pageHref("/sous-map")}" class="${PAGE.section === "/sous-map" ? "here" : ""}">Карта СОУС${icon("right")}</a></div>
     </div></aside>`;
@@ -461,14 +470,27 @@ const mHead = (title, sub = "") => `<div class="m-head"><div><h2>${title}</h2>${
 /* Вход в момент действия: смотреть можно без регистрации, вход нужен для действия */
 function authModal(kind, id) {
   const base = {
-    login: ["Вход", "По номеру телефона, без пароля"],
-    register: ["Регистрация", "Вход по номеру телефона, роль выберете на следующем шаге"],
+    login: ["Вход", "По номеру телефона и паролю"],
+    register: ["Быстрая регистрация", "Только самое нужное — остальное можно заполнить потом"],
   };
   const text = PAGE.authText?.(kind, id) || base[kind] || base.login;
+  const isReg = kind === "register";
+  const org = state.authOrg === true;
   state.pendingAction = { kind, id };
   openModal(`${mHead(text[0], text[1])}
-    <div class="m-body"><p class="hint">${icon("info")}Смотреть разделы можно без регистрации. Вход нужен для отклика, сообщения и публикации</p></div>
-    <div class="m-foot"><button class="btn" data-act="auth-register">Регистрация</button><button class="btn primary" data-act="auth-login" autofocus>Войти по телефону</button></div>`);
+    <div class="m-body">
+      ${isReg ? `<div class="auth-tabs" role="tablist">
+        <button type="button" class="tab" role="tab" aria-selected="${!org}" data-act="auth-tab" data-org="0">Физлицо / специалист</button>
+        <button type="button" class="tab" role="tab" aria-selected="${org}" data-act="auth-tab" data-org="1">Юрлицо / ИП</button>
+      </div>` : ""}
+      <form class="auth-form" id="auth-form">
+        ${isReg && org ? `<label class="field"><b>Выписка из ЕГРЮЛ / ЕГРИП</b>${filePick({ name: "egrul", accept: ".pdf,.jpg,.png", label: "Прикрепить выписку ЕГРЮЛ / ЕГРИП" })}</label>` : ""}
+        <label class="field"><b>Телефон</b><input type="tel" name="phone" placeholder="+7 (999) 000-00-00" autocomplete="tel"></label>
+        <label class="field"><b>Пароль</b><input type="password" name="password" placeholder="Придумайте или введите пароль" autocomplete="${isReg ? "new-password" : "current-password"}"></label>
+      </form>
+      <p class="hint">${icon("info")}Смотреть разделы и заполнять черновик можно без регистрации. Вход нужен только в момент публикации или отклика</p>
+    </div>
+    <div class="m-foot">${isReg ? "" : `<button class="btn" data-act="auth-register">Регистрация</button>`}<button class="btn primary" data-act="auth-login" autofocus>${isReg ? "Продолжить" : "Войти по телефону"}</button></div>`);
 }
 function needAuth(kind, id) { if (state.role === "guest") { authModal(kind, id); return true; } return false; }
 
@@ -729,7 +751,22 @@ document.addEventListener("input", (event) => {
 });
 
 /* ---------- Рендер ---------- */
-function render() { renderHeader(); renderProto(); PAGE.render(); }
+function syncMobileSearchFilters() {
+  const search = $(".search");
+  const tbBtn = $(".toolbar .filters-btn");
+  if (!search || !tbBtn) return;
+  $(".s-filter-btn", search)?.remove();
+  const badge = $(".badge-n", tbBtn);
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn sm filters-btn s-filter-btn";
+  btn.dataset.act = "sheet";
+  btn.setAttribute("aria-label", "Фильтры");
+  btn.innerHTML = icon("sliders") + (badge ? `<span class="badge-n num">${badge.textContent}</span>` : "");
+  const city = $(".s-city", search);
+  if (city) city.after(btn); else search.appendChild(btn);
+}
+function render() { renderHeader(); renderProto(); PAGE.render(); syncMobileSearchFilters(); }
 function setRole(role) { state.role = role; write("sous-role", role); render(); }
 
 /* ---------- События ---------- */
@@ -820,7 +857,8 @@ const SHARED_ACTIONS = {
     PAGE.afterLogin?.(p);
     state.pendingAction = null;
   },
-  "auth-register": () => { closeModal(); soon("/register"); },
+  "auth-register": () => { closeModal(); authModal("register"); },
+  "auth-tab": (el) => { state.authOrg = el.dataset.org === "1"; authModal("register", state.pendingAction?.id); },
   close: closeModal,
   "close-bg": closeModal,
   proto: () => { state.protoOpen = !state.protoOpen; state.pagesOpen = false; state.dlOpen = false; renderProto(); },

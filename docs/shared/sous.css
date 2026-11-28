@@ -176,6 +176,9 @@ ul{margin:0;padding:0;list-style:none}
 .s-city .dd.bare .dd-btn:hover,.s-city .dd.bare.open .dd-btn{background:var(--fill-2)}
 
 .search .btn{min-height:48px;border-radius:12px;padding:0 24px}
+.search .s-filter-btn{display:none}
+.auth-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--seg);margin-bottom:14px}
+.auth-form{display:grid;gap:12px;margin-bottom:14px}
 
 /* ---------- Каталог ---------- */
 .catalog{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;align-items:start;padding:28px 0 80px}
@@ -525,23 +528,24 @@ a.pp-row:hover{background:var(--fill-2)}
   .top-in{width:calc(100% - 32px);height:56px;gap:12px}
   .logo{font-size:26px}.logo img{width:28px;height:28px}
   .top-actions .hide-m{display:none}
-  .head-in{padding:12px 0 16px;gap:12px}
-  .head h1{font-size:40px}
+  .head-in{padding:8px 0 12px;gap:10px}
+  .head h1{font-size:32px}
   .lead{display:none}
   .head-row .btn{min-height:36px;padding:0 12px;font-size:13px}
   .l-full{display:none}.l-short{display:inline}
-  .search{flex-wrap:wrap;padding:4px;gap:0}
-  .s-field{flex:1 1 100%}
-  .toolbar .sort-wrap{display:none}
-  .filters-btn{margin-left:auto}
+  .search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:4px;gap:0}
+  .s-field:not(.s-city){grid-column:1 / -1}
+  .toolbar{display:none!important}
+  .toolbar .count{display:none}
   .s-field input{height:44px}
-  .s-city{flex:1 1 100%;padding-left:0}
+  .s-city{grid-column:1;min-width:0;padding-left:0}
+  .search:not(:has(.s-filter-btn)) .s-city{grid-column:1 / -1}
   .s-city::before{left:12px;right:12px;top:0;width:auto;height:1px;margin-top:0}
   .s-city .dd-btn{height:44px}
-  .search .btn{display:none}
-  .toolbar{gap:8px;margin-bottom:12px}
-
-  .filters-btn{min-height:36px}
+  .search .btn:not(.s-filter-btn){display:none}
+  .search .s-filter-btn{grid-column:2;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;padding:0;margin:2px 2px 2px 6px;border-radius:10px;background:var(--fill);color:var(--text);position:relative}
+  .search .s-filter-btn:hover{background:var(--fill-2)}
+  .search .s-filter-btn .badge-n{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;font-size:10px}
   .card{grid-template-columns:minmax(0,1fr);gap:16px;padding:20px}
   .card.person{grid-template-columns:40px minmax(0,1fr);gap:16px 12px}
   .tile{width:40px;height:40px;font-size:16px;border-radius:10px}
