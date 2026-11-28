@@ -457,6 +457,7 @@ a.pp-row:hover{background:var(--fill-2)}
 .pp-design>.icon{color:var(--text-3)}
 .pp-design[aria-current="true"]>.icon{color:var(--primary)}
 .pp-swatch{height:34px;border-radius:6px}
+.pp-swatch-sous-fresh{background:linear-gradient(140deg,#15100d 52%,#d92e00 53%,#ff7d5a 100%)}
 .pp-swatch-original-html{background:linear-gradient(140deg,#15100d 58%,#ee5a20 59%)}
 .pp-swatch-sprint{background:linear-gradient(140deg,#1b1b1e 58%,#e65827 59%)}
 .pp-swatch-redline{background:linear-gradient(140deg,#18161b 58%,#d92b4b 59%)}

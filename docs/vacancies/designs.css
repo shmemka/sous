@@ -19,6 +19,39 @@
 }
 
 /* =========================================================
+   0. СОУС Свежий (актуальные вакансии + градиент #D92E00 -> #FF7D5A)
+   ========================================================= */
+[data-vacancy-design="sous-fresh"] .btn.primary,
+[data-vacancy-design="sous-fresh"] .check input:checked,
+[data-vacancy-design="sous-fresh"] .switch:checked,
+[data-vacancy-design="sous-fresh"] .filters-btn .badge-n,
+[data-vacancy-design="sous-fresh"] .dl-item.dl-main {
+  background: linear-gradient(135deg, #D92E00 0%, #FF7D5A 100%);
+  color: #ffffff;
+}
+
+[data-vacancy-design="sous-fresh"] .btn.primary:hover,
+[data-vacancy-design="sous-fresh"] .dl-item.dl-main:hover {
+  background: linear-gradient(135deg, #E83808 0%, #FF8E6E 100%);
+}
+
+html[data-theme="light"][data-vacancy-design="sous-fresh"] {
+  --bg: #faf6f2;
+  --top-bg: rgba(250, 246, 242, 0.94);
+  --surface: #ffffff;
+  --surface-2: #f2ebe3;
+  --surface-hover: #f7f1eb;
+  --line: #e7ddd4;
+  --line-2: #d6c8bc;
+  --primary: #d92e00;
+  --primary-hover: #c02800;
+}
+
+html[data-theme="light"][data-vacancy-design="sous-fresh"] .head {
+  background: radial-gradient(ellipse 75% 90% at 86% -10%, rgba(217, 46, 0, 0.10), transparent 65%), #f4ede6;
+}
+
+/* =========================================================
    1. Классика СОУС (на основе HTML-референса)
    Тёплый тёмный фон, верхняя навигация по работе, 3-колоночная сетка
    ========================================================= */
