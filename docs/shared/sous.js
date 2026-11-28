@@ -913,7 +913,7 @@ const SHARED_ACTIONS = {
     const sub = el.querySelector("small");
     if (sub) sub.textContent = "Собираю актуальные страницы...";
     try {
-      const dirs = ["companies", "gigs", "orders", "promos", "resume", "sous-map", "specialists", "vacancies"];
+      const dirs = ["companies", "gigs", "login", "orders", "promos", "resume", "sous-map", "specialists", "vacancies"];
       const bundled = await buildLiveBundle(dirs);
       const bridge = "<" + "script>\n(function(){if(window.parent===window)return;document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';if(h.startsWith('#/')){e.preventDefault();e.stopPropagation();window.__SOUS_HASH__=h;try{location.hash=h;}catch{}if(typeof PAGE!=='undefined'){PAGE.onRoute&&PAGE.onRoute();if(typeof closeModal==='function')closeModal();if(typeof render==='function')render();window.scrollTo(0,0);}return;}var m=h.match(/^\\.\\.\\/([a-z0-9-]+)\\/(?:#(.*))?$/i);if(m){e.preventDefault();e.stopPropagation();window.parent.postMessage({type:'sous-nav',page:m[1],hash:m[2]?'#'+m[2]:'#/'},'*');}},true);})();\n</" + "script>";
       dirs.forEach((d) => { bundled[d] = bundled[d].replace(/<\/body>/i, bridge + "\n<" + "/body>"); });
