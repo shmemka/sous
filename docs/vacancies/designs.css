@@ -35,6 +35,15 @@
   background: linear-gradient(135deg, #B82904 0%, #FF4F1F 100%);
 }
 
+@media (min-width: 641px) {
+  [data-vacancy-design="sous-fresh"] .head-row {
+    align-items: flex-start;
+  }
+  [data-vacancy-design="sous-fresh"] .head-row h1 {
+    margin-top: 28px;
+  }
+}
+
 html[data-theme="light"][data-vacancy-design="sous-fresh"] {
   --bg: #faf6f2;
   --top-bg: rgba(250, 246, 242, 0.94);
