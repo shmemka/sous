@@ -484,9 +484,9 @@ function authModal(kind, id) {
         <button type="button" class="tab" role="tab" aria-selected="${org}" data-act="auth-tab" data-org="1">Юрлицо / ИП</button>
       </div>` : ""}
       <form class="auth-form" id="auth-form">
-        ${isReg && org ? `<label class="field"><b>Выписка из ЕГРЮЛ / ЕГРИП</b>${filePick({ name: "egrul", accept: ".pdf,.jpg,.png", label: "Прикрепить выписку ЕГРЮЛ / ЕГРИП" })}</label>` : ""}
-        <label class="field"><b>Телефон</b><input type="tel" name="phone" placeholder="+7 (999) 000-00-00" autocomplete="tel"></label>
-        <label class="field"><b>Пароль</b><input type="password" name="password" placeholder="Придумайте или введите пароль" autocomplete="${isReg ? "new-password" : "current-password"}"></label>
+        ${isReg && org ? `<label class="field"><span>Выписка из ЕГРЮЛ / ЕГРИП</span>${filePick({ name: "egrul", accept: ".pdf,.jpg,.png", label: "Прикрепить выписку ЕГРЮЛ / ЕГРИП" })}</label>` : ""}
+        <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" placeholder="+7 (999) 000-00-00" autocomplete="tel"></label>
+        <label class="field"><span>Пароль</span><input class="input" type="password" name="password" placeholder="Придумайте или введите пароль" autocomplete="${isReg ? "new-password" : "current-password"}"></label>
       </form>
       <p class="hint">${icon("info")}Смотреть разделы и заполнять черновик можно без регистрации. Вход нужен только в момент публикации или отклика</p>
     </div>
