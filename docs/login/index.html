@@ -9,8 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/sous.css?v=202611290152">
 <style>
-.auth-wrap{max-width:420px;margin:0 auto;min-height:calc(100dvh - 200px);display:grid;align-content:center;gap:12px;padding:32px 0 80px}
+.auth-page main{padding-bottom:0}
+.auth-wrap{width:100%;max-width:440px;margin:0 auto;min-height:calc(100dvh - 72px);display:grid;align-content:center;gap:12px;padding:24px 0}
 .auth-card{padding:32px 28px;border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);display:grid;gap:20px}
+.auth-actions{display:flex;gap:10px;align-items:stretch}
+.auth-actions .primary{flex:1;min-width:0}
+.auth-actions .btn:not(.primary){flex:none;white-space:nowrap}
 .auth-emp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:0 20px;border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);color:var(--text-2);font-size:14px;font-weight:600;transition:background-color .16s var(--ease),color .16s var(--ease)}
 .auth-emp:hover{background:var(--surface-hover);color:var(--text)}
 .auth-head{display:grid;gap:6px}
@@ -177,8 +181,10 @@ function loginView() {
   return `<div class="auth-head"><h1>Вход</h1></div>
     ${bySms ? `<form class="auth-fields" data-act-submit="sms-login-send">
       <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
-      <button class="btn primary lg block" type="submit">Получить код в СМС</button>
-      <button type="button" class="auth-alt" data-act="login-method" data-m="pass">Войти по паролю</button>
+      <div class="auth-actions">
+        <button class="btn primary lg" type="submit">Получить код в СМС</button>
+        <button type="button" class="btn lg" data-act="login-method" data-m="pass">По паролю</button>
+      </div>
     </form>` : `<form class="auth-fields" data-act-submit="login-send">
       <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
       ${pwField("password", "Введите пароль", "current-password", "password")}
@@ -186,8 +192,10 @@ function loginView() {
         ${checkPick({ name: "remember", label: "Запомнить", checked: true })}
         <button type="button" class="link" data-act="forgot">Забыли пароль?</button>
       </div>
-      <button class="btn primary lg block" type="submit">Войти</button>
-      <button type="button" class="auth-alt" data-act="login-method" data-m="sms">Войти по коду из СМС</button>
+      <div class="auth-actions">
+        <button class="btn primary lg" type="submit">Войти</button>
+        <button type="button" class="btn lg" data-act="login-method" data-m="sms">По коду из СМС</button>
+      </div>
     </form>`}
     <div class="auth-foot">
       <span>Нет аккаунта? <a href="#/register">Регистрация</a></span>
