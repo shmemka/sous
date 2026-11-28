@@ -148,9 +148,10 @@ function otpView(title) {
 function doneView() {
   const role = state.flow === "employee" ? "employer" : state.flow === "register" ? state.regRole : "employer";
   const [path, cta] = NEXT_BY_ROLE[role] || ["/vacancies", "Начать работу"];
+  const title = state.flow === "register" ? "Аккаунт создан" : "Вы вошли";
   return `<div class="auth-done">
     <span class="auth-done-icon">${icon("check", "lg")}</span>
-    <div class="auth-head"><h1>Вы вошли</h1><p>${ROLES[role].name} (${ROLES[role].label})</p></div>
+    <div class="auth-head"><h1>${title}</h1><p>${ROLES[role].name} (${ROLES[role].label}), переходим в раздел...</p></div>
     <div class="auth-done-acts">
       <a class="btn primary lg block" href="${pageHref(path)}">${cta}</a>
       <a class="btn lg block" href="${pageHref("/dashboard")}">Личный кабинет</a>
@@ -229,6 +230,33 @@ function registerView() {
     <div class="auth-foot"><span>Уже есть аккаунт? <a href="#/">Войти</a></span></div>`;
 }
 
+document.addEventListener("submit", (e) => {
+  const form = e.target.closest("[data-act-submit]");
+  if (!form) return;
+  e.preventDefault();
+  if (!form.reportValidity()) return;
+  PAGE.actions[form.dataset.actSubmit]?.(form, e);
+});
+
+let redirectId = null;
+function finishAuth(role) {
+  clearTimeout(redirectId);
+  state.step = "done";
+  setRole(role);
+  const [path] = NEXT_BY_ROLE[role] || ["/vacancies"];
+  const target = pageHref(path);
+  if (target && !target.startsWith("#!")) {
+    redirectId = setTimeout(() => {
+      if (window.parent !== window) {
+        const m = target.match(/^\.\.\/([a-z0-9-]+)\/(?:#(.*))?$/i);
+        if (m) window.parent.postMessage({ type: "sous-nav", page: m[1], hash: m[2] ? "#" + m[2] : "#/" }, "*");
+      } else {
+        location.href = target;
+      }
+    }, 1800);
+  }
+}
+
 document.addEventListener("input", (e) => {
   const cell = e.target.closest("[data-otp-i]");
   if (!cell) return;
@@ -279,7 +307,7 @@ function goOtp(flow, phone) {
 const PAGE = {
   section: "/login",
   currentPath: () => mode() === "employee" ? "/login/employee" : mode() === "register" ? "/register" : "/login",
-  onRoute() { state.step = "form"; state.flow = mode(); state.otpErr = ""; clearInterval(timerId); },
+  onRoute() { clearTimeout(redirectId); state.step = "form"; state.flow = mode(); state.otpErr = ""; clearInterval(timerId); },
   onDD(key, v) { if (key === "reg-role") { state.regRole = v; render(); return true; } },
   render() {
     const m = mode();
@@ -305,12 +333,10 @@ const PAGE = {
     "login-send": (el) => {
       state.phone = el.phone.value || state.phone;
       state.flow = "login";
-      state.step = "done";
-      setRole("employer");
+      finishAuth("employer");
     },
     "newpass-send": () => {
-      state.step = "done";
-      setRole("employer");
+      finishAuth("employer");
       toast("Пароль обновлён", "Вы вошли в аккаунт");
     },
     "code-send": () => {
@@ -327,8 +353,7 @@ const PAGE = {
         return;
       }
       const role = state.flow === "register" ? state.regRole : "employer";
-      state.step = "done";
-      setRole(role);
+      finishAuth(role);
     },
     "step-back": () => { clearInterval(timerId); state.step = "form"; state.otpErr = ""; render(); },
     resend: () => { startTimer(); toast("Код отправлен повторно", "Демо-код: 1234", "info"); render(); },
