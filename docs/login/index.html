@@ -39,8 +39,9 @@
 .auth-foot-sep a:hover{color:var(--text)}
 .auth-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-2);width:fit-content}
 .auth-back:hover{color:var(--text)}
-.auth-legal{font-size:12px;color:var(--text-3);text-align:center;line-height:1.5}
+.auth-legal{font-size:12px;color:var(--text-3);text-align:center;line-height:1.5;padding:0 8px}
 .auth-legal a{color:var(--text-2);text-decoration:underline;text-underline-offset:3px}
+.footer{display:none}
 .auth-done{display:grid;gap:16px;justify-items:start}
 .auth-done-icon{width:48px;height:48px;border-radius:14px;background:rgba(46,160,67,.16);color:#3fb950;display:grid;place-items:center}
 .auth-done-acts{display:grid;gap:8px;width:100%}
@@ -217,7 +218,6 @@ function registerView() {
       ${pwField("password", "Минимум 6 символов", "new-password")}
       <button class="btn primary lg block" type="submit">Создать аккаунт</button>
     </form>
-    <p class="auth-legal">Нажимая кнопку, вы принимаете <a href="${pageHref("/terms")}">условия</a> и <a href="${pageHref("/privacy")}">политику данных</a></p>
     <div class="auth-foot"><span>Уже есть аккаунт? <a href="#/">Войти</a></span></div>`;
 }
 
@@ -278,9 +278,12 @@ const PAGE = {
     document.body.className = "auth-page";
     document.title = m === "employee" ? "Вход сотрудника · СОУС" : m === "register" ? "Регистрация · СОУС" : "Вход · СОУС";
     const body = m === "employee" ? employeeView() : m === "register" ? registerView() : loginView();
-    const empBtn = m === "login" && state.flow === "login" && state.step === "form"
-      ? `<a class="auth-emp" href="#/employee">${icon("briefcase")}Вход для сотрудника компании</a>` : "";
-    $("#app").innerHTML = `<div class="wrap"><div class="auth-wrap"><section class="auth-card">${body}</section>${empBtn}</div></div>`;
+    const below = m === "login" && state.flow === "login" && state.step === "form"
+      ? `<a class="auth-emp" href="#/employee">${icon("briefcase")}Вход для сотрудника компании</a>`
+      : m === "register" && state.step === "form"
+        ? `<p class="auth-legal">Нажимая «Создать аккаунт», вы принимаете <a href="${pageHref("/terms")}">условия</a> и <a href="${pageHref("/privacy")}">политику данных</a></p>`
+        : "";
+    $("#app").innerHTML = `<div class="wrap"><div class="auth-wrap"><section class="auth-card">${body}</section>${below}</div></div>`;
   },
   actions: {
     "pw-toggle": () => { state.showPw = !state.showPw; render(); },
