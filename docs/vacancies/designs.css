@@ -19,20 +19,20 @@
 }
 
 /* =========================================================
-   0. СОУС Свежий (актуальные вакансии + градиент #D92E00 -> #FF7D5A)
+   0. СОУС Свежий (актуальные вакансии + градиент #A62300 -> #FF3B06)
    ========================================================= */
 [data-vacancy-design="sous-fresh"] .btn.primary,
 [data-vacancy-design="sous-fresh"] .check input:checked,
 [data-vacancy-design="sous-fresh"] .switch:checked,
 [data-vacancy-design="sous-fresh"] .filters-btn .badge-n,
 [data-vacancy-design="sous-fresh"] .dl-item.dl-main {
-  background: linear-gradient(135deg, #D92E00 0%, #FF7D5A 100%);
+  background: linear-gradient(135deg, #A62300 0%, #FF3B06 100%);
   color: #ffffff;
 }
 
 [data-vacancy-design="sous-fresh"] .btn.primary:hover,
 [data-vacancy-design="sous-fresh"] .dl-item.dl-main:hover {
-  background: linear-gradient(135deg, #E83808 0%, #FF8E6E 100%);
+  background: linear-gradient(135deg, #B82904 0%, #FF4F1F 100%);
 }
 
 html[data-theme="light"][data-vacancy-design="sous-fresh"] {

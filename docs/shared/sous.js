@@ -539,7 +539,7 @@ const pageStatus = (page) => page.status === "review" && state.issues?.[page.iss
 const ST_LABEL = { review: "На проверке", done: "Готово", wip: "В работе", todo: "Не начато" };
 const PAGE_FILTERS = [["available", "Готовые"], ["all", "Все"]];
 const VACANCY_DESIGNS = [
-  { id: "sous-fresh", title: "СОУС Свежий", description: "Актуальный дизайн СОУС с градиентом #D92E00–#FF7D5A на кнопках" },
+  { id: "sous-fresh", title: "СОУС Свежий", description: "Актуальный дизайн СОУС с градиентом #A62300–#FF3B06 на кнопках" },
   { id: "original-html", title: "Классика СОУС", description: "Тёплая палитра референса, верхняя навигация и сетка карточек" },
   { id: "sprint", title: "Графит и медь", description: "Матовый графит, боковые фильтры и быстрые теги специализаций" },
   { id: "redline", title: "Список и превью", description: "Компактный список слева и карточка выбранной вакансии справа" },
