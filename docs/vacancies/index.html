@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/sous.css?v=202611290227">
-<link rel="stylesheet" href="designs.css?v=202611280406">
+<link rel="stylesheet" href="designs.css?v=202611290243">
 </head>
 <body>
 <a class="sr-only" href="#app">Перейти к содержимому</a>
@@ -251,7 +251,7 @@ function resultsMarkup() {
     ? `<div class="list">${design === "redline" ? items.map((v) => redlineRow(v, activeId)).join("") : items.map(vacancyCard).join("")}</div>`
     : `<div class="empty">${icon("search", "lg")}<h3>Ничего не нашлось</h3><p>Попробуйте другой город, уберите требования к опыту или сбросьте фильтры</p><button class="btn" data-act="reset">Сбросить фильтры</button></div>`;
 
-  const hasSidebar = !design || design === "sprint" || design === "crimson";
+  const hasSidebar = !design || design === "sous-fresh" || design === "sprint" || design === "crimson";
   const toolbar = `<div class="toolbar">
       <p class="count"><b class="num">${word.split(" ")[0]}</b> ${word.split(" ").slice(1).join(" ")}</p>
       <button class="btn sm filters-btn" data-act="sheet">${icon("sliders")}Фильтры${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
@@ -297,13 +297,13 @@ function catalogView() {
   document.body.className = "catalog-page";
   document.title = "Вакансии · СОУС";
   const design = vacancyDesign();
-  const lead = design
+  const lead = design && design !== "sous-fresh"
     ? `<p class="lead">Работа в автомойках, детейлинг-студиях и автосервисах</p>`
     : `<p class="lead">Постоянная работа в автомойках, детейлинг-студиях и автосервисах. Разовые смены ищите в разделе <a class="link accent" href="${pageHref("/gigs")}">Подработки</a></p>`;
   const isOrigRef = design === "original-html" || design === "proto-ref";
   const heading = `<div class="head-row">${design === "proto-ref" ? `<div><div class="proto-eyebrow">Работа</div><h1>Вакансии и резюме</h1></div>` : `<h1>${isOrigRef ? "Вакансии и резюме" : "Вакансии"}</h1>`}${isOrigRef ? "" : headAction()}</div>`;
   const results = `<section id="results" aria-live="polite">${resultsMarkup()}</section>`;
-  const hasSidebar = !design || design === "sprint" || design === "crimson";
+  const hasSidebar = !design || design === "sous-fresh" || design === "sprint" || design === "crimson";
   const hasTopTools = isOrigRef || design === "redline" || design === "ember" || design === "editorial" || design === "pillbox" || design === "bento";
   return `<section class="head"><div class="wrap head-in">
       ${heading}${lead}
