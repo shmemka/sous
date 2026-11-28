@@ -7,15 +7,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202611290135">
+<link rel="stylesheet" href="../shared/sous.css?v=202611290143">
 <style>
 .auth-wrap{max-width:440px;margin:0 auto;min-height:calc(100dvh - 200px);display:grid;align-content:center;padding:32px 0 80px}
 .auth-card{padding:28px;border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);display:grid;gap:20px}
 .auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--seg)}
-.auth-switch a{display:flex;align-items:center;justify-content:center;height:38px;border-radius:9px;font-size:14px;font-weight:600;color:var(--text-3);transition:background-color .16s var(--ease),color .16s var(--ease)}
-.auth-switch a:hover{color:var(--text)}
-.auth-switch a[aria-current="page"]{background:var(--seg-on);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.18)}
-.auth-head h1{font:700 38px/1 var(--font-display);margin-bottom:6px}
+.auth-switch a,.auth-switch button{display:flex;align-items:center;justify-content:center;height:38px;border-radius:9px;font-size:14px;font-weight:600;color:var(--text-3);transition:background-color .16s var(--ease),color .16s var(--ease)}
+.auth-switch a:hover,.auth-switch button:hover{color:var(--text)}
+.auth-switch [aria-current="page"],.auth-switch [aria-pressed="true"]{background:var(--seg-on);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.auth-head{display:grid;gap:6px}
+.auth-head h1{font:700 38px/1 var(--font-display)}
 .auth-head p{font-size:14px;color:var(--text-2)}
 .auth-fields{display:grid;gap:14px}
 .auth-type{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -29,8 +30,13 @@
 .pw-toggle{position:absolute;right:6px;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--text-3);transition:color .16s var(--ease),background-color .16s var(--ease)}
 .pw-toggle:hover{color:var(--text);background:var(--fill-2)}
 .auth-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
-.auth-otp{width:100%;height:54px;border:0;border-radius:12px;background:var(--fill);color:var(--text);font:700 28px/1 var(--font-display);letter-spacing:12px;text-align:center;outline:none}
-.auth-otp:focus{box-shadow:var(--ring)}
+.otp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.otp-cell{width:100%;height:56px;border:0;border-radius:12px;background:var(--fill);color:var(--text);font:700 26px/1 var(--font-display);text-align:center;outline:none;transition:background-color .16s var(--ease),box-shadow .16s var(--ease)}
+.otp-cell:hover{background:var(--fill-2)}
+.otp-cell:focus{background:var(--surface-2);box-shadow:var(--ring)}
+.otp-cell.err{box-shadow:inset 0 0 0 1.5px #e5484d}
+.auth-err{font-size:13px;color:#ff6b6b;font-weight:500}
+.auth-demo{font-size:12px;color:var(--text-3);text-align:center}
 .auth-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--text-3)}
 .auth-foot a,.auth-foot button{color:var(--text-2);font-weight:600;transition:color .16s var(--ease)}
 .auth-foot a:hover,.auth-foot button:hover{color:var(--primary)}
@@ -38,6 +44,9 @@
 .auth-back:hover{color:var(--text)}
 .auth-legal{font-size:12px;color:var(--text-3);text-align:center;line-height:1.5}
 .auth-legal a{color:var(--text-2);text-decoration:underline;text-underline-offset:3px}
+.auth-done{display:grid;gap:16px;justify-items:start}
+.auth-done-icon{width:48px;height:48px;border-radius:14px;background:rgba(46,160,67,.16);color:#3fb950;display:grid;place-items:center}
+.auth-done-acts{display:grid;gap:8px;width:100%}
 @media (max-width:640px){
   .auth-wrap{min-height:0;padding:16px 0 88px}
   .auth-card{padding:20px;gap:16px}
@@ -53,8 +62,8 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
-<script src="../shared/pages.js?v=202611290135"></script>
-<script src="../shared/sous.js?v=202611290135"></script>
+<script src="../shared/pages.js?v=202611290143"></script>
+<script src="../shared/sous.js?v=202611290143"></script>
 <script>
 const ROLE_GROUPS = {
   person: [
@@ -68,14 +77,43 @@ const ROLE_GROUPS = {
   ],
 };
 
+const NEXT_BY_ROLE = {
+  employer: ["/vacancies", "Перейти к вакансиям"],
+  worker: ["/resume/new", "Создать резюме"],
+  client: ["/orders", "Создать заявку на услугу"],
+  supplier: ["/purchases/new", "Запустить закупку"],
+  partner: ["/promos", "Создать акцию"],
+};
+
 Object.assign(state, {
+  loginMethod: "sms", // "sms" | "pass"
   regKind: "org",
   regRole: "employer",
   phone: "+7 (999) 521-22-51",
-  step: "form",
-  forgot: false,
+  step: "form", // "form" | "code" | "newpass" | "done"
+  flow: "login", // "login" | "employee" | "register" | "forgot"
+  otp: ["1", "2", "3", "4"],
+  otpErr: "",
+  timer: 0,
   showPw: false,
 });
+
+let timerId = null;
+function startTimer() {
+  clearInterval(timerId);
+  state.timer = 59;
+  timerId = setInterval(() => {
+    state.timer = Math.max(0, state.timer - 1);
+    const el = $("[data-otp-timer]");
+    if (el) {
+      if (state.timer > 0) el.textContent = `Повторно через ${state.timer} с`;
+      else {
+        clearInterval(timerId);
+        render();
+      }
+    } else if (state.timer === 0) clearInterval(timerId);
+  }, 1000);
+}
 
 function mode() {
   const r = route();
@@ -84,53 +122,94 @@ function mode() {
   return "login";
 }
 
-function pwField(name, placeholder, autocomplete) {
-  return `<label class="field"><span>Пароль</span>
+function pwField(name, placeholder, autocomplete, defaultVal = "") {
+  return `<label class="field"><span>${name === "new_password" ? "Новый пароль" : "Пароль"}</span>
     <div class="pw-wrap">
-      <input class="input" type="${state.showPw ? "text" : "password"}" name="${name}" value="${name === "password" && mode() === "login" ? "password" : ""}" placeholder="${placeholder}" required autocomplete="${autocomplete}">
+      <input class="input" type="${state.showPw ? "text" : "password"}" name="${name}" value="${esc(defaultVal)}" placeholder="${placeholder}" required minlength="6" autocomplete="${autocomplete}">
       <button type="button" class="pw-toggle" data-act="pw-toggle" aria-label="${state.showPw ? "Скрыть пароль" : "Показать пароль"}">${icon(state.showPw ? "check" : "info")}</button>
     </div>
   </label>`;
 }
 
+function otpView(title) {
+  return `<button type="button" class="auth-back" data-act="step-back">${icon("back")}Изменить номер</button>
+    <div class="auth-head"><h1>${title}</h1><p>Код отправлен на ${esc(state.phone)}</p></div>
+    <form class="auth-fields" data-act-submit="code-send">
+      <div class="otp-grid" role="group" aria-label="Код из СМС">
+        ${[0, 1, 2, 3].map((i) => `<input class="otp-cell${state.otpErr ? " err" : ""}" type="text" inputmode="numeric" maxlength="1" data-otp-i="${i}" value="${esc(state.otp[i] || "")}" aria-label="Цифра ${i + 1}">`).join("")}
+      </div>
+      ${state.otpErr ? `<p class="auth-err">${esc(state.otpErr)}</p>` : ""}
+      <button class="btn primary lg block" type="submit">Подтвердить</button>
+      <p class="auth-demo">Демо-код: 1234</p>
+    </form>
+    <div class="auth-foot">
+      <span>Не пришёл код?</span>
+      ${state.timer > 0 ? `<span data-otp-timer>Повторно через ${state.timer} с</span>` : `<button type="button" data-act="resend">Отправить повторно</button>`}
+    </div>`;
+}
+
+function doneView() {
+  const role = state.flow === "employee" ? "employer" : state.flow === "register" ? state.regRole : "employer";
+  const [path, cta] = NEXT_BY_ROLE[role] || ["/vacancies", "Начать работу"];
+  return `<div class="auth-done">
+    <span class="auth-done-icon">${icon("check", "lg")}</span>
+    <div class="auth-head"><h1>Вы вошли</h1><p>${ROLES[role].name} (${ROLES[role].label})</p></div>
+    <div class="auth-done-acts">
+      <a class="btn primary lg block" href="${pageHref(path)}">${cta}</a>
+      <a class="btn lg block" href="${pageHref("/dashboard")}">Личный кабинет</a>
+    </div>
+  </div>`;
+}
+
 function loginView() {
-  if (state.forgot) {
-    return `<button type="button" class="auth-back" data-act="forgot-back">${icon("back")}Назад ко входу</button>
-      <div class="auth-head"><h1>Восстановление</h1><p>Отправим код сброса пароля на ваш номер</p></div>
-      <form class="auth-fields" data-act-submit="forgot-send">
-        <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
-        <button class="btn primary lg block" type="submit">Получить код</button>
+  if (state.step === "done") return doneView();
+  if (state.step === "code") return otpView(state.flow === "forgot" ? "Код восстановления" : "Подтвердите вход");
+  if (state.step === "newpass") {
+    return `<button type="button" class="auth-back" data-act="forgot-back">${icon("back")}Назад</button>
+      <div class="auth-head"><h1>Новый пароль</h1></div>
+      <form class="auth-fields" data-act-submit="newpass-send">
+        ${pwField("new_password", "Минимум 6 символов", "new-password")}
+        <button class="btn primary lg block" type="submit">Сохранить и войти</button>
       </form>`;
   }
+  if (state.flow === "forgot") {
+    return `<button type="button" class="auth-back" data-act="forgot-back">${icon("back")}Назад</button>
+      <div class="auth-head"><h1>Восстановление</h1></div>
+      <form class="auth-fields" data-act-submit="forgot-send">
+        <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
+        <button class="btn primary lg block" type="submit">Получить код в СМС</button>
+      </form>`;
+  }
+  const bySms = state.loginMethod === "sms";
   return `<nav class="auth-switch" aria-label="Вход или регистрация">
       <a href="#/" aria-current="page">Вход</a>
       <a href="#/register">Регистрация</a>
     </nav>
-    <div class="auth-head"><h1>С возвращением</h1><p>Войдите по номеру телефона и паролю</p></div>
-    <form class="auth-fields" data-act-submit="login-send">
+    <div class="auth-head"><h1>Вход</h1></div>
+    <div class="auth-switch" role="group" aria-label="Способ входа">
+      <button type="button" data-act="login-method" data-m="sms" aria-pressed="${bySms}">По СМС</button>
+      <button type="button" data-act="login-method" data-m="pass" aria-pressed="${!bySms}">По паролю</button>
+    </div>
+    ${bySms ? `<form class="auth-fields" data-act-submit="sms-login-send">
       <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
-      ${pwField("password", "Введите пароль", "current-password")}
+      <button class="btn primary lg block" type="submit">Получить код</button>
+    </form>` : `<form class="auth-fields" data-act-submit="login-send">
+      <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
+      ${pwField("password", "Введите пароль", "current-password", "password")}
       <div class="auth-row">
-        ${checkPick({ name: "remember", label: "Запомнить устройство", checked: true })}
+        ${checkPick({ name: "remember", label: "Запомнить", checked: true })}
         <button type="button" class="link" data-act="forgot">Забыли пароль?</button>
       </div>
       <button class="btn primary lg block" type="submit">Войти</button>
-    </form>
-    <div class="auth-foot"><span>Работаете в компании?</span><a href="#/employee">Вход для сотрудника</a></div>`;
+    </form>`}
+    <div class="auth-foot"><span>Работаете в компании?</span><a href="#/employee">Вход сотрудника</a></div>`;
 }
 
 function employeeView() {
-  if (state.step === "code") {
-    return `<button type="button" class="auth-back" data-act="step-back">${icon("back")}Изменить номер</button>
-      <div class="auth-head"><h1>Код из СМС</h1><p>Отправили на ${esc(state.phone)}, демо-код 1234</p></div>
-      <form class="auth-fields" data-act-submit="code-send">
-        <label class="field"><span>Код подтверждения</span><input class="auth-otp" type="text" name="code" inputmode="numeric" maxlength="4" value="1234" required></label>
-        <button class="btn primary lg block" type="submit">Войти как сотрудник</button>
-      </form>
-      <div class="auth-foot"><span>Не пришёл код?</span><button type="button" data-act="resend">Отправить повторно</button></div>`;
-  }
+  if (state.step === "done") return doneView();
+  if (state.step === "code") return otpView("Подтвердите вход");
   return `<a class="auth-back" href="#/">${icon("back")}Обычный вход</a>
-    <div class="auth-head"><h1>Вход сотрудника</h1><p>По рабочему номеру, который привязал руководитель</p></div>
+    <div class="auth-head"><h1>Вход сотрудника</h1></div>
     <form class="auth-fields" data-act-submit="employee-send">
       <label class="field"><span>Рабочий телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
       <button class="btn primary lg block" type="submit">Получить код в СМС</button>
@@ -139,43 +218,81 @@ function employeeView() {
 }
 
 function registerView() {
-  if (state.step === "code") {
-    return `<button type="button" class="auth-back" data-act="step-back">${icon("back")}Назад</button>
-      <div class="auth-head"><h1>Подтвердите номер</h1><p>Отправили код на ${esc(state.phone)}, демо-код 1234</p></div>
-      <form class="auth-fields" data-act-submit="code-send">
-        <label class="field"><span>Код из СМС</span><input class="auth-otp" type="text" name="code" inputmode="numeric" maxlength="4" value="1234" required></label>
-        <button class="btn primary lg block" type="submit">Завершить регистрацию</button>
-      </form>
-      <div class="auth-foot"><span>Не пришёл код?</span><button type="button" data-act="resend">Отправить повторно</button></div>`;
-  }
+  if (state.step === "done") return doneView();
+  if (state.step === "code") return otpView("Подтвердите номер");
   const isOrg = state.regKind === "org";
   const roles = ROLE_GROUPS[state.regKind];
   return `<nav class="auth-switch" aria-label="Вход или регистрация">
       <a href="#/">Вход</a>
       <a href="#/register" aria-current="page">Регистрация</a>
     </nav>
-    <div class="auth-head"><h1>Быстрый старт</h1><p>Только телефон и пароль, остальное можно заполнить позже</p></div>
+    <div class="auth-head"><h1>Регистрация</h1></div>
     <div class="auth-type" role="group" aria-label="Тип аккаунта">
       <button type="button" data-act="reg-kind" data-kind="person" aria-pressed="${!isOrg}"><b>Частное лицо</b><small>Специалист, автовладелец</small></button>
       <button type="button" data-act="reg-kind" data-kind="org" aria-pressed="${isOrg}"><b>Компания или ИП</b><small>Студия, поставщик, партнёр</small></button>
     </div>
     <form class="auth-fields" data-act-submit="reg-send">
       <label class="field"><span>Роль</span>${dd({ key: "reg-role", value: state.regRole, options: roles, label: "Роль на платформе" })}</label>
-      ${isOrg ? `<label class="field"><span>Выписка из ЕГРЮЛ или ЕГРИП</span>${filePick({ name: "egrul", accept: ".pdf,.jpg,.png", label: "Прикрепить файл выписки" })}</label>` : ""}
+      ${isOrg ? `<label class="field"><span>Выписка из ЕГРЮЛ или ЕГРИП</span>${filePick({ name: "egrul", accept: ".pdf,.jpg,.png", label: "Прикрепить выписку" })}</label>` : ""}
       <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
       ${pwField("password", "Минимум 6 символов", "new-password")}
-      <button class="btn primary lg block" type="submit">Создать аккаунт</button>
+      <button class="btn primary lg block" type="submit">Получить код в СМС</button>
     </form>
-    <p class="auth-legal">Нажимая «Создать аккаунт», вы принимаете <a href="${pageHref("/terms")}">условия</a> и <a href="${pageHref("/privacy")}">политику данных</a></p>`;
+    <p class="auth-legal">Нажимая кнопку, вы принимаете <a href="${pageHref("/terms")}">условия</a> и <a href="${pageHref("/privacy")}">политику данных</a></p>`;
+}
+
+document.addEventListener("input", (e) => {
+  const cell = e.target.closest("[data-otp-i]");
+  if (!cell) return;
+  const idx = Number(cell.dataset.otpI);
+  const v = cell.value.replace(/\D/g, "").slice(-1);
+  cell.value = v;
+  state.otp[idx] = v;
+  state.otpErr = "";
+  if (v && idx < 3) $(`[data-otp-i="${idx + 1}"]`)?.focus();
+});
+
+document.addEventListener("keydown", (e) => {
+  const cell = e.target.closest("[data-otp-i]");
+  if (!cell) return;
+  const idx = Number(cell.dataset.otpI);
+  if (e.key === "Backspace" && !cell.value && idx > 0) {
+    const prev = $(`[data-otp-i="${idx - 1}"]`);
+    if (prev) { prev.value = ""; state.otp[idx - 1] = ""; prev.focus(); }
+  }
+});
+
+document.addEventListener("paste", (e) => {
+  const cell = e.target.closest("[data-otp-i]");
+  if (!cell) return;
+  const digits = (e.clipboardData?.getData("text") || "").replace(/\D/g, "").slice(0, 4);
+  if (!digits) return;
+  e.preventDefault();
+  digits.split("").forEach((d, i) => {
+    state.otp[i] = d;
+    const el = $(`[data-otp-i="${i}"]`);
+    if (el) el.value = d;
+  });
+  state.otpErr = "";
+  $(`[data-otp-i="${Math.min(digits.length, 3)}"]`)?.focus();
+});
+
+function goOtp(flow, phone) {
+  state.flow = flow;
+  state.phone = phone || state.phone;
+  state.step = "code";
+  state.otpErr = "";
+  state.otp = ["1", "2", "3", "4"];
+  startTimer();
+  render();
+  setTimeout(() => $('[data-otp-i="0"]')?.focus(), 20);
 }
 
 const PAGE = {
   section: "/login",
   currentPath: () => mode() === "employee" ? "/login/employee" : mode() === "register" ? "/register" : "/login",
-  onRoute() { state.step = "form"; state.forgot = false; },
-  onDD(key, v) {
-    if (key === "reg-role") { state.regRole = v; return false; }
-  },
+  onRoute() { state.step = "form"; state.flow = mode(); state.otpErr = ""; clearInterval(timerId); },
+  onDD(key, v) { if (key === "reg-role") { state.regRole = v; return false; } },
   render() {
     const m = mode();
     document.body.className = "auth-page";
@@ -185,45 +302,51 @@ const PAGE = {
   },
   actions: {
     "pw-toggle": () => { state.showPw = !state.showPw; render(); },
-    forgot: () => { state.forgot = true; render(); },
-    "forgot-back": () => { state.forgot = false; render(); },
-    "forgot-send": (el) => {
-      state.phone = el.phone.value || state.phone;
-      state.forgot = false;
-      toast("Код отправлен", `Проверьте СМС на ${state.phone}`);
-      render();
-    },
+    "login-method": (el) => { state.loginMethod = el.dataset.m; render(); },
+    forgot: () => { state.flow = "forgot"; state.step = "form"; render(); },
+    "forgot-back": () => { state.flow = "login"; state.step = "form"; render(); },
+    "forgot-send": (el) => goOtp("forgot", el.phone.value),
+    "sms-login-send": (el) => goOtp("login", el.phone.value),
+    "employee-send": (el) => goOtp("employee", el.phone.value),
+    "reg-send": (el) => goOtp("register", el.phone.value),
     "login-send": (el) => {
       state.phone = el.phone.value || state.phone;
+      state.flow = "login";
+      state.step = "done";
       setRole("employer");
-      toast("Вы вошли", ROLES[state.role].name);
     },
-    "employee-send": (el) => {
-      state.phone = el.phone.value || state.phone;
-      state.step = "code";
-      render();
+    "newpass-send": () => {
+      state.step = "done";
+      setRole("employer");
+      toast("Пароль обновлён", "Вы вошли в аккаунт");
     },
     "reg-kind": (el) => {
       state.regKind = el.dataset.kind;
       state.regRole = ROLE_GROUPS[state.regKind][0][0];
       render();
     },
-    "reg-send": (el) => {
-      state.phone = el.phone.value || state.phone;
-      state.step = "code";
-      render();
-    },
     "code-send": () => {
-      const role = mode() === "employee" ? "employer" : state.regRole;
-      state.step = "form";
+      const code = state.otp.join("");
+      if (code !== "1234") {
+        state.otpErr = "Неверный код. Для демо используйте 1234";
+        render();
+        return;
+      }
+      clearInterval(timerId);
+      if (state.flow === "forgot") {
+        state.step = "newpass";
+        render();
+        return;
+      }
+      const role = state.flow === "register" ? state.regRole : "employer";
+      state.step = "done";
       setRole(role);
-      toast("Готово", `Вы вошли как ${ROLES[role].label.toLowerCase()}`);
     },
-    "step-back": () => { state.step = "form"; render(); },
-    resend: () => { toast("Код отправлен повторно", "Демо-код: 1234", "info"); },
+    "step-back": () => { clearInterval(timerId); state.step = "form"; state.otpErr = ""; render(); },
+    resend: () => { startTimer(); toast("Код отправлен повторно", "Демо-код: 1234", "info"); render(); },
   },
   roleHints: {
-    guest: "Упрощённый вход, вход сотрудника и регистрация",
+    guest: "Вход по СМС или паролю, вход сотрудника, восстановление и регистрация",
     employer: "Вы уже авторизованы как работодатель",
     worker: "Вы уже авторизованы как специалист",
   },

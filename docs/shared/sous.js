@@ -470,8 +470,8 @@ const mHead = (title, sub = "") => `<div class="m-head"><div><h2>${title}</h2>${
 /* Вход в момент действия: смотреть можно без регистрации, вход нужен для действия */
 function authModal(kind, id) {
   const base = {
-    login: ["Вход", "По номеру телефона и паролю"],
-    register: ["Быстрая регистрация", "Только самое нужное — остальное можно заполнить потом"],
+    login: ["Вход", ""],
+    register: ["Регистрация", ""],
   };
   const text = PAGE.authText?.(kind, id) || base[kind] || base.login;
   const isReg = kind === "register";
