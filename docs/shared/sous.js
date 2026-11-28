@@ -402,7 +402,7 @@ function renderHeader() {
   const r = state.role, user = ROLES[r], cur = navCurrent();
   const isDesignLight = Boolean(document.documentElement.dataset.vacancyDesign) && document.documentElement.dataset.theme === "light";
   const right = r === "guest"
-    ? `<a class="link hide-m" href="#" data-act="login">Войти</a><button class="btn sm hide-m" data-act="register">Регистрация</button>`
+    ? `<a class="link hide-m" href="${pageHref("/login")}">Войти</a><a class="btn sm hide-m" href="${pageHref("/register")}">Регистрация</a>`
     : `<a class="btn ghost icon-only hide-m" href="${pageHref("/messages")}" aria-label="Сообщения">${icon("message", "lg")}</a>
        <a class="btn ghost icon-only hide-m" href="${pageHref("/notifications")}" aria-label="Уведомления">${icon("bell", "lg")}</a>
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}">${user.initials}</a>`;
@@ -431,7 +431,7 @@ function mobileMenu() {
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
     <div class="drawer-head"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png" alt="">'}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
     <div class="drawer-body">
-      ${r === "guest" ? `<div class="grid2"><button class="btn" data-act="login">Войти</button><button class="btn primary" data-act="register">Регистрация</button></div>`
+      ${r === "guest" ? `<div class="grid2"><a class="btn" href="${pageHref("/login")}">Войти</a><a class="btn primary" href="${pageHref("/register")}">Регистрация</a></div>`
         : `<div class="grid2"><a class="btn" href="${pageHref("/messages")}">${icon("message")}Сообщения</a><a class="btn" href="${pageHref("/dashboard")}">Кабинет</a></div>`}
       <div class="m-group"><b>Разместить в 2 касания</b>
         <a href="${pageHref("/vacancies")}">Разместить вакансию${icon("plus")}</a>
