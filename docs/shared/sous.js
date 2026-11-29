@@ -418,7 +418,7 @@ function renderHeader() {
       ? `<div class="nav-item"><a class="nav-btn ${i === cur ? "current" : ""}" href="${pageHref(items)}">${title}</a></div>`
       : `<div class="nav-item" data-nav="${i}">
         <button class="nav-btn ${i === cur ? "current" : ""}" aria-expanded="false" data-act="nav" data-i="${i}">${title}${icon("down")}</button>
-        <div class="menu" role="menu">${items.map(([path, label, sub]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}"><b>${label}</b><span>${sub}</span></a>`).join("")}</div>
+        <div class="menu" role="menu">${items.map(([path, label]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}"><b>${label}</b></a>`).join("")}</div>
       </div>`).join("")}
     </nav>
     <div class="top-actions">
