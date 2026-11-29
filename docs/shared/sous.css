@@ -499,6 +499,7 @@ a.pp-row:hover{background:var(--fill-2)}
 .m-acc-in a{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:0 2px;font-size:15px;font-weight:500;color:var(--text-2);transition:color .16s var(--ease)}
 .m-acc-in a:hover,.m-acc-in a.here{color:var(--primary)}
 .m-map-link{display:flex;align-items:center;justify-content:space-between;padding:14px 0;font:700 28px/1.1 var(--font-display);color:var(--text)}
+.m-acc-link{border-bottom:1px solid var(--line)}
 .m-map-link.here,.m-map-link:hover{color:var(--primary)}
 
 .footer{padding:24px 0 72px;font-size:13px;color:var(--text-3)}

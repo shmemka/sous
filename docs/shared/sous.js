@@ -30,21 +30,24 @@ const ROLES = {
   partner:  { label: "Партнёр",      name: "Детейлинг Партнёр", initials: "ДП" },
 };
 
-/* Шапка: 4 группы по ролям и задачам + отдельная кнопка «Карта СОУС» */
+/* Шапка: 5 разделов по задачам и ролям + отдельная кнопка «Карта СОУС» */
 const NAV = [
-  ["Профессионалам", [
-    ["/companies", "Каталог компаний", "База автосервисов, моек и студий"],
-    ["/vacancies", "Вакансии и Сотрудники", "Работа, подработки и резюме"],
-    ["/supply-requests", "Закупки", "Заявки на закупку и коллективные закупки"],
+  ["Работа", [
+    ["/vacancies", "Вакансии", "Постоянная работа в студиях и сервисах"],
+    ["/gigs", "Подработки и подмены", "Разовые смены и срочные подмены"],
+    ["/specialists", "Сотрудники и резюме", "База мастеров и размещение резюме"],
+  ]],
+  ["Компании", "/companies"],
+  ["Закупки", [
+    ["/supply-requests", "Заявки на закупку", "Поставщики предлагают цену"],
+    ["/purchases/new", "Коллективные закупки", "Совместные заказы со скидкой"],
     ["/suppliers", "Поставщики и дистрибьюторы", "Автохимия, оборудование, расходники"],
+    ["/calculator", "Калькулятор расхода", "Расчёт материалов под автомобиль"],
+    ["/analytics", "Аналитика для бизнеса", "Спрос, средний чек и конкуренты"],
   ]],
   ["Автовладельцам", [
     ["/orders", "Заявки на услуги", "Поиск мастера и сравнение цен"],
     ["/promos", "Акции и кэшбеки", "Скидки по QR и возврат по чекам"],
-  ]],
-  ["Инструменты", [
-    ["/calculator", "Калькулятор расхода", "Расчёт материалов под автомобиль"],
-    ["/analytics", "Аналитика для бизнеса", "Спрос, средний чек и конкуренты"],
   ]],
   ["Сообщество", [
     ["/feed", "Лента новостей", "Новости и опыт коллег"],
@@ -396,9 +399,10 @@ document.addEventListener("scroll", (e) => { if (ddOpen && !ddOpen.pop.contains(
 
 /* ---------- Шапка, мобильное меню, футер ---------- */
 function navCurrent() {
-  if (["/vacancies", "/gigs", "/specialists", "/resume", "/companies"].includes(PAGE.section)) return 0;
-  if (["/orders", "/promos", "/sous-map"].includes(PAGE.section)) return 1;
-  return NAV.findIndex(([, items]) => items.some(([path]) => path === PAGE.section));
+  if (PAGE.section === "/resume") return 0;
+  return NAV.findIndex(([, items]) => typeof items === "string"
+    ? items === PAGE.section
+    : items.some(([path]) => path === PAGE.section));
 }
 function renderHeader() {
   const r = state.role, user = ROLES[r], cur = navCurrent();
@@ -410,8 +414,9 @@ function renderHeader() {
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}">${user.initials}</a>`;
   $("#top").innerHTML = `<div class="top-in">
     <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png" alt="">'}<span>СОУС</span></a>
-    <nav class="nav" aria-label="Разделы">${NAV.map(([title, items], i) => `
-      <div class="nav-item" data-nav="${i}">
+    <nav class="nav" aria-label="Разделы">${NAV.map(([title, items], i) => typeof items === "string"
+      ? `<div class="nav-item"><a class="nav-btn ${i === cur ? "current" : ""}" href="${pageHref(items)}">${title}</a></div>`
+      : `<div class="nav-item" data-nav="${i}">
         <button class="nav-btn ${i === cur ? "current" : ""}" aria-expanded="false" data-act="nav" data-i="${i}">${title}${icon("down")}</button>
         <div class="menu" role="menu">${items.map(([path, label, sub]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}"><b>${label}</b><span>${sub}</span></a>`).join("")}</div>
       </div>`).join("")}
@@ -446,7 +451,9 @@ function mobileMenu() {
     <div class="drawer-body">
       ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}">Войти</a><a class="btn primary" href="${pageHref("/register")}">Регистрация</a></div>`
         : `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/messages")}">${icon("message")}Сообщения</a><a class="btn" href="${pageHref("/dashboard")}">Кабинет</a></div>`}
-      ${NAV.map(([t, items], i) => acc(t, items.map(([path, l]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}">${l}${icon("right")}</a>`).join(""), i === cur)).join("")}
+      ${NAV.map(([t, items], i) => typeof items === "string"
+        ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}" href="${pageHref(items)}"><span>${t}</span>${icon("right")}</a>`
+        : acc(t, items.map(([path, l]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}">${l}${icon("right")}</a>`).join(""), cur >= 0 ? i === cur : i === 0)).join("")}
       ${acc("Разместить в 2 касания", quickLinks, false)}
       <a class="m-map-link${PAGE.section === "/sous-map" ? " here" : ""}" href="${pageHref("/sous-map")}"><span>Карта СОУС</span>${icon("pin")}</a>
     </div></aside>`;
