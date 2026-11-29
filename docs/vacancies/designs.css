@@ -66,14 +66,14 @@
 [data-vacancy-design="sous-fresh"] .head-in {
   position: relative;
   z-index: 1;
-  padding-bottom: 48px;
+  padding-bottom: 88px;
 }
 
 [data-vacancy-design="sous-fresh"] .catalog {
   position: relative;
   z-index: 2;
   width: 100%;
-  margin-top: -24px;
+  margin-top: -64px;
   padding: 40px max(32px, calc((100% - 1240px) / 2)) 80px;
   border-radius: 64px 64px 0 0;
   background: #120c09;
@@ -81,7 +81,11 @@
 }
 
 @media (max-width: 640px) {
+  [data-vacancy-design="sous-fresh"] .head-in {
+    padding-bottom: 36px;
+  }
   [data-vacancy-design="sous-fresh"] .catalog {
+    margin-top: -24px;
     padding: 20px 16px 64px;
     border-radius: 24px 24px 0 0;
   }
