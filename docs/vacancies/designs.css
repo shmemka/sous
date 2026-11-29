@@ -62,6 +62,8 @@
   content: "";
   position: absolute;
   inset: 0;
+  height: auto;
+  z-index: 0;
   pointer-events: none;
   background-image:
     linear-gradient(to right, rgba(255, 110, 64, 0.06) 1px, transparent 1px),
@@ -76,6 +78,8 @@
   content: "";
   position: absolute;
   inset: 0;
+  height: auto;
+  z-index: 0;
   pointer-events: none;
   background: radial-gradient(460px circle at var(--mx, 76%) var(--my, 32%), rgba(255, 75, 24, 0.24), rgba(166, 35, 0, 0.09) 42%, transparent 72%);
   transition: opacity .25s var(--ease);
