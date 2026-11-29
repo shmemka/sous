@@ -24,7 +24,8 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:80px;scrollbar-gutter:stable}
-body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--font-sans);min-height:100vh;overflow-x:hidden}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--font-sans);min-height:100dvh;overflow-x:hidden}
+main{flex:1 0 auto}
 body.lock{overflow:hidden}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -502,7 +503,7 @@ a.pp-row:hover{background:var(--fill-2)}
 .m-acc-link{border-bottom:1px solid var(--line)}
 .m-map-link.here,.m-map-link:hover{color:var(--primary)}
 
-.footer{padding:24px 0 72px;font-size:13px;color:var(--text-3)}
+.footer{margin-top:auto;padding:24px 0 72px;font-size:13px;color:var(--text-3)}
 .footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
 .footer .logo{font-size:22px}
 .footer .logo img{width:26px;height:26px}
