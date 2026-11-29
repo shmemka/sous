@@ -51,51 +51,33 @@
 
 [data-vacancy-design="sous-fresh"] .head {
   position: relative;
-  overflow: hidden;
   background:
-    radial-gradient(ellipse 68% 95% at 88% -8%, rgba(255, 59, 6, 0.24), transparent 62%),
-    radial-gradient(ellipse 52% 70% at 12% 110%, rgba(166, 35, 0, 0.16), transparent 65%),
-    #0b0604;
+    radial-gradient(62% 58% at 54% 106%, rgba(255, 168, 92, 0.72) 0%, rgba(255, 92, 24, 0.48) 38%, transparent 74%),
+    radial-gradient(95% 95% at 92% 72%, rgba(196, 36, 0, 0.72) 0%, rgba(120, 16, 0, 0.36) 50%, transparent 78%),
+    radial-gradient(80% 80% at 15% 0%, #080402 0%, transparent 70%),
+    #0b0503;
 }
 
-[data-vacancy-design="sous-fresh"] .head::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  height: auto;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, rgba(255, 110, 64, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 110, 64, 0.06) 1px, transparent 1px),
-    repeating-linear-gradient(-28deg, rgba(255, 90, 40, 0.045) 0 1px, transparent 1px 44px);
-  background-size: 64px 64px, 64px 64px, auto;
-  -webkit-mask-image: radial-gradient(ellipse 85% 95% at var(--mx, 76%) var(--my, 32%), #000 18%, rgba(0, 0, 0, 0.35) 55%, transparent 88%);
-  mask-image: radial-gradient(ellipse 85% 95% at var(--mx, 76%) var(--my, 32%), #000 18%, rgba(0, 0, 0, 0.35) 55%, transparent 88%);
-}
-
+[data-vacancy-design="sous-fresh"] .head::before,
 [data-vacancy-design="sous-fresh"] .head::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  height: auto;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(460px circle at var(--mx, 76%) var(--my, 32%), rgba(255, 75, 24, 0.24), rgba(166, 35, 0, 0.09) 42%, transparent 72%);
-  transition: opacity .25s var(--ease);
+  display: none;
 }
 
 [data-vacancy-design="sous-fresh"] .head-in {
   position: relative;
   z-index: 1;
+  padding-bottom: 48px;
 }
 
 [data-vacancy-design="sous-fresh"] .catalog {
+  position: relative;
+  z-index: 2;
   width: 100%;
+  margin-top: -24px;
   padding: 40px max(32px, calc((100% - 1240px) / 2)) 80px;
   border-radius: 64px 64px 0 0;
   background: #120c09;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 @media (max-width: 640px) {
@@ -124,19 +106,9 @@ html[data-theme="light"][data-vacancy-design="sous-fresh"] .catalog {
 
 html[data-theme="light"][data-vacancy-design="sous-fresh"] .head {
   background:
-    radial-gradient(ellipse 75% 90% at 86% -10%, rgba(255, 59, 6, 0.14), transparent 65%),
+    radial-gradient(62% 58% at 54% 106%, rgba(255, 148, 72, 0.34) 0%, rgba(255, 82, 24, 0.18) 42%, transparent 74%),
+    radial-gradient(95% 95% at 92% 72%, rgba(217, 46, 0, 0.18) 0%, transparent 70%),
     #f4ede6;
-}
-
-html[data-theme="light"][data-vacancy-design="sous-fresh"] .head::before {
-  background-image:
-    linear-gradient(to right, rgba(166, 35, 0, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(166, 35, 0, 0.07) 1px, transparent 1px),
-    repeating-linear-gradient(-28deg, rgba(217, 46, 0, 0.05) 0 1px, transparent 1px 44px);
-}
-
-html[data-theme="light"][data-vacancy-design="sous-fresh"] .head::after {
-  background: radial-gradient(460px circle at var(--mx, 76%) var(--my, 32%), rgba(255, 75, 24, 0.16), rgba(166, 35, 0, 0.05) 45%, transparent 72%);
 }
 
 /* =========================================================
