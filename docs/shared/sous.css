@@ -535,12 +535,13 @@ a.pp-row:hover{background:var(--fill-2)}
   .head-row .btn{min-height:36px;padding:0 12px;font-size:13px}
   .l-full{display:none}.l-short{display:inline}
   .search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:4px;gap:0}
-  .s-field:not(.s-city){grid-column:1 / -1}
+  .s-field:not(.s-city){grid-column:1;min-width:0}
+  .search:not(:has(.s-filter-btn)) .s-field:not(.s-city){grid-column:1 / -1}
   .toolbar{display:none!important}
   .toolbar .count{display:none}
   .s-field input{height:44px}
-  .s-city{grid-column:1;min-width:0;padding-left:0}
-  .search:not(:has(.s-filter-btn)) .s-city{grid-column:1 / -1}
+  .search:has(.s-filter-btn) .s-city{display:none}
+  .s-city{grid-column:1 / -1;min-width:0;padding-left:0}
   .s-city::before{left:12px;right:12px;top:0;width:auto;height:1px;margin-top:0}
   .s-city .dd-btn{height:44px}
   .search .btn:not(.s-filter-btn){display:none}

@@ -458,6 +458,14 @@ function renderFooter() {
 function openModal(html) {
   ["#top", "#app", "#footer", "#proto-root"].forEach((s) => $(s)?.setAttribute("inert", ""));
   $("#modal-root").innerHTML = `<div class="backdrop" data-act="close-bg"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  const sheet = $("#modal-root .sheet-filters");
+  const cityDD = $(".s-city .dd");
+  if (sheet && cityDD && window.innerWidth <= 640 && !$('[data-dd="search-city"]', sheet)) {
+    const cityField = document.createElement("div");
+    cityField.className = "field";
+    cityField.innerHTML = `<span>Город</span>${dd({ key: "search-city", name: "city", value: cityDD.dataset.value || "Все города", options: DD["search-city"] || CITIES, iconName: "pin", label: "Город" })}`;
+    sheet.prepend(cityField);
+  }
   document.body.classList.add("lock");
   setTimeout(() => ($("#modal-root [autofocus]") || $("#modal-root .modal button, #modal-root .modal input"))?.focus(), 30);
 }
