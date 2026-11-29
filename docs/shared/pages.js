@@ -47,7 +47,7 @@ window.SOUS_PAGES = [
     { path: "/training/certificate/:id", title: "Проверка сертификата" },
     { path: "/calculator", title: "Калькулятор расхода" },
     { path: "/messages", title: "Личные сообщения" },
-    { path: "/notifications", title: "Уведомления" },
+    { path: "/notifications", title: "Уведомления", status: "review", changes: ["Убрана лишняя статистика в шапке, оставлены вкладки «Все» и «Непрочитанные»", "Добавлены сценарии уведомлений для каждой роли и экран входа для гостя", "Клик по уведомлению отмечает его прочитанным и открывает нужный раздел"], href: "../notifications/#/" },
   ]},
   { title: "Личный кабинет", pages: [
     { path: "/dashboard", title: "Кабинет по ролям" },

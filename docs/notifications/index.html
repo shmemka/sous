@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Уведомления · СОУС</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=202611291438">
+<style>
+.n-wrap{max-width:760px;padding:24px 0 80px;display:grid;gap:16px}
+.n-list{display:grid;gap:10px}
+.n-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:start;gap:14px;padding:18px 20px;border-radius:var(--r-card);background:var(--surface);text-align:left;transition:background-color .16s var(--ease)}
+.n-item:hover{background:var(--surface-hover)}
+.n-item.unread{background:var(--surface-2)}
+.n-ico{width:44px;height:44px;border-radius:12px;background:var(--fill);color:var(--text-2);display:grid;place-items:center;flex:none}
+.n-item.unread .n-ico{color:var(--primary)}
+.n-body{min-width:0;display:grid;gap:4px}
+.n-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--text)}
+.n-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex:none}
+.n-text{font-size:14px;color:var(--text-2);line-height:1.45}
+.n-time{font-size:12px;color:var(--text-3);margin-top:2px}
+.n-act{align-self:center;color:var(--text-3)}
+.n-guest{padding:36px 24px;border-radius:var(--r-card);background:var(--surface);display:grid;gap:14px;justify-items:start}
+.n-guest h2{font:700 28px/1.1 var(--font-display)}
+.n-guest p{font-size:14px;color:var(--text-2)}
+@media (max-width:640px){
+  .n-wrap{padding:16px 0 84px}
+  .n-item{grid-template-columns:40px minmax(0,1fr);padding:16px}
+  .n-ico{width:40px;height:40px}
+  .n-act{display:none}
+}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+<script src="../shared/pages.js?v=202611291438"></script>
+<script src="../shared/sous.js?v=202611291438"></script>
+<script>
+const ITEMS_BY_ROLE = {
+  employer: [
+    { id: "n1", type: "vacancy", icon: "briefcase", title: "Новый отклик на вакансию", text: "Михаил Соколов откликнулся на «Детейлер-полировщик»", time: "12 минут назад", read: false, path: "/vacancies/vac-022" },
+    { id: "n2", type: "message", icon: "message", title: "Новое сообщение", text: "Koch Chemie отправил условия коллективной закупки", time: "48 минут назад", read: false, path: "/messages" },
+    { id: "n3", type: "gig", icon: "zap", title: "Исполнитель подтвердил смену", text: "Артём Волков выйдет завтра на смену «Мойщик на вечер»", time: "3 часа назад", read: true, path: "/gigs" },
+    { id: "n4", type: "training", icon: "award", title: "Новый курс в Учебном центре", text: "Опубликован разбор по химчистке кожи", time: "Вчера", read: true, path: "/training" },
+  ],
+  worker: [
+    { id: "n1", type: "vacancy", icon: "briefcase", title: "Приглашение на вакансию", text: "Студия Shine&Go пригласила вас на «Мастер по PPF»", time: "18 минут назад", read: false, path: "/vacancies/vac-022" },
+    { id: "n2", type: "gig", icon: "zap", title: "Срочная подмена рядом", text: "АвтоПрофи ищет полировщика на завтра, 6 500 ₽", time: "1 час назад", read: false, path: "/gigs" },
+    { id: "n3", type: "message", icon: "message", title: "Новое сообщение", text: "Shine&Go: «Можете подойти на собеседование в четверг?»", time: "4 часа назад", read: true, path: "/messages" },
+    { id: "n4", type: "training", icon: "award", title: "Сертификат подтверждён", text: "Сертификат по защитным покрытиям добавлен в резюме", time: "Вчера", read: true, path: "/specialists/worker-001" },
+  ],
+  client: [
+    { id: "n1", type: "order", icon: "zap", title: "Новое предложение по заявке", text: "Детейлинг Партнёр предложил 14 000 ₽ за полировку кузова", time: "15 минут назад", read: false, path: "/orders/order-001" },
+    { id: "n2", type: "promo", icon: "star", title: "Кешбэк начислен", text: "1 250 ₽ доступны в разделе «Мои промокоды»", time: "2 часа назад", read: false, path: "/promos/my" },
+    { id: "n3", type: "message", icon: "message", title: "Напоминание о записи", text: "Завтра в 11:00 визит в Shine&Go, ул. Пушкина, 24", time: "Вчера", read: true, path: "/companies/company-001" },
+  ],
+  supplier: [
+    { id: "n1", type: "supply", icon: "briefcase", title: "Новая заявка на закупку", text: "Гараж 77 ищет поставщика автохимии в Казани", time: "25 минут назад", read: false, path: "/supply-requests" },
+    { id: "n2", type: "message", icon: "message", title: "Участник коллективной закупки", text: "CleanLab присоединился к закупке полиролей", time: "3 часа назад", read: true, path: "/messages" },
+  ],
+  partner: [
+    { id: "n1", type: "promo", icon: "star", title: "Активирован промокод по QR", text: "Скидка 20% на керамику применена на точке", time: "10 минут назад", read: false, path: "/promos/scan" },
+    { id: "n2", type: "message", icon: "message", title: "Новый чек на проверке", text: "Автовладелец отправил чек на 8 500 ₽ по программе кешбэка", time: "2 часа назад", read: true, path: "/promos" },
+  ],
+};
+
+Object.assign(state, {
+  tab: "all",
+  push: true,
+  readIds: new Set(),
+  readAll: false,
+});
+
+function currentItems() {
+  const base = ITEMS_BY_ROLE[state.role] || ITEMS_BY_ROLE.employer;
+  return base.map((x) => ({ ...x, read: x.read || state.readAll || state.readIds.has(x.id) }));
+}
+
+function rowHtml(n) {
+  return `<button type="button" class="n-item${n.read ? "" : " unread"}" data-act="open-n" data-id="${n.id}" data-path="${esc(n.path)}">
+    <span class="n-ico">${icon(n.icon, "lg")}</span>
+    <span class="n-body">
+      <span class="n-title">${n.read ? "" : '<i class="n-dot" aria-label="Новое"></i>'}${esc(n.title)}</span>
+      <span class="n-text">${esc(n.text)}</span>
+      <span class="n-time">${esc(n.time)}</span>
+    </span>
+    <span class="n-act">${icon("right")}</span>
+  </button>`;
+}
+
+const PAGE = {
+  section: "/notifications",
+  currentPath: () => "/notifications",
+  render() {
+    document.body.className = "notifications-page";
+    document.title = "Уведомления · СОУС";
+    if (state.role === "guest") {
+      $("#app").innerHTML = `<section class="head"><div class="wrap head-in"><h1>Уведомления</h1></div></section>
+        <div class="wrap"><div class="n-wrap"><section class="n-guest">
+          <h2>Войдите, чтобы видеть уведомления</h2>
+          <p>Здесь появляются отклики на вакансии, ответы по заявкам, сообщения и начисления кешбэка</p>
+          <a class="btn primary" href="${pageHref("/login")}">Войти</a>
+        </section></div></div>`;
+      return;
+    }
+    const items = currentItems();
+    const unreadCount = items.filter((x) => !x.read).length;
+    const visible = state.tab === "unread" ? items.filter((x) => !x.read) : items;
+    const listHtml = visible.length
+      ? `<div class="n-list">${visible.map(rowHtml).join("")}</div>`
+      : `<div class="empty">${icon("bell", "lg")}<h3>Нет непрочитанных</h3><p>Все уведомления уже просмотрены</p><button class="btn" data-act="tab" data-tab="all">Показать все</button></div>`;
+    $("#app").innerHTML = `<section class="head"><div class="wrap head-in">
+        <div class="head-row">
+          <div class="tabs" role="tablist" aria-label="Фильтр уведомлений">
+            <button type="button" class="tab" role="tab" aria-selected="${state.tab === "all"}" data-act="tab" data-tab="all">Все</button>
+            <button type="button" class="tab" role="tab" aria-selected="${state.tab === "unread"}" data-act="tab" data-tab="unread">Непрочитанные${unreadCount ? ` <small class="num">${unreadCount}</small>` : ""}</button>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn" data-act="push" aria-pressed="${state.push}" aria-label="${state.push ? "Выключить Push" : "Включить Push"}">${icon("bell")}<span class="l-full">${state.push ? "Push вкл" : "Push выкл"}</span><span class="l-short">Push</span></button>
+            ${unreadCount ? `<button type="button" class="btn primary" data-act="read-all" aria-label="Прочитать все">${icon("check")}<span class="l-full">Прочитать все</span></button>` : ""}
+          </div>
+        </div>
+        <h1>Уведомления</h1>
+      </div></section>
+      <div class="wrap"><div class="n-wrap">${listHtml}</div></div>`;
+  },
+  actions: {
+    tab: (el) => { state.tab = el.dataset.tab; render(); },
+    push: () => {
+      state.push = !state.push;
+      toast(state.push ? "Push-уведомления включены" : "Push-уведомления выключены", "", "info");
+      render();
+    },
+    "read-all": () => {
+      state.readAll = true;
+      toast("Все уведомления прочитаны");
+      render();
+    },
+    "open-n": (el) => {
+      state.readIds.add(el.dataset.id);
+      const href = pageHref(el.dataset.path);
+      if (href.startsWith("#!")) { soon(el.dataset.path); render(); return; }
+      if (window.parent !== window) {
+        const m = href.match(/^\.\.\/([a-z0-9-]+)\/(?:#(.*))?$/i);
+        if (m) { window.parent.postMessage({ type: "sous-nav", page: m[1], hash: m[2] ? "#" + m[2] : "#/" }, "*"); return; }
+      }
+      location.href = href;
+    },
+  },
+  roleHints: {
+    guest: "Предлагает войти, чтобы видеть персональные уведомления",
+    employer: "Отклики, закупки и подтверждения смен",
+    worker: "Приглашения на вакансии, срочные смены и сертификаты",
+    client: "Предложения по заявкам и начисления кешбэка",
+    supplier: "Новые заявки на закупку и коллективные заказы",
+    partner: "Активации промокодов по QR и чеки кешбэка",
+  },
+};
+start();
+</script>
+</body>
+</html>
