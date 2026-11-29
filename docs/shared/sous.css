@@ -486,10 +486,20 @@ a.pp-row:hover{background:var(--fill-2)}
 .drawer-wrap{position:fixed;inset:0;z-index:100;background:var(--backdrop);animation:fade .16s var(--ease)}
 .drawer{position:absolute;top:0;right:0;bottom:0;width:min(360px,100%);display:flex;flex-direction:column;background:var(--surface-2);animation:slide .2s var(--ease)}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 16px}
-.drawer-body{padding:16px;overflow:auto;display:grid;gap:24px}
-.m-group b{display:block;margin-bottom:4px;font-size:12px;font-weight:500;color:var(--text-3)}
-.m-group a{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:15px;font-weight:500}
-.m-group a.here{color:var(--primary)}
+.drawer-body{padding:16px 20px 32px;overflow:auto;display:grid;gap:4px;align-content:start}
+.drawer-auth{margin-bottom:12px}
+.m-acc{border-bottom:1px solid var(--line)}
+.m-acc-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 0;font:700 28px/1.1 var(--font-display);color:var(--text);text-align:left;transition:color .16s var(--ease)}
+.m-acc-btn .chev{width:18px;height:18px;color:var(--text-3);transition:transform .28s var(--ease),color .16s var(--ease)}
+.m-acc.open .m-acc-btn .chev{transform:rotate(180deg);color:var(--primary)}
+.m-acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s var(--ease)}
+.m-acc.open .m-acc-body{grid-template-rows:1fr}
+.m-acc-in{overflow:hidden;display:grid;gap:2px}
+.m-acc.open .m-acc-in{padding-bottom:12px}
+.m-acc-in a{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:0 2px;font-size:15px;font-weight:500;color:var(--text-2);transition:color .16s var(--ease)}
+.m-acc-in a:hover,.m-acc-in a.here{color:var(--primary)}
+.m-map-link{display:flex;align-items:center;justify-content:space-between;padding:14px 0;font:700 28px/1.1 var(--font-display);color:var(--text)}
+.m-map-link.here,.m-map-link:hover{color:var(--primary)}
 
 .footer{padding:24px 0 72px;font-size:13px;color:var(--text-3)}
 .footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}

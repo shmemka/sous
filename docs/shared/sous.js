@@ -429,21 +429,26 @@ function mobileMenu() {
   const wrap = document.createElement("div");
   wrap.className = "drawer-wrap";
   wrap.dataset.act = "close-drawer";
-  const r = state.role;
+  const r = state.role, cur = navCurrent();
+  const acc = (title, itemsHtml, open = false) => `<div class="m-acc${open ? " open" : ""}">
+    <button type="button" class="m-acc-btn" data-act="m-acc" aria-expanded="${open}"><span>${title}</span>${icon("down", "chev")}</button>
+    <div class="m-acc-body"><div class="m-acc-in">${itemsHtml}</div></div>
+  </div>`;
+  const quickLinks = [
+    ["/vacancies", "Разместить вакансию"],
+    ["/gigs", "Разместить подработку"],
+    ["/resume/new", "Создать резюме"],
+    ["/orders", "Заявка на автоуслугу"],
+    ["/purchases/new", "Коллективная закупка"],
+  ].map(([path, label]) => `<a href="${pageHref(path)}">${label}${icon("plus")}</a>`).join("");
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
     <div class="drawer-head"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png" alt="">'}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
     <div class="drawer-body">
-      ${r === "guest" ? `<div class="grid2"><a class="btn" href="${pageHref("/login")}">Войти</a><a class="btn primary" href="${pageHref("/register")}">Регистрация</a></div>`
-        : `<div class="grid2"><a class="btn" href="${pageHref("/messages")}">${icon("message")}Сообщения</a><a class="btn" href="${pageHref("/dashboard")}">Кабинет</a></div>`}
-      <div class="m-group"><b>Разместить в 2 касания</b>
-        <a href="${pageHref("/vacancies")}">Разместить вакансию${icon("plus")}</a>
-        <a href="${pageHref("/gigs")}">Разместить подработку${icon("plus")}</a>
-        <a href="${pageHref("/resume/new")}">Создать резюме${icon("plus")}</a>
-        <a href="${pageHref("/orders")}">Заявка на автоуслугу${icon("plus")}</a>
-        <a href="${pageHref("/purchases/new")}">Коллективная закупка${icon("plus")}</a>
-      </div>
-      ${NAV.map(([t, items]) => `<div class="m-group"><b>${t}</b>${items.map(([path, l]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}">${l}${icon("right")}</a>`).join("")}</div>`).join("")}
-      <div class="m-group"><b>Навигация</b><a href="${pageHref("/sous-map")}" class="${PAGE.section === "/sous-map" ? "here" : ""}">Карта СОУС${icon("right")}</a></div>
+      ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}">Войти</a><a class="btn primary" href="${pageHref("/register")}">Регистрация</a></div>`
+        : `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/messages")}">${icon("message")}Сообщения</a><a class="btn" href="${pageHref("/dashboard")}">Кабинет</a></div>`}
+      ${NAV.map(([t, items], i) => acc(t, items.map(([path, l]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}">${l}${icon("right")}</a>`).join(""), i === cur)).join("")}
+      ${acc("Разместить в 2 касания", quickLinks, false)}
+      <a class="m-map-link${PAGE.section === "/sous-map" ? " here" : ""}" href="${pageHref("/sous-map")}"><span>Карта СОУС</span>${icon("pin")}</a>
     </div></aside>`;
   document.body.appendChild(wrap);
   document.body.classList.add("lock");
@@ -857,6 +862,7 @@ const SHARED_ACTIONS = {
     renderHeader();
   },
   burger: mobileMenu,
+  "m-acc": (el) => { const acc = el.closest(".m-acc"); const open = acc.classList.toggle("open"); el.setAttribute("aria-expanded", open); },
   "close-drawer": closeDrawer,
   login: (el, e) => { e.preventDefault(); closeDrawer(); authModal("login"); },
   register: () => { closeDrawer(); authModal("register"); },
