@@ -51,8 +51,8 @@
 
 [data-vacancy-design="sous-fresh"] .catalog {
   width: 100%;
-  padding: 36px max(32px, calc((100% - 1240px) / 2)) 80px;
-  border-radius: 32px 32px 0 0;
+  padding: 40px max(32px, calc((100% - 1240px) / 2)) 80px;
+  border-radius: 64px 64px 0 0;
   background: #120c09;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
