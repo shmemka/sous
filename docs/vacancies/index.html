@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/sous.css?v=202611290244">
-<link rel="stylesheet" href="designs.css?v=202611290311">
+<link rel="stylesheet" href="designs.css?v=202611290314">
 </head>
 <body>
 <a class="sr-only" href="#app">Перейти к содержимому</a>
@@ -599,6 +599,14 @@ const PAGE = {
 };
 
 start();
+document.addEventListener("mousemove", (e) => {
+  if (document.documentElement.dataset.vacancyDesign !== "sous-fresh") return;
+  const head = e.target.closest(".head");
+  if (!head) return;
+  const r = head.getBoundingClientRect();
+  head.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  head.style.setProperty("--my", `${e.clientY - r.top}px`);
+});
 </script>
 </body>
 </html>

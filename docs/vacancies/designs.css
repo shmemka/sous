@@ -49,6 +49,43 @@
   --surface-hover: #241b16;
 }
 
+[data-vacancy-design="sous-fresh"] .head {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 95% at 88% -8%, rgba(255, 59, 6, 0.24), transparent 62%),
+    radial-gradient(ellipse 52% 70% at 12% 110%, rgba(166, 35, 0, 0.16), transparent 65%),
+    #0b0604;
+}
+
+[data-vacancy-design="sous-fresh"] .head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 110, 64, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 110, 64, 0.06) 1px, transparent 1px),
+    repeating-linear-gradient(-28deg, rgba(255, 90, 40, 0.045) 0 1px, transparent 1px 44px);
+  background-size: 64px 64px, 64px 64px, auto;
+  -webkit-mask-image: radial-gradient(ellipse 85% 95% at var(--mx, 76%) var(--my, 32%), #000 18%, rgba(0, 0, 0, 0.35) 55%, transparent 88%);
+  mask-image: radial-gradient(ellipse 85% 95% at var(--mx, 76%) var(--my, 32%), #000 18%, rgba(0, 0, 0, 0.35) 55%, transparent 88%);
+}
+
+[data-vacancy-design="sous-fresh"] .head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(460px circle at var(--mx, 76%) var(--my, 32%), rgba(255, 75, 24, 0.24), rgba(166, 35, 0, 0.09) 42%, transparent 72%);
+  transition: opacity .25s var(--ease);
+}
+
+[data-vacancy-design="sous-fresh"] .head-in {
+  position: relative;
+  z-index: 1;
+}
+
 [data-vacancy-design="sous-fresh"] .catalog {
   width: 100%;
   padding: 40px max(32px, calc((100% - 1240px) / 2)) 80px;
@@ -82,7 +119,20 @@ html[data-theme="light"][data-vacancy-design="sous-fresh"] .catalog {
 }
 
 html[data-theme="light"][data-vacancy-design="sous-fresh"] .head {
-  background: radial-gradient(ellipse 75% 90% at 86% -10%, rgba(217, 46, 0, 0.10), transparent 65%), #f4ede6;
+  background:
+    radial-gradient(ellipse 75% 90% at 86% -10%, rgba(255, 59, 6, 0.14), transparent 65%),
+    #f4ede6;
+}
+
+html[data-theme="light"][data-vacancy-design="sous-fresh"] .head::before {
+  background-image:
+    linear-gradient(to right, rgba(166, 35, 0, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(166, 35, 0, 0.07) 1px, transparent 1px),
+    repeating-linear-gradient(-28deg, rgba(217, 46, 0, 0.05) 0 1px, transparent 1px 44px);
+}
+
+html[data-theme="light"][data-vacancy-design="sous-fresh"] .head::after {
+  background: radial-gradient(460px circle at var(--mx, 76%) var(--my, 32%), rgba(255, 75, 24, 0.16), rgba(166, 35, 0, 0.05) 45%, transparent 72%);
 }
 
 /* =========================================================
