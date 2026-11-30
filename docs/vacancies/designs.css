@@ -69,15 +69,20 @@
 }
 
 [data-vacancy-design="sous-v3"] .top {
-  border-bottom: 1px solid rgba(255, 130, 64, 0.10);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 
 [data-vacancy-design="sous-v3"] .top-actions > .btn,
 [data-vacancy-design="sous-v3"] .top-actions > a.btn {
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 10px;
+  background: var(--surface);
+}
+
+[data-vacancy-design="sous-v3"] .top-actions > .btn:hover,
+[data-vacancy-design="sous-v3"] .top-actions > a.btn:hover {
+  background: var(--surface-hover);
 }
 
 [data-vacancy-design="sous-v3"] .head {
@@ -103,21 +108,28 @@
 }
 
 [data-vacancy-design="sous-v3"] .search {
-  border: 1px solid var(--line);
-  background: linear-gradient(155deg, rgba(255, 108, 42, 0.10) 0%, rgba(18, 9, 6, 0.92) 60%);
+  border: 0;
+  background: linear-gradient(155deg, rgba(255, 108, 42, 0.11) 0%, rgba(24, 13, 8, 0.96) 60%);
 }
 
 [data-vacancy-design="sous-v3"] .btn,
 [data-vacancy-design="sous-v3"] .search .btn {
   border-radius: 10px;
-  border: 1px solid var(--line);
+  border: 0;
+}
+
+[data-vacancy-design="sous-v3"] .btn:not(.primary) {
+  background: var(--surface-2);
+}
+
+[data-vacancy-design="sous-v3"] .btn:not(.primary):hover {
+  background: var(--surface-hover);
 }
 
 [data-vacancy-design="sous-v3"] .btn.primary,
 [data-vacancy-design="sous-v3"] .search .btn.primary {
-  border-color: transparent;
   background: linear-gradient(180deg, #ff7033 0%, #d9410a 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 220, 190, 0.35), 0 6px 20px rgba(235, 76, 18, 0.30);
+  box-shadow: 0 6px 20px rgba(235, 76, 18, 0.28);
 }
 
 [data-vacancy-design="sous-v3"] .btn.primary:hover,
@@ -132,14 +144,14 @@
 
 [data-vacancy-design="sous-v3"] .card {
   border-radius: 12px;
-  border: 1px solid var(--line);
-  background: linear-gradient(155deg, rgba(255, 108, 42, 0.10) 0%, rgba(20, 10, 6, 0.92) 55%);
+  border: 0;
+  background: linear-gradient(155deg, rgba(255, 108, 42, 0.11) 0%, rgba(24, 13, 8, 0.96) 58%);
   padding: 22px 24px;
-  transition: border-color 180ms var(--ease), transform 180ms var(--ease), box-shadow 180ms var(--ease);
+  transition: background 180ms var(--ease), transform 180ms var(--ease), box-shadow 180ms var(--ease);
 }
 
 [data-vacancy-design="sous-v3"] .card:hover {
-  border-color: rgba(255, 130, 64, 0.38);
+  background: linear-gradient(155deg, rgba(255, 118, 52, 0.16) 0%, rgba(34, 18, 11, 0.98) 60%);
   box-shadow: 0 12px 32px rgba(217, 65, 10, 0.14);
   transform: translateY(-2px);
 }
@@ -171,23 +183,18 @@ html[data-theme="light"][data-vacancy-design="sous-v3"] body::before {
   display: none;
 }
 
-html[data-theme="light"][data-vacancy-design="sous-v3"] .top {
-  border-bottom: 1px solid var(--line);
-}
-
 html[data-theme="light"][data-vacancy-design="sous-v3"] .top-actions > .btn,
 html[data-theme="light"][data-vacancy-design="sous-v3"] .top-actions > a.btn,
 html[data-theme="light"][data-vacancy-design="sous-v3"] .search,
 html[data-theme="light"][data-vacancy-design="sous-v3"] .card,
 html[data-theme="light"][data-vacancy-design="sous-v3"] .btn:not(.primary) {
   background: #ffffff;
-  border: 1px solid rgba(24, 26, 32, 0.08);
-  box-shadow: 0 4px 18px rgba(24, 26, 34, 0.06), 0 0 0 1px rgba(24, 26, 34, 0.025);
+  border: 0;
+  box-shadow: 0 4px 18px rgba(24, 26, 34, 0.07);
 }
 
 html[data-theme="light"][data-vacancy-design="sous-v3"] .card:hover {
-  border-color: rgba(217, 65, 10, 0.24);
-  box-shadow: 0 10px 28px rgba(24, 26, 34, 0.10), 0 0 0 1px rgba(217, 65, 10, 0.08);
+  box-shadow: 0 10px 28px rgba(24, 26, 34, 0.11);
 }
 
 /* Вариант 1: Нео-журнал (Unbounded + Montserrat, острые углы, алый #e53914) */
