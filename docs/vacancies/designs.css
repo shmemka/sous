@@ -59,6 +59,29 @@
   --font-sans: "Montserrat", system-ui, sans-serif;
   --r-control: 4px;
   --r-card: 4px;
+  --r-panel: 4px;
+}
+
+[data-vacancy-design="sous-v2"] .search,
+[data-vacancy-design="sous-v2"] .search .btn,
+[data-vacancy-design="sous-v2"] .btn,
+[data-vacancy-design="sous-v2"] .dd-btn,
+[data-vacancy-design="sous-v2"] .dd-pop,
+[data-vacancy-design="sous-v2"] .chip,
+[data-vacancy-design="sous-v2"] .nav-btn {
+  border-radius: 4px;
+}
+
+[data-vacancy-design="sous-v2"] .search {
+  border: 1px solid var(--line-2);
+}
+
+[data-vacancy-design="sous-v2"] .btn {
+  border: 1px solid var(--line-2);
+}
+
+[data-vacancy-design="sous-v2"] .btn.primary {
+  border-color: transparent;
 }
 
 [data-vacancy-design="sous-v2"] body::before {
@@ -190,6 +213,7 @@ html[data-theme="light"][data-vacancy-design="sous-v2"] body::before {
 }
 
 [data-vacancy-design="sous-v2-steel"] .search,
+[data-vacancy-design="sous-v2-steel"] .search .btn,
 [data-vacancy-design="sous-v2-steel"] .btn {
   border-radius: 999px;
 }
@@ -389,8 +413,11 @@ html[data-theme="light"][data-vacancy-design="sous-v2-amber"] .card:hover {
 }
 
 [data-vacancy-design="sous-v2-poster"] .search,
+[data-vacancy-design="sous-v2-poster"] .search .btn,
 [data-vacancy-design="sous-v2-poster"] .btn,
 [data-vacancy-design="sous-v2-poster"] .dd-btn,
+[data-vacancy-design="sous-v2-poster"] .dd-pop,
+[data-vacancy-design="sous-v2-poster"] .nav-btn,
 [data-vacancy-design="sous-v2-poster"] .chip {
   border-radius: 0;
 }
@@ -498,6 +525,7 @@ html[data-theme="light"][data-vacancy-design="sous-v2-poster"] .search {
   box-shadow: 0 18px 42px rgba(217, 38, 10, 0.12);
 }
 
+[data-vacancy-design="sous-v2-silk"] .search .btn,
 [data-vacancy-design="sous-v2-silk"] .btn {
   border-radius: 999px;
 }
