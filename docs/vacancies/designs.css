@@ -47,10 +47,10 @@
   --bg: #0b0604;
   --top-bg: rgba(11, 6, 4, 0.92);
   --surface: rgba(28, 15, 10, 0.94);
-  --surface-2: rgba(255, 224, 204, 0.10);
-  --surface-hover: rgba(255, 224, 204, 0.16);
-  --fill: rgba(255, 224, 204, 0.08);
-  --fill-2: rgba(255, 224, 204, 0.14);
+  --surface-2: rgba(255, 224, 204, 0.065);
+  --surface-hover: rgba(255, 224, 204, 0.12);
+  --fill: rgba(255, 224, 204, 0.06);
+  --fill-2: rgba(255, 224, 204, 0.11);
   --line: rgba(255, 130, 64, 0.16);
   --line-2: rgba(255, 130, 64, 0.28);
   --primary: #ff7033;
@@ -121,20 +121,20 @@
 }
 
 [data-vacancy-design="sous-v3"] .btn:not(.primary) {
-  background: rgba(255, 224, 204, 0.10);
+  background: rgba(255, 224, 204, 0.065);
   color: var(--text);
 }
 
 [data-vacancy-design="sous-v3"] .btn:not(.primary):hover {
-  background: rgba(255, 224, 204, 0.17);
-}
-
-[data-vacancy-design="sous-v3"] .card .btn:not(.primary) {
   background: rgba(255, 224, 204, 0.12);
 }
 
+[data-vacancy-design="sous-v3"] .card .btn:not(.primary) {
+  background: rgba(255, 224, 204, 0.075);
+}
+
 [data-vacancy-design="sous-v3"] .card .btn:not(.primary):hover {
-  background: rgba(255, 224, 204, 0.20);
+  background: rgba(255, 224, 204, 0.13);
 }
 
 [data-vacancy-design="sous-v3"] .btn.primary,
