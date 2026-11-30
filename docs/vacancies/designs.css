@@ -165,7 +165,7 @@ html[data-theme="light"][data-vacancy-design="sous-v2"] body::before {
   --primary-hover: #ff7347;
   --btn-primary: #ff5a26;
   --btn-primary-hover: #e84b19;
-  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-display: "Tektur", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
   --r-control: 14px;
   --r-card: 16px;
@@ -288,7 +288,7 @@ html[data-theme="light"][data-vacancy-design="sous-v2-steel"] .search {
   --primary-hover: #f26c2f;
   --btn-primary: #c94a12;
   --btn-primary-hover: #b03d0c;
-  --font-display: "Alumni Sans", system-ui, sans-serif;
+  --font-display: "Oswald", system-ui, sans-serif;
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
   --r-control: 10px;
   --r-card: 12px;
@@ -492,7 +492,7 @@ html[data-theme="light"][data-vacancy-design="sous-v2-poster"] .search {
   --primary-hover: #ff8b59;
   --btn-primary: #e84818;
   --btn-primary-hover: #d13b0f;
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Geologica", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
   --r-control: 16px;
   --r-card: 20px;
@@ -595,6 +595,149 @@ html[data-theme="light"][data-vacancy-design="sous-v2-silk"] .card {
 
 html[data-theme="light"][data-vacancy-design="sous-v2-silk"] .card:hover {
   box-shadow: 0 14px 32px rgba(217, 68, 24, 0.10);
+}
+
+/* Вариант 6: Тёплый дашборд (по референсу: Onest, пилюля-навигация, тёплая рамка и свечение внутри карточек) */
+[data-vacancy-design="sous-v2-dash"] {
+  --bg: #0b0604;
+  --top-bg: rgba(11, 6, 4, 0.92);
+  --surface: rgba(24, 13, 8, 0.9);
+  --surface-2: #1c0f0a;
+  --surface-hover: rgba(34, 18, 11, 0.96);
+  --line: rgba(255, 130, 64, 0.14);
+  --line-2: rgba(255, 130, 64, 0.24);
+  --primary: #ff7033;
+  --primary-hover: #ff8652;
+  --btn-primary: #e84e14;
+  --btn-primary-hover: #d1420d;
+  --font-display: "Onest", system-ui, sans-serif;
+  --font-sans: "Onest", system-ui, sans-serif;
+  --r-control: 14px;
+  --r-card: 18px;
+}
+
+[data-vacancy-design="sous-v2-dash"] body::before {
+  background:
+    radial-gradient(60% 78% at 100% 10%, rgba(255, 112, 51, 0.18) 0%, rgba(166, 48, 10, 0.08) 46%, transparent 76%),
+    radial-gradient(45% 55% at 0% 80%, rgba(217, 65, 10, 0.07) 0%, transparent 70%);
+}
+
+[data-vacancy-design="sous-v2-dash"] .top {
+  border-bottom: 1px solid rgba(255, 130, 64, 0.10);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+[data-vacancy-design="sous-v2-dash"] .nav {
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+[data-vacancy-design="sous-v2-dash"] .nav-btn {
+  height: 34px;
+  border-radius: 999px;
+  padding: 0 14px;
+}
+
+[data-vacancy-design="sous-v2-dash"] .nav-btn.current {
+  background: linear-gradient(180deg, #ff7033 0%, #d9410a 100%);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 190, 0.35), 0 4px 14px rgba(235, 76, 18, 0.32);
+}
+
+[data-vacancy-design="sous-v2-dash"] .nav-btn.current .icon {
+  color: #ffffff;
+}
+
+[data-vacancy-design="sous-v2-dash"] .nav-btn.current::after {
+  display: none;
+}
+
+[data-vacancy-design="sous-v2-dash"] .head {
+  background: transparent;
+}
+
+[data-vacancy-design="sous-v2-dash"] .head h1 {
+  font-size: clamp(32px, 4vw, 46px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+[data-vacancy-design="sous-v2-dash"] .search {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: linear-gradient(155deg, rgba(255, 108, 42, 0.10) 0%, rgba(18, 9, 6, 0.92) 60%);
+}
+
+[data-vacancy-design="sous-v2-dash"] .btn {
+  border-radius: 999px;
+  border: 1px solid var(--line);
+}
+
+[data-vacancy-design="sous-v2-dash"] .btn.primary {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ff7033 0%, #d9410a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 190, 0.35), 0 6px 20px rgba(235, 76, 18, 0.32);
+}
+
+[data-vacancy-design="sous-v2-dash"] .btn.primary:hover {
+  background: linear-gradient(180deg, #ff814a 0%, #e54910 100%);
+}
+
+[data-vacancy-design="sous-v2-dash"] .list {
+  gap: 12px;
+  border-top: 0;
+}
+
+[data-vacancy-design="sous-v2-dash"] .card {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(155deg, rgba(255, 108, 42, 0.10) 0%, rgba(20, 10, 6, 0.92) 55%);
+  padding: 24px 26px;
+  transition: border-color 180ms var(--ease), transform 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+
+[data-vacancy-design="sous-v2-dash"] .card:hover {
+  border-color: rgba(255, 130, 64, 0.36);
+  box-shadow: 0 12px 32px rgba(217, 65, 10, 0.14);
+  transform: translateY(-2px);
+  padding-left: 26px;
+}
+
+[data-vacancy-design="sous-v2-dash"] .money {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v2-dash"] {
+  --bg: #faf6f2;
+  --top-bg: rgba(250, 246, 242, 0.9);
+  --surface: rgba(255, 255, 255, 0.85);
+  --surface-2: #f4ebe4;
+  --surface-hover: #ffffff;
+  --line: rgba(185, 72, 24, 0.13);
+  --line-2: rgba(185, 72, 24, 0.24);
+  --text: #180e0a;
+  --text-2: #462d22;
+  --text-3: #705042;
+  --primary: #d9410a;
+  --primary-hover: #b83406;
+  --btn-primary: #d9410a;
+  --btn-primary-hover: #b83406;
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v2-dash"] body::before {
+  background:
+    linear-gradient(255deg, rgba(217, 65, 10, 0.10) 0%, rgba(217, 65, 10, 0.03) 36%, transparent 68%),
+    radial-gradient(60% 78% at 100% 10%, rgba(255, 112, 51, 0.12), transparent 72%);
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v2-dash"] .search,
+html[data-theme="light"][data-vacancy-design="sous-v2-dash"] .card {
+  background: linear-gradient(155deg, rgba(255, 128, 72, 0.06) 0%, rgba(255, 255, 255, 0.92) 60%);
 }
 
 /* =========================================================
@@ -1284,7 +1427,7 @@ html[data-theme="light"][data-vacancy-design="sous-fresh"] .head {
   --btn-primary: #c93f12;
   --btn-primary-hover: #b3360d;
   --font-sans: "Plus Jakarta Sans", "Montserrat", system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Geologica", system-ui, sans-serif;
   --r-control: 999px;
   --r-card: 28px;
   --r-panel: 28px;
@@ -1362,7 +1505,7 @@ html[data-theme="light"][data-vacancy-design="sous-fresh"] .head {
   --primary-hover: #ff702e;
   --btn-primary: #c73712;
   --btn-primary-hover: #ad2d0c;
-  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-display: "Tektur", system-ui, sans-serif;
   --r-card: 20px;
 }
 

@@ -559,11 +559,12 @@ const pageStatus = (page) => page.status === "review" && state.issues?.[page.iss
 const ST_LABEL = { review: "На проверке", done: "Готово", wip: "В работе", todo: "Не начато" };
 const PAGE_FILTERS = [["available", "Готовые"], ["all", "Все"]];
 const VACANCY_DESIGNS = [
-  { id: "sous-v2", title: "Вариант 1: Нео-журнал", description: "Unbounded, острые углы, алый акцент и левый маркер" },
-  { id: "sous-v2-steel", title: "Вариант 2: Техно-мандарин", description: "Space Grotesk, стеклянная капсула, яркий мандарин и алый блик" },
-  { id: "sous-v2-amber", title: "Вариант 3: Студийный", description: "Alumni Sans + IBM Plex, парящие плашки и жжёная медь" },
-  { id: "sous-v2-poster", title: "Вариант 4: Плакатный", description: "Ноль скруглений, брутальная геометрия и киноварь" },
-  { id: "sous-v2-silk", title: "Вариант 5: Мягкий шёлк", description: "Plus Jakarta, скругления 20px, без рамок и персиковый блик" },
+  { id: "sous-v2", title: "Нео-журнал" },
+  { id: "sous-v2-steel", title: "Техно-мандарин" },
+  { id: "sous-v2-amber", title: "Студийный" },
+  { id: "sous-v2-poster", title: "Плакатный" },
+  { id: "sous-v2-silk", title: "Мягкий шёлк" },
+  { id: "sous-v2-dash", title: "Тёплый дашборд" },
 ];
 const VACANCY_DESIGNS_ARCHIVE = [
   { id: "sous-fresh", title: "СОУС Свежий", description: "Актуальный дизайн СОУС с градиентом #A62300–#FF3B06 на кнопках" },
@@ -598,19 +599,17 @@ function vacancyDesign() {
 
 function vacancyDesignsMarkup() {
   const current = vacancyDesign();
-  const onCatalog = currentProtoPage()?.path === "/vacancies";
   const href = pageHref("/vacancies");
   const inArchive = VACANCY_DESIGNS_ARCHIVE.some((d) => d.id === current);
-  const renderItem = ({ id, title, description }) => `
+  const renderItem = ({ id, title }) => `
     <li><a class="pp-design" data-act="page-go" href="${href}?design=${id}" ${id === current ? 'aria-current="true"' : ""}>
       <span class="pp-swatch pp-swatch-${id}" aria-hidden="true"></span>
-      <span><b>${title}</b><small>${description}</small></span>
+      <span><b>${title}</b></span>
       ${icon(id === current ? "check" : "right")}
     </a></li>`;
   return `<section class="pp-designs" aria-label="Варианты дизайна вакансий">
     <h4>Вакансии</h4>
     <ul>${VACANCY_DESIGNS.map(renderItem).join("")}</ul>
-    <a class="pp-original" data-act="page-go" href="${href}" ${onCatalog && !current ? 'aria-current="true"' : ""}><span>Исходный вариант</span>${icon(onCatalog && !current ? "check" : "right")}</a>
     <details class="pp-archive"${inArchive ? " open" : ""}>
       <summary><span>Архив (${VACANCY_DESIGNS_ARCHIVE.length})</span>${icon("down", "chev")}</summary>
       <ul>${VACANCY_DESIGNS_ARCHIVE.map(renderItem).join("")}</ul>

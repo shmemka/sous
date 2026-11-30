@@ -463,6 +463,7 @@ a.pp-row:hover{background:var(--fill-2)}
 .pp-swatch-sous-v2-amber{background:linear-gradient(140deg,#0e0c0b 55%,#d9581e 56%,#3d2418 100%)}
 .pp-swatch-sous-v2-poster{background:linear-gradient(140deg,#090404 52%,#ff3b14 53%,#b81d08 100%)}
 .pp-swatch-sous-v2-silk{background:linear-gradient(140deg,#0f0907 52%,#ff7338 53%,#d9260a 100%)}
+.pp-swatch-sous-v2-dash{background:linear-gradient(140deg,#0b0604 52%,#ff7033 53%,#8c2c08 100%)}
 .pp-swatch-sous-fresh{background:linear-gradient(140deg,#15100d 52%,#a62300 53%,#ff3b06 100%)}
 .pp-swatch-original-html{background:linear-gradient(140deg,#15100d 58%,#ee5a20 59%)}
 .pp-swatch-sprint{background:linear-gradient(140deg,#1b1b1e 58%,#e65827 59%)}
