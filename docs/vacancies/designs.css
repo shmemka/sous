@@ -19,9 +19,9 @@
 }
 
 /* =========================================================
-   00. Три варианта оформления на структуре Афиши (sous-v2*)
+   00. Варианты оформления на структуре Афиши (sous-v*)
    ========================================================= */
-[data-vacancy-design^="sous-v2"] body::before {
+[data-vacancy-design^="sous-v"] body::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -29,17 +29,165 @@
   z-index: -1;
 }
 
-[data-vacancy-design^="sous-v2"] .head::after {
+[data-vacancy-design^="sous-v"] .head::after {
   display: none;
 }
 
-[data-vacancy-design^="sous-v2"] .catalog {
+[data-vacancy-design^="sous-v"] .catalog {
   grid-template-columns: minmax(0, 1fr);
   padding-top: 24px;
 }
 
-[data-vacancy-design^="sous-v2"] .toolbar .filters-btn {
+[data-vacancy-design^="sous-v"] .toolbar .filters-btn {
   display: none;
+}
+
+/* Финальный гибрид (sous-v3): форма блоков и открытый хедер «Студийного» + цвета, свечение и абрисы «Тёплого дашборда» */
+[data-vacancy-design="sous-v3"] {
+  --bg: #0b0604;
+  --top-bg: rgba(11, 6, 4, 0.92);
+  --surface: rgba(24, 13, 8, 0.92);
+  --surface-2: #1c0f0a;
+  --surface-hover: rgba(34, 18, 11, 0.96);
+  --line: rgba(255, 130, 64, 0.16);
+  --line-2: rgba(255, 130, 64, 0.28);
+  --primary: #ff7033;
+  --primary-hover: #ff8652;
+  --btn-primary: #e84e14;
+  --btn-primary-hover: #d1420d;
+  --font-display: "Onest", system-ui, sans-serif;
+  --font-sans: "Onest", system-ui, sans-serif;
+  --r-control: 10px;
+  --r-card: 12px;
+  --r-panel: 12px;
+}
+
+[data-vacancy-design="sous-v3"] body::before {
+  background:
+    radial-gradient(60% 78% at 100% 10%, rgba(255, 112, 51, 0.18) 0%, rgba(166, 48, 10, 0.08) 46%, transparent 76%),
+    radial-gradient(45% 55% at 0% 80%, rgba(217, 65, 10, 0.07) 0%, transparent 70%);
+}
+
+[data-vacancy-design="sous-v3"] .top {
+  border-bottom: 1px solid rgba(255, 130, 64, 0.10);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+[data-vacancy-design="sous-v3"] .top-actions > .btn,
+[data-vacancy-design="sous-v3"] .top-actions > a.btn {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+[data-vacancy-design="sous-v3"] .head {
+  background: transparent;
+}
+
+[data-vacancy-design="sous-v3"] .head-in {
+  padding-top: 32px;
+  padding-bottom: 16px;
+}
+
+[data-vacancy-design="sous-v3"] .head h1 {
+  font-size: clamp(34px, 4.4vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+[data-vacancy-design="sous-v3"] .search,
+[data-vacancy-design="sous-v3"] .dd-btn,
+[data-vacancy-design="sous-v3"] .dd-pop,
+[data-vacancy-design="sous-v3"] .chip {
+  border-radius: 12px;
+}
+
+[data-vacancy-design="sous-v3"] .search {
+  border: 1px solid var(--line);
+  background: linear-gradient(155deg, rgba(255, 108, 42, 0.10) 0%, rgba(18, 9, 6, 0.92) 60%);
+}
+
+[data-vacancy-design="sous-v3"] .btn,
+[data-vacancy-design="sous-v3"] .search .btn {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+[data-vacancy-design="sous-v3"] .btn.primary,
+[data-vacancy-design="sous-v3"] .search .btn.primary {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ff7033 0%, #d9410a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 190, 0.35), 0 6px 20px rgba(235, 76, 18, 0.30);
+}
+
+[data-vacancy-design="sous-v3"] .btn.primary:hover,
+[data-vacancy-design="sous-v3"] .search .btn.primary:hover {
+  background: linear-gradient(180deg, #ff814a 0%, #e54910 100%);
+}
+
+[data-vacancy-design="sous-v3"] .list {
+  gap: 10px;
+  border-top: 0;
+}
+
+[data-vacancy-design="sous-v3"] .card {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: linear-gradient(155deg, rgba(255, 108, 42, 0.10) 0%, rgba(20, 10, 6, 0.92) 55%);
+  padding: 22px 24px;
+  transition: border-color 180ms var(--ease), transform 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+
+[data-vacancy-design="sous-v3"] .card:hover {
+  border-color: rgba(255, 130, 64, 0.38);
+  box-shadow: 0 12px 32px rgba(217, 65, 10, 0.14);
+  transform: translateY(-2px);
+}
+
+[data-vacancy-design="sous-v3"] .money {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v3"] {
+  --bg: #faf9f8;
+  --top-bg: rgba(250, 249, 248, 0.92);
+  --surface: #ffffff;
+  --surface-2: #f4f3f2;
+  --surface-hover: #ffffff;
+  --line: rgba(24, 26, 32, 0.08);
+  --line-2: rgba(24, 26, 32, 0.14);
+  --text: #161413;
+  --text-2: #423c39;
+  --text-3: #6b625e;
+  --primary: #d9410a;
+  --primary-hover: #b83406;
+  --btn-primary: #d9410a;
+  --btn-primary-hover: #b83406;
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v3"] body::before {
+  display: none;
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v3"] .top {
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v3"] .top-actions > .btn,
+html[data-theme="light"][data-vacancy-design="sous-v3"] .top-actions > a.btn,
+html[data-theme="light"][data-vacancy-design="sous-v3"] .search,
+html[data-theme="light"][data-vacancy-design="sous-v3"] .card,
+html[data-theme="light"][data-vacancy-design="sous-v3"] .btn:not(.primary) {
+  background: #ffffff;
+  border: 1px solid rgba(24, 26, 32, 0.08);
+  box-shadow: 0 4px 18px rgba(24, 26, 34, 0.06), 0 0 0 1px rgba(24, 26, 34, 0.025);
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v3"] .card:hover {
+  border-color: rgba(217, 65, 10, 0.24);
+  box-shadow: 0 10px 28px rgba(24, 26, 34, 0.10), 0 0 0 1px rgba(217, 65, 10, 0.08);
 }
 
 /* Вариант 1: Нео-журнал (Unbounded + Montserrat, острые углы, алый #e53914) */
