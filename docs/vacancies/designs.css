@@ -45,12 +45,12 @@
 /* Финальный гибрид (sous-v3): форма блоков и открытый хедер «Студийного» + цвета, свечение и абрисы «Тёплого дашборда» */
 [data-vacancy-design="sous-v3"] {
   --bg: #0b0604;
-  --top-bg: rgba(11, 6, 4, 0.92);
-  --surface: rgba(28, 15, 10, 0.94);
-  --surface-2: rgba(255, 224, 204, 0.065);
-  --surface-hover: rgba(255, 224, 204, 0.12);
-  --fill: rgba(255, 224, 204, 0.06);
-  --fill-2: rgba(255, 224, 204, 0.11);
+  --top-bg: rgba(11, 6, 4, 0.94);
+  --surface: #160d09;
+  --surface-2: #1d110c;
+  --surface-hover: #251610;
+  --fill: rgba(255, 224, 204, 0.065);
+  --fill-2: rgba(255, 224, 204, 0.12);
   --line: rgba(255, 130, 64, 0.16);
   --line-2: rgba(255, 130, 64, 0.28);
   --primary: #ff7033;
@@ -103,10 +103,32 @@
 }
 
 [data-vacancy-design="sous-v3"] .search,
-[data-vacancy-design="sous-v3"] .dd-btn,
+[data-vacancy-design="sous-v3"] .card,
 [data-vacancy-design="sous-v3"] .dd-pop,
-[data-vacancy-design="sous-v3"] .chip {
+[data-vacancy-design="sous-v3"] .menu,
+[data-vacancy-design="sous-v3"] .pages-panel,
+[data-vacancy-design="sous-v3"] .proto-panel,
+[data-vacancy-design="sous-v3"] .dl-panel,
+[data-vacancy-design="sous-v3"] .modal {
   border-radius: 12px;
+}
+
+[data-vacancy-design="sous-v3"] .dd-pop,
+[data-vacancy-design="sous-v3"] .menu,
+[data-vacancy-design="sous-v3"] .pages-panel,
+[data-vacancy-design="sous-v3"] .proto-panel,
+[data-vacancy-design="sous-v3"] .dl-panel,
+[data-vacancy-design="sous-v3"] .modal {
+  background: var(--surface-2);
+}
+
+[data-vacancy-design="sous-v3"] .dd-btn,
+[data-vacancy-design="sous-v3"] .dd-opt,
+[data-vacancy-design="sous-v3"] .menu a,
+[data-vacancy-design="sous-v3"] .chip,
+[data-vacancy-design="sous-v3"] .nav-btn,
+[data-vacancy-design="sous-v3"] .input {
+  border-radius: 10px;
 }
 
 [data-vacancy-design="sous-v3"] .search {
