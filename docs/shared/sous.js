@@ -559,7 +559,9 @@ const pageStatus = (page) => page.status === "review" && state.issues?.[page.iss
 const ST_LABEL = { review: "На проверке", done: "Готово", wip: "В работе", todo: "Не начато" };
 const PAGE_FILTERS = [["available", "Готовые"], ["all", "Все"]];
 const VACANCY_DESIGNS = [
-  { id: "sous-v2", title: "Основной дизайн", description: "Структура Афиши и правый градиент" },
+  { id: "sous-v2", title: "Вариант 1: Тёплый графит", description: "Медное свечение справа, в светлой — графитовый градиент" },
+  { id: "sous-v2-steel", title: "Вариант 2: Холодный сланец", description: "Сине-графитовый фон и прохладный стальной градиент" },
+  { id: "sous-v2-amber", title: "Вариант 3: Студийный контраст", description: "Угольный фон с выделением строк, в светлой — тёплый дымчатый" },
 ];
 const VACANCY_DESIGNS_ARCHIVE = [
   { id: "sous-fresh", title: "СОУС Свежий", description: "Актуальный дизайн СОУС с градиентом #A62300–#FF3B06 на кнопках" },

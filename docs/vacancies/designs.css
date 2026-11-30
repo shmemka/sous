@@ -19,8 +19,63 @@
 }
 
 /* =========================================================
-   00. СОУС · По комментариям (структура Афиши + правый градиент)
+   00. Три варианта оформления на структуре Афиши (sous-v2*)
    ========================================================= */
+[data-vacancy-design^="sous-v2"] {
+  --r-control: 8px;
+  --r-card: 10px;
+}
+
+[data-vacancy-design^="sous-v2"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+[data-vacancy-design^="sous-v2"] .head {
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+}
+
+[data-vacancy-design^="sous-v2"] .head::after {
+  display: none;
+}
+
+[data-vacancy-design^="sous-v2"] .catalog {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 24px;
+}
+
+[data-vacancy-design^="sous-v2"] .toolbar .filters-btn {
+  display: none;
+}
+
+[data-vacancy-design^="sous-v2"] .list {
+  gap: 0;
+  border-top: 1px solid var(--line-2);
+}
+
+[data-vacancy-design^="sous-v2"] .card {
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 24px 8px;
+  transition: background-color 160ms var(--ease), padding-left 180ms var(--ease);
+}
+
+[data-vacancy-design^="sous-v2"] .card:hover {
+  background: var(--surface);
+  padding-left: 16px;
+}
+
+[data-vacancy-design^="sous-v2"] .money {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Вариант 1: Тёплый графит */
 [data-vacancy-design="sous-v2"] {
   --bg: #0c0a09;
   --top-bg: rgba(12, 10, 9, 0.96);
@@ -33,60 +88,12 @@
   --primary-hover: #ff6a2b;
   --btn-primary: #d94a14;
   --btn-primary-hover: #c23f0e;
-  --r-control: 8px;
-  --r-card: 10px;
 }
 
 [data-vacancy-design="sous-v2"] body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
   background:
     radial-gradient(62% 82% at 100% 16%, rgba(238, 90, 32, 0.15) 0%, rgba(166, 48, 12, 0.06) 46%, transparent 76%),
     linear-gradient(255deg, rgba(238, 90, 32, 0.05) 0%, transparent 45%);
-}
-
-[data-vacancy-design="sous-v2"] .head {
-  background: transparent;
-  border-bottom: 1px solid var(--line);
-}
-
-[data-vacancy-design="sous-v2"] .head::after {
-  display: none;
-}
-
-[data-vacancy-design="sous-v2"] .catalog {
-  grid-template-columns: minmax(0, 1fr);
-  padding-top: 24px;
-}
-
-[data-vacancy-design="sous-v2"] .toolbar .filters-btn {
-  display: none;
-}
-
-[data-vacancy-design="sous-v2"] .list {
-  gap: 0;
-  border-top: 1px solid var(--line-2);
-}
-
-[data-vacancy-design="sous-v2"] .card {
-  background: transparent;
-  border-radius: 0;
-  border-bottom: 1px solid var(--line);
-  padding: 24px 8px;
-  transition: background-color 160ms var(--ease), padding-left 180ms var(--ease);
-}
-
-[data-vacancy-design="sous-v2"] .card:hover {
-  background: var(--surface);
-  padding-left: 16px;
-}
-
-[data-vacancy-design="sous-v2"] .money {
-  font-size: 22px;
-  font-weight: 700;
 }
 
 html[data-theme="light"][data-vacancy-design="sous-v2"] {
@@ -112,8 +119,118 @@ html[data-theme="light"][data-vacancy-design="sous-v2"] body::before {
     radial-gradient(60% 78% at 100% 12%, rgba(44, 48, 56, 0.10), transparent 72%);
 }
 
-html[data-theme="light"][data-vacancy-design="sous-v2"] .head {
-  background: transparent;
+/* Вариант 2: Холодный сланец */
+[data-vacancy-design="sous-v2-steel"] {
+  --bg: #0a0d12;
+  --top-bg: rgba(10, 13, 18, 0.95);
+  --surface: #121721;
+  --surface-2: #18202d;
+  --surface-hover: #171e2a;
+  --line: rgba(185, 205, 235, 0.09);
+  --line-2: rgba(185, 205, 235, 0.16);
+  --primary: #f05a28;
+  --primary-hover: #ff6e3d;
+  --btn-primary: #df4d1c;
+  --btn-primary-hover: #c94114;
+}
+
+[data-vacancy-design="sous-v2-steel"] body::before {
+  background:
+    radial-gradient(64% 85% at 100% 14%, rgba(72, 118, 188, 0.18) 0%, rgba(42, 74, 128, 0.07) 48%, transparent 78%),
+    linear-gradient(255deg, rgba(90, 136, 208, 0.06) 0%, transparent 48%);
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v2-steel"] {
+  --bg: #f6f8fb;
+  --top-bg: rgba(246, 248, 251, 0.94);
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-2: #eaeff6;
+  --surface-hover: rgba(255, 255, 255, 0.94);
+  --line: rgba(24, 36, 56, 0.09);
+  --line-2: rgba(24, 36, 56, 0.16);
+  --text: #111622;
+  --text-2: #313b4e;
+  --text-3: #525f76;
+  --primary: #d94a18;
+  --primary-hover: #c13e11;
+  --btn-primary: #d94a18;
+  --btn-primary-hover: #c13e11;
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v2-steel"] body::before {
+  background:
+    linear-gradient(255deg, rgba(36, 56, 92, 0.13) 0%, rgba(36, 56, 92, 0.05) 36%, transparent 68%),
+    radial-gradient(62% 80% at 100% 10%, rgba(42, 68, 114, 0.11), transparent 72%);
+}
+
+/* Вариант 3: Студийный контраст */
+[data-vacancy-design="sous-v2-amber"] {
+  --bg: #09090b;
+  --top-bg: rgba(9, 9, 11, 0.96);
+  --surface: #141316;
+  --surface-2: #1c1a1f;
+  --surface-hover: #19171c;
+  --line: rgba(255, 245, 235, 0.08);
+  --line-2: rgba(255, 245, 235, 0.14);
+  --primary: #f2642a;
+  --primary-hover: #ff7740;
+  --btn-primary: #d94e16;
+  --btn-primary-hover: #c2420f;
+}
+
+[data-vacancy-design="sous-v2-amber"] body::before {
+  background:
+    radial-gradient(58% 72% at 96% 6%, rgba(242, 100, 42, 0.14) 0%, rgba(180, 68, 24, 0.04) 46%, transparent 74%),
+    radial-gradient(50% 60% at 0% 90%, rgba(255, 255, 255, 0.025) 0%, transparent 70%);
+}
+
+[data-vacancy-design="sous-v2-amber"] .list {
+  gap: 8px;
+  border-top: 0;
+}
+
+[data-vacancy-design="sous-v2-amber"] .card {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 22px 24px;
+}
+
+[data-vacancy-design="sous-v2-amber"] .card:hover {
+  background: var(--surface);
+  border-color: var(--line-2);
+  padding-left: 24px;
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v2-amber"] {
+  --bg: #f7f4ef;
+  --top-bg: rgba(247, 244, 239, 0.94);
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-2: #ede7de;
+  --surface-hover: #ffffff;
+  --line: rgba(48, 36, 26, 0.09);
+  --line-2: rgba(48, 36, 26, 0.16);
+  --text: #181410;
+  --text-2: #3d342c;
+  --text-3: #605348;
+  --primary: #d94b14;
+  --primary-hover: #bf3e0c;
+  --btn-primary: #d94b14;
+  --btn-primary-hover: #bf3e0c;
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v2-amber"] body::before {
+  background:
+    linear-gradient(255deg, rgba(112, 88, 66, 0.12) 0%, rgba(112, 88, 66, 0.04) 36%, transparent 68%),
+    radial-gradient(58% 76% at 100% 10%, rgba(120, 92, 68, 0.10), transparent 72%);
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v2-amber"] .card {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+html[data-theme="light"][data-vacancy-design="sous-v2-amber"] .card:hover {
+  background: #ffffff;
 }
 
 /* =========================================================
