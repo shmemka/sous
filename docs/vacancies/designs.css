@@ -220,7 +220,7 @@ html[data-theme="light"][data-vacancy-design="sous-v2"] body::before {
 
 [data-vacancy-design="sous-v2-steel"] .search {
   border: 1px solid var(--line);
-  background: rgba(18, 23, 34, 0.72);
+  background: rgba(26, 17, 14, 0.82);
   backdrop-filter: blur(12px);
 }
 
