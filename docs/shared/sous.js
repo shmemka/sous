@@ -559,7 +559,7 @@ const pageStatus = (page) => page.status === "review" && state.issues?.[page.iss
 const ST_LABEL = { review: "На проверке", done: "Готово", wip: "В работе", todo: "Не начато" };
 const PAGE_FILTERS = [["available", "Готовые"], ["all", "Все"]];
 const VACANCY_DESIGNS = [
-  { id: "sous-v2", title: "СОУС · По комментариям", description: "Структура Афиши, строгие строки и правый градиент для тёмной и светлой тем" },
+  { id: "sous-v2", title: "Основной дизайн", description: "Структура Афиши и правый градиент" },
 ];
 const VACANCY_DESIGNS_ARCHIVE = [
   { id: "sous-fresh", title: "СОУС Свежий", description: "Актуальный дизайн СОУС с градиентом #A62300–#FF3B06 на кнопках" },
@@ -606,9 +606,9 @@ function vacancyDesignsMarkup() {
   return `<section class="pp-designs" aria-label="Варианты дизайна вакансий">
     <h4>Вакансии</h4>
     <ul>${VACANCY_DESIGNS.map(renderItem).join("")}</ul>
-    <a class="pp-issue pp-original" data-act="page-go" href="${href}" ${onCatalog && !current ? 'aria-current="true"' : ""}>Исходный вариант</a>
+    <a class="pp-original" data-act="page-go" href="${href}" ${onCatalog && !current ? 'aria-current="true"' : ""}><span>Исходный вариант</span>${icon(onCatalog && !current ? "check" : "right")}</a>
     <details class="pp-archive"${inArchive ? " open" : ""}>
-      <summary>Архив (${VACANCY_DESIGNS_ARCHIVE.length})</summary>
+      <summary><span>Архив (${VACANCY_DESIGNS_ARCHIVE.length})</span>${icon("down", "chev")}</summary>
       <ul>${VACANCY_DESIGNS_ARCHIVE.map(renderItem).join("")}</ul>
     </details>
   </section>`;
