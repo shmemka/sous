@@ -559,6 +559,9 @@ const pageStatus = (page) => page.status === "review" && state.issues?.[page.iss
 const ST_LABEL = { review: "На проверке", done: "Готово", wip: "В работе", todo: "Не начато" };
 const PAGE_FILTERS = [["available", "Готовые"], ["all", "Все"]];
 const VACANCY_DESIGNS = [
+  { id: "sous-v2", title: "СОУС · По комментариям", description: "Структура Афиши, строгие строки и правый градиент для тёмной и светлой тем" },
+];
+const VACANCY_DESIGNS_ARCHIVE = [
   { id: "sous-fresh", title: "СОУС Свежий", description: "Актуальный дизайн СОУС с градиентом #A62300–#FF3B06 на кнопках" },
   { id: "original-html", title: "Классика СОУС", description: "Тёплая палитра референса, верхняя навигация и сетка карточек" },
   { id: "sprint", title: "Графит и медь", description: "Матовый графит, боковые фильтры и быстрые теги специализаций" },
@@ -570,6 +573,7 @@ const VACANCY_DESIGNS = [
   { id: "crimson", title: "Киноварь", description: "Швейцарский строгий минимализм, IBM Plex Sans и плотные строки" },
   { id: "proto-ref", title: "Оригинальный HTML", description: "Точная копия визуала, шрифтов, кнопок и карточек из HTML-прототипа" },
 ];
+const ALL_VACANCY_DESIGNS = [...VACANCY_DESIGNS, ...VACANCY_DESIGNS_ARCHIVE];
 const currentProtoPage = () => window.SOUS_PAGES.flatMap((group) => group.pages)
   .find((page) => page.path === (PAGE.currentPath?.() || PAGE.section));
 const pageAvailable = (page) => page.href && ["review", "done"].includes(pageStatus(page));
@@ -579,7 +583,7 @@ function vacancyDesign() {
   if (PAGE.section !== "/vacancies") return "";
   const [path, query] = route().split("?");
   const param = new URLSearchParams(query).get("design");
-  if (param && VACANCY_DESIGNS.some((d) => d.id === param)) {
+  if (param && ALL_VACANCY_DESIGNS.some((d) => d.id === param)) {
     state.lastVacancyDesign = param;
     return param;
   }
@@ -592,15 +596,21 @@ function vacancyDesignsMarkup() {
   const current = vacancyDesign();
   const onCatalog = currentProtoPage()?.path === "/vacancies";
   const href = pageHref("/vacancies");
+  const inArchive = VACANCY_DESIGNS_ARCHIVE.some((d) => d.id === current);
+  const renderItem = ({ id, title, description }) => `
+    <li><a class="pp-design" data-act="page-go" href="${href}?design=${id}" ${id === current ? 'aria-current="true"' : ""}>
+      <span class="pp-swatch pp-swatch-${id}" aria-hidden="true"></span>
+      <span><b>${title}</b><small>${description}</small></span>
+      ${icon(id === current ? "check" : "right")}
+    </a></li>`;
   return `<section class="pp-designs" aria-label="Варианты дизайна вакансий">
     <h4>Вакансии</h4>
-    <ul>${VACANCY_DESIGNS.map(({ id, title, description }) => `
-      <li><a class="pp-design" data-act="page-go" href="${href}?design=${id}" ${id === current ? 'aria-current="true"' : ""}>
-        <span class="pp-swatch pp-swatch-${id}" aria-hidden="true"></span>
-        <span><b>${title}</b><small>${description}</small></span>
-        ${icon(id === current ? "check" : "right")}
-      </a></li>`).join("")}</ul>
+    <ul>${VACANCY_DESIGNS.map(renderItem).join("")}</ul>
     <a class="pp-issue pp-original" data-act="page-go" href="${href}" ${onCatalog && !current ? 'aria-current="true"' : ""}>Исходный вариант</a>
+    <details class="pp-archive"${inArchive ? " open" : ""}>
+      <summary>Архив (${VACANCY_DESIGNS_ARCHIVE.length})</summary>
+      <ul>${VACANCY_DESIGNS_ARCHIVE.map(renderItem).join("")}</ul>
+    </details>
   </section>`;
 }
 
