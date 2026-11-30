@@ -110,7 +110,7 @@
 [data-vacancy-design="sous-v3"] .proto-panel,
 [data-vacancy-design="sous-v3"] .dl-panel,
 [data-vacancy-design="sous-v3"] .modal {
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 [data-vacancy-design="sous-v3"] .dd-pop,
@@ -123,6 +123,7 @@
 }
 
 [data-vacancy-design="sous-v3"] .dd-btn,
+[data-vacancy-design="sous-v3"] .dd.bare .dd-btn,
 [data-vacancy-design="sous-v3"] .dd-opt,
 [data-vacancy-design="sous-v3"] .menu a,
 [data-vacancy-design="sous-v3"] .chip,
