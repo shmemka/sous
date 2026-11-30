@@ -140,7 +140,7 @@
 [data-vacancy-design="sous-v3"] .btn.primary,
 [data-vacancy-design="sous-v3"] .search .btn.primary {
   background: linear-gradient(180deg, #ff7033 0%, #d9410a 100%);
-  box-shadow: 0 6px 20px rgba(235, 76, 18, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 225, 195, 0.42), inset 0 0 0 1px rgba(255, 200, 160, 0.22), 0 6px 20px rgba(235, 76, 18, 0.30);
 }
 
 [data-vacancy-design="sous-v3"] .btn.primary:hover,
