@@ -458,9 +458,11 @@ a.pp-row:hover{background:var(--fill-2)}
 .pp-design>.icon{color:var(--text-3)}
 .pp-design[aria-current="true"]>.icon{color:var(--primary)}
 .pp-swatch{height:34px;border-radius:6px}
-.pp-swatch-sous-v2{background:linear-gradient(140deg,#0c0a09 55%,#ee5a20 56%,#2d2522 100%)}
-.pp-swatch-sous-v2-steel{background:linear-gradient(140deg,#0a0d12 55%,#f05a28 56%,#24344e 100%)}
-.pp-swatch-sous-v2-amber{background:linear-gradient(140deg,#09090b 55%,#e85d26 56%,#3d322b 100%)}
+.pp-swatch-sous-v2{background:linear-gradient(140deg,#0c0a09 55%,#e53914 56%,#2d1510 100%)}
+.pp-swatch-sous-v2-steel{background:linear-gradient(140deg,#0d0908 55%,#ff5a26 56%,#8a2410 100%)}
+.pp-swatch-sous-v2-amber{background:linear-gradient(140deg,#0e0c0b 55%,#d9581e 56%,#3d2418 100%)}
+.pp-swatch-sous-v2-poster{background:linear-gradient(140deg,#090404 52%,#ff3b14 53%,#b81d08 100%)}
+.pp-swatch-sous-v2-silk{background:linear-gradient(140deg,#0f0907 52%,#ff7338 53%,#d9260a 100%)}
 .pp-swatch-sous-fresh{background:linear-gradient(140deg,#15100d 52%,#a62300 53%,#ff3b06 100%)}
 .pp-swatch-original-html{background:linear-gradient(140deg,#15100d 58%,#ee5a20 59%)}
 .pp-swatch-sprint{background:linear-gradient(140deg,#1b1b1e 58%,#e65827 59%)}

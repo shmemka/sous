@@ -559,9 +559,11 @@ const pageStatus = (page) => page.status === "review" && state.issues?.[page.iss
 const ST_LABEL = { review: "На проверке", done: "Готово", wip: "В работе", todo: "Не начато" };
 const PAGE_FILTERS = [["available", "Готовые"], ["all", "Все"]];
 const VACANCY_DESIGNS = [
-  { id: "sous-v2", title: "Вариант 1: Нео-журнал", description: "Unbounded, острые углы, алый акцент и левый маркер при наведении" },
-  { id: "sous-v2-steel", title: "Вариант 2: Техно-премиум", description: "Space Grotesk, стеклянный хедер-капсула, мандарин и стальной фон" },
+  { id: "sous-v2", title: "Вариант 1: Нео-журнал", description: "Unbounded, острые углы, алый акцент и левый маркер" },
+  { id: "sous-v2-steel", title: "Вариант 2: Техно-мандарин", description: "Space Grotesk, стеклянная капсула, яркий мандарин и алый блик" },
   { id: "sous-v2-amber", title: "Вариант 3: Студийный", description: "Alumni Sans + IBM Plex, парящие плашки и жжёная медь" },
+  { id: "sous-v2-poster", title: "Вариант 4: Плакатный", description: "Ноль скруглений, брутальная геометрия и киноварь" },
+  { id: "sous-v2-silk", title: "Вариант 5: Мягкий шёлк", description: "Plus Jakarta, скругления 20px, без рамок и персиковый блик" },
 ];
 const VACANCY_DESIGNS_ARCHIVE = [
   { id: "sous-fresh", title: "СОУС Свежий", description: "Актуальный дизайн СОУС с градиентом #A62300–#FF3B06 на кнопках" },
