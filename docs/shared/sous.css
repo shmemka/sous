@@ -364,11 +364,11 @@ html[data-theme="light"] .switch:not(:checked)::after{background:var(--text-3)}
 /* ---------- Модальные окна ---------- */
 .backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:var(--backdrop);animation:fade .16s var(--ease)}
 .modal{width:min(520px,100%);max-height:min(88vh,860px);display:flex;flex-direction:column;border-radius:var(--r-panel);background:var(--surface-2);box-shadow:var(--shadow);animation:rise .2s var(--ease)}
-.m-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 24px 0}
-.m-head h2{font:700 32px/1.05 var(--font-display)}
-.m-head p{margin-top:6px;font-size:14px;color:var(--text-2)}
-.m-body{display:grid;gap:16px;padding:20px 24px;overflow:auto}
-.m-foot{display:flex;gap:8px;justify-content:flex-end;padding:8px 24px 24px}
+.m-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:28px 28px 16px}
+.m-head h2{font:700 30px/1.15 var(--font-display)}
+.m-head p{margin-top:10px;font-size:14px;line-height:1.5;color:var(--text-2)}
+.m-body{display:grid;gap:18px;padding:8px 28px 24px;overflow:auto}
+.m-foot{display:flex;gap:10px;justify-content:flex-end;padding:12px 28px 28px}
 .m-foot .btn{min-width:120px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .resume-mini{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--fill)}
@@ -593,8 +593,10 @@ a.pp-row:hover{background:var(--fill-2)}
   .related-grid{grid-template-columns:1fr}
   .backdrop{place-items:end stretch;padding:0}
   .modal{width:100%;max-height:92vh;border-radius:20px 20px 0 0}
-  .m-head h2{font-size:28px}
-  .m-foot{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .m-head{padding:24px 20px 14px}
+  .m-head h2{font-size:26px}
+  .m-body{padding:6px 20px 20px}
+  .m-foot{padding:10px 20px calc(20px + env(safe-area-inset-bottom))}
   .m-foot .btn{flex:1}
   .grid2{grid-template-columns:1fr}
   /* вкладки и действие в одну строку: вкладки прокручиваются, у действия остаётся иконка (подпись в aria-label) */
