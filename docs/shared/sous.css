@@ -61,7 +61,7 @@ ul{margin:0;padding:0;list-style:none}
 .btn.block{width:100%}
 .btn.icon-only{flex:none;width:40px;height:40px;padding:0}
 .btn.sm.icon-only{width:36px;height:36px}
-.btn.done{background:transparent;color:var(--ok);cursor:default}
+.btn.done,.btn.done:hover{background:rgba(66,201,122,.14);color:var(--ok);cursor:default}
 .btn.done:active{transform:none}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .link{color:var(--text-2);font-size:14px;font-weight:500;transition:color .16s var(--ease)}
@@ -670,6 +670,6 @@ html[data-theme="light"] .search,
 html[data-theme="light"] .card,
 html[data-theme="light"] .panel,
 html[data-theme="light"] .note,
-html[data-theme="light"] .btn:not(.primary):not(.ghost){background:#ffffff;box-shadow:0 4px 18px rgba(24,26,34,.07)}
+html[data-theme="light"] .btn:not(.primary):not(.ghost):not(.done){background:#ffffff;box-shadow:0 4px 18px rgba(24,26,34,.07)}
 html[data-theme="light"] .card:hover{box-shadow:0 10px 28px rgba(24,26,34,.11)}
 html[data-theme="light"] .btn.ghost:hover{background:rgba(24,26,34,.06)}
