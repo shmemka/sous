@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Учебный центр · СОУС</title>
+<meta name="description" content="Обучение детейлингу, теория, выпускники и проверка подлинности сертификатов СОУС">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=202612010357">
+<style>
+.head-row h1{margin:0}
+.theory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.theory-card{display:grid;gap:8px;padding:20px;border-radius:var(--r-card);background:var(--surface);text-align:left;transition:background-color .16s var(--ease),transform .18s var(--ease)}
+.theory-card:hover{background:var(--surface-hover);transform:scale(1.012)}
+.theory-card b{font-size:17px;font-weight:600}
+.theory-card p{font-size:13px;color:var(--text-2);line-height:1.45}
+.theory-card small{font-size:12px;color:var(--text-3)}
+.grad-list{display:grid;gap:8px}
+.grad-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:12px;background:var(--fill)}
+.grad-row b{display:block;font-size:15px;font-weight:600}
+.grad-row span{font-size:13px;color:var(--text-3)}
+.verify-box{max-width:620px;display:grid;gap:14px}
+.verify-form{display:flex;gap:10px;flex-wrap:wrap}
+.verify-form .input{flex:1 1 240px}
+.cert-wrap{max-width:680px;margin:0 auto;padding:28px 0 72px;display:grid;gap:16px}
+.cert-card{padding:32px 28px;text-align:center;display:grid;gap:14px;justify-items:center}
+.cert-num{font-size:14px;font-weight:600;color:var(--text-3);letter-spacing:.04em}
+.cert-owner{display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:12px;background:var(--fill)}
+.cert-prog{width:100%;max-width:420px;padding:16px;border-radius:12px;background:var(--fill);display:grid;gap:4px}
+.cert-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+@media (max-width:860px){.theory-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+
+<script src="../shared/pages.js?v=202612010357"></script>
+<script src="../shared/sous.js?v=202612010357"></script>
+<script>
+/* =========================================================
+   Учебный центр (/training) и Проверка сертификата (/training/certificate/:id)
+   ========================================================= */
+const COURSES = [
+  { id: "c-1", title: "Мастер детейлинга", city: "Москва", days: "5 дней", price: 45000, seats: 4, desc: "Восстановительная полировка, химчистка салона, защитные составы и работа с толщиномером на реальных автомобилях.", dates: ["14–18 декабря, Москва", "11–15 января, Москва"] },
+  { id: "c-2", title: "Установка PPF", city: "Казань", days: "4 дня", price: 52000, seats: 3, desc: "Раскрой по лекалам и вручную, натяжение на сложные бамперы, подвороты без стыков и контроль кромок.", dates: ["18–21 декабря, Казань", "20–23 января, Казань"] },
+  { id: "c-3", title: "Химчистка салона PRO", city: "Санкт-Петербург", days: "2 дня", price: 18000, seats: 6, desc: "Текстиль, потолок, анилиновая кожа, удаление сложных запахов и озонирование без разводов.", dates: ["12–13 декабря, СПб", "18–19 января, СПб"] },
+  { id: "c-4", title: "Полировка и керамика", city: "Москва", days: "3 дня", price: 32000, seats: 5, desc: "Подбор паст и кругов под твёрдый и мягкий лак, контроль под светом CRI 95+ и нанесение керамики в два слоя.", dates: ["22–24 декабря, Москва"] }
+];
+
+const THEORY = [
+  { id: "t-1", title: "Полировка ЛКП", count: "12 материалов", desc: "Связки кругов и паст, работа с ротором и эксцентриком, замер толщины лака." },
+  { id: "t-2", title: "Химчистка и кожа", count: "18 материалов", desc: "Подбор pH, безопасная чистка алькантары, тест на стойкость красителя." },
+  { id: "t-3", title: "Оклейка PPF", count: "9 материалов", desc: "Мыльный и спиртовой растворы, работа с праймером, уход после установки." }
+];
+
+const CERTS = [
+  { id: "UC-2026-001", owner: "Михаил Соколов", city: "Москва", course: "Мастер детейлинга", date: "12.10.2026", valid: true },
+  { id: "PPF-2026-184", owner: "Михаил Соколов", city: "Казань", course: "Установка PPF, Advanced", date: "24.09.2026", valid: true },
+  { id: "UC-2026-002", owner: "Дмитрий Ким", city: "Санкт-Петербург", course: "Химчистка салона PRO", date: "03.11.2026", valid: true }
+];
+
+Object.assign(state, {
+  tab: "courses",
+  enrolled: new Set(),
+  certQuery: "UC-2026-001"
+});
+
+function coursesMarkup() {
+  return `<div class="list">${COURSES.map((c) => {
+    const done = state.enrolled.has(c.id);
+    return `<article class="card">
+      <div class="c-main">
+        <h2 class="c-title">${esc(c.title)}</h2>
+        <div class="meta"><span>${icon("pin")}${esc(c.city)}</span><span>${icon("clock")}${esc(c.days)}</span><span>Осталось ${c.seats} места</span></div>
+        <p class="c-desc">${esc(c.desc)}</p>
+      </div>
+      <div class="c-side">
+        <div class="money num">${fmt(c.price)} ₽<small>практика и сертификат</small></div>
+        <div class="c-actions">${done ? `<span class="btn sm done">${icon("check")}Заявка отправлена</span>` : `<button class="btn sm primary" data-act="enroll" data-id="${c.id}">Записаться</button>`}</div>
+      </div>
+    </article>`;
+  }).join("")}</div>`;
+}
+
+function theoryMarkup() {
+  return `<div class="theory-grid">${THEORY.map((t) => `<button type="button" class="theory-card" data-act="material" data-id="${t.id}">
+    <span class="tile">${icon("pages", "lg")}</span>
+    <b>${esc(t.title)}</b>
+    <p>${esc(t.desc)}</p>
+    <small>${esc(t.count)}, видео и памятки</small>
+  </button>`).join("")}</div>`;
+}
+
+function graduatesMarkup() {
+  return `<section class="panel"><h2 style="margin-bottom:12px">Выпускники с подтверждённым сертификатом</h2>
+    <div class="grad-list">${CERTS.map((c) => `<div class="grad-row">
+      <div><b>${esc(c.owner)}</b><span>${esc(c.course)}, ${esc(c.city)}, выдан ${esc(c.date)}</span></div>
+      <a class="btn sm" href="#/cert/${c.id}">${esc(c.id)}${icon("right")}</a>
+    </div>`).join("")}</div>
+  </section>`;
+}
+
+function verifyMarkup() {
+  const q = state.certQuery.trim().toUpperCase();
+  const found = CERTS.find((c) => c.id.toUpperCase() === q);
+  return `<section class="panel verify-box">
+    <h2>Проверить подлинность сертификата</h2>
+    <p class="prose" style="font-size:14px">Введите номер сертификата в формате UC-YYYY-NNN. Проверка открыта без входа.</p>
+    <form class="verify-form" data-act-submit="verify">
+      <input class="input" name="code" required placeholder="UC-2026-001" value="${esc(state.certQuery)}">
+      <button class="btn primary" type="submit">${icon("search")}Проверить</button>
+    </form>
+    ${found ? `<div class="note" style="margin:0">${icon("done")}<p>Сертификат <b>${esc(found.id)}</b> подтверждён: ${esc(found.owner)}, «${esc(found.course)}» (${esc(found.date)}). <a href="#/cert/${found.id}">Открыть бланк</a></p></div>` : `<div class="note" style="margin:0">${icon("info")}<p>Сертификат с номером «${esc(state.certQuery)}» не найден. Проверьте номер в базе выпускников.</p></div>`}
+  </section>`;
+}
+
+function trainingView() {
+  document.body.className = "catalog-page";
+  document.title = "Учебный центр · СОУС";
+  const tabs = `<div class="tabs" role="tablist" aria-label="Учебный центр">
+    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "courses"}" data-act="tab" data-tab="courses">Курсы<span class="count">${COURSES.length}</span></button>
+    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "theory"}" data-act="tab" data-tab="theory">Теория</button>
+    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "grads"}" data-act="tab" data-tab="grads">Выпускники</button>
+    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "verify"}" data-act="tab" data-tab="verify">Проверка</button>
+  </div>`;
+
+  const body = state.tab === "theory" ? theoryMarkup()
+    : state.tab === "grads" ? graduatesMarkup()
+    : state.tab === "verify" ? verifyMarkup()
+    : coursesMarkup();
+
+  return `<section class="head"><div class="wrap head-in">
+      <div class="head-row">${tabs}<span></span></div>
+      <h1>Учебный центр СОУС</h1>
+      <p class="lead">Практическое обучение детейлингу на реальных автомобилях и проверяемые сертификаты</p>
+    </div></section>
+    <div class="wrap catalog">${body}</div>`;
+}
+
+function certView(id) {
+  document.body.className = "detail-page";
+  const c = CERTS.find((x) => x.id.toUpperCase() === id.toUpperCase()) || CERTS[0];
+  document.title = `Сертификат ${c.id} · СОУС`;
+  return `<div class="wrap">
+    <div class="cert-wrap">
+      <a class="back" href="#/">${icon("back")}В учебный центр</a>
+      <section class="panel cert-card">
+        <span class="tile sq">${icon("award", "xl")}</span>
+        <span class="cert-num">№ ${esc(c.id)}</span>
+        <h1 style="font:700 32px/1.1 var(--font-display)">Сертификат специалиста</h1>
+        <div class="cert-owner">
+          <span class="tile round">${initials(c.owner)}</span>
+          <div style="text-align:left"><b>${esc(c.owner)}</b><span style="display:block;font-size:13px;color:var(--text-3)">${esc(c.city)}</span></div>
+          ${verifiedMark("cert")}
+        </div>
+        <p class="prose" style="max-width:460px">Подтверждается, что специалист прошёл полный практический курс обучения и сдал итоговый экзамен по программе:</p>
+        <div class="cert-prog">
+          <b style="font-size:17px">${esc(c.course)}</b>
+          <span style="font-size:13px;color:var(--text-3)">Учебный центр СОУС, дата выдачи ${esc(c.date)}</span>
+        </div>
+        <div class="cert-actions">
+          <button class="btn" data-act="copy-cert">${icon("copy")}Скопировать ссылку</button>
+          <button class="btn" data-act="print-cert">${icon("download")}Печать</button>
+        </div>
+      </section>
+    </div>
+  </div>`;
+}
+
+function enrollModal(id) {
+  const c = COURSES.find((x) => x.id === id);
+  openModal(`${mHead("Запись на курс", `${c.title}, ${c.days}, ${fmt(c.price)} ₽`)}
+    <form class="m-body" id="mform">
+      <div class="field"><span>Поток и город</span>${dd({ key: "c-date", name: "date", value: c.dates[0], options: c.dates })}</div>
+      <div class="grid2">
+        <label class="field"><span>Имя и фамилия</span><input class="input" name="name" required value="${esc(ROLES[state.role]?.name || "Михаил Соколов")}" autofocus></label>
+        <label class="field"><span>Телефон</span><input class="input num" name="phone" required value="+7 (999) 521-22-51"></label>
+      </div>
+      <label class="field"><span>Опыт и цель обучения</span><textarea class="textarea" name="msg" placeholder="Есть базовый опыт, хочу подтвердить квалификацию"></textarea></label>
+    </form>
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="enroll-send" data-id="${id}">Отправить заявку</button></div>`);
+}
+
+document.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (e.target.dataset.actSubmit === "verify") {
+    state.certQuery = String(new FormData(e.target).get("code") || "").trim();
+    render();
+  }
+});
+
+const PAGE = {
+  section: "/training",
+  currentPath: () => route().startsWith("/cert/") ? "/training/certificate/:id" : "/training",
+  render() {
+    const m = route().match(/^\/cert\/([\w-]+)/);
+    $("#app").innerHTML = m ? certView(m[1]) : trainingView();
+  },
+  actions: {
+    tab: (el) => { state.tab = el.dataset.tab; render(); },
+    enroll: (el) => enrollModal(el.dataset.id),
+    "enroll-send": (el) => {
+      const f = $("#mform"); if (!f.reportValidity()) return;
+      state.enrolled.add(el.dataset.id);
+      closeModal();
+      render();
+      toast("Заявка отправлена", "Координатор учебного центра свяжется с вами");
+    },
+    material: (el) => {
+      const t = THEORY.find((x) => x.id === el.dataset.id);
+      if (!t) return;
+      openModal(`${mHead(t.title, t.count)}<div class="m-body"><p class="prose">${esc(t.desc)}</p><div class="note" style="margin:0">${icon("info")}<p>Полная библиотека видеоуроков и технологических карт доступна слушателям курсов Учебного центра.</p></div></div><div class="m-foot"><button class="btn primary" data-act="close">Понятно</button></div>`);
+    },
+    "copy-cert": async () => {
+      try { await navigator.clipboard.writeText(location.href); toast("Ссылка скопирована", ""); }
+      catch { toast("Скопируйте из адресной строки", location.href, "info"); }
+    },
+    "print-cert": () => window.print(),
+  }
+};
+
+start();
+</script>
+</body>
+</html>

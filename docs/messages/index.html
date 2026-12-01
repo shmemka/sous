@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Личные сообщения · СОУС</title>
+<meta name="description" content="Личные сообщения по вакансиям, подработкам, заявкам и закупкам в СОУС">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=202612010357">
+<style>
+.msg-wrap{padding:20px 0 48px}
+.msg-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;min-height:600px}
+.msg-side{background:var(--surface);border-radius:var(--r-panel);padding:14px;display:grid;grid-template-rows:auto auto 1fr;gap:12px;align-content:start}
+.msg-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.msg-side-head h1{font:700 22px/1.1 var(--font-display)}
+.msg-items{display:grid;gap:4px;align-content:start}
+.msg-item{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:10px;text-align:left;transition:background-color .16s var(--ease)}
+.msg-item:hover{background:var(--fill)}
+.msg-item[aria-current="page"]{background:var(--surface-2)}
+.msg-item-body{min-width:0}
+.msg-item-body b{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-item-body p{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-unread{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent-fill);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;box-shadow:var(--accent-ring)}
+.msg-main{background:var(--surface);border-radius:var(--r-panel);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.msg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.msg-head-l{display:flex;align-items:center;gap:10px;min-width:0}
+.msg-head-l b{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:600}
+.msg-head-l small{display:block;font-size:12px;color:var(--text-3)}
+.msg-back{display:none}
+.msg-feed{padding:18px;display:grid;gap:10px;align-content:start;overflow:auto;max-height:460px}
+.bubble{max-width:76%;display:grid;gap:4px;padding:10px 14px;border-radius:12px;background:var(--fill)}
+.bubble.mine{justify-self:end;background:var(--seg-on)}
+.bubble p{font-size:14px;line-height:1.45;color:var(--text)}
+.bubble time{font-size:11px;color:var(--text-3);justify-self:end}
+.msg-compose{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);align-items:center}
+.msg-compose .input{min-height:42px}
+.guest-box{max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start}
+@media (max-width:860px){
+  .msg-shell{grid-template-columns:1fr}
+  .msg-shell.is-thread .msg-side{display:none}
+  .msg-shell:not(.is-thread) .msg-main{display:none}
+  .msg-back{display:inline-flex}
+}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+
+<script src="../shared/pages.js?v=202612010357"></script>
+<script src="../shared/sous.js?v=202612010357"></script>
+<script>
+/* =========================================================
+   Личные сообщения (/messages)
+   ========================================================= */
+let DIALOGS = [
+  { id: "mike", name: "Михаил Соколов", init: "МС", role: "Специалист, Москва", unread: 0, verified: true, href: "/specialists/worker-001", last: "Готов выйти на смену в субботу" },
+  { id: "shine", name: "Shine&Go", init: "SG", role: "Работодатель, Казань", unread: 2, verified: true, href: "/companies/company-001", last: "Отправили условия закупки" },
+  { id: "ivan", name: "Иван Михайлов", init: "ИМ", role: "Автовладелец, Москва", unread: 0, verified: false, href: "/orders/order-001", last: "Спасибо за отличную химчистку" },
+  { id: "koch", name: "Koch Chemie Россия", init: "KC", role: "Поставщик, Москва", unread: 1, verified: true, href: "/suppliers/sup-001", last: "Прайс и остатки обновлены" }
+];
+
+const THREADS = {
+  mike: [
+    { text: "Добрый день! Посмотрел вашу заявку на смену в субботу, готов выйти к 9:00.", time: "14:08", mine: false },
+    { text: "Отлично, адрес: ул. Покровка, 28. Ждём вас в субботу.", time: "14:12", mine: true }
+  ],
+  shine: [
+    { text: "Здравствуйте! Направили расчёт по коллективной закупке полировальной пасты.", time: "13:40", mine: false },
+    { text: "Подскажите, доставка до бокса включена?", time: "13:42", mine: false }
+  ],
+  ivan: [
+    { text: "Машину забрал, всё чисто и без запаха. Спасибо за работу!", time: "Вчера", mine: false }
+  ],
+  koch: [
+    { text: "Обновили прайс на пасты и составы для кожи. Скидка для студий до 30%.", time: "Пн", mine: false }
+  ]
+};
+
+Object.assign(state, {
+  active: "shine",
+  q: "",
+  mobileThread: false
+});
+
+function renderPage() {
+  document.body.className = "catalog-page";
+  document.title = "Личные сообщения · СОУС";
+
+  if (state.role === "guest") {
+    return `<div class="wrap msg-wrap">
+      <section class="panel guest-box">
+        <span class="tile">${icon("message", "lg")}</span>
+        <h1 style="font:700 28px/1.1 var(--font-display)">Личные сообщения</h1>
+        <p class="prose">Войдите по телефону, чтобы переписываться с работодателями, мастерами, автовладельцами и поставщиками.</p>
+        <button class="btn primary" data-act="login">${icon("user")}Войти по телефону</button>
+      </section>
+    </div>`;
+  }
+
+  const q = state.q.trim().toLowerCase();
+  const list = DIALOGS.filter((d) => !q || d.name.toLowerCase().includes(q));
+  const cur = DIALOGS.find((d) => d.id === state.active) || DIALOGS[0];
+  const msgs = THREADS[cur.id] || [];
+
+  const itemsHtml = list.map((d) => `<button type="button" class="msg-item" data-act="open-dlg" data-id="${d.id}" aria-current="${d.id === cur.id ? "page" : "false"}">
+    <span class="tile round">${esc(d.init)}</span>
+    <span class="msg-item-body"><b>${esc(d.name)}${d.verified ? verifiedMark() : ""}</b><p>${esc(d.last)}</p></span>
+    ${d.unread ? `<span class="msg-unread num">${d.unread}</span>` : ""}
+  </button>`).join("");
+
+  const msgsHtml = msgs.map((m) => `<article class="bubble ${m.mine ? "mine" : ""}">
+    <p>${esc(m.text)}</p>
+    <time>${esc(m.time)}</time>
+  </article>`).join("");
+
+  return `<div class="wrap msg-wrap">
+    <div class="msg-shell ${state.mobileThread ? "is-thread" : ""}">
+      <aside class="msg-side">
+        <div class="msg-side-head"><h1>Сообщения</h1><button class="btn sm" data-act="new-dlg">${icon("plus")}Диалог</button></div>
+        <input class="input" id="mq" type="search" value="${esc(state.q)}" placeholder="Поиск диалога">
+        <div class="msg-items">${itemsHtml}</div>
+      </aside>
+      <section class="msg-main">
+        <header class="msg-head">
+          <div class="msg-head-l">
+            <button type="button" class="btn sm ghost icon-only msg-back" data-act="back-list" aria-label="К списку">${icon("back")}</button>
+            <span class="tile round">${esc(cur.init)}</span>
+            <div><b>${esc(cur.name)}${cur.verified ? verifiedMark() : ""}</b><small>${esc(cur.role)}</small></div>
+          </div>
+          <a class="btn sm" href="${pageHref(cur.href)}">${icon("user")}Профиль</a>
+        </header>
+        <div class="msg-feed">${msgsHtml}</div>
+        <form class="msg-compose" data-act-submit="send">
+          <input class="input" name="text" required placeholder="Написать сообщение" autocomplete="off">
+          <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("send")}</button>
+        </form>
+      </section>
+    </div>
+  </div>`;
+}
+
+document.addEventListener("input", (e) => {
+  if (e.target.id === "mq") { state.q = e.target.value; render(); }
+});
+document.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (e.target.dataset.actSubmit !== "send") return;
+  if (!e.target.reportValidity()) return;
+  const text = String(new FormData(e.target).get("text")).trim();
+  const cur = DIALOGS.find((d) => d.id === state.active);
+  if (!cur) return;
+  THREADS[cur.id] = THREADS[cur.id] || [];
+  THREADS[cur.id].push({ text, time: "Сейчас", mine: true });
+  cur.last = text;
+  render();
+});
+
+const PAGE = {
+  section: "/messages",
+  currentPath: () => "/messages",
+  render() { $("#app").innerHTML = renderPage(); },
+  authText: {
+    login: ["Войдите в аккаунт", "После входа откроются ваши личные диалоги"],
+  },
+  loginRole: () => "worker",
+  actions: {
+    login: () => needAuth("login"),
+    "open-dlg": (el) => {
+      state.active = el.dataset.id;
+      const d = DIALOGS.find((x) => x.id === state.active);
+      if (d) d.unread = 0;
+      state.mobileThread = true;
+      render();
+    },
+    "back-list": () => { state.mobileThread = false; render(); },
+    "new-dlg": () => openModal(`${mHead("Новый диалог", "Напишите компании или специалисту")}<form class="m-body" id="mform"><label class="field"><span>Получатель</span><input class="input" name="name" required placeholder="Имя или название студии" autofocus></label><label class="field"><span>Сообщение</span><textarea class="textarea" name="text" required placeholder="Здравствуйте!"></textarea></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="dlg-send">Отправить</button></div>`),
+    "dlg-send": () => {
+      const f = $("#mform"); if (!f.reportValidity()) return;
+      const fd = new FormData(f);
+      const name = String(fd.get("name")).trim();
+      const text = String(fd.get("text")).trim();
+      const id = "dlg-" + Date.now();
+      DIALOGS.unshift({ id, name, init: initials(name), role: "Собеседник", unread: 0, verified: false, href: "/companies", last: text });
+      THREADS[id] = [{ text, time: "Сейчас", mine: true }];
+      state.active = id;
+      state.mobileThread = true;
+      closeModal();
+      render();
+      toast("Сообщение отправлено", name);
+    }
+  }
+};
+
+start();
+</script>
+</body>
+</html>

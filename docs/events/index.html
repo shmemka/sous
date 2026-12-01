@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мероприятия · СОУС</title>
+<meta name="description" content="Отраслевые форумы, практикумы и встречи автоиндустрии в СОУС">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=202612010357">
+<style>
+.head-row h1{margin:0}
+.ev-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.prog-list{display:grid;gap:10px}
+.prog-row{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:10px;background:var(--fill)}
+.prog-num{font:700 18px/1.2 var(--font-display);color:var(--primary)}
+.prog-row b{display:block;font-size:15px;font-weight:600;margin-bottom:2px}
+.prog-row p{font-size:13px;color:var(--text-2);line-height:1.45}
+@media (max-width:920px){.ev-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+
+<script src="../shared/pages.js?v=202612010357"></script>
+<script src="../shared/sous.js?v=202612010357"></script>
+<script>
+/* =========================================================
+   Мероприятия (/events)
+   ========================================================= */
+const EVENTS = [
+  {
+    id: "ev-1",
+    title: "Форум СОУС: Автомойка, Детейлинг, Автосервис",
+    date: "1 октября 2026, 18:00",
+    city: "Санкт-Петербург",
+    place: "Конгресс-холл «Московский»",
+    seats: 52,
+    price: "Бесплатно",
+    lead: "На пути к профессиональному союзу автоуслуг: кадры, прямые заявки, стандарты и меры поддержки.",
+    program: [
+      ["Кадровый дефицит", "Постоянный штат подменных специалистов для резидентов"],
+      ["Привлечение клиентов", "Единая система прямых заявок автовладельцев без посредников"],
+      ["Господдержка и налоги", "Льготы, коммунальные платежи и меры стимулирования сервиса"],
+      ["Стандарты квалификации", "Учебный центр СОУС и стажировка на базе студий"]
+    ]
+  },
+  {
+    id: "ev-2",
+    title: "Практикум по установке PPF на сложные элементы",
+    date: "14 декабря 2026, 11:00",
+    city: "Москва",
+    place: "Учебный центр СОУС, Волгоградский пр., 42",
+    seats: 14,
+    price: "3 500 ₽",
+    lead: "Разбор раскроя, натяжения и подворотов на переднем бампере и зеркалах без стыков.",
+    program: [
+      ["Подготовка поверхности", "Очистка кромки, праймеры и контроль влажности в боксе"],
+      ["Растяжка без перетяжек", "Работа феном и паром на сложных изгибах"],
+      ["Сдача автомобиля", "Финишный осмотр под инспекционным светом и гарантия"]
+    ]
+  },
+  {
+    id: "ev-3",
+    title: "Встреча руководителей студий Поволжья",
+    date: "20 декабря 2026, 16:00",
+    city: "Казань",
+    place: "Площадка Shine&Go, ул. Пушкина, 24",
+    seats: 20,
+    price: "Бесплатно",
+    lead: "Закрытый разбор экономики детейлинг-студии, коллективных закупок и удержания мастеров.",
+    program: [
+      ["Экономика поста", "Как считать маржинальность полировки, керамики и химчистки"],
+      ["Закупки без заморозки", "Совместные заказы химии и микрофибры со студиями города"]
+    ]
+  }
+];
+
+Object.assign(state, {
+  active: "ev-1",
+  registered: new Set()
+});
+
+function renderPage() {
+  document.body.className = "catalog-page";
+  document.title = "Мероприятия · СОУС";
+  const cur = EVENTS.find((e) => e.id === state.active) || EVENTS[0];
+  const reg = state.registered.has(cur.id);
+
+  const cards = EVENTS.map((e) => `<article class="card ${e.id === cur.id ? "mine" : ""}">
+    <div class="c-main">
+      ${state.registered.has(e.id) ? `<span class="mine-tag">${icon("dot")}Вы идёте</span>` : ""}
+      <h2 class="c-title"><a href="#/" data-act="pick" data-id="${e.id}">${esc(e.title)}</a></h2>
+      <div class="meta"><span>${icon("calendar")}${esc(e.date)}</span><span>${icon("pin")}${esc(e.city)}</span><span>Осталось ${e.seats} мест</span></div>
+      <p class="c-desc">${esc(e.lead)}</p>
+    </div>
+    <div class="c-side">
+      <div class="money">${esc(e.price)}<small>${esc(e.city)}</small></div>
+      <div class="c-actions"><button class="btn sm ${e.id === cur.id ? "primary" : ""}" data-act="pick" data-id="${e.id}">${e.id === cur.id ? "Открыто" : "Программа"}</button></div>
+    </div>
+  </article>`).join("");
+
+  return `<section class="head"><div class="wrap head-in">
+      <div class="head-row"><h1>Мероприятия</h1><button class="btn" data-act="speaker">${icon("message")}Выступить спикером</button></div>
+      <p class="lead">Форумы, практикумы и отраслевые встречи для мастеров и руководителей студий</p>
+    </div></section>
+    <div class="wrap catalog">
+      <div class="ev-grid">
+        <div style="display:grid;gap:16px">
+          <section class="panel">
+            <h2 style="margin-bottom:6px">${esc(cur.title)}</h2>
+            <div class="meta" style="margin-bottom:14px"><span>${icon("calendar")}${esc(cur.date)}</span><span>${icon("pin")}${esc(cur.city)}, ${esc(cur.place)}</span></div>
+            <p class="prose" style="margin-bottom:16px">${esc(cur.lead)}</p>
+            <div class="prog-list">${cur.program.map(([t, d], i) => `<div class="prog-row"><span class="prog-num">0${i + 1}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`).join("")}</div>
+          </section>
+          <section style="display:grid;gap:10px">
+            <h2 style="font-size:20px;font-weight:700">Все ближайшие события</h2>
+            <div class="list">${cards}</div>
+          </section>
+        </div>
+        <aside class="aside">
+          <section class="panel action-card">
+            <div class="money">${esc(cur.price)}<small>осталось ${cur.seats} мест</small></div>
+            ${reg
+              ? `<span class="btn lg block done">${icon("check")}Вы зарегистрированы</span>`
+              : `<button class="btn primary lg block" data-act="register" data-id="${cur.id}">${icon("users")}Зарегистрироваться</button>`}
+            <button class="btn block" data-act="speaker">${icon("message")}Заявка на выступление</button>
+          </section>
+          <section class="panel org-card">
+            <b>Кого приглашаем</b>
+            <p class="prose" style="font-size:13px">Специалистов, мастеров детейлинга и руководителей автомоек, студий и автосервисов.</p>
+          </section>
+        </aside>
+      </div>
+    </div>`;
+}
+
+function speakerModal() {
+  openModal(`${mHead("Заявка на выступление", "Поделитесь опытом на форуме СОУС")}<form class="m-body" id="mform">
+      <label class="field"><span>Тема выступления</span><input class="input" name="topic" required placeholder="Например, Как студии выстроить поток прямых заявок" autofocus></label>
+      <div class="grid2">
+        <label class="field"><span>Спикер и компания</span><input class="input" name="who" required value="${esc(ROLES[state.role]?.name || "")}"></label>
+        <div class="field"><span>Длительность</span>${dd({ key: "sp-dur", value: "20 минут", options: ["15 минут", "20 минут", "30 минут", "45 минут"] })}</div>
+      </div>
+      <label class="field"><span>О чём расскажете</span><textarea class="textarea" name="desc" required placeholder="Тезисы и практическая польза для участников"></textarea></label>
+    </form>
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="speaker-send">Отправить заявку</button></div>`);
+}
+
+const PAGE = {
+  section: "/events",
+  currentPath: () => "/events",
+  render() { $("#app").innerHTML = renderPage(); },
+  authText: {
+    register: ["Войдите для регистрации на событие", "После входа пришлём билет и напоминание"],
+    speaker: ["Войдите, чтобы подать заявку спикера", "Координатор свяжется с вами в сообщениях"],
+  },
+  loginRole: () => "worker",
+  afterLogin(pending) {
+    if (pending.kind === "register") { state.registered.add(pending.id); render(); toast("Вы зарегистрированы", "Напоминание придёт в уведомлениях"); }
+    if (pending.kind === "speaker") speakerModal();
+  },
+  actions: {
+    pick: (el, e) => { e?.preventDefault(); state.active = el.dataset.id; render(); },
+    register: (el) => {
+      const id = el.dataset.id;
+      if (needAuth("register", id)) return;
+      state.registered.add(id);
+      render();
+      toast("Вы зарегистрированы", "Подтверждение и адрес пришли в уведомления");
+    },
+    speaker: () => {
+      if (needAuth("speaker")) return;
+      speakerModal();
+    },
+    "speaker-send": () => {
+      const f = $("#mform"); if (!f.reportValidity()) return;
+      closeModal();
+      toast("Заявка отправлена", "Координатор форума свяжется с вами");
+    }
+  }
+};
+
+start();
+</script>
+</body>
+</html>
