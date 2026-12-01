@@ -1,6 +1,22 @@
 /* Четыре визуальные концепции страницы «Вакансии».
    Общие токены и базовые компоненты подключаются из ../shared/sous.css. */
 
+/* Восстанавливаем боковую колонку только для архивных вариантов с левым сайдбаром */
+:is([data-vacancy-design="sous-fresh"], [data-vacancy-design="sprint"], [data-vacancy-design="crimson"]) .catalog {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+:is([data-vacancy-design="sous-fresh"], [data-vacancy-design="sprint"], [data-vacancy-design="crimson"]) .filters {
+  display: grid;
+}
+@media (max-width: 960px) {
+  :is([data-vacancy-design="sous-fresh"], [data-vacancy-design="sprint"], [data-vacancy-design="crimson"]) .catalog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is([data-vacancy-design="sous-fresh"], [data-vacancy-design="sprint"], [data-vacancy-design="crimson"]) .filters {
+    display: none;
+  }
+}
+
 .reference-tools {
   display: flex;
   align-items: center;

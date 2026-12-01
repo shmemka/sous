@@ -179,12 +179,16 @@ ul{margin:0;padding:0;list-style:none}
 
 .search .btn{min-height:48px;border-radius:var(--r-control);padding:0 24px}
 .search .s-filter-btn{display:none}
+.reference-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.reference-tools .search{flex:1 1 420px;min-width:0}
+.reference-tools>.btn{min-height:56px;padding:0 18px;border-radius:var(--r-card)}
+body:has(.reference-tools) .toolbar .filters-btn{display:none}
 .auth-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--seg);margin-bottom:14px}
 .auth-form{display:grid;gap:12px;margin-bottom:14px}
 
 /* ---------- Каталог ---------- */
-.catalog{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;align-items:start;padding:28px 0 80px}
-.filters{position:sticky;top:88px;display:grid;gap:24px;min-width:0}
+.catalog{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;align-items:start;padding:24px 0 80px}
+.filters{display:none;position:sticky;top:88px;gap:24px;min-width:0}
 .filters>*{min-width:0}
 .filters-head{display:flex;align-items:baseline;justify-content:space-between}
 .filters-head h2{font-size:16px;font-weight:600}
@@ -580,6 +584,7 @@ a.pp-row:hover{background:var(--fill-2)}
   .search .s-filter-btn{grid-column:2;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;padding:0;margin:2px 2px 2px 6px;border-radius:10px;background:var(--fill);color:var(--text);position:relative}
   .search .s-filter-btn:hover{background:var(--fill-2)}
   .search .s-filter-btn .badge-n{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;font-size:10px}
+  .reference-tools>.btn[data-act="sheet"]{display:none}
   .card{grid-template-columns:minmax(0,1fr);gap:16px;padding:20px}
   .card.person{grid-template-columns:40px minmax(0,1fr);gap:16px 12px}
   .tile{width:40px;height:40px;font-size:16px;border-radius:10px}

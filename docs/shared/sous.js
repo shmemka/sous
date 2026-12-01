@@ -796,14 +796,30 @@ function syncMobileSearchFilters() {
   if (!search || !tbBtn) return;
   $(".s-filter-btn", search)?.remove();
   const badge = $(".badge-n", tbBtn);
+  const badgeHtml = badge ? `<span class="badge-n num">${badge.textContent}</span>` : "";
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "btn sm filters-btn s-filter-btn";
   btn.dataset.act = "sheet";
   btn.setAttribute("aria-label", "Фильтры");
-  btn.innerHTML = icon("sliders") + (badge ? `<span class="badge-n num">${badge.textContent}</span>` : "");
+  btn.innerHTML = icon("sliders") + badgeHtml;
   const city = $(".s-city", search);
   if (city) city.after(btn); else search.appendChild(btn);
+
+  const design = document.documentElement.dataset.vacancyDesign || "";
+  const hasSidebar = design === "sous-fresh" || design === "sprint" || design === "crimson";
+  if (!hasSidebar && !search.closest(".reference-tools")) {
+    const tools = document.createElement("div");
+    tools.className = "reference-tools";
+    search.parentNode.insertBefore(tools, search);
+    tools.appendChild(search);
+    const dBtn = document.createElement("button");
+    dBtn.type = "button";
+    dBtn.className = "btn";
+    dBtn.dataset.act = "sheet";
+    dBtn.innerHTML = `${icon("sliders")}Фильтры${badgeHtml}`;
+    tools.appendChild(dBtn);
+  }
 }
 function render() { renderHeader(); renderProto(); PAGE.render(); syncMobileSearchFilters(); }
 function setRole(role) { state.role = role; write("sous-role", role); render(); }
