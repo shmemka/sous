@@ -46,8 +46,8 @@ ul{margin:0;padding:0;list-style:none}
 .icon.lg{width:20px;height:20px}
 /* Иконки в кнопках и выпадающих списках: filled */
 .icon .i-f{display:none;fill:currentColor;stroke:none}
-:is(button,.btn,[role="button"],.meta,.note,.branch,.auth-emp) .icon .i-o{display:none}
-:is(button,.btn,[role="button"],.meta,.note,.branch,.auth-emp) .icon .i-f{display:inline}
+:is(button,.btn,[role="button"],.meta,.note,.branch,.auth-emp,.place) .icon .i-o{display:none}
+:is(button,.btn,[role="button"],.meta,.note,.branch,.auth-emp,.place) .icon .i-f{display:inline}
 .wrap{width:min(1240px,calc(100% - 64px));margin:0 auto}
 .num{font-variant-numeric:tabular-nums}
 
