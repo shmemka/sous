@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612012017">
+<link rel="stylesheet" href="../shared/sous.css?v=202612012019">
 <style>
 .dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 0 18px}
 .dash-user{display:flex;align-items:center;gap:16px;min-width:0}
@@ -43,8 +43,22 @@
 .tariffs{display:grid;gap:10px}
 .tariff{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:12px;background:var(--fill)}
 .tariff.is-cur{background:var(--seg-on)}
+.dash-shell{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.dash-side{padding:12px;display:grid;gap:4px;position:sticky;top:84px}
+.dash-nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--text-2);font-size:14px;font-weight:500;text-align:left;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.dash-nav-btn:hover{background:var(--fill);color:var(--text)}
+.dash-nav-btn[aria-current="page"]{background:var(--seg-on);color:var(--text);font-weight:600}
+.dash-nav-btn .icon{color:var(--text-3);flex:none}
+.dash-nav-btn[aria-current="page"] .icon{color:var(--primary)}
+.dash-side-sep{height:1px;background:var(--line);margin:6px 4px}
+.dash-main{min-width:0}
 .guest-box{max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start}
 @media (max-width:960px){
+  .dash-shell{grid-template-columns:1fr}
+  .dash-side{position:static;display:flex;overflow-x:auto;gap:6px;padding:8px;scrollbar-width:none}
+  .dash-side::-webkit-scrollbar{display:none}
+  .dash-nav-btn{width:auto;white-space:nowrap;padding:8px 12px}
+  .dash-side-sep,.dash-side-extra{display:none}
   .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dash-grid{grid-template-columns:1fr}
 }
@@ -64,8 +78,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612012017"></script>
-<script src="../shared/sous.js?v=202612012017"></script>
+<script src="../shared/pages.js?v=202612012019"></script>
+<script src="../shared/sous.js?v=202612012019"></script>
 <script>
 /* =========================================================
    Личный кабинет (/dashboard, /dashboard/blocked, /dashboard/billing/history)
@@ -153,13 +167,6 @@ function guestView() {
 
 function dashHeader(d) {
   const u = ROLES[state.role];
-  const tabs = [
-    ["overview", "Обзор"],
-    ["items", d.itemsTab],
-    ["profile", "Профиль"],
-    ["billing", "Подписка"],
-    ["privacy", "Безопасность"]
-  ];
   return `<section class="head"><div class="wrap head-in">
     <div class="dash-head">
       <div class="dash-user">
@@ -174,10 +181,24 @@ function dashHeader(d) {
         <a class="btn primary" href="${pageHref(d.primaryHref)}">${icon("plus")}${esc(d.primaryLabel)}</a>
       </div>
     </div>
-    <div class="tabs" role="tablist" aria-label="Разделы кабинета">
-      ${tabs.map(([k, l]) => `<button type="button" class="tab" role="tab" aria-selected="${state.tab === k}" data-act="tab" data-tab="${k}">${l}</button>`).join("")}
-    </div>
   </div></section>`;
+}
+
+function dashSidebar(d) {
+  const nav = [
+    ["overview", "Обзор", "pages"],
+    ["items", d.itemsTab, "briefcase"],
+    ["profile", "Профиль", "user"],
+    ["billing", "Подписка", "creditCard"],
+    ["privacy", "Безопасность", "flag"]
+  ];
+  return `<aside class="panel dash-side" aria-label="Разделы кабинета">
+    ${nav.map(([k, l, ico]) => `<button type="button" class="dash-nav-btn" data-act="tab" data-tab="${k}" aria-current="${state.tab === k ? "page" : "false"}">${icon(ico)}<span>${esc(l)}</span></button>`).join("")}
+    <div class="dash-side-sep"></div>
+    <a class="dash-nav-btn dash-side-extra" href="${pageHref("/messages")}">${icon("message")}<span>Сообщения</span></a>
+    <a class="dash-nav-btn dash-side-extra" href="${pageHref("/notifications")}">${icon("bell")}<span>Уведомления</span></a>
+    <a class="dash-nav-btn dash-side-extra" href="#/blocked">${icon("flag")}<span>Чёрный список (${BLOCKED.length})</span></a>
+  </aside>`;
 }
 
 function overviewTab(d) {
@@ -354,7 +375,7 @@ function dashboardView() {
     : state.tab === "billing" ? billingTab()
     : state.tab === "privacy" ? privacyTab()
     : overviewTab(d);
-  return `${dashHeader(d)}<div class="wrap catalog">${content}</div>`;
+  return `${dashHeader(d)}<div class="wrap catalog"><div class="dash-shell">${dashSidebar(d)}<div class="dash-main">${content}</div></div></div>`;
 }
 
 function tariffsModal() {
