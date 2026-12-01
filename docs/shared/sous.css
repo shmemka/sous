@@ -620,10 +620,11 @@ a.pp-row:hover{background:var(--fill-2)}
   .c-actions{flex-wrap:wrap;max-width:100%}
   .c-actions .btn{max-width:100%}
   .money{font-size:24px}
-  .d-head h1{font-size:36px}
+  .d-head h1{font-size:28px}
   .facts{grid-template-columns:1fr 1fr;gap:12px 0}
   .facts div:nth-child(3){padding-left:0;border-left:0}
   .panel{padding:20px}
+  .panel.success{padding:32px 20px}
   .related-grid{grid-template-columns:1fr}
   .backdrop{place-items:end stretch;padding:0}
   .modal{width:100%;max-height:92vh;border-radius:20px 20px 0 0}
@@ -637,9 +638,9 @@ a.pp-row:hover{background:var(--fill-2)}
   .head-row .tabs{min-width:0;overflow-x:auto;scrollbar-width:none}
   .tab{gap:6px;padding:0 8px;font-size:13px}.tab small{font-size:12px}
   .head-row .tabs::-webkit-scrollbar{display:none}
-  .head-row:has(.tabs) .btn{flex:none;width:40px;padding:0;justify-content:center}
+  .head-row:has(.tabs) .btn:has(.l-full),.head-row:has(.tabs) .btn:has(.l-short){flex:none;width:40px;padding:0;justify-content:center}
   .head-row:has(.tabs) .btn .l-short,.head-row:has(.tabs) .btn .l-full{display:none}
-  .d-person{gap:16px}.d-person .tile{width:64px;height:64px;font-size:20px}.d-person h1{font-size:36px}
+  .d-person{gap:16px}.d-person .tile{width:56px;height:56px;font-size:18px}.d-person h1{font-size:28px}
   .timeline article{grid-template-columns:1fr;gap:4px}
   .gallery{grid-template-columns:1fr 1fr}
   .cert{grid-template-columns:32px minmax(0,1fr)}.cert .btn{grid-column:2}

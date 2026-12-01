@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612011946">
+<link rel="stylesheet" href="../shared/sous.css?v=202612011953">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -62,8 +62,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612011946"></script>
-<script src="../shared/sous.js?v=202612011946"></script>
+<script src="../shared/pages.js?v=202612011953"></script>
+<script src="../shared/sous.js?v=202612011953"></script>
 <script>
 /* =========================================================
    Компании: каталог (#/), профиль (#/v/id), карточка открытого каталога (#/d/id)
@@ -216,7 +216,7 @@ function resultsMarkup() {
   const note = state.role === "supplier" ? `<div class="note">${icon("info")}<p>Студии сами публикуют, что им нужно купить: <a href="${pageHref("/supply-requests")}">заявки на закупку</a></p></div>` : "";
   return `<div class="toolbar">
       <p class="count"><b class="num">${word.split(" ")[0]}</b> ${word.split(" ").slice(1).join(" ")}</p>
-      <button class="btn sm filters-btn" data-act="sheet">${icon("sliders")}Фильтры${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
+      <div class="sort-wrap">${dd({ key: "sort", value: state.sort, options: SORTS, variant: "compact", label: "Сортировка" })}</div>
     </div>
     ${chips.length ? `<div class="chips">${chips.map(([k, v, l]) => `<button class="chip" data-act="unchip" data-k="${k}" data-v="${esc(v)}">${esc(l)}${icon("x")}</button>`).join("")}<button class="link" data-act="reset" style="font-size:13px">Сбросить всё</button></div>` : ""}
     ${note}
@@ -227,14 +227,16 @@ function resultsMarkup() {
 function catalogView() {
   document.body.className = "catalog-page";
   document.title = "Компании · СОУС";
+  const chipsCount = activeChips().length;
   const head = (search) => `<section class="head"><div class="wrap head-in">
       <div class="head-row"><h1>Компании</h1><a class="btn" href="${pageHref("/sous-map")}">${icon("pin")}<span class="l-full">На карте</span><span class="l-short">Карта</span></a></div>
       <p class="lead">Автомойки, детейлинг-центры и автосервисы: услуги и цены, филиалы, вакансии и отзывы</p>
-      ${search ? `<form class="search" role="search" data-act-submit="search">
+      ${search ? `<div class="reference-tools"><form class="search" role="search" data-act-submit="search">
         <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Название, район или услуга" autocomplete="off"></label>
         <div class="s-field s-city">${dd({ key: "search-city", name: "city", value: state.city, options: CITIES, variant: "bare", iconName: "pin", label: "Город" })}</div>
+        <button type="button" class="btn s-filter-btn" data-act="sheet" aria-label="Фильтры">${icon("sliders")}${chipsCount ? `<span class="badge-n num">${chipsCount}</span>` : ""}</button>
         <button class="btn primary" type="submit">Найти</button>
-      </form>` : ""}
+      </form><button class="btn" data-act="sheet">${icon("sliders")}Фильтры${chipsCount ? `<span class="badge-n num">${chipsCount}</span>` : ""}</button></div>` : ""}
     </div></section>`;
   if (state.role === "employer") return `${head(false)}<div class="wrap" style="padding:8px 0 96px"><div class="empty">
       <h3>Каталог компаний закрыт для работодателей</h3>
@@ -243,11 +245,6 @@ function catalogView() {
     </div></div>`;
   return `${head(true)}
     <div class="wrap catalog">
-      <aside class="filters" aria-label="Фильтры">
-        <div class="filters-head"><h2>Фильтры</h2>${activeChips().length ? `<button class="link" data-act="reset" style="font-size:13px">Сбросить</button>` : ""}</div>
-        <div class="field">${dd({ key: "sort", value: state.sort, options: SORTS, label: "Сортировка" })}</div>
-        ${filtersMarkup()}
-      </aside>
       <section id="results" aria-live="polite">${resultsMarkup()}</section>
     </div>`;
 }
@@ -404,7 +401,7 @@ function claimModal(id) {
     <form class="m-body" id="mform">
       <label class="field"><span>ИНН компании или ИП</span><input class="input num" name="inn" inputmode="numeric" required autofocus placeholder="10 или 12 цифр"></label>
       <div class="field"><span>Ваша роль</span>${dd({ key: "m-role", name: "role", value: "Владелец", options: ["Владелец", "Управляющий", "Администратор"] })}</div>
-      <div class="field"><span>Выписка ЕГРЮЛ или ЕГРИП</span><div><label class="btn file-btn" style="cursor:pointer">${icon("upload")}<input class="sr-only" type="file" accept="application/pdf,image/*" data-file><span>Прикрепить файл</span></label></div></div>
+      <div class="field"><span>Выписка ЕГРЮЛ или ЕГРИП</span>${filePick({ name: "doc", accept: "application/pdf,image/*", label: "Прикрепить файл" })}</div>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="claim-send" data-id="${id}">Отправить на проверку</button></div>`);
 }
@@ -417,7 +414,11 @@ function reportModal() {
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send">Отправить</button></div>`);
 }
 function filtersSheet() {
-  openModal(`${mHead("Фильтры")}<div class="m-body"><div class="sheet-filters" id="sheet"><div class="field"><span>Сортировка</span>${dd({ key: "sort", value: state.sort, options: SORTS, label: "Сортировка" })}</div>${filtersMarkup()}</div></div>
+  openModal(`${mHead("Фильтры")}<div class="m-body"><div class="sheet-filters" id="sheet">
+      <div class="field"><span>Город</span>${dd({ key: "sheet-city", value: state.city, options: CITIES, label: "Город" })}</div>
+      <div class="field"><span>Сортировка</span>${dd({ key: "sort", value: state.sort, options: SORTS, label: "Сортировка" })}</div>
+      ${filtersMarkup()}
+    </div></div>
     <div class="m-foot"><button class="btn" data-act="reset">Сбросить</button><button class="btn primary" data-act="close" id="sheet-apply">Показать: ${filtered().length}</button></div>`);
 }
 
@@ -472,7 +473,7 @@ const PAGE = {
     if (r.endsWith("/jobs")) setTimeout(() => goto("jobs"), 50);
   },
   onDD(key, v) {
-    if (key === "search-city") state.city = v;
+    if (key === "search-city" || key === "sheet-city") state.city = v;
     else if (key === "sort") state.sort = v;
     else return false;
     syncFilterInputs(); renderResults();

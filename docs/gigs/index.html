@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612011946">
+<link rel="stylesheet" href="../shared/sous.css?v=202612011953">
 <style>
 .when-line{display:flex;align-items:center;gap:12px;color:var(--text-2);font-size:15px;margin-top:12px}
 .when-line .icon{color:var(--text-3)}
@@ -24,8 +24,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612011946"></script>
-<script src="../shared/sous.js?v=202612011946"></script>
+<script src="../shared/pages.js?v=202612011953"></script>
+<script src="../shared/sous.js?v=202612011953"></script>
 <script>
 /* =========================================================
    Подработки и подмены: данные
@@ -275,7 +275,7 @@ function resultsMarkup() {
     : `<div class="empty">${icon("search", "lg")}<h3>${isGigs() ? "Подработки не найдены" : "Исполнители не найдены"}</h3><p>${isGigs() ? "Под выбранные фильтры сейчас нет открытых смен. Попробуйте другой город или день" : "Под выбранные фильтры сейчас никто не свободен. Попробуйте другой город или день"}</p><button class="btn" data-act="reset">Сбросить фильтры</button></div>`;
   return `<div class="toolbar">
       <p class="count"><b class="num">${word.split(" ")[0]}</b> ${word.split(" ").slice(1).join(" ")}</p>
-      <button class="btn sm filters-btn" data-act="sheet">${icon("sliders")}Фильтры${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
+      <div class="sort-wrap">${dd({ key: "sort", value: sortValue(), options: sortOptions(), variant: "compact", label: "Сортировка" })}</div>
     </div>
     ${chips.length ? `<div class="chips">${chips.map(([k, v, l]) => `<button class="chip" data-act="unchip" data-k="${k}" data-v="${esc(v)}">${esc(l)}${icon("x")}</button>`).join("")}<button class="link" data-act="reset" style="font-size:13px">Сбросить всё</button></div>` : ""}
     ${roleNote()}
@@ -284,6 +284,7 @@ function resultsMarkup() {
 
 function catalogView() {
   const g = isGigs();
+  const chipsCount = activeChips().length;
   document.body.className = "catalog-page";
   document.title = `${g ? "Подработки" : "Исполнители на подработку"} · СОУС`;
   return `<section class="head"><div class="wrap head-in">
@@ -296,18 +297,17 @@ function catalogView() {
       </div>
       <h1>${g ? "Подработки и подмены" : "Готовы к подработке"}</h1>
       <p class="lead">${g ? `Разовые смены на 2–12 часов и срочные подмены в мойках и детейлинг-студиях. Постоянная работа в разделе <a class="link accent" href="${pageHref("/vacancies")}">Вакансии</a>` : "Мастера, которые свободны в ближайшие дни. Предложите смену, исполнитель ответит в сообщениях"}</p>
-      <form class="search" role="search" data-act-submit="search">
-        <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="${g ? "Например, полировка или мойщик" : "Специализация или имя"}" autocomplete="off"></label>
-        <div class="s-field s-city">${dd({ key: "search-city", name: "city", value: state.city, options: CITIES, variant: "bare", iconName: "pin", label: "Город" })}</div>
-        <button class="btn primary" type="submit">Найти</button>
-      </form>
+      <div class="reference-tools">
+        <form class="search" role="search" data-act-submit="search">
+          <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="${g ? "Например, полировка или мойщик" : "Специализация или имя"}" autocomplete="off"></label>
+          <div class="s-field s-city">${dd({ key: "search-city", name: "city", value: state.city, options: CITIES, variant: "bare", iconName: "pin", label: "Город" })}</div>
+          <button type="button" class="btn s-filter-btn" data-act="sheet" aria-label="Фильтры">${icon("sliders")}${chipsCount ? `<span class="badge-n num">${chipsCount}</span>` : ""}</button>
+          <button class="btn primary" type="submit">Найти</button>
+        </form>
+        <button class="btn" data-act="sheet">${icon("sliders")}Фильтры${chipsCount ? `<span class="badge-n num">${chipsCount}</span>` : ""}</button>
+      </div>
     </div></section>
     <div class="wrap catalog">
-      <aside class="filters" aria-label="Фильтры">
-        <div class="filters-head"><h2>Фильтры</h2>${activeChips().length ? `<button class="link" data-act="reset" style="font-size:13px">Сбросить</button>` : ""}</div>
-        <div class="field">${dd({ key: "sort", value: sortValue(), options: sortOptions(), label: "Сортировка" })}</div>
-        ${filtersMarkup()}
-      </aside>
       <section id="results" aria-live="polite">${resultsMarkup()}</section>
     </div>`;
 }
@@ -508,7 +508,11 @@ function reportModal() {
 }
 
 function filtersSheet() {
-  openModal(`${mHead("Фильтры")}<div class="m-body"><div class="sheet-filters" id="sheet"><div class="field"><span>Сортировка</span>${dd({ key: "sort", value: sortValue(), options: sortOptions(), label: "Сортировка" })}</div>${filtersMarkup()}</div></div>
+  openModal(`${mHead("Фильтры")}<div class="m-body"><div class="sheet-filters" id="sheet">
+      <div class="field"><span>Город</span>${dd({ key: "sheet-city", value: state.city, options: CITIES, label: "Город" })}</div>
+      <div class="field"><span>Сортировка</span>${dd({ key: "sort", value: sortValue(), options: sortOptions(), label: "Сортировка" })}</div>
+      ${filtersMarkup()}
+    </div></div>
     <div class="m-foot"><button class="btn" data-act="reset">Сбросить</button><button class="btn primary" data-act="close" id="sheet-apply">Показать: ${filtered().length}</button></div>`);
 }
 
@@ -569,7 +573,7 @@ const PAGE = {
     if (route() === "/workers") state.tab = "workers";
   },
   onDD(key, v) {
-    if (key === "search-city") state.city = v;
+    if (key === "search-city" || key === "sheet-city") state.city = v;
     else if (key === "sort") isGigs() ? state.sort = v : state.wsort = v;
     else if (key === "pay") state.f.pay = v;
     else return false;

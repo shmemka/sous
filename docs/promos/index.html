@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612011946">
+<link rel="stylesheet" href="../shared/sous.css?v=202612011953">
 <style>
 .qr-box{width:176px;height:176px;margin:4px auto 14px;padding:14px;border-radius:14px;background:#fff;display:grid;place-items:center}
 .qr-code{text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:700;letter-spacing:.08em;color:var(--text)}
@@ -37,8 +37,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612011946"></script>
-<script src="../shared/sous.js?v=202612011946"></script>
+<script src="../shared/pages.js?v=202612011953"></script>
+<script src="../shared/sous.js?v=202612011953"></script>
 <script>
 /* =========================================================
    Кешбэк и акции: данные и состояние
@@ -290,22 +290,21 @@ function catalogView() {
       <div class="head-row">${tabs}${headAction()}</div>
       <h1>Кешбэк и акции</h1>
       <p class="lead">Скидки по QR-коду и растущий кешбэк от проверенных студий и партнёров</p>
-      <form class="search" role="search" data-act-submit="search">
-        <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Услуга, акция или студия" autocomplete="off"></label>
-        <div class="s-field s-city">${dd({ key: "search-city", name: "city", value: state.city, options: PROMO_CITIES, variant: "bare", iconName: "pin", label: "Город" })}</div>
-        <button class="btn primary" type="submit">Найти</button>
-      </form>
+      <div class="reference-tools">
+        <form class="search" role="search" data-act-submit="search">
+          <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Услуга, акция или студия" autocomplete="off"></label>
+          <div class="s-field s-city">${dd({ key: "search-city", name: "city", value: state.city, options: PROMO_CITIES, variant: "bare", iconName: "pin", label: "Город" })}</div>
+          <button type="button" class="btn s-filter-btn" data-act="sheet" aria-label="Фильтры">${icon("sliders")}${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
+          <button class="btn primary" type="submit">Найти</button>
+        </form>
+        <button class="btn" data-act="sheet">${icon("sliders")}Фильтры${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
+      </div>
     </div></section>
     <div class="wrap catalog">
-      <aside class="filters" aria-label="Фильтры">
-        <div class="filters-head"><h2>Фильтры</h2>${chips.length ? `<button class="link" data-act="reset">Сбросить</button>` : ""}</div>
-        <div class="field">${dd({ key: "sort", value: state.sort, options: [["new", "Сначала новые"], ["benefit", "Сначала с большей выгодой"]], label: "Сортировка" })}</div>
-        ${filtersMarkup()}
-      </aside>
       <section id="results" aria-live="polite">
         <div class="toolbar">
           <p class="count"><b class="num">${word.split(" ")[0]}</b> ${word.split(" ").slice(1).join(" ")}</p>
-          <button class="btn sm filters-btn" data-act="sheet">${icon("sliders")}Фильтры${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
+          <div class="sort-wrap">${dd({ key: "sort", value: state.sort, options: [["new", "Сначала новые"], ["benefit", "Сначала с большей выгодой"]], variant: "compact", label: "Сортировка" })}</div>
         </div>
         ${chips.length ? `<div class="chips">${chips.map(([k, v, l]) => `<button class="chip" data-act="unchip" data-k="${k}" data-v="${esc(v)}" aria-label="Убрать фильтр «${esc(l)}»">${esc(l)}${icon("x")}</button>`).join("")}<button class="link" data-act="reset" style="font-size:13px">Сбросить всё</button></div>` : ""}
         ${roleNote()}
@@ -600,7 +599,11 @@ function createModal() {
 }
 
 function filtersSheet() {
-  openModal(`${mHead("Фильтры")}<div class="m-body"><div class="sheet-filters" id="sheet"><div class="field"><span>Сортировка</span>${dd({ key: "sort", value: state.sort, options: [["new", "Сначала новые"], ["benefit", "Сначала с большей выгодой"]], label: "Сортировка" })}</div>${filtersMarkup()}</div></div>
+  openModal(`${mHead("Фильтры")}<div class="m-body"><div class="sheet-filters" id="sheet">
+      <div class="field"><span>Город</span>${dd({ key: "sheet-city", value: state.city, options: PROMO_CITIES, label: "Город" })}</div>
+      <div class="field"><span>Сортировка</span>${dd({ key: "sort", value: state.sort, options: [["new", "Сначала новые"], ["benefit", "Сначала с большей выгодой"]], label: "Сортировка" })}</div>
+      ${filtersMarkup()}
+    </div></div>
     <div class="m-foot"><button class="btn" data-act="reset">Сбросить</button><button class="btn primary" data-act="close" id="sheet-apply">Показать: ${filtered().length}</button></div>`);
 }
 
@@ -662,7 +665,7 @@ const PAGE = {
     $("#app").innerHTML = m ? detailView(m[1]) : catalogView();
   },
   onDD(key, v) {
-    if (key === "search-city") state.city = v;
+    if (key === "search-city" || key === "sheet-city") state.city = v;
     else if (key === "sort") state.sort = v;
     else if (key === "payout-bank") { state.payoutBank = v; return true; }
     else return false;
