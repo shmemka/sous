@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Заявки на закупку · СОУС</title>
+<meta name="description" content="Доска заявок на закупку для студий и сервисов в СОУС: публикация запроса, предложения поставщиков и выбор лучшей цены">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=202612010340">
+<style>
+.head-row h1{margin:0}
+.offer-list{display:grid;gap:10px;margin-top:14px}
+.offer-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:var(--r-control);background:var(--fill)}
+.offer-main{display:grid;gap:4px;min-width:0}
+.offer-main p{font-size:13px;color:var(--text-2);line-height:1.45}
+.offer-sub{font-size:12px;color:var(--text-3)}
+.offer-side{display:grid;justify-items:end;gap:8px;flex:none}
+.offer-price{font-size:20px;font-weight:700;font-family:var(--font-display)}
+.offer-chosen{color:var(--ok);font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.new-wrap{max-width:760px;margin:0 auto;padding:28px 0 72px;display:grid;gap:20px}
+.new-form{display:grid;gap:16px}
+.new-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:4px}
+@media (max-width:640px){
+  .offer-row{flex-direction:column}
+  .offer-side{width:100%;grid-auto-flow:column;justify-content:space-between;align-items:center}
+  .new-actions .btn{flex:1}
+}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+
+<script src="../shared/pages.js?v=202612010340"></script>
+<script src="../shared/sous.js?v=202612010340"></script>
+<script>
+/* =========================================================
+   Заявки на закупку: доска (#/), создание (#/new) и тендер (#/v/id)
+   ========================================================= */
+const CATS = ["Автохимия", "Оборудование", "Расходники", "Плёнки и PPF"];
+const UNITS = ["л", "шт.", "уп.", "кг", "м²"];
+const SORTS = [["new", "Сначала новые"], ["offers", "Больше предложений"], ["urgent", "Скоро закрываются"]];
+const MY_ORG = "Shine&Go";
+
+let REQUESTS = [
+  {
+    id: "req-001",
+    title: "Полировальная паста Heavy Cut H9.02",
+    cat: "Автохимия",
+    org: "Shine&Go",
+    city: "Москва",
+    area: "ЮВАО",
+    qty: 20,
+    unit: "л",
+    targetPrice: 1900,
+    deadline: "2026-12-08",
+    daysLeft: 4,
+    daysAgo: 0,
+    status: "open",
+    desc: "Нужен оригинал с паспортами безопасности и документами для юрлица. Доставка до студии или самовывоз по Москве.",
+    offers: [
+      { id: "off-1", supplier: "Koch Chemie Россия", verified: true, rating: "9,8", price: 1850, deliveryDays: 2, minQty: 5, msg: "Оригинал со склада в Москве, документы и ЭДО, доставка бесплатно", chosen: false },
+      { id: "off-2", supplier: "Shine Systems", verified: true, rating: "9,5", price: 1790, deliveryDays: 3, minQty: 10, msg: "Отгрузим партией 20 л с отсрочкой 5 дней для постоянных студий", chosen: false }
+    ]
+  },
+  {
+    id: "req-002",
+    title: "Микрофибра 40×40 без края, 380 г/м²",
+    cat: "Расходники",
+    org: "CleanLab",
+    city: "Москва",
+    area: "Хамовники",
+    qty: 120,
+    unit: "шт.",
+    targetPrice: 145,
+    deadline: "2026-12-12",
+    daysLeft: 6,
+    daysAgo: 1,
+    status: "open",
+    desc: "Три цвета по 40 штук для кузова, стёкол и салона. Нужна плотная фибра без ворса на тёмном лаке.",
+    offers: [
+      { id: "off-3", supplier: "Microfiber Pro", verified: true, rating: "9,1", price: 138, deliveryDays: 3, minQty: 50, msg: "Свое производство, 3 цвета в наличии, отправка СДЭК завтра", chosen: false }
+    ]
+  },
+  {
+    id: "req-003",
+    title: "Инспекционный свет CRI 95+ на стойке",
+    cat: "Оборудование",
+    org: "АвтоПрофи",
+    city: "Санкт-Петербург",
+    area: "Приморский район",
+    qty: 3,
+    unit: "шт.",
+    targetPrice: 19000,
+    deadline: "2026-12-15",
+    daysLeft: 9,
+    daysAgo: 2,
+    status: "open",
+    desc: "Ищем 3 стойки с регулировкой цветовой температуры и запасными аккумуляторами. Оплата по безналу с НДС.",
+    offers: [
+      { id: "off-4", supplier: "Detail Equipment", verified: true, rating: "9,4", price: 18200, deliveryDays: 1, minQty: 1, msg: "Есть на складе в Петербурге, можем привезти завтра с демонстрацией", chosen: true }
+    ]
+  },
+  {
+    id: "req-004",
+    title: "Полиуретановая плёнка PPF 190 мкм",
+    cat: "Плёнки и PPF",
+    org: "Wrap Lab",
+    city: "Казань",
+    area: "Вахитовский район",
+    qty: 30,
+    unit: "м²",
+    targetPrice: 3100,
+    deadline: "2026-12-10",
+    daysLeft: 3,
+    daysAgo: 1,
+    status: "open",
+    desc: "Рулон или нарезка с хорошей гидрофобностью и без жёлтого оттенка на белом кузове.",
+    offers: []
+  }
+];
+
+Object.assign(state, {
+  tab: "all",
+  q: "",
+  city: "Все города",
+  sort: "new",
+  f: { cat: new Set(), onlyOpen: false },
+  responded: new Set(),
+  fav: new Set(),
+  draft: {
+    title: "",
+    cat: CATS[0],
+    qty: "20",
+    unit: "л",
+    city: "Москва",
+    targetPrice: "",
+    deadline: "2026-12-15",
+    desc: ""
+  }
+});
+
+const isMine = (r) => state.role === "employer" && r.org === MY_ORG;
+const hasChosen = (r) => r.offers.some((o) => o.chosen);
+
+function filtered() {
+  const q = state.q.trim().toLowerCase();
+  const { cat, onlyOpen } = state.f;
+  let items = REQUESTS.filter((r) => {
+    if (state.tab === "mine" && !isMine(r)) return false;
+    if (q && ![r.title, r.cat, r.org, r.desc, r.area].join(" ").toLowerCase().includes(q)) return false;
+    if (state.city !== "Все города" && r.city !== state.city) return false;
+    if (cat.size && !cat.has(r.cat)) return false;
+    if (onlyOpen && hasChosen(r)) return false;
+    return true;
+  });
+  items = [...items].sort((a, b) => {
+    if (state.sort === "offers") return b.offers.length - a.offers.length;
+    if (state.sort === "urgent") return a.daysLeft - b.daysLeft;
+    return a.daysAgo - b.daysAgo;
+  });
+  if (state.role === "employer") items.sort((a, b) => isMine(b) - isMine(a));
+  return items;
+}
+
+function activeChips() {
+  const chips = [];
+  if (state.city !== "Все города") chips.push(["city", state.city, state.city]);
+  state.f.cat.forEach((v) => chips.push(["cat", v, v]));
+  if (state.f.onlyOpen) chips.push(["onlyOpen", "1", "Без выбранного поставщика"]);
+  return chips;
+}
+
+function headAction() {
+  if (state.role === "employer" || state.role === "guest") {
+    return `<a class="btn primary" href="#/new">${icon("plus")}<span class="l-full">Создать заявку</span><span class="l-short">Создать</span></a>`;
+  }
+  return "";
+}
+
+function roleNote() {
+  const notes = {
+    client: `Здесь студии и сервисы закупают расходники и оборудование у поставщиков. Услуги для вашего автомобиля в разделе <a href="${pageHref("/orders")}">Заявки на услуги</a>`,
+    worker: `Здесь студии размещают заявки для поставщиков. Вакансии и подработки смотрите в разделе <a href="${pageHref("/vacancies")}">Вакансии</a>`,
+    partner: `Здесь студии закупают материалы у поставщиков. Акции и кешбэк настраиваются в <a href="${pageHref("/promos")}">разделе акций</a>`
+  };
+  return notes[state.role] ? `<div class="note">${icon("info")}<p>${notes[state.role]}</p></div>` : "";
+}
+
+function requestCard(r) {
+  const mine = isMine(r);
+  const responded = state.responded.has(r.id);
+  const chosen = hasChosen(r);
+  const fav = mine ? "" : `<button class="btn sm ghost icon-only fav" data-act="fav" data-id="${r.id}" aria-pressed="${state.fav.has(r.id)}" aria-label="В избранное">${icon("bookmark", "lg")}</button>`;
+  let action = "";
+  if (mine) {
+    action = `<a class="btn sm" href="#/v/${r.id}">${icon("users")}Предложения<span class="count">${r.offers.length}</span></a>`;
+  } else if (state.role === "supplier" || state.role === "guest") {
+    action = responded
+      ? `<span class="btn sm done">${icon("check")}Цена отправлена</span>`
+      : `<button class="btn sm" data-act="respond" data-id="${r.id}">Предложить цену</button>`;
+  }
+  const offersLabel = r.offers.length ? plural(r.offers.length, "предложение", "предложения", "предложений") : "Пока нет предложений";
+  return `<article class="card ${mine ? "mine" : ""}">
+    <div class="c-main">
+      ${mine ? `<span class="mine-tag">${icon("dot")}Ваша заявка</span>` : ""}
+      <h2 class="c-title"><a href="#/v/${r.id}">${esc(r.title)}</a></h2>
+      <div class="c-org"><span>${esc(r.org)}</span><span>${esc(r.cat)}</span></div>
+      <div class="meta"><span>${icon("pin")}${r.city}</span><span>${icon("clock")}Осталось ${plural(r.daysLeft, "день", "дня", "дней")}</span><span>${chosen ? "Поставщик выбран" : offersLabel}</span></div>
+      <p class="c-desc">${esc(r.desc)}</p>
+    </div>
+    <div class="c-side">
+      <div class="money num">${r.qty} ${r.unit}<small>${r.targetPrice ? `до ${fmt(r.targetPrice)} ₽/${r.unit}` : "цена по предложениям"}</small></div>
+      <div class="c-actions">${fav}${action}</div>
+    </div>
+  </article>`;
+}
+
+function searchForm(chipsCount) {
+  return `<form class="search" role="search" data-act-submit="search">
+    <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Товар, категория или компания" autocomplete="off"></label>
+    <div class="s-field s-city">${dd({ key: "search-city", name: "city", value: state.city, options: CITIES, variant: "bare", iconName: "pin", label: "Город" })}</div>
+    <button type="button" class="btn s-filter-btn" data-act="sheet" aria-label="Фильтры">${icon("sliders")}${chipsCount ? `<span class="badge-n num">${chipsCount}</span>` : ""}</button>
+    <button class="btn primary" type="submit">Найти</button>
+  </form>`;
+}
+
+function resultsMarkup() {
+  const items = filtered();
+  const chips = activeChips();
+  const word = plural(items.length, "заявка", "заявки", "заявок");
+  const list = items.length
+    ? `<div class="list">${items.map(requestCard).join("")}</div>`
+    : `<div class="empty">${icon("search", "lg")}<h3>Заявок не нашлось</h3><p>Попробуйте другой город или сбросьте фильтры</p><button class="btn" data-act="reset">Сбросить фильтры</button></div>`;
+  return `<div class="toolbar">
+      <p class="count"><b class="num">${word.split(" ")[0]}</b> ${word.split(" ").slice(1).join(" ")}</p>
+      <div class="sort-wrap">${dd({ key: "sort", value: state.sort, options: SORTS, variant: "compact", label: "Сортировка" })}</div>
+    </div>
+    ${chips.length ? `<div class="chips">${chips.map(([k, v, l]) => `<button class="chip" data-act="unchip" data-k="${k}" data-v="${esc(v)}" aria-label="Убрать фильтр «${esc(l)}»">${esc(l)}${icon("x")}</button>`).join("")}<button class="link" data-act="reset" style="font-size:13px">Сбросить всё</button></div>` : ""}
+    ${roleNote()}
+    ${list}`;
+}
+
+function catalogView() {
+  document.body.className = "catalog-page";
+  document.title = "Заявки на закупку · СОУС";
+  const chips = activeChips();
+  const tabs = state.role === "employer" ? `<div class="tabs" role="tablist" aria-label="Заявки">
+    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "all"}" data-act="tab" data-tab="all">Все заявки</button>
+    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "mine"}" data-act="tab" data-tab="mine">Мои заявки<span class="count">${REQUESTS.filter(isMine).length}</span></button>
+  </div>` : "<span></span>";
+  return `<section class="head"><div class="wrap head-in">
+      <div class="head-row">${tabs}${headAction()}</div>
+      <h1>Заявки на закупку</h1>
+      <p class="lead">Опишите нужный товар и объём, а <a class="link accent" href="${pageHref("/suppliers")}">поставщики</a> предложат оптовую цену и сроки отгрузки</p>
+      <div class="reference-tools">
+        ${searchForm(chips.length)}
+        <button class="btn" data-act="sheet">${icon("sliders")}Фильтры${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
+      </div>
+    </div></section>
+    <div class="wrap catalog">
+      <section id="results" aria-live="polite">${resultsMarkup()}</section>
+    </div>`;
+}
+
+/* =========================================================
+   Новая заявка на закупку (#/new)
+   ========================================================= */
+function newView() {
+  document.body.className = "detail-page";
+  document.title = "Новая заявка на закупку · СОУС";
+  const guest = state.role === "guest";
+  const d = state.draft;
+  return `<div class="wrap">
+    <div class="new-wrap">
+      <a class="back" href="#/">${icon("back")}Все заявки на закупку</a>
+      <section class="panel">
+        <h1 style="font:700 32px/1.12 var(--font-display);margin-bottom:6px">Новая заявка на закупку</h1>
+        <p class="lead" style="margin-bottom:20px">${guest ? "Заполните параметры без регистрации: вход потребуется при публикации" : "Поставщики увидят объём и предложат оптовую цену"}</p>
+        <form class="new-form" id="new-req-form" data-act-submit="new-req">
+          <label class="field"><span>Товар или материал</span><input class="input" name="title" required placeholder="Например, Полировальная паста Heavy Cut H9.02" value="${esc(d.title)}" autofocus></label>
+          <div class="grid2">
+            <div class="field"><span>Категория</span>${dd({ key: "n-cat", name: "cat", value: d.cat, options: CATS })}</div>
+            <div class="field"><span>Город доставки</span>${dd({ key: "n-city", name: "city", value: d.city, options: CITIES.slice(1) })}</div>
+          </div>
+          <div class="grid2">
+            <label class="field"><span>Количество</span><input class="input num" name="qty" type="number" min="1" required value="${esc(d.qty)}"></label>
+            <div class="field"><span>Единица</span>${dd({ key: "n-unit", name: "unit", value: d.unit, options: UNITS })}</div>
+          </div>
+          <div class="grid2">
+            <label class="field"><span>Желаемая цена за единицу, ₽</span><input class="input num" name="targetPrice" inputmode="numeric" placeholder="Необязательно, например 1 900" value="${esc(d.targetPrice)}"></label>
+            <div class="field"><span>Нужно до</span>${datePick({ key: "n-date", name: "deadline", value: d.deadline, min: "2026-12-01", label: "Нужно до" })}</div>
+          </div>
+          <label class="field"><span>Требования к товару и доставке</span><textarea class="textarea" name="desc" required placeholder="Укажите оригинальность, документы, форму оплаты и условия отгрузки">${esc(d.desc)}</textarea></label>
+          <div class="new-actions">
+            <a class="btn" href="#/">Отмена</a>
+            <button class="btn primary" type="submit">${guest ? "Войти и опубликовать" : "Опубликовать заявку"}</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   Тендер по заявке (#/v/req-001)
+   ========================================================= */
+function detailView(id) {
+  document.body.className = "detail-page";
+  const r = REQUESTS.find((x) => x.id === id);
+  if (!r) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все заявки</a><div class="empty"><h3>Заявка не найдена</h3><a class="btn" href="#/">К доске заявок</a></div></div>`;
+  document.title = `${r.title} · СОУС`;
+
+  const mine = isMine(r);
+  const responded = state.responded.has(r.id);
+  const chosen = hasChosen(r);
+  const related = REQUESTS.filter((x) => x.id !== r.id).slice(0, 3);
+  const targetStr = r.targetPrice ? `до ${fmt(r.targetPrice)} ₽/${r.unit}` : "По предложениям";
+
+  let card, mbar = "";
+  if (mine) {
+    card = `<section class="panel action-card">
+      <span class="mine-tag">${icon("dot")}Ваша заявка</span>
+      <div class="money num">${r.qty} ${r.unit}<small>${targetStr}</small></div>
+      <p class="muted" style="font-size:14px">${chosen ? "Вы выбрали поставщика. Счёт и отгрузка согласуются в сообщениях" : "Сравните предложения ниже и выберите подходящего поставщика"}</p>
+      <button class="btn block" data-act="close-req" data-id="${r.id}">${icon("x")}Снять заявку</button>
+    </section>`;
+  } else if (state.role === "supplier" || state.role === "guest") {
+    const actBtn = responded
+      ? `<span class="btn lg block done">${icon("check")}Предложение отправлено</span>`
+      : `<button class="btn primary lg block" data-act="respond" data-id="${r.id}">${icon("send")}Предложить цену</button>`;
+    card = `<section class="panel action-card">
+      <div class="money num">${r.qty} ${r.unit}<small>${targetStr}</small></div>
+      ${actBtn}
+      <button class="btn block" data-act="msg" data-id="${r.id}">${icon("message")}Написать заказчику</button>
+    </section>`;
+    mbar = responded
+      ? `<span class="btn done">${icon("check")}Отправлено</span>`
+      : `<button class="btn primary" data-act="respond" data-id="${r.id}">Предложить цену</button>`;
+  } else {
+    card = `<section class="panel action-card">
+      <div class="money num">${r.qty} ${r.unit}<small>${targetStr}</small></div>
+      <p class="muted" style="font-size:14px">Откликаться на заявки могут поставщики и дистрибьюторы</p>
+    </section>`;
+  }
+
+  const offersList = r.offers.length
+    ? `<div class="offer-list">${r.offers.map((o) => `<div class="offer-row">
+        <div class="offer-main">
+          <div class="c-org"><b>${esc(o.supplier)}</b>${o.verified ? verifiedMark() : ""}</div>
+          <div class="offer-sub">Доставка за ${plural(o.deliveryDays, "день", "дня", "дней")}, минимум ${o.minQty} ${r.unit}, рейтинг ${o.rating}</div>
+          <p>${esc(o.msg)}</p>
+        </div>
+        <div class="offer-side">
+          <span class="offer-price num">${fmt(o.price)} ₽/${r.unit}</span>
+          ${o.chosen ? `<span class="offer-chosen">${icon("check")}Выбран</span>` : mine ? `<button class="btn sm primary" data-act="choose" data-id="${r.id}" data-oid="${o.id}">Выбрать</button>` : ""}
+        </div>
+      </div>`).join("")}</div>`
+    : `<p class="muted" style="font-size:14px">Пока нет предложений от поставщиков</p>`;
+
+  return `<div class="wrap detail">
+    <a class="back" href="#/">${icon("back")}Все заявки на закупку</a>
+    <div class="d-grid">
+      <div class="d-main">
+        <section class="panel d-head">
+          <h1>${esc(r.title)}</h1>
+          <div class="d-org"><b>${esc(r.org)}</b><span>${esc(r.cat)}</span></div>
+          <div class="facts">
+            <div><b class="num">${r.qty} ${r.unit}</b><span>объём</span></div>
+            <div><b class="num">${targetStr}</b><span>ориентир цены</span></div>
+            <div><b>${r.daysLeft} ${plural(r.daysLeft, "день", "дня", "дней").split(" ").slice(1).join(" ")}</b><span>до закрытия</span></div>
+            <div><b>${r.daysAgo === 0 ? "Сегодня" : ago(r.daysAgo)}</b><span>размещена</span></div>
+          </div>
+        </section>
+
+        <section class="panel"><h2>Предложения поставщиков (${r.offers.length})</h2>${offersList}</section>
+        <section class="panel"><h2>Условия закупки</h2><p class="prose">${esc(r.desc)}</p></section>
+        <section class="panel"><h2>Доставка</h2><p class="place">${icon("pin", "lg")}<span>${esc(r.city)}${r.area ? `, ${esc(r.area)}` : ""}. Точный адрес склада или бокса передаётся после выбора поставщика</span></p></section>
+        <button class="report" data-act="report">${icon("flag")}Пожаловаться на заявку</button>
+      </div>
+      <aside class="aside">
+        ${card}
+        <section class="panel org-card">
+          <div class="d-org"><span class="tile">${initials(r.org)}</span><div><b>${esc(r.org)}</b><span>Студия, заказчик</span></div></div>
+          <div class="org-line"><span>Город</span><b>${esc(r.city)}</b></div>
+          <div class="org-line"><span>Предложений</span><b class="num">${r.offers.length}</b></div>
+        </section>
+      </aside>
+    </div>
+    <section class="related">
+      <h2>Другие заявки на закупку</h2>
+      <div class="related-grid">${related.map((x) => `<a class="mini" href="#/v/${x.id}"><b>${esc(x.title)}</b><span>${esc(x.org)}, ${x.city}</span><span class="money num">${x.qty} ${x.unit}</span></a>`).join("")}</div>
+    </section>
+  </div>
+  ${mbar ? `<div class="mbar"><div class="money num">${r.qty} ${r.unit}<small>${targetStr}</small></div>${mbar}</div>` : ""}`;
+}
+
+/* =========================================================
+   Модальные окна
+   ========================================================= */
+function respondModal(id) {
+  const r = REQUESTS.find((x) => x.id === id);
+  openModal(`${mHead("Предложить цену", `${r.title}, ${r.qty} ${r.unit}`)}
+    <form class="m-body" id="mform">
+      <div class="grid2">
+        <label class="field"><span>Цена за ${r.unit}, ₽</span><input class="input num" name="price" inputmode="numeric" required value="${r.targetPrice ? r.targetPrice - 50 : 1800}" autofocus></label>
+        <label class="field"><span>Срок доставки, дней</span><input class="input num" name="days" type="number" min="1" required value="2"></label>
+      </div>
+      <label class="field"><span>Минимальный объём (${r.unit})</span><input class="input num" name="minQty" type="number" min="1" required value="1"></label>
+      <label class="field"><span>Условия предложения</span><textarea class="textarea" name="msg" required placeholder="Наличие на складе, документы, доставка или самовывоз"></textarea></label>
+    </form>
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="respond-send" data-id="${id}">${icon("send")}Отправить предложение</button></div>`);
+}
+
+function filtersSheet() {
+  const counter = (v) => REQUESTS.filter((r) => r.cat === v).length;
+  const cats = CATS.map((v) => `<label class="check"><input type="checkbox" data-filter="cat" value="${esc(v)}" ${state.f.cat.has(v) ? "checked" : ""}><span>${v}</span><span class="c num">${counter(v)}</span></label>`).join("");
+  openModal(`${mHead("Фильтры")}<div class="m-body"><div class="sheet-filters" id="sheet">
+      <div class="field"><span>Город</span>${dd({ key: "sheet-city", value: state.city, options: CITIES, label: "Город" })}</div>
+      <div class="field"><span>Сортировка</span>${dd({ key: "sort", value: state.sort, options: SORTS, label: "Сортировка" })}</div>
+      <fieldset class="fgroup" style="border:0;margin:0;padding:0"><legend class="sr-only">Категория</legend><b>Категория</b>${cats}</fieldset>
+      <label class="toggle-row"><span>Только без выбранного поставщика</span><input class="switch" type="checkbox" data-filter-bool="onlyOpen" ${state.f.onlyOpen ? "checked" : ""}></label>
+    </div></div>
+    <div class="m-foot"><button class="btn" data-act="reset">Сбросить</button><button class="btn primary" data-act="close" id="sheet-apply">Показать: ${filtered().length}</button></div>`);
+}
+
+function resetFilters() {
+  state.f = { cat: new Set(), onlyOpen: false };
+  state.city = "Все города";
+  state.q = "";
+  const q = $("#q"); if (q) q.value = "";
+  render();
+}
+
+function publishDraftFromForm(form) {
+  const fd = new FormData(form);
+  const id = "req-" + String(REQUESTS.length + 1).padStart(3, "0");
+  REQUESTS.unshift({
+    id,
+    title: String(fd.get("title") || state.draft.title).trim(),
+    cat: fd.get("cat") || state.draft.cat,
+    org: ROLES[state.role]?.name || MY_ORG,
+    city: fd.get("city") || state.draft.city,
+    area: "",
+    qty: Number(fd.get("qty") || state.draft.qty) || 10,
+    unit: fd.get("unit") || state.draft.unit,
+    targetPrice: Number(String(fd.get("targetPrice") || state.draft.targetPrice).replace(/\D/g, "")) || null,
+    deadline: fd.get("deadline") || state.draft.deadline,
+    daysLeft: 7,
+    daysAgo: 0,
+    status: "open",
+    desc: String(fd.get("desc") || state.draft.desc).trim(),
+    offers: []
+  });
+  state.draft = { title: "", cat: CATS[0], qty: "20", unit: "л", city: "Москва", targetPrice: "", deadline: "2026-12-15", desc: "" };
+  location.hash = `#/v/${id}`;
+  toast("Заявка опубликована", "Поставщики уже видят ваш запрос");
+}
+
+document.addEventListener("input", (e) => {
+  if (e.target.id === "q") { state.q = e.target.value; render(); return; }
+  const f = $("#new-req-form");
+  if (f && f.contains(e.target) && e.target.name) state.draft[e.target.name] = e.target.value;
+});
+document.addEventListener("change", (e) => {
+  const k = e.target.dataset.filter;
+  if (k) { e.target.checked ? state.f[k].add(e.target.value) : state.f[k].delete(e.target.value); render(); return; }
+  const b = e.target.dataset.filterBool;
+  if (b) { state.f[b] = e.target.checked; render(); }
+});
+document.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (e.target.dataset.actSubmit === "search") $("#results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (e.target.dataset.actSubmit === "new-req") {
+    if (!e.target.reportValidity()) return;
+    if (needAuth("create")) return;
+    publishDraftFromForm(e.target);
+  }
+});
+
+const PAGE = {
+  section: "/supply-requests",
+  currentPath: () => {
+    const r = route();
+    if (r === "/new") return "/supply-requests/new";
+    if (r.startsWith("/v/")) return "/supply-requests/:id";
+    return "/supply-requests";
+  },
+  render() {
+    const r = route();
+    if (r === "/new") { $("#app").innerHTML = newView(); return; }
+    const m = r.match(/^\/v\/([\w-]+)/);
+    $("#app").innerHTML = m ? detailView(m[1]) : catalogView();
+  },
+  onDD(key, value) {
+    if (key === "search-city" || key === "sheet-city") { state.city = value; render(); }
+    if (key === "sort") { state.sort = value; render(); }
+    if (key === "n-cat") state.draft.cat = value;
+    if (key === "n-city") state.draft.city = value;
+    if (key === "n-unit") state.draft.unit = value;
+    if (key === "n-date") state.draft.deadline = value;
+  },
+  authText: {
+    respond: ["Войдите как поставщик", "После входа сможете отправить ценовое предложение по заявке"],
+    create: ["Войдите, чтобы опубликовать заявку", "Черновик сохранится, и сразу после входа заявка появится на доске"],
+    msg: ["Войдите, чтобы написать заказчику", "Переписка сохранится в разделе «Сообщения»"],
+  },
+  loginRole: (kind) => kind === "respond" ? "supplier" : "employer",
+  afterLogin(pending) {
+    if (pending.kind === "respond") respondModal(pending.id);
+    if (pending.kind === "create") {
+      const f = $("#new-req-form");
+      if (f) publishDraftFromForm(f);
+    }
+    if (pending.kind === "msg") toast("Диалог открыт", "Переписка с заказчиком в «Сообщениях»");
+  },
+  roleHints: {
+    guest: "просмотр и черновик заявки",
+    employer: "публикация заявок и выбор поставщика",
+    supplier: "отклики и цены на заявки",
+    client: "только просмотр",
+  },
+  actions: {
+    tab: (el) => { state.tab = el.dataset.tab; render(); },
+    sheet: filtersSheet,
+    reset: () => { resetFilters(); if (modalOpen()) filtersSheet(); },
+    unchip: (el) => {
+      const k = el.dataset.k, v = el.dataset.v;
+      if (k === "city") state.city = "Все города";
+      else if (k === "onlyOpen") state.f.onlyOpen = false;
+      else state.f[k]?.delete(v);
+      render();
+    },
+    fav: (el) => {
+      const id = el.dataset.id;
+      state.fav.has(id) ? state.fav.delete(id) : state.fav.add(id);
+      toast(state.fav.has(id) ? "Сохранено в избранное" : "Убрано из избранного", "");
+      render();
+    },
+    respond: (el) => {
+      const id = el.dataset.id;
+      if (needAuth("respond", id)) return;
+      respondModal(id);
+    },
+    "respond-send": (el) => {
+      const f = $("#mform"); if (!f.reportValidity()) return;
+      const fd = new FormData(f);
+      const r = REQUESTS.find((x) => x.id === el.dataset.id);
+      if (r) {
+        r.offers.unshift({
+          id: "off-" + Date.now(),
+          supplier: ROLES.supplier.name,
+          verified: true,
+          rating: "9,8",
+          price: Number(String(fd.get("price")).replace(/\D/g, "")) || 1800,
+          deliveryDays: Number(fd.get("days")) || 2,
+          minQty: Number(fd.get("minQty")) || 1,
+          msg: String(fd.get("msg")).trim(),
+          chosen: false
+        });
+      }
+      state.responded.add(el.dataset.id);
+      closeModal();
+      render();
+      toast("Предложение отправлено", "Заказчик увидит вашу цену в тендере");
+    },
+    choose: (el) => {
+      const r = REQUESTS.find((x) => x.id === el.dataset.id);
+      if (!r) return;
+      r.offers.forEach((o) => { o.chosen = o.id === el.dataset.oid; });
+      render();
+      toast("Поставщик выбран", "Контакты и адрес открыты в диалоге");
+    },
+    "close-req": (el) => {
+      REQUESTS = REQUESTS.filter((x) => x.id !== el.dataset.id);
+      location.hash = "#/";
+      toast("Заявка снята с публикации", "");
+    },
+    msg: (el) => {
+      if (needAuth("msg", el.dataset.id)) return;
+      toast("Диалог открыт", "Переписка с заказчиком в разделе «Сообщения»");
+    },
+    report: () => openModal(`${mHead("Пожаловаться на заявку", "Проверим в течение суток")}<form class="m-body" id="mform"><label class="field"><span>Причина</span><textarea class="textarea" required placeholder="Опишите проблему" autofocus></textarea></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send">Отправить</button></div>`),
+    "report-send": () => { const f = $("#mform"); if (!f.reportValidity()) return; closeModal(); toast("Жалоба отправлена", "Спасибо, проверим"); },
+  },
+};
+
+start();
+</script>
+</body>
+</html>
