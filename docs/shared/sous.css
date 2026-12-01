@@ -163,14 +163,16 @@ html[data-theme="light"] .logo img{filter:brightness(0)}
 .nav-btn:hover,.nav-item.open .nav-btn{color:var(--text);background:var(--surface-hover)}
 .nav-btn.current{color:var(--text)}
 .nav-btn.current::after{content:"";position:absolute;left:12px;right:12px;bottom:-12px;height:2px;background:var(--primary);border-radius:2px}
-.nav-btn .icon{width:14px;height:14px;color:var(--text-3)}
-.menu{position:absolute;top:calc(100% + 8px);left:0;min-width:230px;padding:6px;border-radius:var(--r-card);background:var(--surface-2);box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translateY(-4px);pointer-events:none;transition:opacity .16s var(--ease),transform .16s var(--ease),visibility .16s}
+.nav-btn .icon{width:14px;height:14px;color:var(--text-3);transition:transform .18s var(--ease),color .16s var(--ease)}
+.nav-item.open .nav-btn .icon{transform:rotate(180deg);color:var(--text)}
+.menu{position:absolute;top:calc(100% + 8px);left:0;min-width:220px;padding:4px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);opacity:0;visibility:hidden;transform:translateY(-4px);pointer-events:none;transition:opacity .16s var(--ease),transform .16s var(--ease),visibility .16s}
 .nav-item.open .menu{opacity:1;visibility:visible;transform:none;pointer-events:auto}
-.menu a{display:grid;gap:2px;padding:8px 12px;border-radius:var(--r-control);transition:background-color .16s var(--ease)}
-.menu a:hover{background:var(--surface-hover)}
+.menu a{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:38px;padding:8px 10px;border-radius:8px;color:var(--text-2);transition:background-color .12s var(--ease),color .12s var(--ease)}
+.menu a:hover{background:var(--fill-2);color:var(--text)}
 .menu a b{font-size:14px;font-weight:500}
 .menu a span{font-size:12px;color:var(--text-3)}
-.menu a.here b{color:var(--primary)}
+.menu a.here{background:var(--fill)}
+.menu a.here b{color:var(--primary);font-weight:600}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
 .top-actions .btn.icon-only{border-radius:50%}
 .top-actions .top-login{border-radius:999px;padding:0 14px}
