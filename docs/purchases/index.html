@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612010357">
+<link rel="stylesheet" href="../shared/sous.css?v=202612010358">
 <style>
 .pur-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 .pur-form{display:grid;gap:16px}
@@ -30,8 +30,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612010357"></script>
-<script src="../shared/sous.js?v=202612010357"></script>
+<script src="../shared/pages.js?v=202612010358"></script>
+<script src="../shared/sous.js?v=202612010358"></script>
 <script>
 /* =========================================================
    Новая коллективная закупка (/purchases/new)
@@ -96,10 +96,10 @@ function renderPage() {
     return `<div class="wrap detail">
       <a class="back" href="${pageHref("/suppliers")}">${icon("back")}Все поставщики и закупки</a>
       <section class="panel success">
-        ${icon("done")}
+        <span class="ok-circle">${icon("done")}</span>
         <h1>Коллективная закупка опубликована</h1>
         <p>${esc(state.created.title)} (${state.created.total} ${esc(state.created.unit)} по ${fmt(state.created.price)} ₽) добавлена в общий каталог. Студии уже могут присоединяться.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px">
           <a class="btn primary" href="${pageHref("/suppliers")}">Открыть каталог закупок</a>
           <button class="btn" data-act="new-again">Создать ещё одну</button>
         </div>
