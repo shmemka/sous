@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Калькулятор расхода · СОУС</title>
+<meta name="description" content="Калькулятор расхода автохимии и материалов СОУС на один автомобиль или автопарк">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=202612010353">
+<style>
+.head-row h1{margin:0}
+.presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.presets>span{font-size:13px;color:var(--text-3)}
+.preset-btn{height:34px;padding:0 12px;border-radius:8px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.preset-btn:hover{background:var(--fill-2);color:var(--text)}
+.calc-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.calc-main{display:grid;gap:16px;min-width:0}
+.body-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.body-card{display:grid;gap:2px;padding:12px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease),box-shadow .16s var(--ease)}
+.body-card:hover{background:var(--fill-2)}
+.body-card[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);box-shadow:var(--accent-ring)}
+.body-card b{font-size:14px;font-weight:600}
+.body-card small{font-size:12px;color:var(--text-3)}
+.body-card[aria-pressed="true"] small{color:rgba(255,255,255,.82)}
+.zone-group{display:grid;gap:10px}
+.zone-group+.zone-group{margin-top:16px}
+.zone-group h3{font-size:13px;font-weight:600;color:var(--text-2)}
+.zone-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.zone-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:var(--fill);text-align:left;font-size:13px;color:var(--text-2);transition:background-color .16s var(--ease),color .16s var(--ease)}
+.zone-btn:hover{background:var(--fill-2);color:var(--text)}
+.zone-btn[aria-pressed="true"]{background:var(--seg-on);color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,112,51,.35)}
+.zone-btn small{font-size:12px;color:var(--text-3);white-space:nowrap}
+.prod-grid{display:grid;gap:8px}
+.prod-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--fill)}
+.prod-row.is-on{background:var(--surface-2)}
+.prod-rate{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-3)}
+.prod-rate .num-step{width:128px;min-height:38px}
+.prod-rate .num-step button,.prod-rate .num-step input{height:38px}
+.eq-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.eq-btn{display:grid;gap:2px;padding:12px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease)}
+.eq-btn:hover{background:var(--fill-2)}
+.eq-btn[aria-pressed="true"]{background:var(--seg-on);box-shadow:inset 0 0 0 1px rgba(255,112,51,.35)}
+.eq-btn b{font-size:14px;font-weight:600}
+.eq-btn small{font-size:12px;color:var(--text-3)}
+.fleet-list{display:grid;gap:8px}
+.fleet-row{display:grid;grid-template-columns:minmax(0,1fr) 132px 132px;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--fill)}
+.fleet-row b{display:block;font-size:14px;font-weight:600}
+.fleet-row small{font-size:12px;color:var(--text-3)}
+.res-big{font:700 42px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.res-rows{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.res-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px}
+.res-row span{color:var(--text-2);min-width:0}
+.res-row small{display:block;font-size:12px;color:var(--text-3)}
+.res-row strong{font-weight:600;white-space:nowrap}
+.saved-list{display:grid;gap:8px}
+.saved-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:var(--fill);font-size:13px;text-align:left}
+.saved-item:hover{background:var(--fill-2)}
+@media (max-width:960px){.calc-grid{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .body-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .zone-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .eq-row{grid-template-columns:1fr}
+  .prod-row{grid-template-columns:1fr}
+  .fleet-row{grid-template-columns:1fr 1fr}
+  .fleet-row>div:first-child{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+
+<script src="../shared/pages.js?v=202612010353"></script>
+<script src="../shared/sous.js?v=202612010353"></script>
+<script>
+/* =========================================================
+   Калькулятор расхода автохимии (/calculator)
+   ========================================================= */
+const BODY_TYPES = [
+  { id: "sedan", name: "Седан", area: 9.2 },
+  { id: "hatchback", name: "Хетчбек", area: 8.4 },
+  { id: "crossover", name: "Кроссовер", area: 11 },
+  { id: "suv", name: "Внедорожник", area: 12.6 },
+  { id: "coupe", name: "Купе", area: 8.8 },
+  { id: "wagon", name: "Универсал", area: 10.2 },
+  { id: "minivan", name: "Минивэн", area: 13.8 },
+  { id: "pickup", name: "Пикап", area: 14.4 }
+];
+
+const ZONES = [
+  ["hood", "Капот", "1,6 м²", 1.6, "ext"],
+  ["roof", "Крыша", "2,4 м²", 2.4, "ext"],
+  ["doors", "Двери", "3,2 м²", 3.2, "ext"],
+  ["bumpers", "Бамперы", "1,8 м²", 1.8, "ext"],
+  ["fenders", "Крылья", "1,2 м²", 1.2, "ext"],
+  ["glass", "Стёкла", "3 м²", 3, "ext"],
+  ["wheels", "Колёса", "4 шт.", 0, "ext"],
+  ["seats", "Сиденья", "5 мест", 0, "int"],
+  ["dashboard", "Торпедо", "1,2 м²", 1.2, "int"],
+  ["floor", "Пол и коврики", "2 м²", 2, "int"],
+  ["trunk", "Багажник", "1,5 м²", 1.5, "int"],
+  ["ceiling", "Потолок", "2 м²", 2, "int"]
+];
+
+const PRODUCTS = [
+  { id: "foam", name: "Active Foam Pro", sub: "Активная пена, 1 фаза", rate: 30, unit: "m2", unitLabel: "мл/м²", solution: "conc", ratio: [1, 8], price: 420 },
+  { id: "shampoo", name: "Second Phase", sub: "Ручной шампунь, 2 фаза", rate: 20, unit: "m2", unitLabel: "мл/м²", solution: "conc", ratio: [1, 200], price: 390 },
+  { id: "ceramic", name: "Ceramic Coat Pro", sub: "Керамическое покрытие", rate: 12, unit: "m2", unitLabel: "мл/м²", solution: "ready", price: 4800 },
+  { id: "glass", name: "Crystal Glass", sub: "Очиститель стёкол", rate: 18, unit: "m2", unitLabel: "мл/м²", solution: "ready", price: 380, glass: true },
+  { id: "interior", name: "Interior Cleaner", sub: "Чистка салона", rate: 25, unit: "seat", unitLabel: "мл/место", solution: "conc", ratio: [1, 4], price: 520 },
+  { id: "iron", name: "Iron Remover", sub: "Удалитель металла", rate: 45, unit: "wheel", unitLabel: "мл/колесо", solution: "ready", price: 690 },
+  { id: "tar", name: "Tar Remover", sub: "Удалитель битума", rate: 60, unit: "bumper", unitLabel: "мл/бампер", solution: "ready", price: 760 },
+  { id: "tire", name: "Tire Shine", sub: "Чернитель резины", rate: 12, unit: "wheel", unitLabel: "мл/колесо", solution: "ready", price: 540 }
+];
+
+const PRESETS = {
+  wash: { name: "Быстрая мойка", body: "crossover", zones: ["hood", "roof", "doors", "bumpers", "fenders", "glass"], products: ["foam", "shampoo", "glass"] },
+  full: { name: "Полный комплекс", body: "crossover", zones: ["hood", "roof", "doors", "bumpers", "fenders", "glass", "wheels", "seats", "dashboard", "floor"], products: ["foam", "shampoo", "glass", "iron", "tire", "interior"] },
+  ceramic: { name: "Детейлинг и керамика", body: "sedan", zones: ["hood", "roof", "doors", "bumpers", "fenders", "glass", "wheels"], products: ["foam", "shampoo", "ceramic", "iron", "tar"] },
+  interior: { name: "Уход за салоном", body: "crossover", zones: ["seats", "dashboard", "floor", "trunk", "ceiling"], products: ["interior"] }
+};
+
+const EQUIPMENT = [
+  ["foam_kit", "Пенокомплект", "1:8"],
+  ["dosatron", "Дозатрон", "1:50"],
+  ["sprayer", "Распылитель", "1:80"]
+];
+
+const PERIODS = { day: ["День", 1], week: ["Неделя", 5], month: ["Месяц", 22], year: ["Год", 252] };
+
+Object.assign(state, {
+  mode: "single",
+  body: "crossover",
+  zones: new Set(PRESETS.wash.zones),
+  products: new Set(PRESETS.wash.products),
+  rates: {},
+  equipment: "foam_kit",
+  ratioWater: 8,
+  fleetProduct: "foam",
+  period: "month",
+  fleetDaily: { sedan: 6, hatchback: 3, crossover: 8, suv: 4, coupe: 1, wagon: 2, minivan: 1, pickup: 0 },
+  fleetRates: { sedan: 280, hatchback: 250, crossover: 330, suv: 380, coupe: 260, wagon: 310, minivan: 420, pickup: 440 },
+  saved: read("sous-calc-saved", [
+    { name: "Кроссовер, комплексная мойка", mode: "single", preset: "full" }
+  ])
+});
+
+function selectedArea(body) {
+  const ext = ZONES.filter((z) => z[4] === "ext" && z[3] > 0);
+  if (ext.every((z) => state.zones.has(z[0]))) return body.area;
+  return ext.filter((z) => state.zones.has(z[0])).reduce((s, z) => s + z[3], 0);
+}
+
+function prodAmount(p, rate, body) {
+  if (p.unit === "m2") {
+    if (p.glass) return state.zones.has("glass") ? rate * 3 : 0;
+    return rate * selectedArea(body);
+  }
+  if (p.unit === "wheel") return state.zones.has("wheels") ? rate * 4 : 0;
+  if (p.unit === "bumper") return state.zones.has("bumpers") ? rate : 0;
+  return state.zones.has("seats") ? rate * 5 : 0;
+}
+
+function calcSingle() {
+  const body = BODY_TYPES.find((b) => b.id === state.body) || BODY_TYPES[2];
+  const rows = PRODUCTS.filter((p) => state.products.has(p.id)).map((p) => {
+    const rate = Number(state.rates[p.id] ?? p.rate);
+    const ml = Math.round(prodAmount(p, rate, body));
+    const ratio = p.id === "foam" ? [1, Math.max(1, Number(state.ratioWater) || 8)] : (p.ratio || [1, 1]);
+    const concMl = p.solution === "conc" ? ml / Math.max(ratio[0] + ratio[1], 1) : ml;
+    const cost = (concMl / 1000) * p.price;
+    return { p, ml, concMl, cost, ratio };
+  });
+  return {
+    body, rows,
+    totalMl: rows.reduce((s, r) => s + r.ml, 0),
+    concMl: rows.reduce((s, r) => s + r.concMl, 0),
+    cost: rows.reduce((s, r) => s + r.cost, 0)
+  };
+}
+
+function calcFleet() {
+  const p = PRODUCTS.find((x) => x.id === state.fleetProduct) || PRODUCTS[0];
+  const days = PERIODS[state.period][1];
+  let totalMl = 0, washes = 0;
+  BODY_TYPES.forEach((b) => {
+    const cnt = Number(state.fleetDaily[b.id] || 0);
+    const rate = Number(state.fleetRates[b.id] || 0);
+    totalMl += cnt * rate * days;
+    washes += cnt * days;
+  });
+  const ratio = p.id === "foam" ? [1, Math.max(1, Number(state.ratioWater) || 8)] : (p.ratio || [1, 1]);
+  const concMl = p.solution === "conc" ? totalMl / Math.max(ratio[0] + ratio[1], 1) : totalMl;
+  return {
+    p, days, totalMl, washes, concMl,
+    cost: (concMl / 1000) * p.price,
+    canisters: Math.ceil(concMl / 5000)
+  };
+}
+
+const fmtVol = (ml) => ml >= 1000 ? [`${(ml / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 2 })}`, "л"] : [`${Math.round(ml)}`, "мл"];
+
+function resultCardHtml() {
+  const isSingle = state.mode === "single";
+  const res = isSingle ? calcSingle() : calcFleet();
+  const mainVol = isSingle && !res.rows.some((r) => r.p.solution === "conc") ? res.totalMl : res.concMl;
+  const [numStr, unitStr] = fmtVol(mainVol);
+  const sub = isSingle
+    ? `${res.body.area.toLocaleString("ru-RU")} м², ${state.zones.size} зон, ${res.rows.length} продуктов`
+    : `${res.washes.toLocaleString("ru-RU")} моек за ${plural(res.days, "рабочий день", "рабочих дня", "рабочих дней")}`;
+
+  const breakdown = isSingle
+    ? res.rows.map((r) => `<div class="res-row">
+        <span><b>${esc(r.p.name)}</b><small>${r.ml} мл раствора${r.p.solution === "conc" ? `, ${r.ratio.join(":")}` : ""}</small></span>
+        <strong class="num">${Math.round(r.concMl)} мл</strong>
+      </div>`).join("")
+    : `<div class="res-row"><span><b>Готовый раствор</b><small>На весь период</small></span><strong class="num">${(res.totalMl / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} л</strong></div>
+       <div class="res-row"><span><b>${esc(res.p.name)}</b><small>${res.p.solution === "conc" ? `Пропорция 1:${state.ratioWater}` : "Готовый продукт"}</small></span><strong class="num">${(res.concMl / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} л</strong></div>
+       <div class="res-row"><span><b>Канистры по 5 л</b><small>С запасом на упаковку</small></span><strong class="num">${res.canisters} шт.</strong></div>`;
+
+  return `<section class="panel action-card" id="calc-res">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+      <div><div class="res-big num">${numStr} ${unitStr}</div><small style="color:var(--text-3)">${isSingle ? "расход материала" : "потребуется концентрата"}</small></div>
+      <div class="money num" style="text-align:right">${fmt(Math.round(res.cost))} ₽<small>ориентир</small></div>
+    </div>
+    <p style="font-size:13px;color:var(--text-2)">${sub}</p>
+    <div class="res-rows">${breakdown || `<span style="font-size:13px;color:var(--text-3)">Выберите хотя бы один продукт</span>`}</div>
+    <a class="btn primary lg block" href="${pageHref("/supply-requests/new")}">${icon("plus")}Заказать у поставщиков</a>
+    <button class="btn block" data-act="save-open">${icon("bookmark")}Сохранить шаблон</button>
+    <a class="btn ghost block" href="${pageHref("/suppliers")}">Перейти к поставщикам</a>
+  </section>`;
+}
+
+function singleForm() {
+  const bodies = BODY_TYPES.map((b) => `<button type="button" class="body-card" data-act="body" data-id="${b.id}" aria-pressed="${state.body === b.id}">
+    <b>${b.name}</b><small class="num">${b.area.toLocaleString("ru-RU")} м²</small>
+  </button>`).join("");
+
+  const zoneGrp = (grp, title) => `<div class="zone-group"><h3>${title}</h3><div class="zone-grid">${ZONES.filter((z) => z[4] === grp).map(([id, name, area]) => `
+    <button type="button" class="zone-btn" data-act="zone" data-id="${id}" aria-pressed="${state.zones.has(id)}"><span>${name}</span><small>${area}</small></button>`).join("")}</div></div>`;
+
+  const prods = PRODUCTS.map((p) => {
+    const on = state.products.has(p.id);
+    const rate = state.rates[p.id] ?? p.rate;
+    return `<div class="prod-row ${on ? "is-on" : ""}">
+      <label class="check" style="min-height:auto"><input type="checkbox" data-act="prod" value="${p.id}" ${on ? "checked" : ""}><span><b>${p.name}</b><br><small style="color:var(--text-3)">${p.sub}</small></span></label>
+      ${on ? `<div class="prod-rate"><span>${p.unitLabel}</span>${numPick({ name: `rate-${p.id}`, value: rate, min: 0, max: 500, label: `Норма ${p.name}` })}</div>` : ""}
+    </div>`;
+  }).join("");
+
+  const eq = EQUIPMENT.map(([id, name, ratio]) => `<button type="button" class="eq-btn" data-act="eq" data-id="${id}" data-ratio="${ratio.split(":")[1]}" aria-pressed="${state.equipment === id}">
+    <b>${name}</b><small>Пропорция ${ratio}</small>
+  </button>`).join("");
+
+  return `<section class="panel"><h2>1. Тип кузова</h2><div class="body-grid">${bodies}</div></section>
+    <section class="panel"><h2>2. Зоны обработки</h2>${zoneGrp("ext", "Экстерьер")}${zoneGrp("int", "Интерьер")}</section>
+    <section class="panel"><h2>3. Продукты и нормы</h2><div class="prod-grid">${prods}</div></section>
+    <section class="panel"><h2>4. Оборудование и разведение</h2>
+      <div class="eq-row">${eq}</div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="field"><span>Частей воды на 1 часть концентрата</span>${numPick({ name: "ratioWater", value: state.ratioWater, min: 1, max: 500, label: "Частей воды" })}</div>
+      </div>
+    </section>`;
+}
+
+function fleetForm() {
+  const rows = BODY_TYPES.map((b) => `<div class="fleet-row">
+    <div><b>${b.name}</b><small>${b.area.toLocaleString("ru-RU")} м²</small></div>
+    <div><span style="display:block;font-size:11px;color:var(--text-3);margin-bottom:4px">Авто в день</span>${numPick({ name: `fd-${b.id}`, value: state.fleetDaily[b.id] || 0, min: 0, max: 500, label: `${b.name} в день` })}</div>
+    <div><span style="display:block;font-size:11px;color:var(--text-3);margin-bottom:4px">мл на авто</span>${numPick({ name: `fr-${b.id}`, value: state.fleetRates[b.id] || 0, min: 0, max: 2000, step: 10, label: `мл на ${b.name}` })}</div>
+  </div>`).join("");
+
+  const periods = Object.entries(PERIODS).map(([id, [label]]) => `<button type="button" class="tab" role="tab" aria-selected="${state.period === id}" data-act="period" data-id="${id}">${label}</button>`).join("");
+
+  return `<section class="panel"><h2>1. Поток по типам кузова</h2><div class="fleet-list">${rows}</div></section>
+    <section class="panel"><h2>2. Продукт и период закупки</h2>
+      <div class="grid2">
+        <div class="field"><span>Продукт</span>${dd({ key: "f-prod", value: state.fleetProduct, options: PRODUCTS.map((p) => [p.id, p.name, p.sub]), label: "Продукт" })}</div>
+        <div class="field"><span>Период</span><div class="tabs" role="tablist">${periods}</div></div>
+      </div>
+      <div class="field" style="margin-top:14px;max-width:260px"><span>Частей воды на 1 часть концентрата</span>${numPick({ name: "ratioWater", value: state.ratioWater, min: 1, max: 500, label: "Частей воды" })}</div>
+    </section>`;
+}
+
+function savedPanel() {
+  if (!state.saved.length) return "";
+  return `<section class="panel org-card">
+    <b>Сохранённые шаблоны</b>
+    <div class="saved-list">${state.saved.map((s, i) => `<button type="button" class="saved-item" data-act="apply-saved" data-idx="${i}"><span>${esc(s.name)}</span>${icon("right")}</button>`).join("")}</div>
+  </section>`;
+}
+
+function renderPage() {
+  document.body.className = "catalog-page";
+  document.title = "Калькулятор расхода · СОУС";
+  const tabs = `<div class="tabs" role="tablist" aria-label="Режим расчёта">
+    <button type="button" class="tab" role="tab" aria-selected="${state.mode === "single"}" data-act="mode" data-mode="single">Один автомобиль</button>
+    <button type="button" class="tab" role="tab" aria-selected="${state.mode === "fleet"}" data-act="mode" data-mode="fleet">Парк или студия</button>
+  </div>`;
+  const presets = state.mode === "single"
+    ? `<div class="presets"><span>Быстрый шаблон:</span>${Object.entries(PRESETS).map(([id, p]) => `<button type="button" class="preset-btn" data-act="preset" data-id="${id}">${p.name}</button>`).join("")}</div>`
+    : "";
+
+  const res = state.mode === "single" ? calcSingle() : calcFleet();
+  const mainVol = state.mode === "single" && !res.rows.some((r) => r.p.solution === "conc") ? res.totalMl : res.concMl;
+  const [numStr, unitStr] = fmtVol(mainVol);
+
+  return `<section class="head"><div class="wrap head-in">
+      <div class="head-row">${tabs}<button type="button" class="btn" data-act="reset-calc">Сбросить</button></div>
+      <h1>Калькулятор расхода</h1>
+      <p class="lead">Расчёт объёма автохимии и стоимости на один автомобиль или поток студии</p>
+      ${presets}
+    </div></section>
+    <div class="wrap catalog">
+      <div class="calc-grid">
+        <div class="calc-main">${state.mode === "single" ? singleForm() : fleetForm()}</div>
+        <aside class="aside">${resultCardHtml()}${savedPanel()}</aside>
+      </div>
+    </div>
+    <div class="mbar"><div class="money num">${numStr} ${unitStr}<small>${fmt(Math.round(res.cost))} ₽</small></div><a class="btn primary" href="${pageHref("/supply-requests/new")}">Заказать</a></div>`;
+}
+
+function updateResultOnly() {
+  const card = $("#calc-res");
+  if (card) card.outerHTML = resultCardHtml();
+  const mbar = $(".mbar");
+  if (mbar) {
+    const res = state.mode === "single" ? calcSingle() : calcFleet();
+    const mainVol = state.mode === "single" && !res.rows.some((r) => r.p.solution === "conc") ? res.totalMl : res.concMl;
+    const [numStr, unitStr] = fmtVol(mainVol);
+    mbar.querySelector(".money").innerHTML = `${numStr} ${unitStr}<small>${fmt(Math.round(res.cost))} ₽</small>`;
+  }
+}
+
+document.addEventListener("input", (e) => {
+  const n = e.target.name || "";
+  if (!n) return;
+  const val = Number(String(e.target.value).replace(/\D/g, "")) || 0;
+  if (n.startsWith("rate-")) { state.rates[n.slice(5)] = val; updateResultOnly(); }
+  else if (n === "ratioWater") { state.ratioWater = Math.max(1, val); updateResultOnly(); }
+  else if (n.startsWith("fd-")) { state.fleetDaily[n.slice(3)] = val; updateResultOnly(); }
+  else if (n.startsWith("fr-")) { state.fleetRates[n.slice(3)] = val; updateResultOnly(); }
+});
+
+const PAGE = {
+  section: "/calculator",
+  currentPath: () => "/calculator",
+  render() { $("#app").innerHTML = renderPage(); },
+  onDD(key, value) {
+    if (key === "f-prod") { state.fleetProduct = value; updateResultOnly(); }
+  },
+  actions: {
+    mode: (el) => { state.mode = el.dataset.mode; render(); },
+    body: (el) => { state.body = el.dataset.id; render(); },
+    zone: (el) => {
+      const id = el.dataset.id;
+      state.zones.has(id) ? state.zones.delete(id) : state.zones.add(id);
+      render();
+    },
+    prod: (el) => {
+      const id = el.value;
+      state.products.has(id) ? state.products.delete(id) : state.products.add(id);
+      render();
+    },
+    eq: (el) => {
+      state.equipment = el.dataset.id;
+      state.ratioWater = Number(el.dataset.ratio);
+      render();
+    },
+    period: (el) => { state.period = el.dataset.id; render(); },
+    preset: (el) => {
+      const p = PRESETS[el.dataset.id];
+      if (!p) return;
+      state.body = p.body;
+      state.zones = new Set(p.zones);
+      state.products = new Set(p.products);
+      render();
+      toast("Шаблон применён", p.name);
+    },
+    "reset-calc": () => {
+      state.body = "crossover";
+      state.zones = new Set(PRESETS.wash.zones);
+      state.products = new Set(PRESETS.wash.products);
+      state.rates = {};
+      state.equipment = "foam_kit";
+      state.ratioWater = 8;
+      render();
+      toast("Расчёт сброшен", "");
+    },
+    "save-open": () => openModal(`${mHead("Сохранить шаблон", "Будет доступен в правой колонке")}<form class="m-body" id="mform"><label class="field"><span>Название шаблона</span><input class="input" name="name" required placeholder="Например, Кроссовер, полная мойка" value="${BODY_TYPES.find((b) => b.id === state.body)?.name || "Расчёт"}, ${state.products.size} продуктов" autofocus></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-send">Сохранить</button></div>`),
+    "save-send": () => {
+      const f = $("#mform"); if (!f.reportValidity()) return;
+      const name = String(new FormData(f).get("name")).trim();
+      state.saved.unshift({ name, mode: state.mode, body: state.body, zones: [...state.zones], products: [...state.products] });
+      write("sous-calc-saved", state.saved.slice(0, 6));
+      closeModal();
+      render();
+      toast("Шаблон сохранён", name);
+    },
+    "apply-saved": (el) => {
+      const s = state.saved[Number(el.dataset.idx)];
+      if (!s) return;
+      if (s.preset && PRESETS[s.preset]) {
+        const p = PRESETS[s.preset];
+        state.mode = "single"; state.body = p.body; state.zones = new Set(p.zones); state.products = new Set(p.products);
+      } else {
+        state.mode = s.mode || "single";
+        if (s.body) state.body = s.body;
+        if (s.zones) state.zones = new Set(s.zones);
+        if (s.products) state.products = new Set(s.products);
+      }
+      render();
+      toast("Шаблон загружен", s.name);
+    },
+  },
+};
+
+start();
+</script>
+</body>
+</html>

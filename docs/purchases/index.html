@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Новая коллективная закупка · СОУС</title>
+<meta name="description" content="Запуск коллективной закупки автохимии и оборудования для студий и сервисов в СОУС">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=202612010353">
+<style>
+.pur-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.pur-form{display:grid;gap:16px}
+.pur-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:4px}
+.preview-meta{display:grid;gap:8px;font-size:13px;color:var(--text-2)}
+.meter{height:6px;border-radius:3px;background:var(--fill-2);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--accent-fill);box-shadow:var(--accent-ring)}
+@media (max-width:920px){.pur-grid{grid-template-columns:1fr}}
+@media (max-width:640px){.pur-actions .btn{flex:1}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+
+<script src="../shared/pages.js?v=202612010353"></script>
+<script src="../shared/sous.js?v=202612010353"></script>
+<script>
+/* =========================================================
+   Новая коллективная закупка (/purchases/new)
+   ========================================================= */
+const CATS = ["Автохимия", "Оборудование", "Расходники", "Плёнки и PPF"];
+const SUPPLIERS = ["Koch Chemie Россия", "Detail Equipment", "Microfiber Pro", "Shine Systems", "PPF Pro Supply"];
+const UNITS = ["л", "шт.", "уп.", "кг", "м²"];
+
+Object.assign(state, {
+  created: null,
+  draft: {
+    title: "Полировальная паста Heavy Cut H9.02",
+    cat: CATS[0],
+    supplier: SUPPLIERS[0],
+    city: "Москва",
+    price: "1850",
+    retail: "2450",
+    unit: "л",
+    total: "20",
+    minPart: "1",
+    deadline: "2026-12-15",
+    desc: "Доставка до студии в Москве включена, для регионов отправка СДЭК. Оплата после подтверждения набора объёма."
+  }
+});
+
+function roleNote() {
+  if (state.role === "client" || state.role === "worker") {
+    return `<div class="note">${icon("info")}<p>Коллективные закупки запускают поставщики и студии для оптовых цен. Предложения для мастеров и автовладельцев смотрите в разделах <a href="${pageHref("/vacancies")}">Вакансии</a> и <a href="${pageHref("/orders")}">Заявки на услуги</a></p></div>`;
+  }
+  return "";
+}
+
+function previewCard() {
+  const d = state.draft;
+  const price = Number(String(d.price).replace(/\D/g, "")) || 0;
+  const retail = Number(String(d.retail).replace(/\D/g, "")) || 0;
+  const total = Number(d.total) || 1;
+  const minPart = Number(d.minPart) || 1;
+  const save = retail > price && price > 0 ? Math.round((1 - price / retail) * 100) : 0;
+  return `<section class="panel action-card">
+    <span class="mine-tag">${icon("dot")}Предпросмотр карточки</span>
+    <b style="font-size:17px;line-height:1.25">${esc(d.title || "Название товара")}</b>
+    <div class="money num">${price ? `${fmt(price)} ₽` : "Цена по запросу"}<small>за ${esc(d.unit)}${save ? `, выгода ${save}%` : ""}</small></div>
+    <div class="meter"><i style="width:15%"></i></div>
+    <div class="preview-meta">
+      <div class="org-line"><span>Поставщик</span><b>${esc(d.supplier)}</b></div>
+      <div class="org-line"><span>Город</span><b>${esc(d.city)}</b></div>
+      <div class="org-line"><span>Общий объём</span><b class="num">${total} ${esc(d.unit)}</b></div>
+      <div class="org-line"><span>Минимум от участника</span><b class="num">${minPart} ${esc(d.unit)}</b></div>
+      <div class="org-line"><span>Приём заявок до</span><b>${dateLabel(d.deadline)}</b></div>
+    </div>
+  </section>`;
+}
+
+function renderPage() {
+  document.body.className = "detail-page";
+  document.title = "Новая коллективная закупка · СОУС";
+  const d = state.draft;
+  const guest = state.role === "guest";
+
+  if (state.created) {
+    return `<div class="wrap detail">
+      <a class="back" href="${pageHref("/suppliers")}">${icon("back")}Все поставщики и закупки</a>
+      <section class="panel success">
+        ${icon("done")}
+        <h1>Коллективная закупка опубликована</h1>
+        <p>${esc(state.created.title)} (${state.created.total} ${esc(state.created.unit)} по ${fmt(state.created.price)} ₽) добавлена в общий каталог. Студии уже могут присоединяться.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
+          <a class="btn primary" href="${pageHref("/suppliers")}">Открыть каталог закупок</a>
+          <button class="btn" data-act="new-again">Создать ещё одну</button>
+        </div>
+      </section>
+    </div>`;
+  }
+
+  return `<div class="wrap detail">
+    <a class="back" href="${pageHref("/suppliers")}">${icon("back")}Поставщики и закупки</a>
+    <h1 style="font:700 34px/1.1 var(--font-display);margin:14px 0 8px">Новая коллективная закупка</h1>
+    <p class="lead" style="margin-bottom:20px">Объедините заказы студий, чтобы получить оптовую цену от поставщика</p>
+    ${roleNote()}
+    <div class="pur-grid">
+      <section class="panel">
+        <form class="pur-form" id="pur-form" data-act-submit="publish">
+          <label class="field"><span>Товар или материал</span><input class="input" name="title" required placeholder="Например, Полировальная паста Heavy Cut H9.02" value="${esc(d.title)}" autofocus></label>
+          <div class="grid2">
+            <div class="field"><span>Категория</span>${dd({ key: "p-cat", name: "cat", value: d.cat, options: CATS })}</div>
+            <div class="field"><span>Поставщик</span>${dd({ key: "p-sup", name: "supplier", value: d.supplier, options: SUPPLIERS })}</div>
+          </div>
+          <div class="grid2">
+            <div class="field"><span>Город отгрузки</span>${dd({ key: "p-city", name: "city", value: d.city, options: CITIES.slice(1) })}</div>
+            <div class="field"><span>Единица измерения</span>${dd({ key: "p-unit", name: "unit", value: d.unit, options: UNITS })}</div>
+          </div>
+          <div class="grid2">
+            <label class="field"><span>Оптовая цена за ед., ₽</span><input class="input num" name="price" inputmode="numeric" required value="${esc(d.price)}"></label>
+            <label class="field"><span>Обычная розничная цена, ₽</span><input class="input num" name="retail" inputmode="numeric" placeholder="Необязательно" value="${esc(d.retail)}"></label>
+          </div>
+          <div class="grid2">
+            <div class="field"><span>Общий объём (${esc(d.unit)})</span>${numPick({ name: "total", value: d.total, min: 2, label: "Общий объём" })}</div>
+            <div class="field"><span>Минимум от участника</span>${numPick({ name: "minPart", value: d.minPart, min: 1, label: "Минимум от участника" })}</div>
+          </div>
+          <div class="field"><span>Завершение приёма заявок</span>${datePick({ key: "p-date", name: "deadline", value: d.deadline, min: "2026-12-01", label: "Завершение приёма заявок" })}</div>
+          <label class="field"><span>Условия доставки и оплаты</span><textarea class="textarea" name="desc" required placeholder="Опишите сроки отгрузки, доставку и порядок оплаты">${esc(d.desc)}</textarea></label>
+          <div class="pur-actions">
+            <a class="btn" href="${pageHref("/suppliers")}">Отмена</a>
+            <button class="btn primary" type="submit">${guest ? "Войти и опубликовать" : "Создать закупку"}</button>
+          </div>
+        </form>
+      </section>
+      <aside class="aside">
+        ${previewCard()}
+        <section class="panel org-card">
+          <b>Как работает сбор</b>
+          <div class="org-line"><span>1. Старт</span><span>Студии бронируют объём</span></div>
+          <div class="org-line"><span>2. Набор</span><span>Оплата только после 100%</span></div>
+          <div class="org-line"><span>3. Отгрузка</span><span>Поставщик развозит заказ</span></div>
+        </section>
+      </aside>
+    </div>
+  </div>`;
+}
+
+function publishPurchase() {
+  const d = state.draft;
+  state.created = {
+    title: d.title.trim(),
+    price: Number(String(d.price).replace(/\D/g, "")) || 1850,
+    total: Number(d.total) || 20,
+    unit: d.unit
+  };
+  render();
+  toast("Закупка опубликована", "Студии могут присоединяться в каталоге");
+}
+
+document.addEventListener("input", (e) => {
+  const f = $("#pur-form");
+  if (!f || !f.contains(e.target) || !e.target.name) return;
+  state.draft[e.target.name] = e.target.value;
+  const aside = $(".pur-grid .aside");
+  if (aside) aside.firstElementChild.outerHTML = previewCard();
+});
+
+document.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (e.target.dataset.actSubmit !== "publish") return;
+  if (!e.target.reportValidity()) return;
+  if (needAuth("create")) return;
+  publishPurchase();
+});
+
+const PAGE = {
+  section: "/purchases/new",
+  currentPath: () => "/purchases/new",
+  render() { $("#app").innerHTML = renderPage(); },
+  onDD(key, value) {
+    if (key === "p-cat") state.draft.cat = value;
+    if (key === "p-sup") state.draft.supplier = value;
+    if (key === "p-city") state.draft.city = value;
+    if (key === "p-unit") { state.draft.unit = value; render(); return; }
+    if (key === "p-date") state.draft.deadline = value;
+    const aside = $(".pur-grid .aside");
+    if (aside) aside.firstElementChild.outerHTML = previewCard();
+  },
+  authText: {
+    create: ["Войдите, чтобы опубликовать закупку", "Черновик сохранится, и закупка сразу появится в каталоге"],
+  },
+  loginRole: () => "supplier",
+  afterLogin(pending) {
+    if (pending.kind === "create") publishPurchase();
+  },
+  roleHints: {
+    guest: "черновик до входа",
+    supplier: "публикация оптовой закупки",
+    employer: "инициация закупки со студиями",
+    client: "только просмотр",
+  },
+  actions: {
+    "new-again": () => { state.created = null; render(); },
+  },
+};
+
+start();
+</script>
+</body>
+</html>
