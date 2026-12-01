@@ -17,6 +17,7 @@
   --line:rgba(255,130,64,.16);--line-2:rgba(255,130,64,.28);--line-3:rgba(255,130,64,.42);
   --edge-top:rgba(255,130,64,.11);--edge-mid:rgba(255,130,64,.045);
   --edge-hover-top:rgba(255,130,64,.19);--edge-hover-mid:rgba(255,130,64,.08);
+  --input-bg:#251b16;--input-bg-hover:#2e211b;
   --text:#fff;--text-2:#d9cfc8;--text-3:#a08f85;
   --ok:#42c97a;--danger:#ff6961;
   --top-bg:rgba(11,6,4,.94);--backdrop:rgba(0,0,0,.66);
@@ -684,6 +685,7 @@ html[data-theme="light"] .btn.ghost:hover{background:rgba(24,26,34,.06)}
 html[data-theme="light"]:not([data-vacancy-design]){
   --edge-top:rgba(185,72,24,.10);--edge-mid:rgba(185,72,24,.04);
   --edge-hover-top:rgba(185,72,24,.18);--edge-hover-mid:rgba(185,72,24,.07);
+  --input-bg:#f5f4f3;--input-bg-hover:#eceae8;
 }
 :root:not([data-vacancy-design]) .card,
 :root:not([data-vacancy-design]) .panel,
@@ -743,5 +745,9 @@ html[data-theme="light"]:not([data-vacancy-design]){
 :root:not([data-vacancy-design]) .input:not(.s-field *),
 :root:not([data-vacancy-design]) .textarea{
   border:1px solid transparent;
-  background:linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(180deg,var(--edge-top) 0%,var(--edge-mid) 45%,transparent 100%) border-box;
+  background:linear-gradient(var(--input-bg),var(--input-bg)) padding-box,linear-gradient(180deg,var(--edge-top) 0%,var(--edge-mid) 45%,transparent 100%) border-box;
+}
+:root:not([data-vacancy-design]) .input:not(.s-field *):hover,
+:root:not([data-vacancy-design]) .textarea:hover{
+  background:linear-gradient(var(--input-bg-hover),var(--input-bg-hover)) padding-box,linear-gradient(180deg,var(--edge-hover-top) 0%,var(--edge-hover-mid) 50%,transparent 100%) border-box;
 }
