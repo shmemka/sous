@@ -15,6 +15,8 @@
   --accent-ring:inset 0 1px 0 rgba(255,225,195,.42),inset 0 0 0 1px rgba(255,200,160,.22);
   --bg:#0b0604;--surface:#160d09;--surface-2:#1d110c;--surface-hover:#251610;--sunken:#100906;
   --line:rgba(255,130,64,.16);--line-2:rgba(255,130,64,.28);--line-3:rgba(255,130,64,.42);
+  --edge-top:rgba(255,130,64,.11);--edge-mid:rgba(255,130,64,.045);
+  --edge-hover-top:rgba(255,130,64,.19);--edge-hover-mid:rgba(255,130,64,.08);
   --text:#fff;--text-2:#d9cfc8;--text-3:#a08f85;
   --ok:#42c97a;--danger:#ff6961;
   --top-bg:rgba(11,6,4,.94);--backdrop:rgba(0,0,0,.66);
@@ -676,3 +678,69 @@ html[data-theme="light"] .note,
 html[data-theme="light"] .btn:not(.primary):not(.ghost):not(.done){background:#ffffff;box-shadow:0 4px 18px rgba(24,26,34,.07)}
 html[data-theme="light"] .card:hover{box-shadow:0 10px 28px rgba(24,26,34,.11)}
 html[data-theme="light"] .btn.ghost:hover{background:rgba(24,26,34,.06)}
+
+/* ---------- Еле заметный градиентный контур СОУС Финал (сверху в 0% к низу) ---------- */
+html[data-theme="light"]:not([data-vacancy-design]){
+  --edge-top:rgba(185,72,24,.10);--edge-mid:rgba(185,72,24,.04);
+  --edge-hover-top:rgba(185,72,24,.18);--edge-hover-mid:rgba(185,72,24,.07);
+}
+:root:not([data-vacancy-design]) .card,
+:root:not([data-vacancy-design]) .panel,
+:root:not([data-vacancy-design]) .empty,
+:root:not([data-vacancy-design]) .note,
+:root:not([data-vacancy-design]) .mini,
+:root:not([data-vacancy-design]) .modal,
+:root:not([data-vacancy-design]) .resp-row,
+:root:not([data-vacancy-design]) .search,
+:root:not([data-vacancy-design]) .btn:not(.primary):not(.ghost):not(.done):not(.fav),
+:root:not([data-vacancy-design]) .top-actions .btn.icon-only,
+:root:not([data-vacancy-design]) .top-actions .avatar,
+:root:not([data-vacancy-design]) .tabs,
+:root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn,
+:root:not([data-vacancy-design]) .num-step,
+:root:not([data-vacancy-design]) .file-pick,
+:root:not([data-vacancy-design]) .chip,
+:root:not([data-vacancy-design]) .proto-btn,
+:root:not([data-vacancy-design]) .proto-pages,
+:root:not([data-vacancy-design]) .proto-dl{position:relative}
+
+:root:not([data-vacancy-design]) .card::before,
+:root:not([data-vacancy-design]) .panel::before,
+:root:not([data-vacancy-design]) .empty::before,
+:root:not([data-vacancy-design]) .note::before,
+:root:not([data-vacancy-design]) .mini::before,
+:root:not([data-vacancy-design]) .modal::before,
+:root:not([data-vacancy-design]) .resp-row::before,
+:root:not([data-vacancy-design]) .search::before,
+:root:not([data-vacancy-design]) .btn:not(.primary):not(.ghost):not(.done):not(.fav)::before,
+:root:not([data-vacancy-design]) .top-actions .btn.icon-only::before,
+:root:not([data-vacancy-design]) .top-actions .avatar::before,
+:root:not([data-vacancy-design]) .tabs::before,
+:root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn::before,
+:root:not([data-vacancy-design]) .num-step::before,
+:root:not([data-vacancy-design]) .file-pick::before,
+:root:not([data-vacancy-design]) .chip::before,
+:root:not([data-vacancy-design]) .proto-btn::before,
+:root:not([data-vacancy-design]) .proto-pages::before,
+:root:not([data-vacancy-design]) .proto-dl::before{
+  content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,var(--edge-top) 0%,var(--edge-mid) 45%,transparent 100%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  transition:background .18s var(--ease);
+}
+
+:root:not([data-vacancy-design]) .card:hover::before,
+:root:not([data-vacancy-design]) .mini:hover::before,
+:root:not([data-vacancy-design]) .btn:not(.primary):not(.ghost):not(.done):not(.fav):hover::before,
+:root:not([data-vacancy-design]) .top-actions .btn.icon-only:hover::before,
+:root:not([data-vacancy-design]) .top-actions .avatar:hover::before,
+:root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn:hover::before{
+  background:linear-gradient(180deg,var(--edge-hover-top) 0%,var(--edge-hover-mid) 50%,transparent 100%);
+}
+
+:root:not([data-vacancy-design]) .input:not(.s-field *),
+:root:not([data-vacancy-design]) .textarea{
+  border:1px solid transparent;
+  background:linear-gradient(var(--fill),var(--fill)) padding-box,linear-gradient(180deg,var(--edge-top) 0%,var(--edge-mid) 45%,transparent 100%) border-box;
+}
