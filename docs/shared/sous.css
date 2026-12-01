@@ -15,8 +15,8 @@
   --accent-ring:inset 0 1px 0 rgba(255,225,195,.42),inset 0 0 0 1px rgba(255,200,160,.22);
   --bg:#0b0604;--surface:#160d09;--surface-2:#1d110c;--surface-hover:#251610;--sunken:#100906;
   --line:rgba(255,130,64,.16);--line-2:rgba(255,130,64,.28);--line-3:rgba(255,130,64,.42);
-  --edge-top:rgba(255,130,64,.11);--edge-mid:rgba(255,130,64,.045);
-  --edge-hover-top:rgba(255,130,64,.19);--edge-hover-mid:rgba(255,130,64,.08);
+  --edge-top:rgba(255,130,64,.22);--edge-mid:rgba(255,130,64,.09);
+  --edge-hover-top:rgba(255,130,64,.36);--edge-hover-mid:rgba(255,130,64,.15);
   --input-bg:#251b16;--input-bg-hover:#2e211b;
   --text:#fff;--text-2:#d9cfc8;--text-3:#a08f85;
   --ok:#42c97a;--danger:#ff6961;
@@ -174,8 +174,10 @@ html[data-theme="light"] .logo img{filter:brightness(0)}
 .menu a.here{background:var(--fill)}
 .menu a.here b{color:var(--primary);font-weight:600}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
-.top-actions .btn.icon-only{border-radius:50%}
-.top-actions .top-login{border-radius:999px;padding:0 14px}
+.top-actions .btn.icon-only{border-radius:50%;background:var(--fill);color:var(--text-2)}
+.top-actions .btn.icon-only:hover{background:var(--fill-2);color:var(--text)}
+.top-actions .top-login{border-radius:999px;padding:0 14px;background:var(--fill);color:var(--text)}
+.top-actions .top-login:hover{background:var(--fill-2)}
 .avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--fill-2);font-size:12px;font-weight:600;color:var(--text-2)}
 .burger{display:none}
 
@@ -611,8 +613,7 @@ a.pp-row:hover{background:var(--fill-2)}
   .search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:4px;gap:0}
   .s-field:not(.s-city){grid-column:1;min-width:0}
   .search:not(:has(.s-filter-btn)) .s-field:not(.s-city){grid-column:1 / -1}
-  .toolbar{display:none!important}
-  .toolbar .count{display:none}
+  .toolbar{margin:10px 0 12px;min-height:36px}
   .s-field input{height:44px}
   .search:has(.s-filter-btn) .s-city{display:none}
   .s-city{grid-column:1 / -1;min-width:0;padding-left:0}
@@ -703,6 +704,7 @@ html[data-theme="light"]:not([data-vacancy-design]){
 :root:not([data-vacancy-design]) .search,
 :root:not([data-vacancy-design]) .btn:not(.primary):not(.ghost):not(.done):not(.fav),
 :root:not([data-vacancy-design]) .top-actions .btn.icon-only,
+:root:not([data-vacancy-design]) .top-actions .top-login,
 :root:not([data-vacancy-design]) .top-actions .avatar,
 :root:not([data-vacancy-design]) .tabs,
 :root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn,
@@ -723,6 +725,7 @@ html[data-theme="light"]:not([data-vacancy-design]){
 :root:not([data-vacancy-design]) .search::before,
 :root:not([data-vacancy-design]) .btn:not(.primary):not(.ghost):not(.done):not(.fav)::before,
 :root:not([data-vacancy-design]) .top-actions .btn.icon-only::before,
+:root:not([data-vacancy-design]) .top-actions .top-login::before,
 :root:not([data-vacancy-design]) .top-actions .avatar::before,
 :root:not([data-vacancy-design]) .tabs::before,
 :root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn::before,
@@ -743,6 +746,7 @@ html[data-theme="light"]:not([data-vacancy-design]){
 :root:not([data-vacancy-design]) .mini:hover::before,
 :root:not([data-vacancy-design]) .btn:not(.primary):not(.ghost):not(.done):not(.fav):hover::before,
 :root:not([data-vacancy-design]) .top-actions .btn.icon-only:hover::before,
+:root:not([data-vacancy-design]) .top-actions .top-login:hover::before,
 :root:not([data-vacancy-design]) .top-actions .avatar:hover::before,
 :root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn:hover::before{
   background:linear-gradient(180deg,var(--edge-hover-top) 0%,var(--edge-hover-mid) 50%,transparent 100%);

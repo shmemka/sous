@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612012040">
+<link rel="stylesheet" href="../shared/sous.css?v=202612012328">
 <style>
 .head-row h1{margin:0}
 .offer-list{display:grid;gap:10px;margin-top:14px}
@@ -39,8 +39,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612012040"></script>
-<script src="../shared/sous.js?v=202612012040"></script>
+<script src="../shared/pages.js?v=202612012328"></script>
+<script src="../shared/sous.js?v=202612012328"></script>
 <script>
 /* =========================================================
    Заявки на закупку: доска (#/), создание (#/new) и тендер (#/v/id)
@@ -425,7 +425,6 @@ function filtersSheet() {
   const cats = CATS.map((v) => `<label class="check"><input type="checkbox" data-filter="cat" value="${esc(v)}" ${state.f.cat.has(v) ? "checked" : ""}><span>${v}</span><span class="c num">${counter(v)}</span></label>`).join("");
   openModal(`${mHead("Фильтры")}<div class="m-body"><div class="sheet-filters" id="sheet">
       <div class="field"><span>Город</span>${dd({ key: "sheet-city", value: state.city, options: CITIES, label: "Город" })}</div>
-      <div class="field"><span>Сортировка</span>${dd({ key: "sort", value: state.sort, options: SORTS, label: "Сортировка" })}</div>
       <fieldset class="fgroup" style="border:0;margin:0;padding:0"><legend class="sr-only">Категория</legend><b>Категория</b>${cats}</fieldset>
       <label class="toggle-row"><span>Только без выбранного поставщика</span><input class="switch" type="checkbox" data-filter-bool="onlyOpen" ${state.f.onlyOpen ? "checked" : ""}></label>
     </div></div>
