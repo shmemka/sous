@@ -1056,6 +1056,74 @@ window.addEventListener("hashchange", () => {
   closeModal(); render(); window.scrollTo(0, 0);
 });
 
+/* ---------- Кастомная валидация форм (вместо системного «Fill out this field») ---------- */
+let valPop = null, valEl = null, valTimer = 0, invalidLock = false;
+function clearVal() {
+  clearTimeout(valTimer);
+  valPop?.remove(); valPop = null;
+  valEl?.closest(".field,.num-step,.check")?.classList.remove("is-invalid");
+  valEl?.classList.remove("is-invalid");
+  valEl = null;
+}
+function valMessage(el) {
+  const v = el.validity;
+  if (!v) return "Проверьте это поле";
+  if (v.valueMissing) {
+    if (el.type === "checkbox" || el.type === "radio") return "Отметьте этот пункт";
+    if (el.type === "file") return "Прикрепите файл";
+    return "Заполните это поле";
+  }
+  if (v.rangeUnderflow) return `Минимум: ${el.min}`;
+  if (v.rangeOverflow) return `Максимум: ${el.max}`;
+  if (v.tooShort) return `Минимум ${el.minLength} символов`;
+  if (v.typeMismatch || v.patternMismatch) return "Проверьте формат";
+  return "Проверьте это поле";
+}
+function showVal(el) {
+  clearVal();
+  valEl = el;
+  const box = el.closest(".field,.num-step,.check") || el;
+  box.classList.add("is-invalid");
+  el.focus({ preventScroll: false });
+  const pop = document.createElement("div");
+  pop.className = "val-pop";
+  pop.setAttribute("role", "alert");
+  pop.innerHTML = `${icon("info")}<span>${esc(valMessage(el))}</span>`;
+  document.body.appendChild(pop);
+  valPop = pop;
+  const target = el.closest(".num-step,.file-pick,.dd") || el;
+  const r = target.getBoundingClientRect();
+  const pr = pop.getBoundingClientRect();
+  const above = r.top - pr.height - 10 > 8;
+  const top = above ? r.top - pr.height - 10 : r.bottom + 10;
+  const left = Math.max(12, Math.min(window.innerWidth - pr.width - 12, r.left + Math.min(24, r.width / 2 - pr.width / 2)));
+  pop.style.left = Math.round(left) + "px";
+  pop.style.top = Math.round(top) + "px";
+  pop.classList.toggle("is-below", !above);
+  const arrowX = Math.max(14, Math.min(pr.width - 14, r.left + 20 - left));
+  pop.style.setProperty("--ax", Math.round(arrowX) + "px");
+  valTimer = setTimeout(clearVal, 4500);
+}
+document.addEventListener("invalid", (e) => {
+  e.preventDefault();
+  if (!invalidLock) {
+    invalidLock = true;
+    showVal(e.target);
+    queueMicrotask(() => { invalidLock = false; });
+  }
+}, true);
+document.addEventListener("input", (e) => { if (valEl && (e.target === valEl || e.target.closest(".is-invalid"))) clearVal(); });
+document.addEventListener("change", (e) => { if (valEl && (e.target === valEl || e.target.closest(".is-invalid"))) clearVal(); });
+window.addEventListener("scroll", () => { if (valPop) clearVal(); }, { passive: true });
+if (typeof HTMLFormElement !== "undefined") {
+  HTMLFormElement.prototype.reportValidity = function () {
+    const bad = this.querySelector(":invalid");
+    if (!bad) { clearVal(); return true; }
+    showVal(bad);
+    return false;
+  };
+}
+
 /* ---------- Запуск: вызвать в конце скрипта страницы ---------- */
 function start() {
   document.documentElement.dataset.theme = read("sous-design-theme", "dark");
