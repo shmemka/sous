@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612012025">
+<link rel="stylesheet" href="../shared/sous.css?v=202612012027">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -41,8 +41,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612012025"></script>
-<script src="../shared/sous.js?v=202612012025"></script>
+<script src="../shared/pages.js?v=202612012027"></script>
+<script src="../shared/sous.js?v=202612012027"></script>
 <script>
 /* =========================================================
    Поставщики и закупки: каталог (#/) и профиль поставщика (#/v/id)
@@ -411,7 +411,7 @@ function detailView(id) {
 
         ${purchasesBlock}
 
-        <section class="panel"><h2>Отзывы студий</h2>
+        <section class="panel"><div class="panel-head"><h2>Отзывы студий</h2><button class="btn sm ghost" type="button" data-act="all-reviews" data-id="${s.id}">Смотреть все</button></div>
           <div class="reviews">${s.reviewsList.map(([who, when, text]) => `<div class="review"><p>${esc(text)}</p><div class="r-who"><span>${esc(who)}</span><span>${esc(when)}</span></div></div>`).join("")}</div>
         </section>
         <button class="report" data-act="report">${icon("flag")}Пожаловаться на профиль</button>
@@ -562,6 +562,10 @@ const PAGE = {
       const id = el.dataset.id;
       if (needAuth("price", id)) return;
       askPriceModal(id);
+    },
+    "all-reviews": (el) => {
+      const s = SUPPLIERS.find((x) => x.id === el.dataset.id);
+      if (s) reviewsModal({ title: `Отзывы о ${s.name}`, rating: `${s.rating}/10`, subtitle: plural(s.reviews, "отзыв", "отзыва", "отзывов"), reviews: s.reviewsList });
     },
     "price-send": (el) => {
       const id = el.dataset.id;

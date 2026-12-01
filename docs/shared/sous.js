@@ -508,6 +508,14 @@ function closeModal() {
   document.body.classList.remove("lock");
 }
 const mHead = (title, sub = "") => `<div class="m-head"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div><button class="btn sm ghost icon-only" data-act="close" aria-label="Закрыть">${icon("x", "lg")}</button></div>`;
+function reviewsModal({ title = "Отзывы", rating = "", subtitle = "", reviews = [] }) {
+  openModal(`${mHead(esc(title))}
+    <div class="m-body">
+      ${rating ? `<div class="rating-sum"><b class="num">${esc(rating)}</b><span>${subtitle}</span></div>` : ""}
+      <div class="reviews-list">${reviews.map(([au, d, t]) => `<article class="review"><p>${esc(t)}</p><footer><b>${esc(au)}</b><span>${esc(d)}</span></footer></article>`).join("")}</div>
+    </div>`);
+  $("#modal-root .modal")?.classList.add("wide");
+}
 
 /* Вход в момент действия: смотреть можно без регистрации, вход нужен для действия */
 function authModal(kind, id) {
