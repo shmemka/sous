@@ -339,6 +339,14 @@ document.addEventListener("drop", (e) => {
   }
 });
 
+function numPick({ name, value = 1, min = 1, max = 99999, step = 1, label = "", autofocus = false } = {}) {
+  return `<div class="num-step" data-min="${min}" data-max="${max}" data-step="${step}">
+    <button type="button" data-act="num-step" data-d="-1" aria-label="Уменьшить${label ? ` «${esc(label)}»` : ""}">${icon("minus")}</button>
+    <input class="num" name="${name}" inputmode="numeric" required value="${esc(value)}"${label ? ` aria-label="${esc(label)}"` : ""}${autofocus ? " autofocus" : ""}>
+    <button type="button" data-act="num-step" data-d="1" aria-label="Увеличить${label ? ` «${esc(label)}»` : ""}">${icon("plus")}</button>
+  </div>`;
+}
+
 function datePick({ key, name = key, value, min = "", max = "", label = "" }) {
   return `<div class="dd dp" data-dp="${key}" data-value="${value}" data-min="${min}" data-max="${max}">
     <input type="hidden" name="${name}" value="${value}">
@@ -882,6 +890,16 @@ async function buildLiveBundle(dirs) {
 }
 
 const SHARED_ACTIONS = {
+  "num-step": (el) => {
+    const box = el.closest(".num-step"), inp = $("input", box);
+    if (!inp) return;
+    const min = Number(box.dataset.min ?? 1), max = Number(box.dataset.max ?? 99999), step = Number(box.dataset.step ?? 1);
+    const cur = parseInt(String(inp.value).replace(/\D/g, ""), 10);
+    const next = Math.min(max, Math.max(min, (Number.isFinite(cur) ? cur : min) + Number(el.dataset.d) * step));
+    inp.value = String(next);
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.dispatchEvent(new Event("change", { bubbles: true }));
+  },
   dd: (el) => { const box = el.closest(".dd"); ddOpen?.el === box ? closeDD() : openDD(box); },
   "dd-opt": (el) => pickDD(el.dataset.v),
   dp: (el) => { const box = el.closest(".dd"); ddOpen?.el === box ? closeDD() : openDP(box); },

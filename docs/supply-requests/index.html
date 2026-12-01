@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612010340">
+<link rel="stylesheet" href="../shared/sous.css?v=202612010344">
 <style>
 .head-row h1{margin:0}
 .offer-list{display:grid;gap:10px;margin-top:14px}
@@ -39,8 +39,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612010340"></script>
-<script src="../shared/sous.js?v=202612010340"></script>
+<script src="../shared/pages.js?v=202612010344"></script>
+<script src="../shared/sous.js?v=202612010344"></script>
 <script>
 /* =========================================================
    Заявки на закупку: доска (#/), создание (#/new) и тендер (#/v/id)
@@ -292,7 +292,7 @@ function newView() {
             <div class="field"><span>Город доставки</span>${dd({ key: "n-city", name: "city", value: d.city, options: CITIES.slice(1) })}</div>
           </div>
           <div class="grid2">
-            <label class="field"><span>Количество</span><input class="input num" name="qty" type="number" min="1" required value="${esc(d.qty)}"></label>
+            <div class="field"><span>Количество</span>${numPick({ name: "qty", value: d.qty, min: 1, label: "Количество" })}</div>
             <div class="field"><span>Единица</span>${dd({ key: "n-unit", name: "unit", value: d.unit, options: UNITS })}</div>
           </div>
           <div class="grid2">
@@ -412,9 +412,9 @@ function respondModal(id) {
     <form class="m-body" id="mform">
       <div class="grid2">
         <label class="field"><span>Цена за ${r.unit}, ₽</span><input class="input num" name="price" inputmode="numeric" required value="${r.targetPrice ? r.targetPrice - 50 : 1800}" autofocus></label>
-        <label class="field"><span>Срок доставки, дней</span><input class="input num" name="days" type="number" min="1" required value="2"></label>
+        <div class="field"><span>Срок доставки, дней</span>${numPick({ name: "days", value: 2, min: 1, label: "Срок доставки, дней" })}</div>
       </div>
-      <label class="field"><span>Минимальный объём (${r.unit})</span><input class="input num" name="minQty" type="number" min="1" required value="1"></label>
+      <div class="field"><span>Минимальный объём (${r.unit})</span>${numPick({ name: "minQty", value: 1, min: 1, label: `Минимальный объём (${r.unit})` })}</div>
       <label class="field"><span>Условия предложения</span><textarea class="textarea" name="msg" required placeholder="Наличие на складе, документы, доставка или самовывоз"></textarea></label>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="respond-send" data-id="${id}">${icon("send")}Отправить предложение</button></div>`);
