@@ -29,6 +29,11 @@
 .prog-num{font:700 17px/1.2 var(--font-display);color:var(--primary)}
 .prog-row b{display:block;font-size:15px;font-weight:600;margin-bottom:2px}
 .prog-row p{font-size:13px;color:var(--text-2);line-height:1.45}
+.promo-row{display:flex;gap:8px;align-items:center}
+.promo-row .input{flex:1;min-width:0}
+.consent-check{align-items:flex-start;line-height:1.45;font-size:13px}
+.consent-check input{margin-top:2px}
+.consent-check a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
 @media (max-width:960px){.posters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.posters{grid-template-columns:1fr}}
 </style>
@@ -182,15 +187,33 @@ function detailView(id) {
   <div class="mbar"><div class="money num">${priceLabel(e.price)}<small>осталось ${e.seats} мест</small></div>${mbar}</div>`;
 }
 
+function payPrice(e) {
+  if (!state.promoCode) return e.price;
+  if (state.promoCode === "SOUS20") return Math.round(e.price * 0.8);
+  if (state.promoCode === "SOUS500") return Math.max(0, e.price - 500);
+  return Math.round(e.price * 0.9);
+}
+
 function payModal(id) {
   const e = EVENTS.find((x) => x.id === id);
   if (!e) return;
+  const total = payPrice(e);
+  const disc = e.price - total;
   openModal(`${mHead("Оплата участия", e.title)}
     <form class="m-body" id="mform">
       <div class="field"><span>Способ оплаты</span>${dd({ key: "pay-method", value: "sbp", options: [["sbp", "СБП (мгновенно)", "", "sbp"], ["card", "Банковская карта", "", "creditCard"], ["invoice", "Счёт для юрлица", "", "buildingBank"]] })}</div>
-      <div class="org-line"><span>К оплате</span><b class="num">${fmt(e.price)} ₽</b></div>
+      <label class="field"><span>Почта для отправки чека</span><input class="input" type="email" name="email" required placeholder="name@example.ru" autocomplete="email"></label>
+      <div class="field"><span>Промокод</span>
+        <div class="promo-row">
+          <input class="input" name="promo" placeholder="Например, SOUS20" value="${esc(state.promoCode || "")}">
+          <button type="button" class="btn" data-act="pay-promo" data-id="${id}">Применить</button>
+        </div>
+        ${disc > 0 ? `<small style="color:var(--ok)">Скидка по промокоду: ${fmt(disc)} ₽</small>` : ""}
+      </div>
+      <div class="org-line"><span>К оплате</span><b class="num">${fmt(total)} ₽</b></div>
+      <label class="check consent-check"><input type="checkbox" name="consent" required><span>Я принимаю условия <a href="${pageHref("/terms")}">пользовательского соглашения</a> и даю <a href="${pageHref("/consent")}">согласие на обработку персональных данных</a> согласно <a href="${pageHref("/privacy")}">политике конфиденциальности</a></span></label>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="pay-confirm" data-id="${id}">Оплатить ${fmt(e.price)} ₽</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="pay-confirm" data-id="${id}">Оплатить ${fmt(total)} ₽</button></div>`);
 }
 
 function speakerModal() {
@@ -236,14 +259,24 @@ const PAGE = {
       render();
       toast("Вы стали участником", "Билет и адрес пришли в уведомления");
     },
+    "pay-promo": (el) => {
+      const f = $("#mform");
+      const code = String(f?.promo?.value || "").trim().toUpperCase();
+      state.promoCode = code;
+      payModal(el.dataset.id);
+      toast(code ? "Промокод применён" : "Промокод сброшен", code ? "Стоимость пересчитана" : "");
+    },
     "pay-confirm": (el) => {
+      const f = $("#mform"); if (!f.reportValidity()) return;
       const id = el.dataset.id;
       const e = EVENTS.find((x) => x.id === id);
+      const email = String(f.email?.value || "").trim();
       state.registered.add(id);
+      state.promoCode = "";
       if (e) e.seats = Math.max(0, e.seats - 1);
       closeModal();
       render();
-      toast("Оплата прошла, вы участвуете", "Билет сохранён в личном кабинете");
+      toast("Оплата прошла, вы участвуете", email ? `Чек и билет отправлены на ${email}` : "Билет сохранён в личном кабинете");
     },
     speaker: () => {
       if (needAuth("speaker")) return;
