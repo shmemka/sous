@@ -436,7 +436,7 @@ function renderHeader() {
        <a class="btn ghost icon-only hide-m" href="${pageHref("/notifications")}" aria-label="Уведомления">${icon("bell", "lg")}</a>
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}">${user.initials}</a>`;
   $("#top").innerHTML = `<div class="top-in">
-    <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png" alt="">'}<span>СОУС</span></a>
+    <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
     <nav class="nav" aria-label="Разделы">${NAV.map(([title, items], i) => typeof items === "string"
       ? `<div class="nav-item"><a class="nav-btn ${i === cur ? "current" : ""}" href="${pageHref(items)}">${title}</a></div>`
       : `<div class="nav-item" data-nav="${i}">
@@ -486,7 +486,7 @@ function mobileMenu() {
 function closeDrawer() { $(".drawer-wrap")?.remove(); document.body.classList.remove("lock"); }
 function renderFooter() {
   const f = $("#footer");
-  if (f) f.innerHTML = `<div class="wrap"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png" alt="">'}<span>СОУС</span></a><span>Работа, база бизнеса, автоуслуги и сообщество СОУС</span><nav><a href="${pageHref("/contacts")}">Контакты</a><a href="${pageHref("/terms")}">Оферта</a><a href="${pageHref("/privacy")}">Приватность</a></nav></div>`;
+  if (f) f.innerHTML = `<div class="wrap"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a><span>Работа, база бизнеса, автоуслуги и сообщество СОУС</span><nav><a href="${pageHref("/contacts")}">Контакты</a><a href="${pageHref("/terms")}">Оферта</a><a href="${pageHref("/privacy")}">Приватность</a></nav></div>`;
 }
 
 /* ---------- Окна, вход, уведомления ---------- */
