@@ -408,7 +408,7 @@ function navCurrent() {
 }
 function renderHeader() {
   const r = state.role, user = ROLES[r], cur = navCurrent();
-  const isDesignLight = Boolean(document.documentElement.dataset.vacancyDesign) && document.documentElement.dataset.theme === "light";
+  const isDesignLight = document.documentElement.dataset.theme === "light";
   const right = r === "guest"
     ? `<a class="link hide-m" href="${pageHref("/login")}">Войти</a><a class="btn sm hide-m" href="${pageHref("/register")}">Регистрация</a>`
     : `<a class="btn ghost icon-only hide-m" href="${pageHref("/messages")}" aria-label="Сообщения">${icon("message", "lg")}</a>
@@ -872,13 +872,8 @@ const SHARED_ACTIONS = {
   "dp-day": (el) => pickDP(el.dataset.v),
   "dp-month": (el) => { const d = parseDate(ddOpen.focus); d.setDate(1); d.setMonth(d.getMonth() + Number(el.dataset.v)); const v = isoDate(d); ddOpen.focus = dpAllowed(ddOpen.el, v) ? v : ddOpen.el.dataset.min; renderDP(); },
   nav: (el) => { const item = el.closest(".nav-item"); const open = !item.classList.contains("open"); closeNav(); if (open) { item.classList.add("open"); el.setAttribute("aria-expanded", "true"); } },
-  /* Светлая тема работает только на 4 концепциях в разделе «Дизайн» */
   theme: () => {
     const root = document.documentElement;
-    if (!root.dataset.vacancyDesign) {
-      toast("Светлая тема ещё в работе", "Её можно посмотреть на 4 концепциях в разделе «Страницы → Дизайн» на Вакансиях", "info");
-      return;
-    }
     const next = root.dataset.theme === "light" ? "dark" : "light";
     root.dataset.theme = next;
     write("sous-design-theme", next);
@@ -1029,6 +1024,7 @@ window.addEventListener("hashchange", () => {
 
 /* ---------- Запуск: вызвать в конце скрипта страницы ---------- */
 function start() {
+  document.documentElement.dataset.theme = read("sous-design-theme", "dark");
   renderFooter();
   PAGE.onRoute?.();
   render();

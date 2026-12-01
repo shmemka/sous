@@ -5,26 +5,27 @@
    Стили конкретной страницы пишутся в её <style> после этого файла.
    ========================================================= */
 
-/* ---------- Токены (из стенда, без изменений палитры) ---------- */
+/* ---------- Токены (утверждённый визуал СОУС Финал) ---------- */
 :root{
-  --font-sans:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-display:"Alumni Sans","Montserrat",Impact,sans-serif;
-  --primary:#ee5a20;--primary-hover:#ff6a2b;--btn-primary:#c83f0b;--btn-primary-hover:#b33608;--on-primary:#fff;
-  --bg:#080402;--surface:#17110d;--surface-2:#211913;--surface-hover:#271e17;--sunken:#100b08;
-  --line:#2b211c;--line-2:#443329;--line-3:#6a4a3a;
+  --font-sans:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-display:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --primary:#ff7033;--primary-hover:#ff8652;--btn-primary:#e84e14;--btn-primary-hover:#d1420d;--on-primary:#fff;
+  --bg:#0b0604;--surface:#160d09;--surface-2:#1d110c;--surface-hover:#251610;--sunken:#100906;
+  --line:rgba(255,130,64,.16);--line-2:rgba(255,130,64,.28);--line-3:rgba(255,130,64,.42);
   --text:#fff;--text-2:#d9cfc8;--text-3:#a08f85;
   --ok:#42c97a;--danger:#ff6961;
-  --top-bg:rgba(10,5,3,.94);--backdrop:rgba(0,0,0,.66);
-  --fill:rgba(255,236,224,.05);--fill-2:rgba(255,236,224,.09);--seg:rgba(255,236,224,.06);--seg-on:#30251f;--ring:0 0 0 2px rgba(238,90,32,.55);
-  --glow-a:rgba(238,90,32,.26);--glow-b:rgba(222,29,29,.10);
-  --shadow:0 12px 32px rgba(0,0,0,.28);
+  --top-bg:rgba(11,6,4,.94);--backdrop:rgba(0,0,0,.66);
+  --fill:rgba(255,224,204,.065);--fill-2:rgba(255,224,204,.12);--seg:rgba(255,224,204,.06);--seg-on:#2a1912;--ring:0 0 0 2px rgba(255,112,51,.55);
+  --glow-a:rgba(255,112,51,.18);--glow-b:rgba(217,65,10,.07);
+  --shadow:0 12px 32px rgba(0,0,0,.32);
   --ease:cubic-bezier(.2,0,0,1);
-  --r-control:10px;--r-card:16px;--r-panel:20px;
+  --r-control:10px;--r-card:14px;--r-panel:14px;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:80px;scrollbar-gutter:stable}
 body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--font-sans);min-height:100dvh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(60% 78% at 100% 10%,rgba(255,112,51,.18) 0%,rgba(166,48,10,.08) 46%,transparent 76%),radial-gradient(45% 55% at 0% 80%,rgba(217,65,10,.07) 0%,transparent 70%)}
 main{flex:1 0 auto}
 body.lock{overflow:hidden}
 a{color:inherit;text-decoration:none}
@@ -48,11 +49,11 @@ ul{margin:0;padding:0;list-style:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--r-control);border:0;background:var(--fill);color:var(--text);font-size:14px;font-weight:600;white-space:nowrap;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .12s var(--ease)}
 .btn:hover{background:var(--fill-2)}
 .btn:active{transform:scale(.98)}
-.btn.primary{background:var(--btn-primary,var(--primary));color:var(--on-primary)}
-.btn.primary:hover{background:var(--btn-primary-hover,var(--primary-hover))}
+.btn.primary{background:linear-gradient(180deg,#ff7033 0%,#d9410a 100%);color:var(--on-primary);box-shadow:inset 0 1px 0 rgba(255,225,195,.42),inset 0 0 0 1px rgba(255,200,160,.22),0 6px 20px rgba(235,76,18,.30)}
+.btn.primary:hover{background:linear-gradient(180deg,#ff814a 0%,#e54910 100%)}
 .btn.ghost{background:transparent}
 .btn.ghost:hover{background:var(--fill)}
-.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:8px}
 .btn.lg{min-height:48px;padding:0 20px;font-size:15px}
 .btn.block{width:100%}
 .btn.icon-only{flex:none;width:40px;height:40px;padding:0}
@@ -92,7 +93,7 @@ ul{margin:0;padding:0;list-style:none}
 .dd-val{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dd-btn .chev{width:16px;height:16px;color:var(--text-3);transition:transform .16s var(--ease)}
 .dd.open .chev{transform:rotate(180deg)}
-.dd.bare .dd-btn{height:48px;padding:0 16px 0 12px;background:transparent;font-size:15px;border-radius:12px}
+.dd.bare .dd-btn{height:48px;padding:0 16px 0 12px;background:transparent;font-size:15px;border-radius:var(--r-control)}
 /* внутри строки поиска без заливки: она конфликтует с разделителем и кнопкой «Найти» */
 .dd.bare .dd-btn:hover{background:transparent}
 .dd.bare .dd-btn:hover>.icon,.dd.bare .dd-btn:hover .chev,.dd.bare.open .dd-btn>.icon,.dd.bare.open .chev{color:var(--text)}
@@ -100,8 +101,8 @@ ul{margin:0;padding:0;list-style:none}
 .dd.compact{width:auto}
 .dd.compact .dd-btn{min-height:40px;gap:6px;background:transparent;color:var(--text-2);font-weight:500}
 .dd.compact .dd-btn:hover{background:var(--fill);color:var(--text)}
-.dd-pop{position:fixed;z-index:200;max-height:300px;overflow:auto;padding:6px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--fill);animation:rise .16s var(--ease)}
-.dd-opt{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:40px;padding:0 12px;border-radius:8px;color:var(--text-2);font-size:14px;text-align:left;transition:background-color .12s var(--ease),color .12s var(--ease)}
+.dd-pop{position:fixed;z-index:200;max-height:300px;overflow:auto;padding:6px;border-radius:var(--r-panel);background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--fill);animation:rise .16s var(--ease)}
+.dd-opt{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:40px;padding:0 12px;border-radius:var(--r-control);color:var(--text-2);font-size:14px;text-align:left;transition:background-color .12s var(--ease),color .12s var(--ease)}
 .dd-opt.active{background:var(--fill-2);color:var(--text)}
 .dd-opt[aria-selected="true"]{color:var(--text);font-weight:500}
 .dd-opt .icon{color:var(--primary);visibility:hidden}
@@ -126,7 +127,7 @@ ul{margin:0;padding:0;list-style:none}
 .dp-quick .btn{flex:1}
 
 /* ---------- Шапка: 5 групп вместо 12 ссылок ---------- */
-.top{position:sticky;top:0;z-index:50;background:var(--top-bg);backdrop-filter:blur(12px)}
+.top{position:sticky;top:0;z-index:50;background:var(--top-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .top-in{width:min(1440px,calc(100% - 48px));margin:0 auto;height:64px;display:flex;align-items:center;gap:24px}
 .logo{display:flex;align-items:center;gap:8px;font:700 28px/1 var(--font-display);color:var(--primary);letter-spacing:.01em}
 .logo img{width:32px;height:32px}
@@ -139,7 +140,7 @@ ul{margin:0;padding:0;list-style:none}
 .nav-btn .icon{width:14px;height:14px;color:var(--text-3)}
 .menu{position:absolute;top:calc(100% + 8px);left:0;min-width:230px;padding:6px;border-radius:var(--r-card);background:var(--surface-2);box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translateY(-4px);pointer-events:none;transition:opacity .16s var(--ease),transform .16s var(--ease),visibility .16s}
 .nav-item.open .menu{opacity:1;visibility:visible;transform:none;pointer-events:auto}
-.menu a{display:grid;gap:2px;padding:8px 12px;border-radius:8px;transition:background-color .16s var(--ease)}
+.menu a{display:grid;gap:2px;padding:8px 12px;border-radius:var(--r-control);transition:background-color .16s var(--ease)}
 .menu a:hover{background:var(--surface-hover)}
 .menu a b{font-size:14px;font-weight:500}
 .menu a span{font-size:12px;color:var(--text-3)}
@@ -149,8 +150,8 @@ ul{margin:0;padding:0;list-style:none}
 .burger{display:none}
 
 /* ---------- Шапка страницы ---------- */
-.head{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(1100px 420px at 88% -10%,var(--glow-a),transparent 70%),radial-gradient(800px 360px at 0% 120%,var(--glow-b),transparent 70%)}
-.head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;z-index:-1;background:linear-gradient(to bottom,transparent,var(--bg))}
+.head{position:relative;isolation:isolate;overflow:hidden;background:transparent}
+.head::after{display:none}
 
 .head-in{padding:24px 0 28px;display:grid;gap:16px}
 .head-in>*{min-width:0}
@@ -162,9 +163,9 @@ ul{margin:0;padding:0;list-style:none}
 .tab:hover{color:var(--text)}
 .tab[aria-selected="true"]{background:var(--seg-on);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.18)}
 .tab small{font-size:13px;font-weight:500;color:var(--text-3)}
-.head h1{font:700 52px/1 var(--font-display);letter-spacing:0}
+.head h1{font:700 clamp(34px,4.4vw,52px)/1 var(--font-display);letter-spacing:-.025em}
 .lead{max-width:620px;color:var(--text-2);font-size:15px}
-.search{display:flex;align-items:stretch;width:100%;padding:4px;border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);transition:box-shadow .16s var(--ease)}
+.search{display:flex;align-items:stretch;width:100%;padding:4px;border-radius:var(--r-card);background:linear-gradient(155deg,rgba(255,108,42,.11) 0%,rgba(24,13,8,.96) 60%);box-shadow:var(--shadow);transition:box-shadow .16s var(--ease)}
 .search:focus-within{box-shadow:var(--shadow),var(--ring)}
 .s-field{position:relative;display:flex;align-items:center;flex:1;min-width:0}
 .s-field>.icon{position:absolute;left:12px;color:var(--text-3);pointer-events:none}
@@ -176,7 +177,7 @@ ul{margin:0;padding:0;list-style:none}
 .s-city:hover::before,.s-city:has(.open)::before{opacity:0}
 .s-city .dd.bare .dd-btn:hover,.s-city .dd.bare.open .dd-btn{background:var(--fill-2)}
 
-.search .btn{min-height:48px;border-radius:12px;padding:0 24px}
+.search .btn{min-height:48px;border-radius:var(--r-control);padding:0 24px}
 .search .s-filter-btn{display:none}
 .auth-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--seg);margin-bottom:14px}
 .auth-form{display:grid;gap:12px;margin-bottom:14px}
@@ -218,10 +219,12 @@ html[data-theme="light"] .switch:not(:checked)::after{background:var(--text-3)}
 .note .icon{margin-top:2px;color:var(--text-3)}
 .note a{color:var(--primary);font-weight:600}
 
-.list{display:grid;gap:16px}
+.list{display:grid;gap:10px}
 /* Карточка без логотипа: акцент на заголовке. .card.person: карточка человека с аватаркой */
-.card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;padding:28px 32px;border-radius:var(--r-card);background:var(--surface);transition:background-color .16s var(--ease)}
-.card:hover{background:var(--surface-hover)}
+.card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;padding:22px 24px;border-radius:var(--r-card);background:linear-gradient(155deg,rgba(255,108,42,.11) 0%,rgba(24,13,8,.96) 58%);transform-origin:center center;transition:background 280ms cubic-bezier(.22,1,.36,1),transform 340ms cubic-bezier(.22,1,.36,1),box-shadow 340ms cubic-bezier(.22,1,.36,1)}
+.card:hover{background:linear-gradient(155deg,rgba(255,118,52,.16) 0%,rgba(34,18,11,.98) 60%);box-shadow:0 12px 32px rgba(217,65,10,.14);transform:scale(1.012)}
+.card .btn:not(.primary):not(.ghost){background:rgba(255,224,204,.075)}
+.card .btn:not(.primary):not(.ghost):hover{background:rgba(255,224,204,.13)}
 .card.person{grid-template-columns:48px minmax(0,1fr) auto;gap:20px 24px}
 
 .tile{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--fill-2);font:700 18px/1 var(--font-display);color:var(--text-2)}
@@ -620,3 +623,22 @@ a.pp-row:hover{background:var(--fill-2)}
   .pages-panel{left:12px;right:12px;width:auto}
   .detail-page .proto{--proto-bottom:96px}
 }
+
+/* ---------- Светлая тема (утверждённая для всего сайта) ---------- */
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#faf9f8;--top-bg:rgba(250,249,248,.92);--surface:#ffffff;--surface-2:#ffffff;--surface-hover:#f4f3f2;--sunken:#f1f0ee;
+  --line:rgba(24,26,32,.08);--line-2:rgba(24,26,32,.14);--line-3:rgba(24,26,32,.24);
+  --text:#161413;--text-2:#423c39;--text-3:#6b625e;
+  --primary:#d9410a;--primary-hover:#b83406;--btn-primary:#d9410a;--btn-primary-hover:#b83406;
+  --fill:rgba(24,26,32,.05);--fill-2:rgba(24,26,32,.09);--seg:rgba(24,26,32,.05);--seg-on:#ffffff;
+  --shadow:0 6px 24px rgba(24,26,34,.08);
+}
+html[data-theme="light"] body::before{display:none}
+html[data-theme="light"] .search,
+html[data-theme="light"] .card,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .note,
+html[data-theme="light"] .btn:not(.primary):not(.ghost){background:#ffffff;box-shadow:0 4px 18px rgba(24,26,34,.07)}
+html[data-theme="light"] .card:hover{box-shadow:0 10px 28px rgba(24,26,34,.11)}
+html[data-theme="light"] .btn.ghost:hover{background:rgba(24,26,34,.06)}
