@@ -9,13 +9,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612012027">
+<link rel="stylesheet" href="../shared/sous.css?v=202612012031">
 <style>
 .msg-wrap{padding:20px 0 48px}
 .msg-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;min-height:600px}
 .msg-side{background:var(--surface);border-radius:var(--r-panel);padding:14px;display:grid;grid-template-rows:auto auto 1fr;gap:12px;align-content:start}
 .msg-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .msg-side-head h1{font:700 22px/1.1 var(--font-display)}
+.msg-search{position:relative;display:flex;align-items:center}
+.msg-search>.icon{position:absolute;left:12px;color:var(--text-3);pointer-events:none}
+.msg-search .input{padding-left:36px}
+.msg-search .input,.msg-compose .input{background:var(--sunken);border:1px solid rgba(255,224,204,.08);box-shadow:none}
+.msg-search .input:hover,.msg-compose .input:hover{background:var(--sunken);border-color:rgba(255,224,204,.16)}
+.msg-search .input:focus,.msg-compose .input:focus{background:var(--sunken);border-color:transparent;box-shadow:var(--ring)}
+html[data-theme="light"] .msg-search .input,html[data-theme="light"] .msg-compose .input{background:var(--fill);border-color:var(--line)}
+html[data-theme="light"] .msg-search .input:hover,html[data-theme="light"] .msg-compose .input:hover{background:var(--fill-2);border-color:var(--line-2)}
 .msg-items{display:grid;gap:4px;align-content:start}
 .msg-item{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 12px;border-radius:10px;text-align:left;transition:background-color .16s var(--ease)}
 .msg-item .tile,.msg-head-l .tile{width:42px;height:42px;font-size:15px;border-radius:10px}
@@ -32,15 +40,39 @@
 .msg-head-l small{display:block;font-size:12px;color:var(--text-3)}
 .msg-back{display:none}
 .msg-feed{padding:18px;display:grid;gap:10px;align-content:start;overflow:auto;max-height:460px}
-.bubble{max-width:76%;display:grid;gap:4px;padding:10px 14px;border-radius:12px;background:var(--fill)}
-.bubble.mine{justify-self:end;background:var(--seg-on)}
-.bubble p{font-size:14px;line-height:1.45;color:var(--text)}
+.msg-row{display:flex;align-items:center;gap:6px;max-width:100%}
+.msg-row.mine{justify-content:flex-end}
+.msg-row.mine .msg-more{order:-1}
+.bubble{max-width:76%;display:grid;gap:4px;padding:10px 14px;border-radius:12px;background:var(--fill);user-select:text;-webkit-touch-callout:none}
+.bubble.mine{background:var(--seg-on)}
+.bubble p{font-size:14px;line-height:1.45;color:var(--text);word-break:break-word}
 .bubble-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--text-3)}
 .bubble-meta .icon{width:14px;height:14px}
 .bubble-meta .is-read{color:var(--primary)}
+.msg-more{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--text-3);opacity:0;transition:opacity .14s var(--ease),background-color .14s var(--ease),color .14s var(--ease)}
+.msg-more:hover,.msg-row.is-menu-open .msg-more{background:var(--fill);color:var(--text);opacity:1}
+.msg-row:hover .msg-more,.msg-more:focus-visible{opacity:1}
+.msg-pop{min-width:180px}
+.msg-pop .dd-opt>.icon{visibility:visible;color:var(--text-3)}
+.msg-pop .dd-opt.danger,.msg-pop .dd-opt.danger>.icon{color:var(--danger)}
+.msg-edit-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;border-top:1px solid var(--line);background:var(--sunken);font-size:12px;color:var(--text-2)}
+.msg-edit-bar span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-edit-bar b{color:var(--primary);font-weight:600;margin-right:6px}
 .msg-compose{display:flex;gap:8px;padding:12px 16px;align-items:center}
 .msg-compose .input{min-height:42px}
+.msg-ctx-backdrop{position:fixed;inset:0;z-index:210;background:rgba(11,6,4,.56);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:fade .16s var(--ease)}
+.msg-ctx{position:fixed;z-index:211;display:grid;gap:10px;max-width:calc(100vw - 32px)}
+.msg-ctx.mine{justify-items:end}
+.msg-ctx .bubble{max-width:100%;box-shadow:0 18px 42px rgba(0,0,0,.48);animation:msgLift .2s var(--ease) forwards}
+.msg-ctx-menu{min-width:210px;padding:4px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);animation:rise .16s var(--ease)}
+.msg-ctx-menu .dd-opt>.icon{visibility:visible;color:var(--text-3)}
+.msg-ctx-menu .dd-opt.danger,.msg-ctx-menu .dd-opt.danger>.icon{color:var(--danger)}
+@keyframes msgLift{from{transform:translateY(0) scale(1)}to{transform:translateY(-6px) scale(1.02)}}
 .guest-box{max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start}
+@media (hover:none),(max-width:860px){
+  .msg-more{display:none}
+  .bubble{user-select:none}
+}
 @media (max-width:860px){
   .msg-shell{grid-template-columns:1fr}
   .msg-shell.is-thread .msg-side{display:none}
@@ -58,8 +90,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612012027"></script>
-<script src="../shared/sous.js?v=202612012027"></script>
+<script src="../shared/pages.js?v=202612012031"></script>
+<script src="../shared/sous.js?v=202612012031"></script>
 <script>
 /* =========================================================
    Личные сообщения (/messages)
@@ -73,18 +105,18 @@ let DIALOGS = [
 
 const THREADS = {
   mike: [
-    { text: "Добрый день! Посмотрел вашу заявку на смену в субботу, готов выйти к 9:00.", time: "14:08", mine: false },
-    { text: "Отлично, адрес: ул. Покровка, 28. Ждём вас в субботу.", time: "14:12", mine: true, read: true }
+    { id: "m1", text: "Добрый день! Посмотрел вашу заявку на смену в субботу, готов выйти к 9:00.", time: "14:08", mine: false },
+    { id: "m2", text: "Отлично, адрес: ул. Покровка, 28. Ждём вас в субботу.", time: "14:12", mine: true, read: true }
   ],
   shine: [
-    { text: "Здравствуйте! Направили расчёт по коллективной закупке полировальной пасты.", time: "13:40", mine: false },
-    { text: "Подскажите, доставка до бокса включена?", time: "13:42", mine: false }
+    { id: "m3", text: "Здравствуйте! Направили расчёт по коллективной закупке полировальной пасты.", time: "13:40", mine: false },
+    { id: "m4", text: "Подскажите, доставка до бокса включена?", time: "13:42", mine: false }
   ],
   ivan: [
-    { text: "Машину забрал, всё чисто и без запаха. Спасибо за работу!", time: "Вчера", mine: false }
+    { id: "m5", text: "Машину забрал, всё чисто и без запаха. Спасибо за работу!", time: "Вчера", mine: false }
   ],
   koch: [
-    { text: "Обновили прайс на пасты и составы для кожи. Скидка для студий до 30%.", time: "Пн", mine: false }
+    { id: "m6", text: "Обновили прайс на пасты и составы для кожи. Скидка для студий до 30%.", time: "Пн", mine: false }
   ]
 };
 
@@ -92,7 +124,8 @@ Object.assign(state, {
   active: "shine",
   q: "",
   mobileThread: false,
-  peerOnline: null
+  peerOnline: null,
+  editingId: null
 });
 
 function renderPage() {
@@ -121,18 +154,24 @@ function renderPage() {
     ${d.unread ? `<span class="msg-unread num">${d.unread}</span>` : ""}
   </button>`).join("");
 
-  const msgsHtml = msgs.map((m) => `<article class="bubble ${m.mine ? "mine" : ""}">
+  const bubbleHtml = (m) => `<article class="bubble ${m.mine ? "mine" : ""}" data-mid="${m.id}">
     <p>${esc(m.text)}</p>
-    <div class="bubble-meta"><time>${esc(m.time)}</time>${m.mine ? `<span class="${m.read ? "is-read" : ""}" aria-label="${m.read ? "Прочитано" : "Отправлено"}">${icon(m.read ? "checks" : "check")}</span>` : ""}</div>
-  </article>`).join("");
+    <div class="bubble-meta">${m.edited ? `<span>изменено</span>` : ""}<time>${esc(m.time)}</time>${m.mine ? `<span class="${m.read ? "is-read" : ""}" aria-label="${m.read ? "Прочитано" : "Отправлено"}">${icon(m.read ? "checks" : "check")}</span>` : ""}</div>
+  </article>`;
 
+  const msgsHtml = msgs.map((m) => `<div class="msg-row ${m.mine ? "mine" : ""}" data-mid="${m.id}">
+    ${bubbleHtml(m)}
+    <button type="button" class="msg-more" data-act="msg-menu" data-mid="${m.id}" aria-label="Действия с сообщением">${icon("dots")}</button>
+  </div>`).join("");
+
+  const editMsg = state.editingId ? msgs.find((m) => m.id === state.editingId) : null;
   const statusText = state.peerOnline === cur.id ? "в сети" : cur.role;
 
   return `<div class="wrap msg-wrap">
     <div class="msg-shell ${state.mobileThread ? "is-thread" : ""}">
       <aside class="msg-side">
         <div class="msg-side-head"><h1>Сообщения</h1><button class="btn sm" data-act="new-dlg">${icon("plus")}Диалог</button></div>
-        <input class="input" id="mq" type="search" value="${esc(state.q)}" placeholder="Поиск диалога">
+        <div class="msg-search">${icon("search")}<input class="input" id="mq" type="search" value="${esc(state.q)}" placeholder="Поиск диалога"></div>
         <div class="msg-items">${itemsHtml}</div>
       </aside>
       <section class="msg-main">
@@ -145,17 +184,104 @@ function renderPage() {
           <a class="btn sm" href="${pageHref(cur.href)}">${icon("user")}Профиль</a>
         </header>
         <div class="msg-feed">${msgsHtml}</div>
+        ${editMsg ? `<div class="msg-edit-bar"><span><b>Изменение</b>${esc(editMsg.text)}</span><button type="button" class="btn sm ghost icon-only" data-act="cancel-edit" aria-label="Отменить редактирование">${icon("x")}</button></div>` : ""}
         <form class="msg-compose" data-act-submit="send">
-          <input class="input" name="text" required placeholder="Написать сообщение" autocomplete="off">
-          <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("arrowUp")}</button>
+          <input class="input" name="text" required value="${editMsg ? esc(editMsg.text) : ""}" placeholder="Написать сообщение" autocomplete="off">
+          <button class="btn primary icon-only" type="submit" aria-label="${editMsg ? "Сохранить" : "Отправить"}">${icon(editMsg ? "check" : "arrowUp")}</button>
         </form>
       </section>
     </div>
   </div>`;
 }
 
+function msgActionsHtml(m) {
+  return `${m.mine ? `<button type="button" class="dd-opt" data-act="msg-edit" data-mid="${m.id}"><span>Изменить</span>${icon("edit")}</button>` : ""}
+    <button type="button" class="dd-opt" data-act="msg-copy" data-mid="${m.id}"><span>Скопировать</span>${icon("copy")}</button>
+    <button type="button" class="dd-opt danger" data-act="msg-del" data-mid="${m.id}"><span>Удалить</span>${icon("trash")}</button>`;
+}
+
+function closeMsgMenu() {
+  $(".msg-pop")?.remove();
+  $(".msg-ctx-backdrop")?.remove();
+  $(".msg-ctx")?.remove();
+  $$(".msg-row.is-menu-open").forEach((r) => r.classList.remove("is-menu-open"));
+}
+
+function openDesktopMsgMenu(btn, m) {
+  const already = btn.closest(".msg-row")?.classList.contains("is-menu-open");
+  closeMsgMenu();
+  if (already) return;
+  btn.closest(".msg-row")?.classList.add("is-menu-open");
+  const pop = document.createElement("div");
+  pop.className = "dd-pop msg-pop";
+  pop.setAttribute("role", "menu");
+  pop.innerHTML = msgActionsHtml(m);
+  document.body.appendChild(pop);
+  const r = btn.getBoundingClientRect();
+  const pw = pop.offsetWidth || 180;
+  const ph = pop.offsetHeight || 120;
+  const left = m.mine ? Math.max(12, r.right - pw) : Math.min(window.innerWidth - pw - 12, r.left);
+  const top = r.bottom + ph + 12 > window.innerHeight ? Math.max(12, r.top - ph - 6) : r.bottom + 6;
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+}
+
+function openMobileMsgMenu(bubble, m) {
+  closeMsgMenu();
+  const rect = bubble.getBoundingClientRect();
+  const bd = document.createElement("div");
+  bd.className = "msg-ctx-backdrop";
+  bd.dataset.act = "close-msg-menu";
+  const wrap = document.createElement("div");
+  wrap.className = `msg-ctx ${m.mine ? "mine" : ""}`;
+  wrap.innerHTML = `${bubble.outerHTML}<div class="msg-ctx-menu" role="menu">${msgActionsHtml(m)}</div>`;
+  document.body.append(bd, wrap);
+  const wh = wrap.offsetHeight || 220;
+  const top = Math.min(Math.max(16, rect.top), window.innerHeight - wh - 20);
+  wrap.style.top = `${top}px`;
+  if (m.mine) wrap.style.right = `${Math.max(16, window.innerWidth - rect.right)}px`;
+  else wrap.style.left = `${Math.max(16, rect.left)}px`;
+  wrap.querySelector(".bubble").style.width = `${Math.min(rect.width, window.innerWidth - 32)}px`;
+}
+
+function findMsg(mid) {
+  const cur = DIALOGS.find((d) => d.id === state.active);
+  if (!cur) return {};
+  const list = THREADS[cur.id] || [];
+  const idx = list.findIndex((x) => x.id === mid);
+  return { cur, list, idx, msg: idx >= 0 ? list[idx] : null };
+}
+
+let holdTimer = null, holdStart = null;
+document.addEventListener("touchstart", (e) => {
+  const b = e.target.closest(".msg-feed .bubble[data-mid]");
+  if (!b || e.touches.length !== 1) return;
+  holdStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  holdTimer = setTimeout(() => {
+    const { msg } = findMsg(b.dataset.mid);
+    if (msg) openMobileMsgMenu(b, msg);
+  }, 400);
+}, { passive: true });
+document.addEventListener("touchmove", (e) => {
+  if (!holdTimer || !holdStart || !e.touches.length) return;
+  if (Math.hypot(e.touches[0].clientX - holdStart.x, e.touches[0].clientY - holdStart.y) > 8) {
+    clearTimeout(holdTimer); holdTimer = null;
+  }
+}, { passive: true });
+["touchend", "touchcancel"].forEach((ev) => document.addEventListener(ev, () => { clearTimeout(holdTimer); holdTimer = null; }));
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".msg-pop, .msg-more, .msg-ctx")) closeMsgMenu();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMsgMenu(); });
+
 document.addEventListener("input", (e) => {
-  if (e.target.id === "mq") { state.q = e.target.value; render(); }
+  if (e.target.id === "mq") {
+    const pos = e.target.selectionStart;
+    state.q = e.target.value;
+    render();
+    const mq = $("#mq");
+    if (mq) { mq.focus(); mq.setSelectionRange(pos, pos); }
+  }
 });
 document.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -164,7 +290,20 @@ document.addEventListener("submit", (e) => {
   const text = String(new FormData(e.target).get("text")).trim();
   const cur = DIALOGS.find((d) => d.id === state.active);
   if (!cur) return;
-  const msg = { text, time: "Сейчас", mine: true, read: false };
+  if (state.editingId) {
+    const list = THREADS[cur.id] || [];
+    const m = list.find((x) => x.id === state.editingId);
+    if (m) {
+      m.text = text;
+      m.edited = true;
+      if (list[list.length - 1]?.id === m.id) cur.last = text;
+    }
+    state.editingId = null;
+    render();
+    toast("Сообщение изменено", "");
+    return;
+  }
+  const msg = { id: "m-" + Date.now(), text, time: "Сейчас", mine: true, read: false };
   THREADS[cur.id] = THREADS[cur.id] || [];
   THREADS[cur.id].push(msg);
   cur.last = text;
@@ -191,12 +330,45 @@ const PAGE = {
     login: () => needAuth("login"),
     "open-dlg": (el) => {
       state.active = el.dataset.id;
+      state.editingId = null;
       const d = DIALOGS.find((x) => x.id === state.active);
       if (d) d.unread = 0;
       state.mobileThread = true;
       render();
     },
-    "back-list": () => { state.mobileThread = false; render(); },
+    "back-list": () => { state.mobileThread = false; state.editingId = null; render(); },
+    "msg-menu": (el) => {
+      const { msg } = findMsg(el.dataset.mid);
+      if (msg) openDesktopMsgMenu(el, msg);
+    },
+    "close-msg-menu": closeMsgMenu,
+    "msg-copy": async (el) => {
+      const { msg } = findMsg(el.dataset.mid);
+      closeMsgMenu();
+      if (!msg) return;
+      try { await navigator.clipboard.writeText(msg.text); } catch {}
+      toast("Сообщение скопировано", "");
+    },
+    "msg-edit": (el) => {
+      const { msg } = findMsg(el.dataset.mid);
+      closeMsgMenu();
+      if (!msg) return;
+      state.editingId = msg.id;
+      render();
+      const inp = $(".msg-compose input[name=text]");
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    },
+    "cancel-edit": () => { state.editingId = null; render(); },
+    "msg-del": (el) => {
+      const { cur, list, idx } = findMsg(el.dataset.mid);
+      closeMsgMenu();
+      if (!cur || idx < 0) return;
+      if (state.editingId === el.dataset.mid) state.editingId = null;
+      list.splice(idx, 1);
+      cur.last = list.length ? list[list.length - 1].text : "Нет сообщений";
+      render();
+      toast("Сообщение удалено", "");
+    },
     "new-dlg": () => openModal(`${mHead("Новый диалог", "Напишите компании или специалисту")}<form class="m-body" id="mform"><label class="field"><span>Получатель</span><input class="input" name="name" required placeholder="Имя или название студии" autofocus></label><label class="field"><span>Сообщение</span><textarea class="textarea" name="text" required placeholder="Здравствуйте!"></textarea></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="dlg-send">Отправить</button></div>`),
     "dlg-send": () => {
       const f = $("#mform"); if (!f.reportValidity()) return;
