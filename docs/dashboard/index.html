@@ -11,20 +11,27 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/sous.css?v=202612012020">
 <style>
-.dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 0 18px}
-.dash-user{display:flex;align-items:center;gap:16px;min-width:0}
-.dash-user h1{font:700 clamp(26px,3.2vw,34px)/1.1 var(--font-display);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dash-wrap{padding:24px 0 72px;display:grid;gap:20px}
+.dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.dash-user{display:flex;align-items:center;gap:14px;min-width:0}
+.dash-user h1{font:700 clamp(24px,3vw,32px)/1.1 var(--font-display);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dash-user p{font-size:14px;color:var(--text-2);margin-top:2px}
 .dash-acts{display:flex;gap:8px;flex-wrap:wrap}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
-.metric{padding:18px;border-radius:var(--r-card);background:var(--surface);display:grid;gap:4px;text-align:left;transition:background-color .16s var(--ease)}
+.dash-shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.dash-side{padding:10px;display:grid;gap:4px;position:sticky;top:84px}
+.dash-nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--text-2);font-size:14px;font-weight:500;text-align:left;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.dash-nav-btn:hover{background:var(--fill);color:var(--text)}
+.dash-nav-btn[aria-current="page"]{background:var(--seg-on);color:var(--text);font-weight:600}
+.dash-nav-btn .icon{color:var(--text-3);flex:none}
+.dash-nav-btn[aria-current="page"] .icon{color:var(--primary)}
+.dash-main{display:grid;gap:16px;min-width:0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.metric{padding:16px 18px;border-radius:var(--r-card);background:var(--surface);display:grid;gap:4px;text-align:left;transition:background-color .16s var(--ease)}
 .metric:hover{background:var(--surface-hover)}
 .metric span{font-size:13px;color:var(--text-3)}
 .metric b{font:700 28px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
 .metric small{font-size:12px;color:var(--text-2)}
-.dash-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
-.dash-col{display:grid;gap:16px;min-width:0}
-.att-list,.quick-list,.bill-rows,.blk-list{display:grid;gap:8px}
+.att-list,.bill-rows,.blk-list{display:grid;gap:8px}
 .att-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease)}
 .att-row:hover{background:var(--fill-2)}
 .att-row b{display:block;font-size:14px;font-weight:600}
@@ -34,36 +41,25 @@
 .item-row b{display:block;font-size:15px;font-weight:600}
 .item-row span{font-size:13px;color:var(--text-3)}
 .item-side{display:flex;align-items:center;gap:10px;flex:none}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 .plan-box{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px;border-radius:12px;background:var(--fill)}
 .plan-box h3{font-size:18px;font-weight:700}
 .plan-price{font:700 24px/1 var(--font-display)}
 .st-ok{color:var(--ok);font-size:13px;font-weight:600}
-.st-wait{color:var(--primary);font-size:13px;font-weight:600}
 .st-muted{color:var(--text-3);font-size:13px;font-weight:500}
 .tariffs{display:grid;gap:10px}
 .tariff{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:12px;background:var(--fill)}
 .tariff.is-cur{background:var(--seg-on)}
-.dash-shell{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
-.dash-side{padding:12px;display:grid;gap:4px;position:sticky;top:84px}
-.dash-nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--text-2);font-size:14px;font-weight:500;text-align:left;transition:background-color .16s var(--ease),color .16s var(--ease)}
-.dash-nav-btn:hover{background:var(--fill);color:var(--text)}
-.dash-nav-btn[aria-current="page"]{background:var(--seg-on);color:var(--text);font-weight:600}
-.dash-nav-btn .icon{color:var(--text-3);flex:none}
-.dash-nav-btn[aria-current="page"] .icon{color:var(--primary)}
-.dash-side-sep{height:1px;background:var(--line);margin:6px 4px}
-.dash-main{min-width:0}
 .guest-box{max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start}
 @media (max-width:960px){
   .dash-shell{grid-template-columns:1fr}
   .dash-side{position:static;display:flex;overflow-x:auto;gap:6px;padding:8px;scrollbar-width:none}
   .dash-side::-webkit-scrollbar{display:none}
   .dash-nav-btn{width:auto;white-space:nowrap;padding:8px 12px}
-  .dash-side-sep,.dash-side-extra{display:none}
   .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .dash-grid{grid-template-columns:1fr}
 }
 @media (max-width:640px){
-  .metrics{grid-template-columns:1fr 1fr}
+  .dash-wrap{padding:16px 0 64px;gap:16px}
   .item-row{flex-direction:column;align-items:flex-start}
   .item-side{width:100%;justify-content:space-between}
 }
@@ -88,11 +84,11 @@ const ROLE_DATA = {
   employer: {
     city: "Казань", publicHref: "/companies/company-001", primaryLabel: "Разместить вакансию", primaryHref: "/vacancies", itemsTab: "Вакансии",
     metrics: [["12", "активных вакансий", "+2 за неделю"], ["38", "откликов", "7 новых"], ["3", "смены на неделе", "1 ждёт подтверждения"], ["9,8", "рейтинг студии", "42 отзыва"]],
-    tasks: [["7 новых откликов", "Сравните кандидатов и ответьте до завтра", "items", "7"], ["Подтвердите смену в субботу", "Михаил Соколов ждёт адрес филиала", "items", "1"], ["Подписка активна до 15 декабря", "Автопродление включено", "billing", "Проф"]],
+    tasks: [["7 новых откликов", "Сравните кандидатов и ответьте до завтра", "items", "7"], ["Подтвердите смену в субботу", "Михаил Соколов ждёт адрес филиала", "items", "1"], ["Тариф «Профессиональный»", "Активен до 15 декабря, автопродление включено", "billing", "Проф"]],
     items: [
-      { id: "v1", title: "Мастер по PPF", meta: "Казань, полный день", val: "90 000–125 000 ₽", active: true, href: "/vacancies/vac-022" },
-      { id: "v2", title: "Детейлер-полировщик", meta: "Москва, сменный", val: "от 110 000 ₽", active: true, href: "/vacancies/vac-021" },
-      { id: "v3", title: "Администратор студии", meta: "Казань, 2/2", val: "60 000–75 000 ₽", active: false, href: "/vacancies/vac-017" }
+      { id: "v1", title: "Мастер по PPF", meta: "Казань, полный день", val: "90 000–125 000 ₽", href: "/vacancies/vac-022" },
+      { id: "v2", title: "Детейлер-полировщик", meta: "Москва, сменный", val: "от 110 000 ₽", href: "/vacancies/vac-021" },
+      { id: "v3", title: "Администратор студии", meta: "Казань, 2/2", val: "60 000–75 000 ₽", href: "/vacancies/vac-017" }
     ]
   },
   worker: {
@@ -100,8 +96,8 @@ const ROLE_DATA = {
     metrics: [["82%", "заполнено резюме", "+12% за месяц"], ["7", "откликов", "2 приглашения"], ["2", "смены", "ближайшая в сб"], ["9,6", "рейтинг", "18 отзывов"]],
     tasks: [["Приглашение от Shine&Go", "Студия ждёт подтверждения на собеседование", "items", "1"], ["Добавьте сертификат PPF", "Поднимет резюме выше в каталоге", "profile", "+8%"]],
     items: [
-      { id: "w1", title: "Универсал на выходные", meta: "Shine&Go, суббота", val: "9 500 ₽", active: true, href: "/gigs/gig-016" },
-      { id: "w2", title: "Мастер по PPF", meta: "Отклик просмотрен", val: "90 000–125 000 ₽", active: true, href: "/vacancies/vac-022" }
+      { id: "w1", title: "Универсал на выходные", meta: "Shine&Go, суббота", val: "9 500 ₽", href: "/gigs/gig-016" },
+      { id: "w2", title: "Мастер по PPF", meta: "Отклик просмотрен", val: "90 000–125 000 ₽", href: "/vacancies/vac-022" }
     ]
   },
   client: {
@@ -109,8 +105,8 @@ const ROLE_DATA = {
     metrics: [["3", "активные заявки", "1 сегодня"], ["12", "предложений", "4 новых"], ["5", "в избранном", "2 студии"], ["1 250 ₽", "кешбэк", "доступен к выплате"]],
     tasks: [["Выберите исполнителя", "По химчистке RAV4 получено 3 предложения", "items", "3"], ["Загрузите чек по акции", "Кешбэк за визит в студию", "items", "1"]],
     items: [
-      { id: "c1", title: "Антибактериальная обработка и химчистка", meta: "Toyota RAV4, Москва", val: "до 18 000 ₽", active: true, href: "/orders/order-001" },
-      { id: "c2", title: "Полировка фар и защитный лак", meta: "Toyota RAV4, завершено", val: "3 200 ₽", active: false, href: "/orders" }
+      { id: "c1", title: "Антибактериальная обработка и химчистка", meta: "Toyota RAV4, Москва", val: "до 18 000 ₽", href: "/orders/order-001" },
+      { id: "c2", title: "Полировка фар и защитный лак", meta: "Toyota RAV4, завершено", val: "3 200 ₽", href: "/orders" }
     ]
   },
   supplier: {
@@ -118,8 +114,8 @@ const ROLE_DATA = {
     metrics: [["3", "активные закупки", "2 почти собраны"], ["25", "студий", "+6 за неделю"], ["186 400 ₽", "объём заказов", "+18%"], ["9,8", "рейтинг", "42 отзыва"]],
     tasks: [["Закупка собрана на 70%", "Осталось 6 л пасты до отгрузки", "items", "70%"], ["Новые запросы от студий", "3 заявки на автохимию ждут цены", "items", "3"]],
     items: [
-      { id: "s1", title: "Полировальная паста Heavy Cut H9.02, 20 л", meta: "Собрано 14 из 20 л", val: "1 850 ₽/л", active: true, href: "/suppliers/sup-001" },
-      { id: "s2", title: "Тендер: Паста Koch Chemie", meta: "Предложена цена 1 850 ₽", val: "20 л", active: true, href: "/supply-requests/req-001" }
+      { id: "s1", title: "Полировальная паста Heavy Cut H9.02, 20 л", meta: "Собрано 14 из 20 л", val: "1 850 ₽/л", href: "/suppliers/sup-001" },
+      { id: "s2", title: "Тендер: Паста Koch Chemie", meta: "Предложена цена 1 850 ₽", val: "20 л", href: "/supply-requests/req-001" }
     ]
   },
   partner: {
@@ -127,8 +123,8 @@ const ROLE_DATA = {
     metrics: [["4", "акции", "1 скоро завершится"], ["142", "активации", "+24 за неделю"], ["38%", "конверсия", "+6% за месяц"], ["1 250 ₽", "средний кешбэк", "по 86 чекам"]],
     tasks: [["Проверьте 3 новых чека", "Среднее время проверки 4 часа", "items", "3"], ["Сканер QR готов к работе", "Открывайте на точке при оплате", "items", "QR"]],
     items: [
-      { id: "p1", title: "Кешбэк до 3 000 ₽ за химчистку", meta: "Осталось 42 активации", val: "до 3 000 ₽", active: true, href: "/promos/promo-001" },
-      { id: "p2", title: "Скидка 20% на керамику", meta: "По QR-коду до 15 декабря", val: "−20%", active: true, href: "/promos/promo-002" }
+      { id: "p1", title: "Кешбэк до 3 000 ₽ за химчистку", meta: "Осталось 42 активации", val: "до 3 000 ₽", href: "/promos/promo-001" },
+      { id: "p2", title: "Скидка 20% на керамику", meta: "По QR-коду до 15 декабря", val: "−20%", href: "/promos/promo-002" }
     ]
   }
 };
@@ -167,21 +163,19 @@ function guestView() {
 
 function dashHeader(d) {
   const u = ROLES[state.role];
-  return `<section class="head"><div class="wrap head-in">
-    <div class="dash-head">
-      <div class="dash-user">
-        <span class="tile ${state.role === "worker" || state.role === "client" ? "round" : "sq"}" style="width:56px;height:56px;font-size:18px">${esc(u.initials)}</span>
-        <div>
-          <h1>${esc(u.name)}${verifiedMark()}</h1>
-          <p>${esc(u.label)}, ${esc(d.city)}</p>
-        </div>
-      </div>
-      <div class="dash-acts">
-        <a class="btn" href="${pageHref(d.publicHref)}">${icon("eye")}Профиль</a>
-        <a class="btn primary" href="${pageHref(d.primaryHref)}">${icon("plus")}${esc(d.primaryLabel)}</a>
+  return `<div class="dash-head">
+    <div class="dash-user">
+      <span class="tile ${state.role === "worker" || state.role === "client" ? "round" : "sq"}" style="width:52px;height:52px;font-size:17px">${esc(u.initials)}</span>
+      <div>
+        <h1>${esc(u.name)}${verifiedMark()}</h1>
+        <p>${esc(u.label)}, ${esc(d.city)}</p>
       </div>
     </div>
-  </div></section>`;
+    <div class="dash-acts">
+      <a class="btn" href="${pageHref(d.publicHref)}">${icon("eye")}Профиль</a>
+      <a class="btn primary" href="${pageHref(d.primaryHref)}">${icon("plus")}${esc(d.primaryLabel)}</a>
+    </div>
+  </div>`;
 }
 
 function dashSidebar(d) {
@@ -194,39 +188,22 @@ function dashSidebar(d) {
   ];
   return `<aside class="panel dash-side" aria-label="Разделы кабинета">
     ${nav.map(([k, l, ico]) => `<button type="button" class="dash-nav-btn" data-act="tab" data-tab="${k}" aria-current="${state.tab === k ? "page" : "false"}">${icon(ico)}<span>${esc(l)}</span></button>`).join("")}
-    <div class="dash-side-sep"></div>
-    <a class="dash-nav-btn dash-side-extra" href="${pageHref("/messages")}">${icon("message")}<span>Сообщения</span></a>
-    <a class="dash-nav-btn dash-side-extra" href="${pageHref("/notifications")}">${icon("bell")}<span>Уведомления</span></a>
-    <a class="dash-nav-btn dash-side-extra" href="#/blocked">${icon("flag")}<span>Чёрный список (${BLOCKED.length})</span></a>
   </aside>`;
 }
 
 function overviewTab(d) {
   const metrics = `<div class="metrics">${d.metrics.map(([v, l, sub]) => `<button type="button" class="metric" data-act="tab" data-tab="items"><span>${esc(l)}</span><b class="num">${esc(v)}</b><small>${esc(sub)}</small></button>`).join("")}</div>`;
-  const tasks = `<section class="panel"><h2 style="margin-bottom:12px">Требует внимания</h2>
+  const tasks = `<section class="panel"><div class="panel-head" style="margin-bottom:10px"><h2>Требует внимания</h2></div>
     <div class="att-list">${d.tasks.map(([t, s, tab, cnt]) => `<button type="button" class="att-row" data-act="tab" data-tab="${tab}">${icon("bell")}<div><b>${esc(t)}</b><small>${esc(s)}</small></div><span class="att-cnt num">${esc(cnt)}</span></button>`).join("")}</div>
   </section>`;
-  const recent = `<section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><h2>${esc(d.itemsTab)}</h2><button class="link" data-act="tab" data-tab="items" style="font-size:13px">Все</button></div>
+  const recent = `<section class="panel"><div class="panel-head" style="margin-bottom:10px"><h2>${esc(d.itemsTab)}</h2><button class="link" data-act="tab" data-tab="items" style="font-size:13px">Все</button></div>
     <div class="att-list">${d.items.slice(0, 3).map((x) => `<a class="item-row" href="${pageHref(x.href)}"><div><b>${esc(x.title)}</b><span>${esc(x.meta)}</span></div><strong class="num" style="white-space:nowrap">${esc(x.val)}</strong></a>`).join("")}</div>
   </section>`;
-  const subCard = `<section class="panel action-card">
-    <b>Тариф «${esc(state.tariff)}»</b>
-    <p style="font-size:13px;color:var(--text-2)">Активен до 15 декабря 2026. Автопродление ${state.autoPay ? "включено" : "отключено"}.</p>
-    <button class="btn block" data-act="tab" data-tab="billing">Управлять подпиской</button>
-    <a class="btn ghost block" href="#/billing/history">История платежей</a>
-  </section>`;
-  const quickCard = `<section class="panel org-card">
-    <b>Быстрые переходы</b>
-    <a class="btn block" href="${pageHref("/messages")}">${icon("message")}Личные сообщения</a>
-    <a class="btn block" href="${pageHref("/notifications")}">${icon("bell")}Уведомления</a>
-    <a class="btn ghost block" href="#/blocked">${icon("flag")}Заблокированные (${BLOCKED.length})</a>
-  </section>`;
-
-  return `${metrics}<div class="dash-grid"><div class="dash-col">${tasks}${recent}</div><aside class="aside">${subCard}${quickCard}</aside></div>`;
+  return `${metrics}${tasks}${recent}`;
 }
 
 function itemsTab(d) {
-  return `<section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+  return `<section class="panel"><div class="panel-head">
       <h2>${esc(d.itemsTab)}</h2>
       <a class="btn sm primary" href="${pageHref(d.primaryHref)}">${icon("plus")}${esc(d.primaryLabel)}</a>
     </div>
@@ -245,65 +222,45 @@ function itemsTab(d) {
 
 function profileTab(d) {
   const u = ROLES[state.role];
-  return `<div class="dash-grid">
-    <section class="panel">
-      <h2 style="margin-bottom:14px">Данные профиля</h2>
-      <form class="m-body" style="padding:0" data-act-submit="save-profile">
-        <div class="grid2">
-          <label class="field"><span>Имя или название</span><input class="input" name="name" required value="${esc(u.name)}"></label>
-          <label class="field"><span>Город</span><input class="input" name="city" required value="${esc(d.city)}"></label>
-        </div>
-        <div class="grid2">
-          <label class="field"><span>Телефон</span><input class="input num" name="phone" required value="+7 (999) 521-22-51"></label>
-          <label class="field"><span>Email</span><input class="input" type="email" name="email" value="info@sous-auto.ru"></label>
-        </div>
-        <label class="field"><span>О профиле</span><textarea class="textarea" name="bio">Работаем по понятным стандартам качества и быстро отвечаем на обращения.</textarea></label>
-        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px">
-          <button class="btn primary" type="submit">Сохранить изменения</button>
-        </div>
-      </form>
-    </section>
-    <aside class="aside">
-      <section class="panel org-card">
-        <b>Публичный профиль</b>
-        <p style="font-size:13px;color:var(--text-2)">Так карточку видят другие участники платформы.</p>
-        <a class="btn block" href="${pageHref(d.publicHref)}">${icon("eye")}Открыть профиль</a>
-      </section>
-    </aside>
-  </div>`;
+  return `<section class="panel">
+    <div class="panel-head"><h2>Данные профиля</h2><a class="btn sm" href="${pageHref(d.publicHref)}">${icon("eye")}Открыть публичный</a></div>
+    <form class="m-body" style="padding:0" data-act-submit="save-profile">
+      <div class="grid2">
+        <label class="field"><span>Имя или название</span><input class="input" name="name" required value="${esc(u.name)}"></label>
+        <label class="field"><span>Город</span><input class="input" name="city" required value="${esc(d.city)}"></label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Телефон</span><input class="input num" name="phone" required value="+7 (999) 521-22-51"></label>
+        <label class="field"><span>Email</span><input class="input" type="email" name="email" value="info@sous-auto.ru"></label>
+      </div>
+      <label class="field"><span>О профиле</span><textarea class="textarea" name="bio">Работаем по понятным стандартам качества и быстро отвечаем на обращения.</textarea></label>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px">
+        <button class="btn primary" type="submit">Сохранить изменения</button>
+      </div>
+    </form>
+  </section>`;
 }
 
 function billingTab() {
   const price = state.tariff === "Базовый" ? "0 ₽" : state.tariff === "Студия+" ? "5 990 ₽" : "2 990 ₽";
-  return `<div class="dash-grid">
-    <div class="dash-col">
-      <section class="panel">
-        <h2 style="margin-bottom:12px">Подписка и тариф</h2>
-        <div class="plan-box">
-          <div><span style="font-size:12px;color:var(--text-3)">Текущий тариф</span><h3>${esc(state.tariff)}</h3><p style="font-size:13px;color:var(--text-2);margin-top:4px">Приоритет в каталоге, отклики без ограничений и аналитика</p></div>
-          <div class="plan-price num">${price}<small style="display:block;font-size:12px;color:var(--text-3);font-weight:500">в месяц</small></div>
-        </div>
-        <div class="org-line" style="margin-top:14px"><span>Следующее списание</span><b>15 декабря 2026</b></div>
-        <div class="org-line"><span>Способ оплаты</span><b>Mir 4242</b></div>
-        <label class="toggle-row" style="margin-top:12px"><span>Автопродление подписки</span><input class="switch" type="checkbox" data-act="toggle-autopay" ${state.autoPay ? "checked" : ""}></label>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
-          <button class="btn primary" data-act="compare-tariffs">Сменить тариф</button>
-          <a class="btn" href="#/billing/history">История платежей</a>
-        </div>
-      </section>
-      <section class="panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><h2>Последние платежи</h2><a class="link" href="#/billing/history" style="font-size:13px">Все</a></div>
-        <div class="bill-rows">${PAYMENTS.slice(0, 2).map((p) => `<div class="item-row"><div><b>${fmt(p.amount)} ₽</b><span>${p.date}, ${p.period}, ${p.method}</span></div><span class="st-${p.tone}">${esc(p.status)}</span></div>`).join("")}</div>
-      </section>
-    </div>
-    <aside class="aside">
-      <section class="panel org-card">
-        <b>Тестовая оплата</b>
-        <p style="font-size:13px;color:var(--text-2)">Проверка сценариев успешной оплаты и отказа банка.</p>
-        <a class="btn block" href="${pageHref("/payments/stub-pay/payment-001")}">${icon("creditCard")}Открыть оплату</a>
-      </section>
-    </aside>
-  </div>`;
+  return `<section class="panel">
+      <div class="panel-head"><h2>Подписка и тариф</h2><a class="btn sm" href="${pageHref("/payments/stub-pay/payment-001")}">${icon("creditCard")}Тест оплаты</a></div>
+      <div class="plan-box">
+        <div><span style="font-size:12px;color:var(--text-3)">Текущий тариф</span><h3>${esc(state.tariff)}</h3><p style="font-size:13px;color:var(--text-2);margin-top:4px">Приоритет в каталоге, отклики без ограничений и аналитика</p></div>
+        <div class="plan-price num">${price}<small style="display:block;font-size:12px;color:var(--text-3);font-weight:500">в месяц</small></div>
+      </div>
+      <div class="org-line" style="margin-top:14px"><span>Следующее списание</span><b>15 декабря 2026</b></div>
+      <div class="org-line"><span>Способ оплаты</span><b>Mir 4242</b></div>
+      <label class="toggle-row" style="margin-top:12px"><span>Автопродление подписки</span><input class="switch" type="checkbox" data-act="toggle-autopay" ${state.autoPay ? "checked" : ""}></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <button class="btn primary" data-act="compare-tariffs">Сменить тариф</button>
+        <a class="btn" href="#/billing/history">История платежей</a>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head" style="margin-bottom:10px"><h2>Последние платежи</h2><a class="link" href="#/billing/history" style="font-size:13px">Все</a></div>
+      <div class="bill-rows">${PAYMENTS.slice(0, 2).map((p) => `<div class="item-row"><div><b>${fmt(p.amount)} ₽</b><span>${p.date}, ${p.period}, ${p.method}</span></div><span class="st-${p.tone}">${esc(p.status)}</span></div>`).join("")}</div>
+    </section>`;
 }
 
 function privacyTab() {
@@ -313,19 +270,15 @@ function privacyTab() {
     ["phoneAfter", "Показывать телефон только после подтверждения", state.privacy.phoneAfter],
     ["push", "Уведомления о новых откликах и сообщениях", state.privacy.push]
   ];
-  return `<div class="dash-grid">
-    <section class="panel">
-      <h2 style="margin-bottom:14px">Приватность и доступ</h2>
+  return `<section class="panel">
+      <div class="panel-head"><h2>Приватность и доступ</h2></div>
       <div style="display:grid;gap:14px">${rows.map(([k, label, val]) => `<label class="toggle-row"><span>${esc(label)}</span><input class="switch" type="checkbox" data-priv="${k}" ${val ? "checked" : ""}></label>`).join("")}</div>
     </section>
-    <aside class="aside">
-      <section class="panel org-card">
-        <b>Безопасность</b>
-        <a class="btn block" href="#/blocked">${icon("flag")}Заблокированные (${BLOCKED.length})</a>
-        <button class="btn ghost block" style="color:var(--danger)" data-act="del-acc">${icon("trash")}Удалить аккаунт</button>
-      </section>
-    </aside>
-  </div>`;
+    <section class="panel">
+      <div class="panel-head"><h2>Чёрный список</h2><a class="btn sm" href="#/blocked">Открыть список (${BLOCKED.length})</a></div>
+      <p style="font-size:14px;color:var(--text-2);margin-bottom:14px">Заблокированные пользователи не могут писать вам и видеть новые публикации.</p>
+      <button class="btn ghost" style="color:var(--danger)" data-act="del-acc">${icon("trash")}Удалить аккаунт</button>
+    </section>`;
 }
 
 function blockedView() {
@@ -375,7 +328,7 @@ function dashboardView() {
     : state.tab === "billing" ? billingTab()
     : state.tab === "privacy" ? privacyTab()
     : overviewTab(d);
-  return `${dashHeader(d)}<div class="wrap catalog"><div class="dash-shell">${dashSidebar(d)}<div class="dash-main">${content}</div></div></div>`;
+  return `<div class="wrap dash-wrap">${dashHeader(d)}<div class="dash-shell">${dashSidebar(d)}<div class="dash-main">${content}</div></div></div>`;
 }
 
 function tariffsModal() {
