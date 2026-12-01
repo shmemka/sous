@@ -117,6 +117,8 @@ const ICONS = {
   check: '<path d="M5 12l5 5l10 -10"/>', // check
   checks: '<path d="M7 12l5 5l10 -10"/><path d="M2 12l5 5m5 -5l5 -5"/>', // checks
   arrowUp: '<path d="M12 5l0 14"/><path d="M18 11l-6 -6"/><path d="M6 11l6 -6"/>', // arrow-up
+  creditCard: '<path d="M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z"/><path d="M3 10l18 0"/><path d="M7 15l.01 0"/><path d="M11 15l2 0"/>', // credit-card
+  buildingBank: '<path d="M3 21l18 0"/><path d="M3 10l18 0"/><path d="M5 6l7 -3l7 3"/><path d="M4 10l0 11"/><path d="M20 10l0 11"/><path d="M8 14l0 3"/><path d="M12 14l0 3"/><path d="M16 14l0 3"/>', // building-bank
   dot: '<path fill="currentColor" stroke="none" d="M12 7a5 5 0 1 1 -4.995 5.217l-.005 -.217l.005 -.217a5 5 0 0 1 4.995 -4.783z"/>', // point (filled)
   info: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/>', // info-circle
   flag: '<path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9"/><path d="M5 21v-7"/>', // flag
@@ -215,13 +217,16 @@ function soon(path) {
 
 /* ---------- Кастомный выпадающий список ---------- */
 const DD = {};
+const SBP_SVG = `<svg class="icon icon-brand" viewBox="0 0 98 120" aria-hidden="true"><path d="M0 26.12l14.532 25.975v15.844L.017 93.863 0 26.12z" fill="#5B57A2"/><path d="M55.797 42.643l13.617-8.346 27.868-.026-41.485 25.414V42.643z" fill="#D90751"/><path d="M55.72 25.967l.077 34.39-14.566-8.95V0l14.49 25.967z" fill="#FAB718"/><path d="M97.282 34.271l-27.869.026-13.693-8.33L41.231 0l56.05 34.271z" fill="#ED6F26"/><path d="M55.797 94.007V77.322l-14.566-8.78.008 51.458 14.558-25.993z" fill="#63B22F"/><path d="M69.38 85.737L14.531 52.095 0 26.12l97.223 59.583-27.843.034z" fill="#00AEEF"/></svg>`;
+const ddOptIcon = (k) => !k ? "" : k === "sbp" ? SBP_SVG : icon(k);
 function dd({ key, name = key, value, options, variant = "", iconName = "", label = "" }) {
   const opts = options.map((o) => Array.isArray(o) ? o : [o, o]);
   DD[key] = opts;
   const cur = opts.find(([v]) => v === value) || opts[0];
+  const leadIco = cur[3] ? `<span class="dd-ico">${ddOptIcon(cur[3])}</span>` : (iconName ? icon(iconName, "lg") : "");
   return `<div class="dd ${variant}" data-dd="${key}" data-value="${esc(cur[0])}">
     <input type="hidden" name="${name}" value="${esc(cur[0])}">
-    <button type="button" class="dd-btn" data-act="dd" aria-haspopup="listbox" aria-expanded="false"${label ? ` aria-label="${label}"` : ""}>${iconName ? icon(iconName, "lg") : ""}<span class="dd-val">${esc(cur[1])}</span>${icon("down", "chev")}</button>
+    <button type="button" class="dd-btn" data-act="dd" aria-haspopup="listbox" aria-expanded="false"${label ? ` aria-label="${label}"` : ""}>${leadIco}<span class="dd-val">${esc(cur[1])}</span>${icon("down", "chev")}</button>
   </div>`;
 }
 let ddOpen = null;
@@ -230,7 +235,7 @@ function openDD(el) {
   const btn = $(".dd-btn", el), opts = DD[el.dataset.dd];
   const pop = document.createElement("div");
   pop.className = "dd-pop"; pop.setAttribute("role", "listbox");
-  pop.innerHTML = opts.map(([v, l, sub]) => `<button type="button" class="dd-opt" role="option" data-act="dd-opt" data-v="${esc(v)}" aria-selected="${v === el.dataset.value}"><span>${esc(l)}${sub ? `<small>${esc(sub)}</small>` : ""}</span>${icon("check")}</button>`).join("");
+  pop.innerHTML = opts.map(([v, l, sub, ico]) => `<button type="button" class="dd-opt" role="option" data-act="dd-opt" data-v="${esc(v)}" aria-selected="${v === el.dataset.value}"><span class="dd-opt-l">${ico ? ddOptIcon(ico) : ""}<span>${esc(l)}${sub ? `<small>${esc(sub)}</small>` : ""}</span></span>${icon("check")}</button>`).join("");
   document.body.appendChild(pop);
   el.classList.add("open"); btn.setAttribute("aria-expanded", "true");
   ddOpen = { el, pop };
@@ -258,6 +263,8 @@ function setDD(el, v) {
   const opt = DD[el.dataset.dd]?.find(([x]) => x === v);
   if (!opt) return;
   el.dataset.value = v; $("input", el).value = v; $(".dd-val", el).textContent = opt[1];
+  const icoSlot = $(".dd-ico", el);
+  if (icoSlot) icoSlot.innerHTML = ddOptIcon(opt[3] || "");
 }
 function pickDD(v) {
   const { el } = ddOpen; const key = el.dataset.dd;

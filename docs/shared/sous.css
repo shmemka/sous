@@ -122,10 +122,15 @@ input[type="number"]{-moz-appearance:textfield}
 .dd-opt{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:40px;padding:0 12px;border-radius:var(--r-control);color:var(--text-2);font-size:14px;text-align:left;transition:background-color .12s var(--ease),color .12s var(--ease)}
 .dd-opt.active{background:var(--fill-2);color:var(--text)}
 .dd-opt[aria-selected="true"]{color:var(--text);font-weight:500}
-.dd-opt .icon{color:var(--primary);visibility:hidden}
+.dd-opt>.icon{color:var(--primary);visibility:hidden}
 .dd-opt small{display:block;margin-top:2px;font-size:12px;color:var(--text-3)}
 .dd-opt:has(small){padding-top:8px;padding-bottom:8px}
-.dd-opt[aria-selected="true"] .icon{visibility:visible}
+.dd-opt[aria-selected="true"]>.icon{visibility:visible}
+.dd-opt-l{display:flex;align-items:center;gap:10px;min-width:0}
+.dd-opt-l .icon,.dd-btn .dd-ico .icon{width:18px;height:18px;color:var(--text-2);flex:none}
+.dd-opt[aria-selected="true"] .dd-opt-l .icon{color:var(--text)}
+.dd-btn .dd-ico{display:inline-flex;align-items:center;flex:none}
+.icon.icon-brand{stroke:none}
 .dp-pop{width:296px;max-height:none;padding:12px}
 .dp-head{display:flex;align-items:center;gap:4px;margin-bottom:8px;padding-left:6px}
 .dp-head b{margin-right:auto;font-size:15px;font-weight:600}
