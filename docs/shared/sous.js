@@ -427,7 +427,7 @@ function renderHeader() {
   const r = state.role, user = ROLES[r], cur = navCurrent();
   const isDesignLight = document.documentElement.dataset.theme === "light";
   const right = r === "guest"
-    ? `<a class="link hide-m" href="${pageHref("/login")}">Войти</a><a class="btn sm hide-m" href="${pageHref("/register")}">Регистрация</a>`
+    ? `<a class="btn sm hide-m" href="${pageHref("/login")}">Войти</a>`
     : `<a class="btn ghost icon-only hide-m" href="${pageHref("/messages")}" aria-label="Сообщения">${icon("message", "lg")}</a>
        <a class="btn ghost icon-only hide-m" href="${pageHref("/notifications")}" aria-label="Уведомления">${icon("bell", "lg")}</a>
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}">${user.initials}</a>`;
