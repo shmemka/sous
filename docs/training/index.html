@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612010358">
+<link rel="stylesheet" href="../shared/sous.css?v=202612010406">
 <style>
 .head-row h1{margin:0}
 .theory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -25,12 +25,16 @@
 .verify-box{max-width:620px;display:grid;gap:14px}
 .verify-form{display:flex;gap:10px;flex-wrap:wrap}
 .verify-form .input{flex:1 1 240px}
-.cert-wrap{max-width:680px;margin:0 auto;padding:28px 0 72px;display:grid;gap:16px}
-.cert-card{padding:32px 28px;text-align:center;display:grid;gap:14px;justify-items:center}
-.cert-num{font-size:14px;font-weight:600;color:var(--text-3);letter-spacing:.04em}
-.cert-owner{display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:12px;background:var(--fill)}
-.cert-prog{width:100%;max-width:420px;padding:16px;border-radius:12px;background:var(--fill);display:grid;gap:4px}
-.cert-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.cert-wrap{max-width:720px;margin:0 auto;padding:28px 0 72px;display:grid;gap:16px}
+.cert-card{padding:32px;display:grid;gap:20px}
+.cert-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cert-issuer{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--text-2)}
+.cert-issuer .icon{width:20px;height:20px;color:var(--primary)}
+.cert-num{font-size:13px;font-weight:600;color:var(--text-3);font-variant-numeric:tabular-nums}
+.cert-owner{display:flex;align-items:center;gap:14px}
+.cert-owner b{display:block;font-size:18px;font-weight:600}
+.cert-owner span{font-size:13px;color:var(--text-3)}
+.cert-actions{display:flex;gap:10px;flex-wrap:wrap;padding-top:4px}
 @media (max-width:860px){.theory-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -43,8 +47,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612010358"></script>
-<script src="../shared/sous.js?v=202612010358"></script>
+<script src="../shared/pages.js?v=202612010406"></script>
+<script src="../shared/sous.js?v=202612010406"></script>
 <script>
 /* =========================================================
    Учебный центр (/training) и Проверка сертификата (/training/certificate/:id)
@@ -154,21 +158,25 @@ function certView(id) {
     <div class="cert-wrap">
       <a class="back" href="#/">${icon("back")}В учебный центр</a>
       <section class="panel cert-card">
-        <span class="tile sq">${icon("award", "xl")}</span>
-        <span class="cert-num">№ ${esc(c.id)}</span>
-        <h1 style="font:700 32px/1.1 var(--font-display)">Сертификат специалиста</h1>
+        <div class="cert-head">
+          <div class="cert-issuer">${icon("award")}<span>Учебный центр СОУС</span>${verifiedMark("cert")}</div>
+          <span class="cert-num">№ ${esc(c.id)}</span>
+        </div>
+        <div>
+          <h1 style="font:700 clamp(28px,4vw,38px)/1.08 var(--font-display);margin-bottom:8px">${esc(c.course)}</h1>
+          <p class="prose" style="font-size:15px">Сертификат подтверждает успешное завершение практического курса и сдачу итогового экзамена.</p>
+        </div>
         <div class="cert-owner">
           <span class="tile round">${initials(c.owner)}</span>
-          <div style="text-align:left"><b>${esc(c.owner)}</b><span style="display:block;font-size:13px;color:var(--text-3)">${esc(c.city)}</span></div>
-          ${verifiedMark("cert")}
+          <div><b>${esc(c.owner)}</b><span>${esc(c.city)}</span></div>
         </div>
-        <p class="prose" style="max-width:460px">Подтверждается, что специалист прошёл полный практический курс обучения и сдал итоговый экзамен по программе:</p>
-        <div class="cert-prog">
-          <b style="font-size:17px">${esc(c.course)}</b>
-          <span style="font-size:13px;color:var(--text-3)">Учебный центр СОУС, дата выдачи ${esc(c.date)}</span>
+        <div class="facts">
+          <div><b>${esc(c.date)}</b><span>дата выдачи</span></div>
+          <div><b>Действителен</b><span>статус документа</span></div>
+          <div><b>${esc(c.id)}</b><span>номер в реестре</span></div>
         </div>
         <div class="cert-actions">
-          <button class="btn" data-act="copy-cert">${icon("copy")}Скопировать ссылку</button>
+          <button class="btn primary" data-act="copy-cert">${icon("copy")}Скопировать ссылку</button>
           <button class="btn" data-act="print-cert">${icon("download")}Печать</button>
         </div>
       </section>

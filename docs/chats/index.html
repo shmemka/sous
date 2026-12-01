@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612010358">
+<link rel="stylesheet" href="../shared/sous.css?v=202612010406">
 <style>
 .chat-wrap{padding:20px 0 48px}
 .chat-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;min-height:600px}
@@ -17,7 +17,8 @@
 .chat-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .chat-side-head h1{font:700 22px/1.1 var(--font-display)}
 .chat-items{display:grid;gap:4px;align-content:start}
-.chat-item{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:10px;text-align:left;transition:background-color .16s var(--ease)}
+.chat-item{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 12px;border-radius:10px;text-align:left;transition:background-color .16s var(--ease)}
+.chat-item .tile,.chat-head-l .tile{width:42px;height:42px;font-size:15px;border-radius:10px}
 .chat-item:hover{background:var(--fill)}
 .chat-item[aria-current="page"]{background:var(--surface-2)}
 .chat-item-body{min-width:0}
@@ -26,7 +27,7 @@
 .chat-unread{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent-fill);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;box-shadow:var(--accent-ring)}
 .chat-main{background:var(--surface);border-radius:var(--r-panel);display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden}
 .chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
-.chat-head-l{display:flex;align-items:center;gap:10px;min-width:0}
+.chat-head-l{display:flex;align-items:center;gap:14px;min-width:0}
 .chat-head-l b{display:block;font-size:15px;font-weight:600}
 .chat-head-l small{display:block;font-size:12px;color:var(--text-3)}
 .chat-back{display:none}
@@ -60,8 +61,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612010358"></script>
-<script src="../shared/sous.js?v=202612010358"></script>
+<script src="../shared/pages.js?v=202612010406"></script>
+<script src="../shared/sous.js?v=202612010406"></script>
 <script>
 /* =========================================================
    Тематические чаты (/chats)
@@ -125,7 +126,7 @@ function renderPage() {
     ? `<div class="chat-locked"><span>Закрытый канал для руководителей студий и сервисов</span><button class="btn sm primary" data-act="req-access">${state.requestedAccess ? "Заявка отправлена" : "Запросить доступ"}</button></div>`
     : `<form class="chat-compose" data-act-submit="send">
         <input class="input" name="text" required placeholder="Сообщение в канал" autocomplete="off">
-        <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("send")}</button>
+        <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("arrowUp")}</button>
       </form>`;
 
   return `<div class="wrap chat-wrap">

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612010358">
+<link rel="stylesheet" href="../shared/sous.css?v=202612010406">
 <style>
 .msg-wrap{padding:20px 0 48px}
 .msg-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;min-height:600px}
@@ -17,7 +17,8 @@
 .msg-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .msg-side-head h1{font:700 22px/1.1 var(--font-display)}
 .msg-items{display:grid;gap:4px;align-content:start}
-.msg-item{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:10px;text-align:left;transition:background-color .16s var(--ease)}
+.msg-item{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 12px;border-radius:10px;text-align:left;transition:background-color .16s var(--ease)}
+.msg-item .tile,.msg-head-l .tile{width:42px;height:42px;font-size:15px;border-radius:10px}
 .msg-item:hover{background:var(--fill)}
 .msg-item[aria-current="page"]{background:var(--surface-2)}
 .msg-item-body{min-width:0}
@@ -26,7 +27,7 @@
 .msg-unread{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent-fill);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;box-shadow:var(--accent-ring)}
 .msg-main{background:var(--surface);border-radius:var(--r-panel);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
 .msg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
-.msg-head-l{display:flex;align-items:center;gap:10px;min-width:0}
+.msg-head-l{display:flex;align-items:center;gap:14px;min-width:0}
 .msg-head-l b{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:600}
 .msg-head-l small{display:block;font-size:12px;color:var(--text-3)}
 .msg-back{display:none}
@@ -34,7 +35,9 @@
 .bubble{max-width:76%;display:grid;gap:4px;padding:10px 14px;border-radius:12px;background:var(--fill)}
 .bubble.mine{justify-self:end;background:var(--seg-on)}
 .bubble p{font-size:14px;line-height:1.45;color:var(--text)}
-.bubble time{font-size:11px;color:var(--text-3);justify-self:end}
+.bubble-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--text-3)}
+.bubble-meta .icon{width:14px;height:14px}
+.bubble-meta .is-read{color:var(--primary)}
 .msg-compose{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);align-items:center}
 .msg-compose .input{min-height:42px}
 .guest-box{max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start}
@@ -55,8 +58,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612010358"></script>
-<script src="../shared/sous.js?v=202612010358"></script>
+<script src="../shared/pages.js?v=202612010406"></script>
+<script src="../shared/sous.js?v=202612010406"></script>
 <script>
 /* =========================================================
    Личные сообщения (/messages)
@@ -71,7 +74,7 @@ let DIALOGS = [
 const THREADS = {
   mike: [
     { text: "Добрый день! Посмотрел вашу заявку на смену в субботу, готов выйти к 9:00.", time: "14:08", mine: false },
-    { text: "Отлично, адрес: ул. Покровка, 28. Ждём вас в субботу.", time: "14:12", mine: true }
+    { text: "Отлично, адрес: ул. Покровка, 28. Ждём вас в субботу.", time: "14:12", mine: true, read: true }
   ],
   shine: [
     { text: "Здравствуйте! Направили расчёт по коллективной закупке полировальной пасты.", time: "13:40", mine: false },
@@ -88,7 +91,8 @@ const THREADS = {
 Object.assign(state, {
   active: "shine",
   q: "",
-  mobileThread: false
+  mobileThread: false,
+  peerOnline: null
 });
 
 function renderPage() {
@@ -119,8 +123,10 @@ function renderPage() {
 
   const msgsHtml = msgs.map((m) => `<article class="bubble ${m.mine ? "mine" : ""}">
     <p>${esc(m.text)}</p>
-    <time>${esc(m.time)}</time>
+    <div class="bubble-meta"><time>${esc(m.time)}</time>${m.mine ? `<span class="${m.read ? "is-read" : ""}" aria-label="${m.read ? "Прочитано" : "Отправлено"}">${icon(m.read ? "checks" : "check")}</span>` : ""}</div>
   </article>`).join("");
+
+  const statusText = state.peerOnline === cur.id ? "в сети" : cur.role;
 
   return `<div class="wrap msg-wrap">
     <div class="msg-shell ${state.mobileThread ? "is-thread" : ""}">
@@ -134,14 +140,14 @@ function renderPage() {
           <div class="msg-head-l">
             <button type="button" class="btn sm ghost icon-only msg-back" data-act="back-list" aria-label="К списку">${icon("back")}</button>
             <span class="tile round">${esc(cur.init)}</span>
-            <div><b>${esc(cur.name)}${cur.verified ? verifiedMark() : ""}</b><small>${esc(cur.role)}</small></div>
+            <div><b>${esc(cur.name)}${cur.verified ? verifiedMark() : ""}</b><small>${esc(statusText)}</small></div>
           </div>
           <a class="btn sm" href="${pageHref(cur.href)}">${icon("user")}Профиль</a>
         </header>
         <div class="msg-feed">${msgsHtml}</div>
         <form class="msg-compose" data-act-submit="send">
           <input class="input" name="text" required placeholder="Написать сообщение" autocomplete="off">
-          <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("send")}</button>
+          <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("arrowUp")}</button>
         </form>
       </section>
     </div>
@@ -158,10 +164,19 @@ document.addEventListener("submit", (e) => {
   const text = String(new FormData(e.target).get("text")).trim();
   const cur = DIALOGS.find((d) => d.id === state.active);
   if (!cur) return;
+  const msg = { text, time: "Сейчас", mine: true, read: false };
   THREADS[cur.id] = THREADS[cur.id] || [];
-  THREADS[cur.id].push({ text, time: "Сейчас", mine: true });
+  THREADS[cur.id].push(msg);
   cur.last = text;
   render();
+  const dlgId = cur.id;
+  setTimeout(() => {
+    if (state.active === dlgId) { state.peerOnline = dlgId; render(); }
+  }, 1200);
+  setTimeout(() => {
+    msg.read = true;
+    render();
+  }, 3000);
 });
 
 const PAGE = {
@@ -190,7 +205,7 @@ const PAGE = {
       const text = String(fd.get("text")).trim();
       const id = "dlg-" + Date.now();
       DIALOGS.unshift({ id, name, init: initials(name), role: "Собеседник", unread: 0, verified: false, href: "/companies", last: text });
-      THREADS[id] = [{ text, time: "Сейчас", mine: true }];
+      THREADS[id] = [{ text, time: "Сейчас", mine: true, read: false }];
       state.active = id;
       state.mobileThread = true;
       closeModal();

@@ -4,21 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Мероприятия · СОУС</title>
-<meta name="description" content="Отраслевые форумы, практикумы и встречи автоиндустрии в СОУС">
+<meta name="description" content="Афиша форумов, практикумов и отраслевых встреч автоиндустрии в СОУС">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612010358">
+<link rel="stylesheet" href="../shared/sous.css?v=202612010406">
 <style>
 .head-row h1{margin:0}
-.ev-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.posters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.poster{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:14px;padding:24px;border-radius:var(--r-card);background:var(--surface);transition:background-color .18s var(--ease),transform .22s var(--ease),box-shadow .18s var(--ease)}
+.poster:hover{background:var(--surface-hover);transform:scale(1.012);box-shadow:var(--shadow)}
+.poster-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--text-3)}
+.poster-kind{font-weight:600;color:var(--primary)}
+.poster-body{display:grid;gap:8px;align-content:start}
+.poster h2{font:700 22px/1.15 var(--font-display)}
+.poster h2 a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.poster p{font-size:14px;color:var(--text-2);line-height:1.45}
+.poster-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.poster-price{font:700 18px/1 var(--font-display)}
+.poster-seats{font-size:12px;color:var(--text-3)}
 .prog-list{display:grid;gap:10px}
-.prog-row{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:10px;background:var(--fill)}
-.prog-num{font:700 18px/1.2 var(--font-display);color:var(--primary)}
+.prog-row{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:10px;background:var(--fill)}
+.prog-num{font:700 17px/1.2 var(--font-display);color:var(--primary)}
 .prog-row b{display:block;font-size:15px;font-weight:600;margin-bottom:2px}
 .prog-row p{font-size:13px;color:var(--text-2);line-height:1.45}
-@media (max-width:920px){.ev-grid{grid-template-columns:1fr}}
+@media (max-width:960px){.posters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.posters{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -30,22 +42,23 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612010358"></script>
-<script src="../shared/sous.js?v=202612010358"></script>
+<script src="../shared/pages.js?v=202612010406"></script>
+<script src="../shared/sous.js?v=202612010406"></script>
 <script>
 /* =========================================================
-   Мероприятия (/events)
+   Мероприятия: афиши (#/) и подробности с оплатой (#/v/id)
    ========================================================= */
 const EVENTS = [
   {
     id: "ev-1",
+    kind: "Форум",
     title: "Форум СОУС: Автомойка, Детейлинг, Автосервис",
     date: "1 октября 2026, 18:00",
     city: "Санкт-Петербург",
     place: "Конгресс-холл «Московский»",
     seats: 52,
-    price: "Бесплатно",
-    lead: "На пути к профессиональному союзу автоуслуг: кадры, прямые заявки, стандарты и меры поддержки.",
+    price: 0,
+    lead: "Кадры, прямые заявки автовладельцев, стандарты и меры поддержки для сервисного бизнеса.",
     program: [
       ["Кадровый дефицит", "Постоянный штат подменных специалистов для резидентов"],
       ["Привлечение клиентов", "Единая система прямых заявок автовладельцев без посредников"],
@@ -55,12 +68,13 @@ const EVENTS = [
   },
   {
     id: "ev-2",
+    kind: "Практикум",
     title: "Практикум по установке PPF на сложные элементы",
     date: "14 декабря 2026, 11:00",
     city: "Москва",
     place: "Учебный центр СОУС, Волгоградский пр., 42",
     seats: 14,
-    price: "3 500 ₽",
+    price: 3500,
     lead: "Разбор раскроя, натяжения и подворотов на переднем бампере и зеркалах без стыков.",
     program: [
       ["Подготовка поверхности", "Очистка кромки, праймеры и контроль влажности в боксе"],
@@ -70,12 +84,13 @@ const EVENTS = [
   },
   {
     id: "ev-3",
+    kind: "Встреча",
     title: "Встреча руководителей студий Поволжья",
     date: "20 декабря 2026, 16:00",
     city: "Казань",
     place: "Площадка Shine&Go, ул. Пушкина, 24",
     seats: 20,
-    price: "Бесплатно",
+    price: 1500,
     lead: "Закрытый разбор экономики детейлинг-студии, коллективных закупок и удержания мастеров.",
     program: [
       ["Экономика поста", "Как считать маржинальность полировки, керамики и химчистки"],
@@ -85,62 +100,97 @@ const EVENTS = [
 ];
 
 Object.assign(state, {
-  active: "ev-1",
   registered: new Set()
 });
 
-function renderPage() {
+const priceLabel = (p) => p > 0 ? `${fmt(p)} ₽` : "Бесплатно";
+
+function catalogView() {
   document.body.className = "catalog-page";
   document.title = "Мероприятия · СОУС";
-  const cur = EVENTS.find((e) => e.id === state.active) || EVENTS[0];
-  const reg = state.registered.has(cur.id);
-
-  const cards = EVENTS.map((e) => `<article class="card ${e.id === cur.id ? "mine" : ""}">
-    <div class="c-main">
-      ${state.registered.has(e.id) ? `<span class="mine-tag">${icon("dot")}Вы идёте</span>` : ""}
-      <h2 class="c-title"><a href="#/" data-act="pick" data-id="${e.id}">${esc(e.title)}</a></h2>
-      <div class="meta"><span>${icon("calendar")}${esc(e.date)}</span><span>${icon("pin")}${esc(e.city)}</span><span>Осталось ${e.seats} мест</span></div>
-      <p class="c-desc">${esc(e.lead)}</p>
-    </div>
-    <div class="c-side">
-      <div class="money">${esc(e.price)}<small>${esc(e.city)}</small></div>
-      <div class="c-actions"><button class="btn sm ${e.id === cur.id ? "primary" : ""}" data-act="pick" data-id="${e.id}">${e.id === cur.id ? "Открыто" : "Программа"}</button></div>
-    </div>
-  </article>`).join("");
+  const posters = EVENTS.map((e) => {
+    const reg = state.registered.has(e.id);
+    return `<article class="poster">
+      <div class="poster-top"><span class="poster-kind">${esc(e.kind)}</span><span>${esc(e.city)}</span></div>
+      <div class="poster-body">
+        ${reg ? `<span class="mine-tag">${icon("dot")}Вы участвуете</span>` : ""}
+        <h2><a href="#/v/${e.id}">${esc(e.title)}</a></h2>
+        <div class="meta"><span>${icon("calendar")}${esc(e.date)}</span></div>
+        <p>${esc(e.lead)}</p>
+      </div>
+      <div class="poster-foot">
+        <div><div class="poster-price num">${priceLabel(e.price)}</div><span class="poster-seats">Осталось ${e.seats} мест</span></div>
+        <span class="btn sm">${reg ? "Билет готов" : "Подробнее"}</span>
+      </div>
+    </article>`;
+  }).join("");
 
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row"><h1>Мероприятия</h1><button class="btn" data-act="speaker">${icon("message")}Выступить спикером</button></div>
-      <p class="lead">Форумы, практикумы и отраслевые встречи для мастеров и руководителей студий</p>
+      <p class="lead">Афиша форумов, практикумов и встреч. Нажмите на афишу, чтобы открыть программу и оплатить участие</p>
     </div></section>
-    <div class="wrap catalog">
-      <div class="ev-grid">
-        <div style="display:grid;gap:16px">
-          <section class="panel">
-            <h2 style="margin-bottom:6px">${esc(cur.title)}</h2>
-            <div class="meta" style="margin-bottom:14px"><span>${icon("calendar")}${esc(cur.date)}</span><span>${icon("pin")}${esc(cur.city)}, ${esc(cur.place)}</span></div>
-            <p class="prose" style="margin-bottom:16px">${esc(cur.lead)}</p>
-            <div class="prog-list">${cur.program.map(([t, d], i) => `<div class="prog-row"><span class="prog-num">0${i + 1}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`).join("")}</div>
-          </section>
-          <section style="display:grid;gap:10px">
-            <h2 style="font-size:20px;font-weight:700">Все ближайшие события</h2>
-            <div class="list">${cards}</div>
-          </section>
-        </div>
-        <aside class="aside">
-          <section class="panel action-card">
-            <div class="money">${esc(cur.price)}<small>осталось ${cur.seats} мест</small></div>
-            ${reg
-              ? `<span class="btn lg block done">${icon("check")}Вы зарегистрированы</span>`
-              : `<button class="btn primary lg block" data-act="register" data-id="${cur.id}">${icon("users")}Зарегистрироваться</button>`}
-            <button class="btn block" data-act="speaker">${icon("message")}Заявка на выступление</button>
-          </section>
-          <section class="panel org-card">
-            <b>Кого приглашаем</b>
-            <p class="prose" style="font-size:13px">Специалистов, мастеров детейлинга и руководителей автомоек, студий и автосервисов.</p>
-          </section>
-        </aside>
+    <div class="wrap catalog"><div class="posters">${posters}</div></div>`;
+}
+
+function detailView(id) {
+  document.body.className = "detail-page";
+  const e = EVENTS.find((x) => x.id === id) || EVENTS[0];
+  document.title = `${e.title} · СОУС`;
+  const reg = state.registered.has(e.id);
+  const actLabel = e.price > 0 ? `Оплатить ${fmt(e.price)} ₽` : "Стать участником";
+
+  const card = `<section class="panel action-card">
+    <div class="money num">${priceLabel(e.price)}<small>осталось ${e.seats} мест</small></div>
+    ${reg
+      ? `<span class="btn lg block done">${icon("check")}Вы участвуете</span>`
+      : `<button class="btn primary lg block" data-act="join" data-id="${e.id}">${icon("users")}${actLabel}</button>`}
+    <button class="btn block" data-act="speaker">${icon("message")}Подать заявку спикера</button>
+  </section>`;
+
+  const mbar = reg
+    ? `<span class="btn done">${icon("check")}Вы участвуете</span>`
+    : `<button class="btn primary" data-act="join" data-id="${e.id}">${actLabel}</button>`;
+
+  return `<div class="wrap detail">
+    <a class="back" href="#/">${icon("back")}Все мероприятия</a>
+    <div class="d-grid">
+      <div class="d-main">
+        <section class="panel d-head">
+          <h1>${esc(e.title)}</h1>
+          <div class="d-org"><b>${esc(e.kind)}</b><span>${esc(e.city)}</span></div>
+          <div class="facts">
+            <div><b>${esc(e.date)}</b><span>дата и время</span></div>
+            <div><b>${esc(e.place)}</b><span>площадка</span></div>
+            <div><b class="num">${priceLabel(e.price)}</b><span>участие</span></div>
+            <div><b class="num">${e.seats} мест</b><span>свободно</span></div>
+          </div>
+        </section>
+        <section class="panel"><h2>О событии</h2><p class="prose">${esc(e.lead)}</p></section>
+        <section class="panel"><h2>Программа</h2>
+          <div class="prog-list">${e.program.map(([t, d], i) => `<div class="prog-row"><span class="prog-num">0${i + 1}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`).join("")}</div>
+        </section>
       </div>
-    </div>`;
+      <aside class="aside">
+        ${card}
+        <section class="panel org-card">
+          <b>Кого приглашаем</b>
+          <p class="prose" style="font-size:13px">Специалистов, мастеров детейлинга и руководителей автомоек, студий и автосервисов.</p>
+        </section>
+      </aside>
+    </div>
+  </div>
+  <div class="mbar"><div class="money num">${priceLabel(e.price)}<small>осталось ${e.seats} мест</small></div>${mbar}</div>`;
+}
+
+function payModal(id) {
+  const e = EVENTS.find((x) => x.id === id);
+  if (!e) return;
+  openModal(`${mHead("Оплата участия", e.title)}
+    <form class="m-body" id="mform">
+      <div class="field"><span>Способ оплаты</span>${dd({ key: "pay-method", value: "СБП (мгновенно)", options: ["СБП (мгновенно)", "Банковская карта", "Счёт для юрлица"] })}</div>
+      <div class="org-line"><span>К оплате</span><b class="num">${fmt(e.price)} ₽</b></div>
+    </form>
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="pay-confirm" data-id="${id}">Оплатить ${fmt(e.price)} ₽</button></div>`);
 }
 
 function speakerModal() {
@@ -158,24 +208,42 @@ function speakerModal() {
 const PAGE = {
   section: "/events",
   currentPath: () => "/events",
-  render() { $("#app").innerHTML = renderPage(); },
+  render() {
+    const m = route().match(/^\/v\/([\w-]+)/);
+    $("#app").innerHTML = m ? detailView(m[1]) : catalogView();
+  },
   authText: {
-    register: ["Войдите для регистрации на событие", "После входа пришлём билет и напоминание"],
+    join: ["Войдите, чтобы стать участником", "После входа сможете завершить регистрацию и получить билет"],
     speaker: ["Войдите, чтобы подать заявку спикера", "Координатор свяжется с вами в сообщениях"],
   },
   loginRole: () => "worker",
   afterLogin(pending) {
-    if (pending.kind === "register") { state.registered.add(pending.id); render(); toast("Вы зарегистрированы", "Напоминание придёт в уведомлениях"); }
+    if (pending.kind === "join") {
+      const e = EVENTS.find((x) => x.id === pending.id);
+      if (e && e.price > 0) payModal(e.id);
+      else { state.registered.add(pending.id); render(); toast("Вы стали участником", ""); }
+    }
     if (pending.kind === "speaker") speakerModal();
   },
   actions: {
-    pick: (el, e) => { e?.preventDefault(); state.active = el.dataset.id; render(); },
-    register: (el) => {
+    join: (el) => {
       const id = el.dataset.id;
-      if (needAuth("register", id)) return;
+      if (needAuth("join", id)) return;
+      const e = EVENTS.find((x) => x.id === id);
+      if (e && e.price > 0) { payModal(id); return; }
       state.registered.add(id);
+      if (e) e.seats = Math.max(0, e.seats - 1);
       render();
-      toast("Вы зарегистрированы", "Подтверждение и адрес пришли в уведомления");
+      toast("Вы стали участником", "Билет и адрес пришли в уведомления");
+    },
+    "pay-confirm": (el) => {
+      const id = el.dataset.id;
+      const e = EVENTS.find((x) => x.id === id);
+      state.registered.add(id);
+      if (e) e.seats = Math.max(0, e.seats - 1);
+      closeModal();
+      render();
+      toast("Оплата прошла, вы участвуете", "Билет сохранён в личном кабинете");
     },
     speaker: () => {
       if (needAuth("speaker")) return;
