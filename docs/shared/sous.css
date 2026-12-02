@@ -169,7 +169,7 @@ input[type="number"]{-moz-appearance:textfield}
 .menu{position:absolute;top:100%;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 20px 48px rgba(0,0,0,.42);opacity:0;visibility:hidden;transform:translateY(-6px);pointer-events:none;transition:opacity .18s var(--ease),transform .18s var(--ease),visibility .18s}
 .nav-item.open .menu{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 .menu-in{width:min(1440px,calc(100% - 48px));margin:0 auto;padding:24px 0 28px}
-.menu:not(.mega) .menu-in{display:grid;gap:6px;justify-items:start}
+.menu:not(.mega) .menu-in{display:grid;grid-template-columns:repeat(2,minmax(180px,240px));gap:6px 36px;justify-items:start}
 .menu.mega .menu-in{display:grid;grid-template-columns:repeat(3,minmax(180px,260px));gap:36px}
 .menu-col{display:grid;gap:6px;align-content:start}
 .menu-cap{margin-bottom:6px;font-size:15px;font-weight:600;color:var(--text)}
