@@ -493,11 +493,12 @@ function mobileMenu() {
   document.body.classList.add("lock");
 }
 function closeDrawer() { $(".drawer-wrap")?.remove(); document.body.classList.remove("lock"); }
-const NO_FOOTER = ["/dashboard", "/messages", "/notifications", "/login", "/register", "/payments"];
+const NO_FOOTER = ["/dashboard", "/messages", "/notifications", "/login", "/register", "/payments", "/training/certificate"];
 function renderFooter() {
   const f = $("#footer");
   if (!f) return;
-  if (PAGE.noFooter || NO_FOOTER.includes(PAGE.section)) {
+  const curPath = PAGE.currentPath?.() || PAGE.section || "";
+  if (PAGE.noFooter || NO_FOOTER.some((p) => curPath === p || curPath.startsWith(p + "/"))) {
     f.hidden = true;
     f.innerHTML = "";
     return;
@@ -894,7 +895,7 @@ function syncMobileSearchFilters() {
     tools.appendChild(dBtn);
   }
 }
-function render() { renderHeader(); renderProto(); PAGE.render(); syncMobileSearchFilters(); }
+function render() { renderHeader(); renderFooter(); renderProto(); PAGE.render(); syncMobileSearchFilters(); }
 function setRole(role) { state.role = role; write("sous-role", role); render(); }
 
 /* ---------- События ---------- */
