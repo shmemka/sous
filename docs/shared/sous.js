@@ -495,7 +495,34 @@ function mobileMenu() {
 function closeDrawer() { $(".drawer-wrap")?.remove(); document.body.classList.remove("lock"); }
 function renderFooter() {
   const f = $("#footer");
-  if (f) f.innerHTML = `<div class="wrap"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a><span>Работа, база бизнеса, автоуслуги и сообщество СОУС</span><nav><a href="${pageHref("/contacts")}">Контакты</a><a href="${pageHref("/terms")}">Оферта</a><a href="${pageHref("/privacy")}">Приватность</a></nav></div>`;
+  if (f) f.innerHTML = `<div class="wrap"><div class="footer-grid">
+    <div class="footer-brand">
+      <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
+      <p>Профессиональное сообщество детейлинга, автосервиса и автомойки</p>
+      <span class="footer-copy">© 2026 СОУС</span>
+    </div>
+    <nav class="footer-col" aria-label="Профессионалам">
+      <b>Профессионалам</b>
+      <a href="${pageHref("/vacancies")}">Вакансии</a>
+      <a href="${pageHref("/specialists")}">Сотрудники и резюме</a>
+      <a href="${pageHref("/supply-requests")}">Закупки</a>
+      <a href="${pageHref("/calculator")}">Калькулятор расхода</a>
+    </nav>
+    <nav class="footer-col" aria-label="Автовладельцам и сообщество">
+      <b>Сервисы и сообщество</b>
+      <a href="${pageHref("/companies")}">Мойки, детейлинг, сервисы</a>
+      <a href="${pageHref("/orders")}">Заявки на услуги</a>
+      <a href="${pageHref("/feed")}">Лента новостей</a>
+      <a href="${pageHref("/training")}">Учебный центр</a>
+    </nav>
+    <nav class="footer-col" aria-label="Информация">
+      <b>Информация</b>
+      <a href="${pageHref("/sous-map")}">Карта СОУС</a>
+      <a href="${pageHref("/contacts")}">Контакты</a>
+      <a href="${pageHref("/terms")}">Оферта</a>
+      <a href="${pageHref("/privacy")}">Приватность</a>
+    </nav>
+  </div></div>`;
 }
 
 /* ---------- Окна, вход, уведомления ---------- */
