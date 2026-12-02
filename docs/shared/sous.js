@@ -442,7 +442,7 @@ function renderHeader() {
     ? `<div class="menu mega" role="menu"><div class="menu-in">${items.map((g) => `<div class="menu-col"><span class="menu-cap">${g.group}</span>${g.items.map(([path, label]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}"><b>${label}</b></a>`).join("")}</div>`).join("")}</div></div>`
     : `<div class="menu" role="menu"><div class="menu-in">${items.map(([path, label]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}"><b>${label}</b></a>`).join("")}</div></div>`;
   $("#top").innerHTML = `<div class="top-in">
-    <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
+    <a class="logo" href="${pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
     <nav class="nav" aria-label="Разделы">${NAV.map(([title, items], i) => typeof items === "string"
       ? `<div class="nav-item"><a class="nav-btn ${i === cur ? "current" : ""}" href="${pageHref(items)}">${title}</a></div>`
       : `<div class="nav-item" data-nav="${i}">
@@ -479,7 +479,7 @@ function mobileMenu() {
     ? items.map((g) => `<span class="m-group">${g.group}</span>${g.items.map(([path, l]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}">${l}${icon("right")}</a>`).join("")}`).join("")
     : items.map(([path, l]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}">${l}${icon("right")}</a>`).join("");
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
-    <div class="drawer-head"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
+    <div class="drawer-head"><a class="logo" href="${pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
     <div class="drawer-body">
       ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}">Войти</a><a class="btn primary" href="${pageHref("/register")}">Регистрация</a></div>`
         : `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/messages")}">${icon("message")}Сообщения</a><a class="btn" href="${pageHref("/dashboard")}">Кабинет</a></div>`}
@@ -506,7 +506,7 @@ function renderFooter() {
   f.hidden = false;
   f.innerHTML = `<div class="wrap"><div class="footer-grid">
     <div class="footer-brand">
-      <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
+      <a class="logo" href="${pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
       <p>Профессиональное сообщество детейлинга, автосервиса и автомойки</p>
       <span class="footer-copy">© 2026 СОУС</span>
     </div>

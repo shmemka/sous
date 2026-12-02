@@ -768,10 +768,26 @@ html[data-theme="light"]:not([data-vacancy-design]){
 
 :root:not([data-vacancy-design]) .input:not(.s-field *),
 :root:not([data-vacancy-design]) .textarea{
-  border:1px solid transparent;
-  background:linear-gradient(var(--input-bg),var(--input-bg)) padding-box,linear-gradient(180deg,var(--edge-top) 0%,var(--edge-mid) 45%,transparent 100%) border-box;
+  border:1px solid rgba(255,224,204,.10);
+  background:var(--sunken);
 }
 :root:not([data-vacancy-design]) .input:not(.s-field *):hover,
 :root:not([data-vacancy-design]) .textarea:hover{
-  background:linear-gradient(var(--input-bg-hover),var(--input-bg-hover)) padding-box,linear-gradient(180deg,var(--edge-hover-top) 0%,var(--edge-hover-mid) 50%,transparent 100%) border-box;
+  border-color:rgba(255,224,204,.18);
+  background:var(--sunken);
+}
+:root:not([data-vacancy-design]) .input:not(.s-field *):focus,
+:root:not([data-vacancy-design]) .textarea:focus{
+  border-color:transparent;
+  box-shadow:var(--ring);
+}
+html[data-theme="light"]:not([data-vacancy-design]) .input:not(.s-field *),
+html[data-theme="light"]:not([data-vacancy-design]) .textarea{
+  border-color:var(--line);
+  background:var(--fill);
+}
+html[data-theme="light"]:not([data-vacancy-design]) .input:not(.s-field *):hover,
+html[data-theme="light"]:not([data-vacancy-design]) .textarea:hover{
+  border-color:var(--line-2);
+  background:var(--fill-2);
 }
