@@ -32,24 +32,26 @@ const ROLES = {
 
 /* Шапка: 5 разделов (Работа, Закупки, Автовладельцам, Инструменты, Сообщество) + Карта СОУС */
 const NAV = [
-  ["Работа", [
-    ["/vacancies", "Вакансии"],
-    ["/specialists", "Сотрудники и резюме"],
-    ["/gigs", "Подработки и подмены"],
-  ]],
-  ["Закупки", [
-    ["/supply-requests", "Заявки на закупку"],
-    ["/purchases/new", "Коллективные закупки"],
-    ["/suppliers", "Поставщики и дистрибьюторы"],
+  ["Профессионалам", [
+    { group: "Работа", items: [
+      ["/vacancies", "Вакансии"],
+      ["/specialists", "Сотрудники и резюме"],
+      ["/gigs", "Подработки и подмены"],
+    ]},
+    { group: "Закупки", items: [
+      ["/supply-requests", "Заявки на закупку"],
+      ["/purchases/new", "Коллективные закупки"],
+      ["/suppliers", "Поставщики и дистрибьюторы"],
+    ]},
+    { group: "Инструменты", items: [
+      ["/calculator", "Калькулятор расхода"],
+      ["/analytics", "Аналитика для бизнеса"],
+    ]},
   ]],
   ["Автовладельцам", [
     ["/orders", "Заявки на услуги"],
     ["/promos", "Акции и кэшбеки"],
     ["/companies", "Мойки, детейлинг, сервисы"],
-  ]],
-  ["Инструменты", [
-    ["/calculator", "Калькулятор расхода"],
-    ["/analytics", "Аналитика для бизнеса"],
   ]],
   ["Сообщество", [
     ["/feed", "Лента новостей"],
@@ -421,11 +423,12 @@ window.addEventListener("resize", closeDD);
 document.addEventListener("scroll", (e) => { if (ddOpen && !ddOpen.pop.contains(e.target)) placeDD(); }, true);
 
 /* ---------- Шапка, мобильное меню, футер ---------- */
+const navPaths = (items) => Array.isArray(items) && items[0]?.group ? items.flatMap((g) => g.items) : items;
 function navCurrent() {
   if (PAGE.section === "/resume") return 0;
   return NAV.findIndex(([, items]) => typeof items === "string"
     ? items === PAGE.section
-    : items.some(([path]) => path === PAGE.section));
+    : navPaths(items).some(([path]) => path === PAGE.section));
 }
 function renderHeader() {
   const r = state.role, user = ROLES[r], cur = navCurrent();
@@ -435,13 +438,16 @@ function renderHeader() {
     : `<a class="btn ghost icon-only hide-m" href="${pageHref("/messages")}" aria-label="Сообщения">${icon("message", "lg")}</a>
        <a class="btn ghost icon-only hide-m" href="${pageHref("/notifications")}" aria-label="Уведомления">${icon("bell", "lg")}</a>
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}">${user.initials}</a>`;
+  const menuHtml = (items) => items[0]?.group
+    ? `<div class="menu mega" role="menu">${items.map((g) => `<div class="menu-col"><span class="menu-cap">${g.group}</span>${g.items.map(([path, label]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}"><b>${label}</b></a>`).join("")}</div>`).join("")}</div>`
+    : `<div class="menu" role="menu">${items.map(([path, label]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}"><b>${label}</b></a>`).join("")}</div>`;
   $("#top").innerHTML = `<div class="top-in">
     <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
     <nav class="nav" aria-label="Разделы">${NAV.map(([title, items], i) => typeof items === "string"
       ? `<div class="nav-item"><a class="nav-btn ${i === cur ? "current" : ""}" href="${pageHref(items)}">${title}</a></div>`
       : `<div class="nav-item" data-nav="${i}">
         <button class="nav-btn ${i === cur ? "current" : ""}" aria-expanded="false" data-act="nav" data-i="${i}">${title}${icon("down")}</button>
-        <div class="menu" role="menu">${items.map(([path, label]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}"><b>${label}</b></a>`).join("")}</div>
+        ${menuHtml(items)}
       </div>`).join("")}
     </nav>
     <div class="top-actions">
@@ -469,14 +475,17 @@ function mobileMenu() {
     ["/orders", "Заявка на автоуслугу"],
     ["/purchases/new", "Коллективная закупка"],
   ].map(([path, label]) => `<a href="${pageHref(path)}">${label}${icon("plus")}</a>`).join("");
+  const mItems = (items) => items[0]?.group
+    ? items.map((g) => `<span class="m-group">${g.group}</span>${g.items.map(([path, l]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}">${l}${icon("right")}</a>`).join("")}`).join("")
+    : items.map(([path, l]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}">${l}${icon("right")}</a>`).join("");
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
-    <div class="drawer-head"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png" alt="">'}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
+    <div class="drawer-head"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
     <div class="drawer-body">
       ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}">Войти</a><a class="btn primary" href="${pageHref("/register")}">Регистрация</a></div>`
         : `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/messages")}">${icon("message")}Сообщения</a><a class="btn" href="${pageHref("/dashboard")}">Кабинет</a></div>`}
       ${NAV.map(([t, items], i) => typeof items === "string"
         ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}" href="${pageHref(items)}"><span>${t}</span>${icon("right")}</a>`
-        : acc(t, items.map(([path, l]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}">${l}${icon("right")}</a>`).join(""), cur >= 0 ? i === cur : i === 0)).join("")}
+        : acc(t, mItems(items), cur >= 0 ? i === cur : i === 0)).join("")}
       ${acc("Разместить в 2 касания", quickLinks, false)}
       <a class="m-map-link${PAGE.section === "/sous-map" ? " here" : ""}" href="${pageHref("/sous-map")}"><span>Карта СОУС</span>${icon("pin")}</a>
     </div></aside>`;

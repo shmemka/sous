@@ -154,9 +154,8 @@ input[type="number"]{-moz-appearance:textfield}
 /* ---------- Шапка: 5 групп вместо 12 ссылок ---------- */
 .top{position:sticky;top:0;z-index:50;background:var(--top-grad)}
 .top-in{width:min(1440px,calc(100% - 48px));margin:0 auto;height:64px;display:flex;align-items:center;gap:24px}
-.logo{display:flex;align-items:center;gap:8px;font:700 22px/1 var(--font-display);color:var(--text);letter-spacing:.01em}
-.logo img{width:26px;height:26px;filter:brightness(0) invert(1)}
-html[data-theme="light"] .logo img{filter:brightness(0)}
+.logo{display:flex;align-items:center;gap:8px;font:700 22px/1 var(--font-display);color:#e51414;letter-spacing:.01em}
+.logo img{width:26px;height:26px}
 .nav{display:flex;align-items:center;gap:4px;margin-left:8px}
 .nav-item{position:relative}
 .nav-btn{display:flex;align-items:center;gap:4px;height:40px;padding:0 12px;border-radius:var(--r-control);color:var(--text-2);font-size:14px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease)}
@@ -173,6 +172,10 @@ html[data-theme="light"] .logo img{filter:brightness(0)}
 .menu a span{font-size:12px;color:var(--text-3)}
 .menu a.here{background:var(--fill)}
 .menu a.here b{color:var(--primary);font-weight:600}
+.menu.mega{display:grid;grid-template-columns:repeat(3,minmax(175px,1fr));gap:12px;padding:10px;min-width:560px}
+.menu-col{display:grid;gap:2px;align-content:start}
+.menu-cap{padding:4px 10px 6px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3)}
+.m-group{display:block;padding:10px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3)}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
 .top-actions .btn.icon-only{border-radius:50%;background:var(--fill);color:var(--text-2)}
 .top-actions .btn.icon-only:hover{background:var(--fill-2);color:var(--text)}
