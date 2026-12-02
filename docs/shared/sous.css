@@ -152,8 +152,9 @@ input[type="number"]{-moz-appearance:textfield}
 .dp-quick .btn{flex:1}
 
 /* ---------- Шапка: 3 группы, полноширинное мега-меню ---------- */
-.top{position:sticky;top:0;z-index:50;background:var(--top-grad);transition:background-color .16s var(--ease)}
-.top:has(.nav-item.open){background:var(--surface)}
+.top{position:sticky;top:0;z-index:50;background:var(--top-grad)}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--surface);opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}
+.top:has(.nav-item.open)::before{opacity:1}
 .top-in{width:min(1440px,calc(100% - 48px));margin:0 auto;height:64px;display:flex;align-items:center;gap:24px}
 .logo{display:flex;align-items:center;gap:8px;font:700 22px/1 var(--font-display);color:#e51414;letter-spacing:.01em}
 .logo img{width:26px;height:26px}
@@ -166,8 +167,8 @@ input[type="number"]{-moz-appearance:textfield}
 .nav-item.open .nav-btn::after{background:var(--text)}
 .nav-btn .icon{width:14px;height:14px;color:var(--text-3);transition:transform .18s var(--ease),color .16s var(--ease)}
 .nav-item.open .nav-btn .icon{transform:rotate(180deg);color:var(--text)}
-.menu{position:absolute;top:100%;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 20px 48px rgba(0,0,0,.42);opacity:0;visibility:hidden;transform:translateY(-6px);pointer-events:none;transition:opacity .18s var(--ease),transform .18s var(--ease),visibility .18s}
-.nav-item.open .menu{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.menu{position:absolute;top:100%;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 20px 48px rgba(0,0,0,.42);opacity:0;visibility:hidden;transform:translateY(-4px);pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s linear .2s}
+.nav-item.open .menu{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s}
 .menu-in{width:min(1440px,calc(100% - 48px));margin:0 auto;padding:24px 0 28px}
 .menu:not(.mega) .menu-in{display:grid;grid-template-columns:repeat(2,minmax(180px,240px));gap:6px 36px;justify-items:start}
 .menu.mega .menu-in{display:grid;grid-template-columns:repeat(3,minmax(180px,260px));gap:36px}
