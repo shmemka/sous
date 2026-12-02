@@ -439,8 +439,8 @@ function renderHeader() {
        <a class="btn ghost icon-only hide-m" href="${pageHref("/notifications")}" aria-label="Уведомления">${icon("bell", "lg")}</a>
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}">${user.initials}</a>`;
   const menuHtml = (items) => items[0]?.group
-    ? `<div class="menu mega" role="menu">${items.map((g) => `<div class="menu-col"><span class="menu-cap">${g.group}</span>${g.items.map(([path, label]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}"><b>${label}</b></a>`).join("")}</div>`).join("")}</div>`
-    : `<div class="menu" role="menu">${items.map(([path, label]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}"><b>${label}</b></a>`).join("")}</div>`;
+    ? `<div class="menu mega" role="menu"><div class="menu-in">${items.map((g) => `<div class="menu-col"><span class="menu-cap">${g.group}</span>${g.items.map(([path, label]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}"><b>${label}</b></a>`).join("")}</div>`).join("")}</div></div>`
+    : `<div class="menu" role="menu"><div class="menu-in">${items.map(([path, label]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}"><b>${label}</b></a>`).join("")}</div></div>`;
   $("#top").innerHTML = `<div class="top-in">
     <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
     <nav class="nav" aria-label="Разделы">${NAV.map(([title, items], i) => typeof items === "string"
@@ -486,7 +486,7 @@ function mobileMenu() {
       ${NAV.map(([t, items], i) => typeof items === "string"
         ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}" href="${pageHref(items)}"><span>${t}</span>${icon("right")}</a>`
         : acc(t, mItems(items), cur >= 0 ? i === cur : i === 0)).join("")}
-      ${acc("Разместить в 2 касания", quickLinks, false)}
+      ${acc("Быстрое размещение", quickLinks, false)}
       <a class="m-map-link${PAGE.section === "/sous-map" ? " here" : ""}" href="${pageHref("/sous-map")}"><span>Карта СОУС</span>${icon("pin")}</a>
     </div></aside>`;
   document.body.appendChild(wrap);
