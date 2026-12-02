@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612021312">
+<link rel="stylesheet" href="../shared/sous.css?v=202612021314">
 <style>
-.msg-wrap{padding:20px 0 48px}
-.msg-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;min-height:600px}
+.msg-wrap{padding:20px 0 32px}
+.msg-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;height:calc(100dvh - 116px);min-height:540px;max-height:780px}
 .msg-side{background:var(--surface);border-radius:var(--r-panel);padding:14px;display:grid;grid-template-rows:auto auto 1fr;gap:12px;align-content:start}
 .msg-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .msg-side-head h1{font:700 22px/1.1 var(--font-display)}
@@ -39,7 +39,7 @@ html[data-theme="light"] .msg-search .input:hover,html[data-theme="light"] .msg-
 .msg-head-l b{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:600}
 .msg-head-l small{display:block;font-size:12px;color:var(--text-3)}
 .msg-back{display:none}
-.msg-feed{padding:18px;display:grid;gap:10px;align-content:start;overflow:auto;max-height:460px}
+.msg-feed{padding:18px;display:grid;gap:10px;align-content:start;overflow:auto;min-height:0}
 .msg-row{display:flex;align-items:center;gap:6px;max-width:100%}
 .msg-row.mine{justify-content:flex-end}
 .msg-row.mine .msg-more{order:-1}
@@ -90,8 +90,8 @@ html[data-theme="light"] .msg-search .input:hover,html[data-theme="light"] .msg-
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612021312"></script>
-<script src="../shared/sous.js?v=202612021312"></script>
+<script src="../shared/pages.js?v=202612021314"></script>
+<script src="../shared/sous.js?v=202612021314"></script>
 <script>
 /* =========================================================
    Личные сообщения (/messages)

@@ -155,7 +155,7 @@ input[type="number"]{-moz-appearance:textfield}
 .top{position:sticky;top:0;z-index:50;background:var(--top-grad)}
 .top::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--surface);opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}
 .top:has(.nav-item.open)::before{opacity:1}
-.top-in{width:min(1440px,calc(100% - 48px));margin:0 auto;height:64px;display:flex;align-items:center;gap:24px}
+.top-in{width:min(1240px,calc(100% - 64px));margin:0 auto;height:64px;display:flex;align-items:center;gap:24px}
 .logo{display:flex;align-items:center;gap:8px;font:700 22px/1 var(--font-display);color:#e51414;letter-spacing:.01em}
 .logo img{width:26px;height:26px}
 .nav{display:flex;align-items:center;gap:4px;margin-left:8px}
@@ -169,7 +169,7 @@ input[type="number"]{-moz-appearance:textfield}
 .nav-item.open .nav-btn .icon{transform:rotate(180deg);color:var(--text)}
 .menu{position:absolute;top:100%;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 20px 48px rgba(0,0,0,.42);opacity:0;visibility:hidden;transform:translateY(-4px);pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s linear .2s}
 .nav-item.open .menu{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s}
-.menu-in{width:min(1440px,calc(100% - 48px));margin:0 auto;padding:24px 0 28px}
+.menu-in{width:min(1240px,calc(100% - 64px));margin:0 auto;padding:24px 0 28px}
 .menu:not(.mega) .menu-in{display:grid;grid-template-columns:repeat(2,minmax(180px,240px));gap:6px 36px;justify-items:start}
 .menu.mega .menu-in{display:grid;grid-template-columns:repeat(3,minmax(180px,260px));gap:36px}
 .menu-col{display:grid;gap:6px;align-content:start}
@@ -573,8 +573,8 @@ a.pp-row:hover{background:var(--fill-2)}
 .m-acc-link{border-bottom:1px solid var(--line)}
 .m-map-link.here,.m-map-link:hover{color:var(--primary)}
 
-.footer{margin-top:auto;padding:40px 0 64px;border-top:1px solid var(--line);background:var(--sunken);font-size:13px;color:var(--text-3)}
-.footer-grid{display:grid;grid-template-columns:minmax(220px,1.2fr) repeat(3,minmax(140px,1fr));gap:32px;align-items:start}
+.footer{margin-top:auto;padding:36px 0 44px;border-top:1px solid var(--line);background:var(--sunken);font-size:13px;color:var(--text-3)}
+.footer-grid{display:grid;grid-template-columns:minmax(240px,1.3fr) repeat(3,minmax(150px,1fr));gap:28px;align-items:start}
 .footer-brand{display:grid;gap:10px;justify-items:start}
 .footer-brand p{max-width:280px;font-size:13px;line-height:1.5;color:var(--text-3)}
 .footer-copy{margin-top:4px;font-size:12px;color:var(--text-3);opacity:.75}
@@ -613,7 +613,8 @@ a.pp-row:hover{background:var(--fill-2)}
 /* ---------- Телефон: первая вакансия на первом экране ---------- */
 @media (max-width:640px){
   .wrap{width:calc(100% - 32px)}
-  .top-in{width:calc(100% - 32px);height:56px;gap:12px}
+  .top-in,.menu-in{width:calc(100% - 32px)}
+  .top-in{height:56px;gap:12px}
   .logo{font-size:20px}.logo img{width:24px;height:24px}
   .top-actions .hide-m{display:none}
   .head-in{padding:8px 0 12px;gap:10px}

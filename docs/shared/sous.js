@@ -493,9 +493,17 @@ function mobileMenu() {
   document.body.classList.add("lock");
 }
 function closeDrawer() { $(".drawer-wrap")?.remove(); document.body.classList.remove("lock"); }
+const NO_FOOTER = ["/dashboard", "/messages", "/notifications", "/login", "/register", "/payments"];
 function renderFooter() {
   const f = $("#footer");
-  if (f) f.innerHTML = `<div class="wrap"><div class="footer-grid">
+  if (!f) return;
+  if (PAGE.noFooter || NO_FOOTER.includes(PAGE.section)) {
+    f.hidden = true;
+    f.innerHTML = "";
+    return;
+  }
+  f.hidden = false;
+  f.innerHTML = `<div class="wrap"><div class="footer-grid">
     <div class="footer-brand">
       <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
       <p>Профессиональное сообщество детейлинга, автосервиса и автомойки</p>
