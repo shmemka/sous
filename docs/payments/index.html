@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Оплата · СОУС</title>
-<meta name="description" content="Тестовая оплата подписки и услуг СОУС, статусы успешного платежа и ошибки">
+<meta name="description" content="Оплата подписки и услуг СОУС, квитанции и статус платежа">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612021319">
+<link rel="stylesheet" href="../shared/sous.css?v=202612021321">
 <style>
 .pay-wrap{max-width:560px;padding:36px 0 72px;display:grid;gap:16px}
 .pay-card{display:grid;gap:20px}
@@ -62,8 +62,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612021319"></script>
-<script src="../shared/sous.js?v=202612021319"></script>
+<script src="../shared/pages.js?v=202612021321"></script>
+<script src="../shared/sous.js?v=202612021321"></script>
 <script>
 /* =========================================================
    Оплата (/payments, /payments/stub-pay/:id, /payments/success, /payments/fail)
@@ -128,7 +128,7 @@ function indexView() {
   return `<div class="wrap pay-wrap">
     <section class="panel pay-card">
       <div class="pay-head">
-        <div><h1>Платежи и счета</h1><p>Выберите счёт для тестовой оплаты или вернитесь к управлению подпиской в кабинете</p></div>
+        <div><h1>Счета и оплата</h1><p>Выберите счёт для оплаты или перейдите к управлению подпиской в кабинете</p></div>
       </div>
       <div class="pay-list">${list}</div>
       <div class="pay-actions">
@@ -141,7 +141,7 @@ function indexView() {
 
 function stubView() {
   const p = currentPay();
-  document.title = `Тестовая оплата ${p.id} · СОУС`;
+  document.title = `Оплата заказа ${p.id} · СОУС`;
   const methods = METHODS.map((m) => `<button type="button" class="pay-m" data-act="method" data-id="${m.id}" aria-pressed="${state.method === m.id}">
     ${m.icon === "sbp" ? SBP_SVG : icon(m.icon)}
     <b>${m.title}</b>
@@ -151,7 +151,7 @@ function stubView() {
   return `<div class="wrap pay-wrap">
     <section class="panel pay-card">
       <div class="pay-head">
-        <div><h1>Тестовая оплата</h1><p>Экран симуляции платёжного шлюза для проверки сценариев</p></div>
+        <div><h1>Оплата заказа</h1><p>Моментальное подтверждение и электронный чек на почту</p></div>
         <span class="pay-id">${esc(p.id)}</span>
       </div>
       <div class="pay-sum">
@@ -163,8 +163,8 @@ function stubView() {
         <div class="pay-methods">${methods}</div>
       </div>
       ${state.method === "card" ? `<div class="grid2">
-        <label class="field"><span>Номер карты</span><input class="input num" value="2200 7001 •••• 4812" readonly></label>
-        <label class="field"><span>Срок и код</span><input class="input num" value="08/28, 419" readonly></label>
+        <label class="field"><span>Номер карты</span><input class="input num" inputmode="numeric" value="2200 7001 9412 4812" placeholder="0000 0000 0000 0000"></label>
+        <label class="field"><span>Срок и CVC</span><input class="input num" inputmode="numeric" value="08/28, 419" placeholder="ММ/ГГ, CVC"></label>
       </div>` : state.method === "sbp" ? `<div class="pay-rows">
         <div class="pay-row"><span>Система</span><b>Система быстрых платежей</b></div>
         <div class="pay-row"><span>Комиссия</span><b>0 ₽</b></div>
@@ -174,8 +174,7 @@ function stubView() {
       </div>`}
       <div class="pay-actions">
         <button type="button" class="btn primary lg block" data-act="pay-ok" ${state.busy ? "disabled" : ""}>${state.busy ? "Проводим платёж..." : `Оплатить ${fmt(p.amount)} ₽`}</button>
-        <button type="button" class="btn block" data-act="pay-fail" ${state.busy ? "disabled" : ""}>Симулировать ошибку оплаты</button>
-        <a class="btn ghost block" href="${pageHref("/dashboard/billing")}">Вернуться в кабинет</a>
+        <a class="btn block" href="${pageHref("/dashboard/billing")}">Вернуться в кабинет</a>
       </div>
     </section>
   </div>`;
