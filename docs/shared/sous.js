@@ -55,16 +55,17 @@ const NAV = [
     ["/vacancies", "Вакансии"],
     ["/specialists", "Сотрудники и резюме"],
     ["/gigs", "Подработки и подмены"],
-  ]],
-  ["Закупки", [
-    ["/supply-requests", "Заявки на закупку"],
-    ["/purchases/new", "Коллективные закупки"],
-    ["/suppliers", "Поставщики и дистрибьюторы"],
+    ["/orders", "Заявки от клиентов"],
   ]],
   ["Автовладельцам", [
     ["/orders", "Заявки на услуги"],
     ["/promos", "Акции и кэшбеки"],
     ["/companies", "Мойки, детейлинг, сервисы"],
+  ]],
+  ["Закупки", [
+    ["/supply-requests", "Заявки на закупку"],
+    ["/purchases/new", "Коллективные закупки"],
+    ["/suppliers", "Поставщики и дистрибьюторы"],
   ]],
   ["Инструменты", [
     ["/calculator", "Калькулятор расхода"],
@@ -443,6 +444,7 @@ document.addEventListener("scroll", (e) => { if (ddOpen && !ddOpen.pop.contains(
 const navPaths = (items) => Array.isArray(items) && items[0]?.group ? items.flatMap((g) => g.items) : items;
 function navCurrent() {
   if (PAGE.section === "/resume") return 0;
+  if (PAGE.section === "/orders") return 1;
   return NAV.findIndex(([, items]) => typeof items === "string"
     ? items === PAGE.section
     : navPaths(items).some(([path]) => path === PAGE.section));
@@ -650,7 +652,7 @@ const pageStatus = (page) => page.status === "review" && state.issues?.[page.iss
 const ST_LABEL = { review: "На проверке", done: "Готово", wip: "В работе", todo: "Не начато" };
 const PAGE_FILTERS = [["available", "Готовые"], ["all", "Все"]];
 const VACANCY_DESIGNS = [
-  { id: "sous-v3", title: "СОУС Финал" },
+  { id: "sous-v3", title: "СОУС Финал (по умолчанию)" },
 ];
 const VACANCY_DESIGNS_ARCHIVE = [
   { id: "sous-v2", title: "Нео-журнал" },
