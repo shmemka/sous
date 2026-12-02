@@ -31,6 +31,25 @@ const ROLES = {
 };
 
 /* Шапка: 5 разделов (Работа, Закупки, Автовладельцам, Инструменты, Сообщество) + Карта СОУС */
+const NAV_ICONS = {
+  "/vacancies": "briefcase",
+  "/specialists": "users",
+  "/gigs": "zap",
+  "/supply-requests": "pages",
+  "/purchases/new": "users",
+  "/suppliers": "buildingBank",
+  "/orders": "edit",
+  "/promos": "star",
+  "/companies": "pin",
+  "/calculator": "sliders",
+  "/analytics": "info",
+  "/feed": "pages",
+  "/chats": "message",
+  "/blacklist": "flag",
+  "/training": "award",
+  "/events": "calendar",
+};
+const navIcon = (path) => NAV_ICONS[path] ? icon(NAV_ICONS[path]) : "";
 const NAV = [
   ["Работа", [
     ["/vacancies", "Вакансии"],
@@ -436,7 +455,7 @@ function renderHeader() {
     : `<a class="btn ghost icon-only hide-m" href="${pageHref("/messages")}" aria-label="Сообщения">${icon("message", "lg")}</a>
        <a class="btn ghost icon-only hide-m" href="${pageHref("/notifications")}" aria-label="Уведомления">${icon("bell", "lg")}</a>
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}">${user.initials}</a>`;
-  const menuHtml = (items) => `<div class="menu" role="menu">${items.map(([path, label]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}"><b>${label}</b></a>`).join("")}</div>`;
+  const menuHtml = (items) => `<div class="menu" role="menu">${items.map(([path, label]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}">${navIcon(path)}<b>${label}</b></a>`).join("")}</div>`;
   $("#top").innerHTML = `<div class="top-in">
     <a class="logo" href="${pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
     <nav class="nav" aria-label="Разделы">${NAV.map(([title, items], i) => typeof items === "string"

@@ -46,8 +46,8 @@ ul{margin:0;padding:0;list-style:none}
 .icon.lg{width:20px;height:20px}
 /* Иконки в кнопках и выпадающих списках: filled */
 .icon .i-f{display:none;fill:currentColor;stroke:none}
-:is(button,.btn,[role="button"],.meta,.note,.branch,.auth-emp,.place) .icon .i-o{display:none}
-:is(button,.btn,[role="button"],.meta,.note,.branch,.auth-emp,.place) .icon .i-f{display:inline}
+:is(button,.btn,[role="button"],.meta,.note,.branch,.auth-emp,.place,.menu a) .icon .i-o{display:none}
+:is(button,.btn,[role="button"],.meta,.note,.branch,.auth-emp,.place,.menu a) .icon .i-f{display:inline}
 .wrap{width:min(1240px,calc(100% - 64px));margin:0 auto}
 .num{font-variant-numeric:tabular-nums}
 
@@ -166,11 +166,14 @@ input[type="number"]{-moz-appearance:textfield}
 .nav-item.open .nav-btn .icon{transform:rotate(180deg);color:var(--text)}
 .menu{position:absolute;top:calc(100% + 8px);left:0;min-width:240px;padding:4px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);opacity:0;visibility:hidden;transform:translateY(-4px);pointer-events:none;transition:opacity .16s var(--ease),transform .16s var(--ease),visibility 0s linear .16s}
 .nav-item.open .menu{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .16s var(--ease),transform .16s var(--ease),visibility 0s}
-.menu a{display:flex;align-items:center;min-height:38px;padding:8px 10px;border-radius:8px;color:var(--text-2);white-space:nowrap;transition:background-color .12s var(--ease),color .12s var(--ease)}
+.menu a{display:flex;align-items:center;gap:10px;min-height:38px;padding:8px 10px;border-radius:8px;color:var(--text-2);white-space:nowrap;transition:background-color .12s var(--ease),color .12s var(--ease)}
+.menu a .icon{color:var(--text-3);transition:color .12s var(--ease)}
 .menu a:hover{background:var(--fill-2);color:var(--text)}
+.menu a:hover .icon{color:var(--text)}
 .menu a b{font-size:14px;font-weight:500}
 .menu a.here{background:var(--fill)}
-.menu a.here b{color:var(--primary);font-weight:600}
+.menu a.here .icon,.menu a.here b{color:var(--primary)}
+.menu a.here b{font-weight:600}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
 .top-actions .btn.icon-only{border-radius:var(--r-control);background:var(--fill);color:var(--text-2)}
 .top-actions .btn.icon-only:hover{background:var(--fill-2);color:var(--text)}
