@@ -692,11 +692,11 @@ function vacancyDesign() {
 }
 
 function vacancyDesignsMarkup() {
-  const current = vacancyDesign();
+  const current = vacancyDesign() || "sous-v3";
   const href = pageHref("/vacancies");
   const inArchive = VACANCY_DESIGNS_ARCHIVE.some((d) => d.id === current);
   const renderItem = ({ id, title }) => `
-    <li><a class="pp-design" data-act="page-go" href="${href}?design=${id}" ${id === current ? 'aria-current="true"' : ""}>
+    <li><a class="pp-design" data-act="page-go" href="${id === "sous-v3" ? href : `${href}?design=${id}`}" ${id === current ? 'aria-current="true"' : ""}>
       <span class="pp-swatch pp-swatch-${id}" aria-hidden="true"></span>
       <span><b>${title}</b></span>
       ${icon(id === current ? "check" : "right")}
