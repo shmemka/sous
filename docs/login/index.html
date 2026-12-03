@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612032008">
+<link rel="stylesheet" href="../shared/sous.css?v=202612032053">
 <style>
 .auth-page main{padding-bottom:0}
 .auth-wrap{width:100%;max-width:440px;margin:0 auto;min-height:calc(100dvh - 72px);display:grid;align-content:center;gap:12px;padding:24px 0}
@@ -29,12 +29,128 @@
 .auth-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
 .auth-alt{justify-self:center;font-size:13px;font-weight:600;color:var(--text-2);transition:color .16s var(--ease)}
 .auth-alt:hover{color:var(--primary)}
-.otp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.otp-cell{width:100%;height:56px;border:0;border-radius:12px;background:var(--fill);color:var(--text);font:700 26px/1 var(--font-display);text-align:center;outline:none;transition:background-color .16s var(--ease),box-shadow .16s var(--ease)}
-.otp-cell:hover{background:var(--fill-2)}
-.otp-cell:focus{background:var(--surface-2);box-shadow:var(--ring)}
-.otp-cell.err{box-shadow:inset 0 0 0 1.5px #e5484d}
-.auth-err{font-size:13px;color:#ff6b6b;font-weight:500}
+.code-slots{
+  --cs-accent:var(--btn-primary);
+  --cs-ink:var(--primary);
+  --cs-slot:var(--fill);
+  --cs-digit:#fff;
+  --cs-danger:var(--danger);
+  --cs-size:56px;
+  --cs-height:64px;
+  --cs-gap:10px;
+  --cs-radius:12px;
+  --cs-font:26px;
+  position:relative;
+  display:flex;
+  justify-content:center;
+}
+.code-slots__row{
+  position:relative;
+  display:inline-flex;
+  gap:var(--cs-gap);
+  cursor:text;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.code-slots__input{
+  position:absolute;inset:0;z-index:4;margin:0;padding:0;border:0;outline:0;
+  background:transparent;color:transparent;caret-color:transparent;font-size:16px;
+  opacity:0;cursor:inherit;-webkit-appearance:none;appearance:none;
+}
+.code-slots__slot{
+  position:relative;
+  width:var(--cs-size);height:var(--cs-height);
+  border-radius:var(--cs-radius);
+  overflow:hidden;
+  background:var(--cs-slot);
+  box-shadow:inset 0 1px 0 var(--edge-top),inset 1px 0 0 var(--edge-mid),inset -1px 0 0 var(--edge-mid);
+  transition:background-color .2s ease,box-shadow .2s ease;
+  user-select:none;-webkit-user-select:none;
+}
+.code-slots__row[data-status="idle"]:hover .code-slots__slot:not([data-active]){
+  background:var(--fill-2);
+}
+.code-slots__slot[data-active]{
+  background:color-mix(in srgb,var(--cs-ink) 10%,var(--cs-slot));
+  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--cs-ink) 60%,transparent);
+}
+.code-slots__row[data-status="error"] .code-slots__slot{
+  background:color-mix(in srgb,var(--cs-danger) 20%,var(--cs-slot));
+  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--cs-danger) 55%,transparent);
+}
+.code-slots__fill{
+  position:absolute;inset:0;border-radius:inherit;
+  background:var(--cs-accent);
+  transform:scale(0);
+  transform-origin:center;
+  transition:transform .3s cubic-bezier(.34,1.45,.64,1),background-color .2s ease;
+}
+.code-slots__slot[data-filled] .code-slots__fill{
+  transform:scale(1);
+}
+.code-slots__row[data-status="error"] .code-slots__fill{
+  background:var(--cs-danger);
+}
+.code-slots__digit{
+  position:absolute;inset:0;z-index:2;
+  display:grid;place-items:center;
+  color:var(--cs-digit);
+  font:700 var(--cs-font)/1 var(--font-display);
+  font-variant-numeric:tabular-nums;
+  opacity:0;
+  transform:translateY(8px);
+  transition:transform .28s cubic-bezier(.23,1,.32,1),opacity .2s ease;
+}
+.code-slots__slot[data-filled] .code-slots__digit{
+  opacity:1;
+  transform:translateY(0);
+}
+.code-slots__row[data-status="success"] .code-slots__digit{
+  opacity:0;
+  transform:translateY(calc(var(--cs-height) * .5));
+  transition:transform .3s cubic-bezier(.23,1,.32,1),opacity .18s ease;
+}
+.code-slots__wash{
+  position:absolute;inset:0;z-index:2;
+  display:grid;place-items:center;
+  border-radius:var(--cs-radius);
+  background:var(--cs-accent);
+  color:var(--cs-digit);
+  pointer-events:none;
+  clip-path:inset(0 50% round var(--cs-radius));
+  transition:clip-path .3s cubic-bezier(.23,1,.32,1);
+}
+.code-slots__row[data-status="success"] .code-slots__wash{
+  clip-path:inset(0 0% round var(--cs-radius));
+}
+.code-slots__check{
+  display:grid;place-items:center;
+  opacity:0;
+  transform:translateY(8px) scale(.85);
+  transition:transform .35s cubic-bezier(.34,1.5,.64,1) .22s,opacity .22s ease .22s;
+}
+.code-slots__check .icon{width:28px;height:28px;stroke-width:2.4}
+.code-slots__row[data-status="success"] .code-slots__check{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.code-slots__caret{
+  position:absolute;z-index:3;top:26%;left:calc(var(--cs-size) / 2 - 1px);
+  width:2px;height:48%;opacity:0;pointer-events:none;
+  transition:transform .16s cubic-bezier(.23,1,.32,1),opacity .12s ease;
+}
+.code-slots__caret[data-show]{opacity:1}
+.code-slots__caret-line{
+  display:block;width:100%;height:100%;border-radius:2px;
+  background:var(--cs-ink);
+  animation:code-slots-blink 1s linear infinite;
+}
+@keyframes code-slots-blink{0%,49.9%{opacity:1}50%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .code-slots__fill,.code-slots__digit,.code-slots__wash,.code-slots__check,.code-slots__caret{transition:none}
+  .code-slots__caret-line{animation:none}
+}
+.auth-err{font-size:13px;color:var(--danger);font-weight:500;text-align:center}
 .auth-demo{font-size:12px;color:var(--text-3);text-align:center}
 .auth-foot{display:grid;gap:8px;justify-items:center;text-align:center;font-size:13px;color:var(--text-3)}
 .auth-foot a,.auth-foot button{color:var(--primary);font-weight:600;transition:opacity .16s var(--ease)}
@@ -62,6 +178,7 @@
   .auth-actions .btn{width:100%}
   .otp-grid{gap:6px}
   .otp-cell{height:48px;font-size:22px}
+  .code-slots{--cs-size:48px;--cs-height:56px;--cs-gap:8px;--cs-font:22px}
 }
 </style>
 </head>
@@ -73,8 +190,8 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
-<script src="../shared/pages.js?v=202612032008"></script>
-<script src="../shared/sous.js?v=202612032008"></script>
+<script src="../shared/pages.js?v=202612032053"></script>
+<script src="../shared/sous.js?v=202612032053"></script>
 <script>
 const ROLES_LIST = [
   ["employer", "Работодатель", "Студия, мойка или автосервис"],
@@ -100,6 +217,9 @@ Object.assign(state, {
   step: "form", // "form" | "code" | "newpass" | "done"
   flow: "login", // "login" | "employee" | "register" | "forgot"
   otp: ["1", "2", "3", "4"],
+  otpActive: 3,
+  otpFocus: false,
+  otpStatus: "idle", // "idle" | "error" | "success"
   otpErr: "",
   timer: 0,
   showPw: false,
@@ -139,13 +259,22 @@ function pwField(name, placeholder, autocomplete, defaultVal = "") {
 }
 
 function otpView(title) {
+  const errHtml = state.otpErr ? `<p class="auth-err" id="cs-err">${esc(state.otpErr)}</p>` : `<p class="auth-err" id="cs-err" hidden></p>`;
   return `<button type="button" class="auth-back" data-act="step-back">${icon("back")}Изменить номер</button>
     <div class="auth-head"><h1>${title}</h1><p>Код отправлен на ${esc(state.phone)}</p></div>
     <form class="auth-fields" data-act-submit="code-send">
-      <div class="otp-grid" role="group" aria-label="Код из СМС">
-        ${[0, 1, 2, 3].map((i) => `<input class="otp-cell${state.otpErr ? " err" : ""}" type="text" inputmode="numeric" maxlength="1" data-otp-i="${i}" value="${esc(state.otp[i] || "")}" aria-label="Цифра ${i + 1}">`).join("")}
+      <div class="code-slots">
+        <div class="code-slots__row" id="cs-row" data-status="${state.otpStatus}"${state.otpFocus ? " data-focused" : ""}>
+          <input class="code-slots__input" id="cs-input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" value="" maxlength="4" aria-label="Код из СМС">
+          ${[0, 1, 2, 3].map((i) => `<span class="code-slots__slot" data-cs-slot="${i}"${state.otp[i] ? " data-filled" : ""}${state.otpFocus && state.otpActive === i ? " data-active" : ""} aria-hidden="true">
+            <span class="code-slots__fill"></span>
+            <span class="code-slots__digit">${esc(state.otp[i] || "")}</span>
+          </span>`).join("")}
+          <span class="code-slots__wash" aria-hidden="true"><span class="code-slots__check">${icon("check")}</span></span>
+          <span class="code-slots__caret" id="cs-caret" aria-hidden="true"><span class="code-slots__caret-line"></span></span>
+        </div>
       </div>
-      ${state.otpErr ? `<p class="auth-err">${esc(state.otpErr)}</p>` : ""}
+      ${errHtml}
       <button class="btn primary lg block" type="submit">Подтвердить</button>
       <p class="auth-demo">Демо-код: 1234</p>
     </form>
@@ -266,51 +395,137 @@ function finishAuth(role) {
   }
 }
 
-document.addEventListener("input", (e) => {
-  const cell = e.target.closest("[data-otp-i]");
-  if (!cell) return;
-  const idx = Number(cell.dataset.otpI);
-  const v = cell.value.replace(/\D/g, "").slice(-1);
-  cell.value = v;
-  state.otp[idx] = v;
-  state.otpErr = "";
-  if (v && idx < 3) $(`[data-otp-i="${idx + 1}"]`)?.focus();
-});
-
-document.addEventListener("keydown", (e) => {
-  const cell = e.target.closest("[data-otp-i]");
-  if (!cell) return;
-  const idx = Number(cell.dataset.otpI);
-  if (e.key === "Backspace" && !cell.value && idx > 0) {
-    const prev = $(`[data-otp-i="${idx - 1}"]`);
-    if (prev) { prev.value = ""; state.otp[idx - 1] = ""; prev.focus(); }
-  }
-});
-
-document.addEventListener("paste", (e) => {
-  const cell = e.target.closest("[data-otp-i]");
-  if (!cell) return;
-  const digits = (e.clipboardData?.getData("text") || "").replace(/\D/g, "").slice(0, 4);
-  if (!digits) return;
-  e.preventDefault();
-  digits.split("").forEach((d, i) => {
-    state.otp[i] = d;
-    const el = $(`[data-otp-i="${i}"]`);
-    if (el) el.value = d;
+let otpDraining = false;
+let otpDrainTimer = null;
+let otpSuccessTimer = null;
+function csFirstEmpty() {
+  const i = state.otp.indexOf("");
+  return i === -1 ? 3 : i;
+}
+function syncCodeSlots(cascadeStart = -1) {
+  const row = $("#cs-row");
+  if (!row) return;
+  row.dataset.status = state.otpStatus;
+  row.toggleAttribute("data-focused", state.otpFocus);
+  const slotEl0 = $('[data-cs-slot="0"]', row);
+  const pitch = slotEl0 ? (slotEl0.offsetWidth + (parseFloat(getComputedStyle(row).gap) || 10)) : 66;
+  [0, 1, 2, 3].forEach((i) => {
+    const sl = $(`[data-cs-slot="${i}"]`, row);
+    if (!sl) return;
+    const ch = state.otp[i] || "";
+    const fill = $(".code-slots__fill", sl);
+    const dig = $(".code-slots__digit", sl);
+    const delay = cascadeStart >= 0 && i >= cascadeStart ? `${(i - cascadeStart) * 24}ms` : "0ms";
+    if (fill) fill.style.transitionDelay = delay;
+    if (dig) {
+      dig.style.transitionDelay = state.otpStatus === "success" ? `${40 + i * 30}ms` : delay;
+      if (ch) dig.textContent = ch;
+    }
+    sl.toggleAttribute("data-filled", !!ch);
+    sl.toggleAttribute("data-active", state.otpFocus && state.otpActive === i);
   });
+  const caret = $("#cs-caret");
+  if (caret) {
+    caret.style.transform = `translateX(${state.otpActive * pitch}px)`;
+    const show = state.otpFocus && state.otpStatus !== "success" && (state.otpStatus === "error" || !state.otp[state.otpActive]);
+    caret.toggleAttribute("data-show", show);
+  }
+  const errEl = $("#cs-err");
+  if (errEl) {
+    errEl.textContent = state.otpErr;
+    errEl.hidden = !state.otpErr;
+  }
+}
+function csInsert(raw, from = state.otpActive) {
+  if (otpDraining || state.otpStatus === "success") return;
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return;
+  state.otpStatus = "idle";
   state.otpErr = "";
-  $(`[data-otp-i="${Math.min(digits.length, 3)}"]`)?.focus();
+  let i = from;
+  for (const ch of digits) {
+    if (i > 3) break;
+    state.otp[i] = ch;
+    i += 1;
+  }
+  state.otpActive = Math.min(i, 3);
+  syncCodeSlots(from);
+}
+function csClear(idx, stepBack = false) {
+  if (otpDraining || state.otpStatus === "success") return;
+  state.otpStatus = "idle";
+  state.otpErr = "";
+  if (state.otp[idx]) {
+    state.otp[idx] = "";
+    if (stepBack) state.otpActive = idx;
+  } else if (stepBack) {
+    state.otpActive = idx;
+  }
+  syncCodeSlots();
+}
+
+document.addEventListener("focusin", (e) => {
+  if (e.target.id === "cs-input") { state.otpFocus = true; syncCodeSlots(); }
+});
+document.addEventListener("focusout", (e) => {
+  if (e.target.id === "cs-input") { state.otpFocus = false; syncCodeSlots(); }
+});
+document.addEventListener("mousedown", (e) => {
+  const row = e.target.closest("#cs-row");
+  if (!row || otpDraining || state.otpStatus === "success") return;
+  e.preventDefault();
+  const rect = row.getBoundingClientRect();
+  const slot0 = $('[data-cs-slot="0"]', row);
+  const pitch = slot0 ? (slot0.offsetWidth + (parseFloat(getComputedStyle(row).gap) || 10)) : 66;
+  const idx = Math.floor((e.clientX - rect.left) / pitch);
+  state.otpActive = Math.max(0, Math.min(idx, csFirstEmpty()));
+  $("#cs-input")?.focus();
+  syncCodeSlots();
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "cs-input") return;
+  const v = e.target.value;
+  e.target.value = "";
+  const d = v.replace(/\D/g, "");
+  if (d) csInsert(d, d.length === 1 ? state.otpActive : 0);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.id !== "cs-input" || otpDraining || state.otpStatus === "success") return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (/^[0-9]$/.test(k)) { e.preventDefault(); csInsert(k); }
+  else if (k === "Backspace") { e.preventDefault(); if (state.otp[state.otpActive]) csClear(state.otpActive); else if (state.otpActive > 0) csClear(state.otpActive - 1, true); }
+  else if (k === "Delete") { e.preventDefault(); csClear(state.otpActive); }
+  else if (k === "ArrowLeft") { e.preventDefault(); state.otpActive = Math.max(0, state.otpActive - 1); syncCodeSlots(); }
+  else if (k === "ArrowRight") { e.preventDefault(); state.otpActive = Math.min(3, state.otpActive + 1); syncCodeSlots(); }
+  else if (k === "Home") { e.preventDefault(); state.otpActive = 0; syncCodeSlots(); }
+  else if (k === "End") { e.preventDefault(); state.otpActive = 3; syncCodeSlots(); }
+});
+document.addEventListener("paste", (e) => {
+  if (e.target.id !== "cs-input" || otpDraining || state.otpStatus === "success") return;
+  const d = (e.clipboardData?.getData("text") || "").replace(/\D/g, "");
+  if (!d) return;
+  e.preventDefault();
+  csInsert(d, state.otpActive);
 });
 
 function goOtp(flow, phone) {
+  clearTimeout(otpDrainTimer);
+  clearTimeout(otpSuccessTimer);
+  otpDraining = false;
   state.flow = flow;
   state.phone = phone || state.phone;
   state.step = "code";
   state.otpErr = "";
-  state.otp = ["1", "2", "3", "4"];
+  state.otpStatus = "idle";
+  state.otp = ["", "", "", ""];
+  state.otpActive = 0;
   startTimer();
   render();
-  setTimeout(() => $('[data-otp-i="0"]')?.focus(), 20);
+  setTimeout(() => {
+    $("#cs-input")?.focus();
+    csInsert("1234", 0);
+  }, 40);
 }
 
 const PAGE = {
@@ -349,23 +564,58 @@ const PAGE = {
       toast("Пароль обновлён", "Вы вошли в аккаунт");
     },
     "code-send": () => {
+      if (otpDraining || state.otpStatus === "success") return;
       const code = state.otp.join("");
       if (code !== "1234") {
+        state.otpStatus = "error";
         state.otpErr = "Неверный код. Для демо используйте 1234";
-        render();
+        const filled = state.otp.map((c, i) => (c ? i : -1)).filter((i) => i >= 0).reverse();
+        syncCodeSlots();
+        otpDraining = true;
+        filled.forEach((i, k) => {
+          setTimeout(() => {
+            const sl = $(`[data-cs-slot="${i}"]`);
+            if (sl) sl.removeAttribute("data-filled");
+          }, k * 35);
+        });
+        clearTimeout(otpDrainTimer);
+        otpDrainTimer = setTimeout(() => {
+          otpDraining = false;
+          state.otp = ["", "", "", ""];
+          state.otpStatus = "idle";
+          state.otpActive = 0;
+          syncCodeSlots();
+          $("#cs-input")?.focus();
+        }, filled.length ? (filled.length - 1) * 35 + 280 : 280);
         return;
       }
       clearInterval(timerId);
-      if (state.flow === "forgot") {
-        state.step = "newpass";
-        render();
-        return;
-      }
-      const role = state.flow === "register" ? state.regRole : "employer";
-      finishAuth(role);
+      state.otpStatus = "success";
+      state.otpErr = "";
+      syncCodeSlots();
+      clearTimeout(otpSuccessTimer);
+      otpSuccessTimer = setTimeout(() => {
+        state.otpStatus = "idle";
+        if (state.flow === "forgot") {
+          state.step = "newpass";
+          render();
+          return;
+        }
+        const role = state.flow === "register" ? state.regRole : "employer";
+        finishAuth(role);
+      }, 620);
     },
-    "step-back": () => { clearInterval(timerId); state.step = "form"; state.otpErr = ""; render(); },
-    resend: () => { startTimer(); toast("Код отправлен повторно", "Демо-код: 1234", "info"); render(); },
+    "step-back": () => { clearInterval(timerId); clearTimeout(otpDrainTimer); clearTimeout(otpSuccessTimer); otpDraining = false; state.otpStatus = "idle"; state.step = "form"; state.otpErr = ""; render(); },
+    resend: () => {
+      startTimer();
+      state.otp = ["", "", "", ""];
+      state.otpActive = 0;
+      state.otpStatus = "idle";
+      state.otpErr = "";
+      toast("Код отправлен повторно", "Демо-код: 1234", "info");
+      render();
+      setTimeout(() => { $("#cs-input")?.focus(); csInsert("1234", 0); }, 40);
+    },
   },
   roleHints: {
     guest: "Вход по СМС или паролю, вход сотрудника, восстановление и регистрация",
