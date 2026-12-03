@@ -110,6 +110,9 @@ function plural(n, one, few, many) {
   const m10 = n % 10, m100 = n % 100;
   return `${n} ${m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? few : many}`;
 }
+const countHtml = (n, one, few, many, emptyText = "На данный момент актуальных объявлений нет") => n
+  ? `<p class="count"><b class="num">${n}</b> ${plural(n, one, few, many).split(" ").slice(1).join(" ")}</p>`
+  : `<p class="count is-empty">${emptyText}</p>`;
 function route() {
   const h = (window.parent !== window && window.__SOUS_HASH__) ? window.__SOUS_HASH__ : (location.hash || window.__SOUS_HASH__ || "");
   return h.replace(/^#!?/, "") || "/";
@@ -557,7 +560,7 @@ function openModal(html) {
   $("#modal-root").innerHTML = `<div class="backdrop" data-act="close-bg"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
   const sheet = $("#modal-root .sheet-filters");
   const cityDD = $(".s-city .dd");
-  if (sheet && cityDD && window.innerWidth <= 640 && !$('[data-dd="search-city"]', sheet)) {
+  if (sheet && cityDD && window.innerWidth <= 640 && !$('[data-dd="search-city"], [data-dd="sheet-city"]', sheet)) {
     const cityField = document.createElement("div");
     cityField.className = "field";
     cityField.innerHTML = `<span>Город</span>${dd({ key: "search-city", name: "city", value: cityDD.dataset.value || "Все города", options: DD["search-city"] || CITIES, iconName: "pin", label: "Город" })}`;
