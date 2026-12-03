@@ -379,8 +379,10 @@ document.addEventListener("submit", (e) => {
 let redirectId = null;
 function finishAuth(role) {
   clearTimeout(redirectId);
-  state.step = "done";
-  setRole(role);
+  state.role = role;
+  write("sous-role", role);
+  const title = state.flow === "register" ? "Аккаунт создан" : "Вход выполнен";
+  toast(title, `${ROLES[role].name}, ${ROLES[role].label.toLowerCase()}`);
   const [path] = NEXT_BY_ROLE[role] || ["/vacancies"];
   const target = pageHref(path);
   if (target && !target.startsWith("#!")) {
@@ -391,7 +393,7 @@ function finishAuth(role) {
       } else {
         location.href = target;
       }
-    }, 1800);
+    }, 350);
   }
 }
 
