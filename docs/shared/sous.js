@@ -1037,11 +1037,131 @@ function setJellyRadio(id, val, instant = false) {
   if (idx >= 0) applyJellyRadio(group, idx, instant);
 }
 
+function rsKey(tabs, idx) {
+  return tabs.getAttribute("aria-label") || `tabs-${idx}`;
+}
+function rsAnimateThumb(tabs, thumb, fromL, fromW, toL, toW) {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  thumb.getAnimations?.().forEach((a) => a.cancel());
+  if (reduce || !thumb.animate) {
+    thumb.style.transform = `translateX(${toL}px)`;
+    thumb.style.width = `${toW}px`;
+    return;
+  }
+  const fromR = fromL + fromW, toR = toL + toW;
+  const stretchL = Math.min(fromL, toL), stretchR = Math.max(fromR, toR);
+  const stretchW = Math.max(toW, stretchR - stretchL);
+  const dir = Math.sign((toL + toW / 2) - (fromL + fromW / 2)) || 1;
+  const sq = 3;
+  const overL = dir > 0 ? Math.max(0, toL + sq) : Math.max(0, toL - sq);
+  const overW = dir > 0 ? Math.max(24, toW - sq) : toW + sq;
+  const anim = thumb.animate([
+    { transform: `translateX(${fromL}px)`, width: `${fromW}px`, offset: 0 },
+    { transform: `translateX(${stretchL}px)`, width: `${stretchW}px`, offset: 0.38 },
+    { transform: `translateX(${overL}px)`, width: `${overW}px`, offset: 0.78 },
+    { transform: `translateX(${toL}px)`, width: `${toW}px`, offset: 1 }
+  ], { duration: 360, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" });
+  anim.onfinish = () => {
+    thumb.style.transform = `translateX(${toL}px)`;
+    thumb.style.width = `${toW}px`;
+    anim.cancel();
+  };
+}
+function initRubberSegments() {
+  state._rsPrev = state._rsPrev || {};
+  $$(".tabs").forEach((tabs, tIdx) => {
+    const items = $$(".tab", tabs);
+    if (items.length < 2) return;
+    tabs.classList.add("is-rs");
+    let thumb = $(".tabs-thumb", tabs);
+    if (!thumb) {
+      thumb = document.createElement("span");
+      thumb.className = "tabs-thumb";
+      thumb.setAttribute("aria-hidden", "true");
+      tabs.prepend(thumb);
+    }
+    const key = rsKey(tabs, tIdx);
+    const curIdx = Math.max(0, items.findIndex((b) => b.getAttribute("aria-selected") === "true"));
+    const curBtn = items[curIdx];
+    const toL = curBtn.offsetLeft, toW = curBtn.offsetWidth;
+    const prev = state._rsPrev[key];
+    state._rsPrev[key] = { idx: curIdx, l: toL, w: toW };
+    if (prev && prev.idx !== curIdx && prev.w > 0) {
+      rsAnimateThumb(tabs, thumb, prev.l, prev.w, toL, toW);
+    } else {
+      thumb.style.transform = `translateX(${toL}px)`;
+      thumb.style.width = `${toW}px`;
+    }
+    if (tabs.dataset.rsBound) return;
+    tabs.dataset.rsBound = "1";
+    let drag = null;
+    tabs.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      const all = $$(".tab", tabs);
+      const bIdx = all.indexOf(btn);
+      const aIdx = all.findIndex((b) => b.getAttribute("aria-selected") === "true");
+      if (bIdx === aIdx) {
+        drag = { id: e.pointerId, x0: e.clientX, l0: btn.offsetLeft, w: btn.offsetWidth, live: false, hist: [[e.timeStamp, e.clientX]] };
+        try { tabs.setPointerCapture(e.pointerId); } catch {}
+      } else {
+        btn.dataset.pressed = "";
+      }
+    });
+    tabs.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x0;
+      drag.hist.push([e.timeStamp, e.clientX]);
+      if (drag.hist.length > 8) drag.hist.shift();
+      if (!drag.live) {
+        if (Math.abs(dx) < 5) return;
+        drag.live = true;
+        tabs.dataset.held = "";
+      }
+      const maxL = tabs.scrollWidth - drag.w - 4;
+      const raw = drag.l0 + dx;
+      const clamped = raw < 4 ? 4 + (raw - 4) * 0.35 : raw > maxL ? maxL + (raw - maxL) * 0.35 : raw;
+      thumb.getAnimations?.().forEach((a) => a.cancel());
+      thumb.style.transform = `translateX(${clamped}px)`;
+      thumb.style.width = `${drag.w}px`;
+    });
+    const endDrag = (e) => {
+      $$(".tab[data-pressed]", tabs).forEach((b) => delete b.dataset.pressed);
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null;
+      delete tabs.dataset.held;
+      if (!d.live) return;
+      const recent = d.hist.filter(([t]) => e.timeStamp - t <= 100);
+      const v = recent.length >= 2 ? ((recent[recent.length - 1][1] - recent[0][1]) / Math.max(8, recent[recent.length - 1][0] - recent[0][0])) * 1000 : 0;
+      const all = $$(".tab", tabs);
+      const curL = parseFloat(thumb.style.transform.replace(/[^0-9.-]/g, "")) || d.l0;
+      const targetCenter = curL + d.w / 2 + Math.max(-120, Math.min(120, v * 0.12));
+      let best = 0;
+      all.forEach((b, i) => {
+        const cBest = all[best].offsetLeft + all[best].offsetWidth / 2;
+        const cI = b.offsetLeft + b.offsetWidth / 2;
+        if (Math.abs(cI - targetCenter) < Math.abs(cBest - targetCenter)) best = i;
+      });
+      const target = all[best];
+      if (target && target.getAttribute("aria-selected") !== "true") {
+        target.click();
+      } else if (target) {
+        rsAnimateThumb(tabs, thumb, curL, d.w, target.offsetLeft, target.offsetWidth);
+      }
+    };
+    tabs.addEventListener("pointerup", endDrag);
+    tabs.addEventListener("pointercancel", endDrag);
+  });
+}
+window.addEventListener("resize", () => initRubberSegments());
+document.fonts?.ready?.then(() => initRubberSegments());
+
 function render() {
   const act = document.activeElement;
   const focusId = act && (act.tagName === "INPUT" || act.tagName === "TEXTAREA") && act.id ? act.id : "";
   const selA = focusId ? act.selectionStart : null, selB = focusId ? act.selectionEnd : null;
-  renderHeader(); renderFooter(); renderProto(); PAGE.render(); syncMobileSearchFilters(); initJellyRadios();
+  renderHeader(); renderFooter(); renderProto(); PAGE.render(); syncMobileSearchFilters(); initJellyRadios(); initRubberSegments();
   if (focusId) {
     const next = document.getElementById(focusId);
     if (next) {
@@ -1283,8 +1403,16 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest(".proto") && (state.protoOpen || state.pagesOpen)) { state.protoOpen = false; state.pagesOpen = false; renderProto(); }
   if (!el) return;
   if ((el.classList.contains("backdrop") || el.classList.contains("drawer-wrap")) && e.target !== el) return;
+  const tabParent = el.classList?.contains("tab") ? el.closest(".tabs") : null;
+  if (tabParent) {
+    const allTabs = $$(".tabs"), tIdx = allTabs.indexOf(tabParent);
+    const items = $$(".tab", tabParent), curIdx = Math.max(0, items.findIndex((b) => b.getAttribute("aria-selected") === "true"));
+    state._rsPrev = state._rsPrev || {};
+    state._rsPrev[rsKey(tabParent, tIdx)] = { idx: curIdx, l: items[curIdx]?.offsetLeft || 0, w: items[curIdx]?.offsetWidth || 0 };
+  }
   const act = el.dataset.act, fn = PAGE.actions?.[act] || SHARED_ACTIONS[act];
   fn?.(el, e, el.dataset.id);
+  if (tabParent && document.contains(tabParent)) initRubberSegments();
 });
 
 window.addEventListener("hashchange", () => {
