@@ -982,11 +982,66 @@ function syncMobileSearchFilters() {
     tools.appendChild(dBtn);
   }
 }
+function jellyRadio({ id, items, value, ariaLabel = "Варианты", size = "md" } = {}) {
+  const cur = value ?? items[0]?.value ?? "";
+  return `<div class="jelly-radio" data-jr="${esc(id)}" data-value="${esc(cur)}" data-size="${esc(size)}" role="radiogroup" aria-label="${esc(ariaLabel)}">${items.map((it, i) => {
+    const on = it.value === cur;
+    return `<button type="button" class="jelly-radio__chip" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-act="jr-pick" data-jr-id="${esc(id)}" data-v="${esc(it.value)}" data-i="${i}" data-on="${on}"${it.disabled ? " disabled" : ""}><span class="jelly-radio__skin">${it.icon ? `<span class="jelly-radio__icon">${icon(it.icon)}</span>` : ""}<span class="jelly-radio__label">${esc(it.label)}</span></span></button>`;
+  }).join("")}</div>`;
+}
+function applyJellyRadio(group, selIdx, instant = false) {
+  if (!group) return;
+  const chips = $$(".jelly-radio__chip", group);
+  if (!chips.length) return;
+  const swell = 0.14, barge = 4, shrink = 0.04, stagger = 22;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const selEl = chips[selIdx];
+  const push = ((selEl?.offsetWidth || 64) * swell) / 2 + barge;
+  const maxW = Math.max(0, ...chips.map((c) => c.offsetWidth || 0));
+  group.style.setProperty("--jr-pad-x", `${Math.ceil((maxW * swell * 1.2) / 2 + barge) + 4}px`);
+  chips.forEach((chip, i) => {
+    const on = i === selIdx;
+    const far = Math.abs(i - selIdx);
+    const dir = Math.sign(i - selIdx);
+    const x = dir * push;
+    const s = on ? 1 + swell : 1 - shrink;
+    chip.dataset.on = String(on);
+    chip.setAttribute("aria-checked", String(on));
+    chip.tabIndex = on ? 0 : -1;
+    chip.style.setProperty("--jr-delay", instant || reduce ? "0ms" : `${far * stagger}ms`);
+    chip.style.setProperty("--jr-x", `${x}px`);
+    chip.style.setProperty("--jr-s", String(s));
+    if (on && !instant && !reduce && typeof chip.animate === "function") {
+      chip.animate([
+        { transform: `translateX(${x}px) scale(${s * 1.09}, ${s * 0.90})` },
+        { transform: `translateX(${x}px) scale(${s * 0.97}, ${s * 1.06})` },
+        { transform: `translateX(${x}px) scale(${s}, ${s})` }
+      ], { duration: 360, easing: "cubic-bezier(.23,1,.32,1)" });
+    }
+  });
+}
+function initJellyRadios() {
+  $$(".jelly-radio[data-jr]").forEach((group) => {
+    const val = group.dataset.value;
+    const chips = $$(".jelly-radio__chip", group);
+    const idx = Math.max(0, chips.findIndex((c) => c.dataset.v === val));
+    applyJellyRadio(group, idx, true);
+  });
+}
+function setJellyRadio(id, val, instant = false) {
+  const group = $(`.jelly-radio[data-jr="${id}"]`);
+  if (!group) return;
+  group.dataset.value = val;
+  const chips = $$(".jelly-radio__chip", group);
+  const idx = chips.findIndex((c) => c.dataset.v === val);
+  if (idx >= 0) applyJellyRadio(group, idx, instant);
+}
+
 function render() {
   const act = document.activeElement;
   const focusId = act && (act.tagName === "INPUT" || act.tagName === "TEXTAREA") && act.id ? act.id : "";
   const selA = focusId ? act.selectionStart : null, selB = focusId ? act.selectionEnd : null;
-  renderHeader(); renderFooter(); renderProto(); PAGE.render(); syncMobileSearchFilters();
+  renderHeader(); renderFooter(); renderProto(); PAGE.render(); syncMobileSearchFilters(); initJellyRadios();
   if (focusId) {
     const next = document.getElementById(focusId);
     if (next) {
@@ -1080,6 +1135,15 @@ const SHARED_ACTIONS = {
     renderHeader();
   },
   burger: mobileMenu,
+  "jr-pick": (el) => {
+    const group = el.closest(".jelly-radio");
+    if (!group || el.disabled) return;
+    const id = group.dataset.jr, val = el.dataset.v, idx = Number(el.dataset.i);
+    if (group.dataset.value === val) return;
+    group.dataset.value = val;
+    applyJellyRadio(group, idx, false);
+    PAGE.onJelly?.(id, val, idx);
+  },
   tabbar: (el) => {
     const i = Number(el.dataset.i);
     state.tabbarSheet = state.tabbarSheet === i ? -1 : i;

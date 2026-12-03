@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="../shared/sous.css?v=202612032053">
+<link rel="stylesheet" href="../shared/sous.css?v=202612032055">
 <style>
 .map-wrap{padding:20px 0 80px;display:grid;gap:16px}
 .map-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -69,8 +69,8 @@
 <div id="proto-root"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../shared/pages.js?v=202612032053"></script>
-<script src="../shared/sous.js?v=202612032053"></script>
+<script src="../shared/pages.js?v=202612032055"></script>
+<script src="../shared/sous.js?v=202612032055"></script>
 <script>
 /* =========================================================
    Карта СОУС: реальная карта Leaflet без API-ключей
@@ -181,7 +181,7 @@ function syncMap(fit = false) {
     countEl.innerHTML = `<b class="num">${word.split(" ")[0]}</b> ${word.split(" ").slice(1).join(" ")}`;
   }
   if (shellEl) shellEl.className = `map-shell mode-${state.view}`;
-  $$(".map-cat").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === state.cat)));
+  setJellyRadio("mapCats", state.cat, true);
   $$(".map-view-sw .tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === state.view)));
 
   if (!lMap || !lLayer) return;
@@ -233,7 +233,7 @@ function mapView() {
     <div class="wrap map-wrap">
       <div class="map-bar">
         <div class="map-cats">
-          ${CATS.map(([id, label]) => `<button type="button" class="map-cat" data-act="cat" data-cat="${id}" aria-pressed="${state.cat === id}">${label}</button>`).join("")}
+          ${jellyRadio({ id: "mapCats", value: state.cat, items: CATS.map(([value, label]) => ({ value, label })), ariaLabel: "Категория" })}
           <label class="toggle-row" style="margin-left:8px"><span>Только проверенные</span><input class="switch" type="checkbox" data-act-change="verified" ${state.verified ? "checked" : ""}></label>
         </div>
         <p class="count" id="mapCount"></p>
@@ -272,6 +272,9 @@ const PAGE = {
   onDD(key, v) {
     if (key === "search-city") { state.city = v; syncMap(true); return true; }
     return false;
+  },
+  onJelly(id, v) {
+    if (id === "mapCats") { state.cat = v; syncMap(true); }
   },
   authText: () => ["Войдите, чтобы увидеть телефон", "Номер откроется сразу после входа"],
   loginRole: () => "client",
