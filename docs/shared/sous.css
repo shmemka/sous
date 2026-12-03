@@ -259,6 +259,9 @@ html[data-theme="light"] .switch:not(:checked)::after{background:var(--text-3)}
 .squish-wrap{
   position:relative;display:inline-flex;flex:none;align-items:center;
 }
+.squish-wrap input.switch{
+  position:absolute;width:1px;height:1px;margin:0;padding:0;opacity:0;pointer-events:none;overflow:hidden;clip:rect(0 0 0 0);
+}
 .squish-switch{
   --ss-w:44px;--ss-h:24px;--ss-inset:3px;--ss-thumb:18px;--ss-r:12px;--ss-thumb-r:9px;
   --ss-track:var(--fill-2);--ss-track-on:var(--accent-fill);
