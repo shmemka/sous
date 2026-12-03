@@ -1012,13 +1012,6 @@ function applyJellyRadio(group, selIdx, instant = false) {
     chip.style.setProperty("--jr-delay", instant || reduce ? "0ms" : `${far * stagger}ms`);
     chip.style.setProperty("--jr-x", `${x}px`);
     chip.style.setProperty("--jr-s", String(s));
-    if (on && !instant && !reduce && typeof chip.animate === "function") {
-      chip.animate([
-        { transform: `translateX(${x}px) scale(${s * 1.09}, ${s * 0.90})` },
-        { transform: `translateX(${x}px) scale(${s * 0.97}, ${s * 1.06})` },
-        { transform: `translateX(${x}px) scale(${s}, ${s})` }
-      ], { duration: 360, easing: "cubic-bezier(.23,1,.32,1)" });
-    }
   });
 }
 function initJellyRadios() {
@@ -1043,30 +1036,28 @@ function rsKey(tabs, idx) {
 }
 function rsAnimateThumb(tabs, thumb, fromL, fromW, toL, toW) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  thumb.getAnimations?.().forEach((a) => a.cancel());
-  if (reduce || !thumb.animate) {
-    thumb.style.transform = `translateX(${toL}px)`;
+  clearTimeout(thumb._rsTimer);
+  if (reduce) {
+    thumb.style.transition = "none";
+    thumb.style.left = `${toL}px`;
     thumb.style.width = `${toW}px`;
     return;
   }
-  const fromR = fromL + fromW, toR = toL + toW;
-  const stretchL = Math.min(fromL, toL), stretchR = Math.max(fromR, toR);
-  const stretchW = Math.max(toW, stretchR - stretchL);
-  const dir = Math.sign((toL + toW / 2) - (fromL + fromW / 2)) || 1;
-  const sq = 3;
-  const overL = dir > 0 ? Math.max(0, toL + sq) : Math.max(0, toL - sq);
-  const overW = dir > 0 ? Math.max(24, toW - sq) : toW + sq;
-  const anim = thumb.animate([
-    { transform: `translateX(${fromL}px)`, width: `${fromW}px`, offset: 0 },
-    { transform: `translateX(${stretchL}px)`, width: `${stretchW}px`, offset: 0.38 },
-    { transform: `translateX(${overL}px)`, width: `${overW}px`, offset: 0.78 },
-    { transform: `translateX(${toL}px)`, width: `${toW}px`, offset: 1 }
-  ], { duration: 360, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" });
-  anim.onfinish = () => {
-    thumb.style.transform = `translateX(${toL}px)`;
-    thumb.style.width = `${toW}px`;
-    anim.cancel();
-  };
+  thumb.style.transition = "none";
+  thumb.style.left = `${fromL}px`;
+  thumb.style.width = `${fromW}px`;
+  void thumb.offsetWidth;
+  thumb.style.transition = "";
+  const stretchL = Math.min(fromL, toL);
+  const stretchW = Math.max(fromL + fromW, toL + toW) - stretchL;
+  requestAnimationFrame(() => {
+    thumb.style.left = `${stretchL}px`;
+    thumb.style.width = `${stretchW}px`;
+    thumb._rsTimer = setTimeout(() => {
+      thumb.style.left = `${toL}px`;
+      thumb.style.width = `${toW}px`;
+    }, 95);
+  });
 }
 function initRubberSegments() {
   state._rsPrev = state._rsPrev || {};
@@ -1090,8 +1081,10 @@ function initRubberSegments() {
     if (prev && prev.idx !== curIdx && prev.w > 0) {
       rsAnimateThumb(tabs, thumb, prev.l, prev.w, toL, toW);
     } else {
-      thumb.style.transform = `translateX(${toL}px)`;
+      thumb.style.transition = "none";
+      thumb.style.left = `${toL}px`;
       thumb.style.width = `${toW}px`;
+      requestAnimationFrame(() => { thumb.style.transition = ""; });
     }
     if (tabs.dataset.rsBound) return;
     tabs.dataset.rsBound = "1";
@@ -1123,8 +1116,8 @@ function initRubberSegments() {
       const maxL = tabs.scrollWidth - drag.w - 4;
       const raw = drag.l0 + dx;
       const clamped = raw < 4 ? 4 + (raw - 4) * 0.35 : raw > maxL ? maxL + (raw - maxL) * 0.35 : raw;
-      thumb.getAnimations?.().forEach((a) => a.cancel());
-      thumb.style.transform = `translateX(${clamped}px)`;
+      thumb.style.transition = "none";
+      thumb.style.left = `${clamped}px`;
       thumb.style.width = `${drag.w}px`;
     });
     const endDrag = (e) => {
@@ -1132,11 +1125,12 @@ function initRubberSegments() {
       if (!drag || e.pointerId !== drag.id) return;
       const d = drag; drag = null;
       delete tabs.dataset.held;
+      thumb.style.transition = "";
       if (!d.live) return;
       const recent = d.hist.filter(([t]) => e.timeStamp - t <= 100);
       const v = recent.length >= 2 ? ((recent[recent.length - 1][1] - recent[0][1]) / Math.max(8, recent[recent.length - 1][0] - recent[0][0])) * 1000 : 0;
       const all = $$(".tab", tabs);
-      const curL = parseFloat(thumb.style.transform.replace(/[^0-9.-]/g, "")) || d.l0;
+      const curL = parseFloat(thumb.style.left) || d.l0;
       const targetCenter = curL + d.w / 2 + Math.max(-120, Math.min(120, v * 0.12));
       let best = 0;
       all.forEach((b, i) => {
@@ -1166,19 +1160,24 @@ function ssAnimateThumb(sw, fromOn, toOn) {
   if (!thumb) return;
   const fromX = fromOn ? 23 : 3, toX = toOn ? 23 : 3;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  thumb.getAnimations?.().forEach((a) => a.cancel());
-  thumb.style.setProperty("--ss-x", `${toX}px`);
-  sw.toggleAttribute("data-on", toOn);
-  if (reduce || !thumb.animate) return;
-  const midX = (fromX + toX) / 2;
-  const overX = toOn ? toX + 1.5 : toX - 1.5;
-  const anim = thumb.animate([
-    { transform: `translateX(${fromX}px) scale(1, 1)`, offset: 0 },
-    { transform: `translateX(${midX}px) scale(1.28, 0.78)`, offset: 0.35 },
-    { transform: `translateX(${overX}px) scale(0.94, 1.07)`, offset: 0.74 },
-    { transform: `translateX(${toX}px) scale(1, 1)`, offset: 1 }
-  ], { duration: 340, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" });
-  anim.onfinish = () => { anim.cancel(); };
+  clearTimeout(sw._ssTimer);
+  if (reduce) {
+    sw.classList.remove("is-moving");
+    thumb.style.setProperty("--ss-x", `${toX}px`);
+    sw.toggleAttribute("data-on", toOn);
+    return;
+  }
+  thumb.style.transition = "none";
+  thumb.style.setProperty("--ss-x", `${fromX}px`);
+  sw.toggleAttribute("data-on", fromOn);
+  void thumb.offsetWidth;
+  thumb.style.transition = "";
+  requestAnimationFrame(() => {
+    sw.classList.add("is-moving");
+    sw.toggleAttribute("data-on", toOn);
+    thumb.style.setProperty("--ss-x", `${toX}px`);
+    sw._ssTimer = setTimeout(() => sw.classList.remove("is-moving"), 130);
+  });
 }
 function initSquishSwitches() {
   state._ssPrev = state._ssPrev || {};

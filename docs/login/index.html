@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612032100">
+<link rel="stylesheet" href="../shared/sous.css?v=202612032103">
 <style>
 .auth-page main{padding-bottom:0}
 .auth-wrap{width:100%;max-width:440px;margin:0 auto;min-height:calc(100dvh - 72px);display:grid;align-content:center;gap:12px;padding:24px 0}
@@ -190,8 +190,8 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
-<script src="../shared/pages.js?v=202612032100"></script>
-<script src="../shared/sous.js?v=202612032100"></script>
+<script src="../shared/pages.js?v=202612032103"></script>
+<script src="../shared/sous.js?v=202612032103"></script>
 <script>
 const ROLES_LIST = [
   ["employer", "Работодатель", "Студия, мойка или автосервис"],
@@ -526,7 +526,6 @@ function goOtp(flow, phone) {
   render();
   setTimeout(() => {
     $("#cs-input")?.focus();
-    csInsert("1234", 0);
   }, 40);
 }
 
@@ -616,7 +615,7 @@ const PAGE = {
       state.otpErr = "";
       toast("Код отправлен повторно", "Демо-код: 1234", "info");
       render();
-      setTimeout(() => { $("#cs-input")?.focus(); csInsert("1234", 0); }, 40);
+      setTimeout(() => { $("#cs-input")?.focus(); }, 40);
     },
   },
   roleHints: {
