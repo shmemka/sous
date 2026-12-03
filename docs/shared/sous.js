@@ -479,6 +479,37 @@ function renderHeader() {
       <button class="btn icon-only burger" data-act="burger" aria-label="Меню">${icon("menu", "lg")}</button>
     </div>
   </div>`;
+  renderTabBar();
+}
+const TABBAR_META = [
+  { short: "Работа", icon: "briefcase" },
+  { short: "Услуги", icon: "edit" },
+  { short: "Закупки", icon: "buildingBank" },
+  { short: "Сервисы", icon: "sliders" },
+  { short: "Общение", icon: "message" },
+];
+function renderTabBar() {
+  let root = $("#tabbar-root");
+  if (!root) {
+    root = document.createElement("div");
+    root.id = "tabbar-root";
+    document.body.appendChild(root);
+  }
+  if (PAGE.noTabbar || PAGE.section === "/login") { root.innerHTML = ""; return; }
+  const cur = navCurrent();
+  const openIdx = typeof state.tabbarSheet === "number" ? state.tabbarSheet : -1;
+  const sec = openIdx >= 0 ? NAV[openIdx] : null;
+  const sheetHtml = sec ? `<div class="tabbar-sheet-wrap" data-act="tabbar-close">
+    <div class="tabbar-sheet" role="dialog" aria-label="${esc(sec[0])}" onclick="event.stopPropagation()">
+      <div class="tabbar-sheet-head"><b>${esc(sec[0])}</b><button type="button" class="btn sm ghost icon-only" data-act="tabbar-close" aria-label="Закрыть">${icon("x")}</button></div>
+      <div class="tabbar-sheet-list">${navPaths(sec[1]).map(([path, label]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}" data-act="tabbar-go">${navIcon(path)}<span>${esc(label)}</span>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : icon("right")}</a>`).join("")}</div>
+    </div>
+  </div>` : "";
+  root.innerHTML = `${sheetHtml}<nav class="tabbar" aria-label="Нижняя навигация">${NAV.map(([title], i) => {
+    const m = TABBAR_META[i] || { short: title, icon: "pages" };
+    const active = openIdx >= 0 ? openIdx === i : cur === i;
+    return `<button type="button" class="tabbar-btn${active ? " is-active" : ""}" data-act="tabbar" data-i="${i}" aria-label="${esc(title)}" aria-expanded="${openIdx === i}">${icon(m.icon)}<span>${esc(m.short)}</span></button>`;
+  }).join("")}</nav>`;
 }
 function closeNav() { $$(".nav-item.open").forEach((n) => { n.classList.remove("open"); $("button", n).setAttribute("aria-expanded", "false"); }); }
 let drawerPrevFocus = null;
@@ -988,6 +1019,7 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.key === "Escape") {
     if (state.pagesOpen) { togglePages(); return; }
+    if (typeof state.tabbarSheet === "number" && state.tabbarSheet >= 0) { state.tabbarSheet = -1; renderTabBar(); return; }
     closeModal(); closeDrawer(); closeNav();
   }
 });
@@ -1048,6 +1080,13 @@ const SHARED_ACTIONS = {
     renderHeader();
   },
   burger: mobileMenu,
+  tabbar: (el) => {
+    const i = Number(el.dataset.i);
+    state.tabbarSheet = state.tabbarSheet === i ? -1 : i;
+    renderTabBar();
+  },
+  "tabbar-close": () => { state.tabbarSheet = -1; renderTabBar(); },
+  "tabbar-go": () => { state.tabbarSheet = -1; renderTabBar(); },
   "m-acc": (el) => { const acc = el.closest(".m-acc"); const open = acc.classList.toggle("open"); el.setAttribute("aria-expanded", open); $(".m-acc-body", acc)?.toggleAttribute("inert", !open); },
   "close-drawer": closeDrawer,
   login: (el, e) => { e.preventDefault(); closeDrawer(); authModal("login"); },
