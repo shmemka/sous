@@ -30,7 +30,7 @@ const ROLES = {
   partner:  { label: "Партнёр",      name: "Детейлинг Партнёр", initials: "ДП" },
 };
 
-/* Шапка: 5 разделов (Работа, Закупки, Автовладельцам, Инструменты, Сообщество) + Карта СОУС */
+/* Шапка: 5 разделов (Работа, Закупки, Автовладельцам, Инструменты, Сообщество) + СОУС Карты */
 const NAV_ICONS = {
   "/vacancies": "briefcase",
   "/specialists": "users",
@@ -473,7 +473,7 @@ function renderHeader() {
       </div>`).join("")}
     </nav>
     <div class="top-actions">
-      <a class="btn ghost icon-only" href="${pageHref("/sous-map")}" title="Карта СОУС" aria-label="Карта СОУС">${icon("pin", "lg")}</a>
+      <a class="btn ghost icon-only" href="${pageHref("/sous-map")}" title="СОУС Карты" aria-label="СОУС Карты">${icon("pin", "lg")}</a>
       <button class="btn ghost icon-only" data-act="theme" aria-label="${isDesignLight ? "Тёмная тема" : "Светлая тема"}">${icon(isDesignLight ? "moon" : "sun", "lg")}</button>
       ${right}
       <button class="btn icon-only burger" data-act="burger" aria-label="Меню">${icon("menu", "lg")}</button>
@@ -518,7 +518,7 @@ function mobileMenu() {
         ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}" href="${pageHref(items)}"><span>${t}</span>${icon("right")}</a>`
         : acc(t, mItems(items), cur >= 0 ? i === cur : i === 0)).join("")}
       ${quickLinks ? acc("Быстрое размещение", quickLinks, false) : ""}
-      <a class="m-map-link${PAGE.section === "/sous-map" ? " here" : ""}" href="${pageHref("/sous-map")}"><span>Карта СОУС</span>${icon("pin")}</a>
+      <a class="m-map-link${PAGE.section === "/sous-map" ? " here" : ""}" href="${pageHref("/sous-map")}"><span>СОУС Карты</span>${icon("pin")}</a>
     </div></aside>`;
   document.body.appendChild(wrap);
   document.body.classList.add("lock");
@@ -563,7 +563,7 @@ function renderFooter() {
     </nav>
     <nav class="footer-col" aria-label="Информация">
       <b>Информация</b>
-      <a href="${pageHref("/sous-map")}">Карта СОУС</a>
+      <a href="${pageHref("/sous-map")}">СОУС Карты</a>
       <a href="${pageHref("/contacts")}">Контакты</a>
       <a href="${pageHref("/terms")}">Оферта</a>
       <a href="${pageHref("/privacy")}">Приватность</a>

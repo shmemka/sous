@@ -192,7 +192,7 @@ input[type="number"]{-moz-appearance:textfield}
 .l-short{display:none}
 .head-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
 /* Переключатель разделов страницы: segmented control, активный сегмент приподнят заливкой */
-.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:12px;background:var(--seg)}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--seg);max-width:100%}
 .field .tabs{display:flex;width:100%}
 .field .tabs .tab{flex:1;justify-content:center;text-align:center}
 .tab{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:9px;white-space:nowrap;color:var(--text-3);font-size:14px;font-weight:600;transition:color .16s var(--ease),background-color .16s var(--ease)}
@@ -661,9 +661,9 @@ a.pp-row:hover{background:var(--fill-2)}
   .grid2{grid-template-columns:1fr}
   .head-row{min-width:0}
   /* вкладки и действие в одну строку: вкладки прокручиваются, у действия остаётся иконка (подпись в aria-label) */
-  .head-row .tabs{min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent 100%);padding-right:16px}
-  .tab{gap:6px;padding:0 10px;font-size:13px}.tab small{font-size:12px}
-  .head-row .tabs::-webkit-scrollbar{display:none}
+  .tabs,.head-row .tabs{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent 100%);padding-right:20px}
+  .tabs::-webkit-scrollbar,.head-row .tabs::-webkit-scrollbar{display:none}
+  .tab{gap:6px;padding:0 12px;font-size:13px}.tab small{font-size:12px}
   .head-row:has(.tabs) .btn:has(.l-full),.head-row:has(.tabs) .btn:has(.l-short){flex:none;width:40px;padding:0;justify-content:center}
   .head-row:has(.tabs) .btn .l-short,.head-row:has(.tabs) .btn .l-full{display:none}
   .d-person{gap:14px}.d-person .tile{width:52px;height:52px;font-size:18px}.d-person h1{font-size:clamp(22px,6.5vw,28px)}
