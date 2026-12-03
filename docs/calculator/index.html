@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612031608">
+<link rel="stylesheet" href="../shared/sous.css?v=202612031653">
 <style>
 .head-row h1{margin:0}
 .presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
@@ -85,8 +85,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612031608"></script>
-<script src="../shared/sous.js?v=202612031608"></script>
+<script src="../shared/pages.js?v=202612031653"></script>
+<script src="../shared/sous.js?v=202612031653"></script>
 <script>
 /* =========================================================
    Калькулятор расхода автохимии (/calculator)
@@ -143,6 +143,18 @@ const EQUIPMENT = [
 
 const PERIODS = { day: ["День", 1], week: ["Неделя", 5], month: ["Месяц", 22], year: ["Год", 252] };
 
+const DEFAULT_SAVED = [{ name: "Кроссовер, комплексная мойка", mode: "single", preset: "full" }];
+function loadSaved() {
+  try {
+    const raw = read("sous-calc-saved", "");
+    if (!raw || typeof raw !== "string") return Array.isArray(raw) ? raw : DEFAULT_SAVED.slice();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : DEFAULT_SAVED.slice();
+  } catch {
+    return DEFAULT_SAVED.slice();
+  }
+}
+
 Object.assign(state, {
   mode: "single",
   body: "crossover",
@@ -155,9 +167,7 @@ Object.assign(state, {
   period: "month",
   fleetDaily: { sedan: 6, hatchback: 3, crossover: 8, suv: 4, coupe: 1, wagon: 2, minivan: 1, pickup: 0 },
   fleetRates: { sedan: 280, hatchback: 250, crossover: 330, suv: 380, coupe: 260, wagon: 310, minivan: 420, pickup: 440 },
-  saved: read("sous-calc-saved", [
-    { name: "Кроссовер, комплексная мойка", mode: "single", preset: "full" }
-  ])
+  saved: loadSaved()
 });
 
 function selectedArea(body) {
@@ -418,8 +428,14 @@ const PAGE = {
     "save-send": () => {
       const f = $("#mform"); if (!f.reportValidity()) return;
       const name = String(new FormData(f).get("name")).trim();
-      state.saved.unshift({ name, mode: state.mode, body: state.body, zones: [...state.zones], products: [...state.products] });
-      write("sous-calc-saved", state.saved.slice(0, 6));
+      state.saved.unshift({
+        name, mode: state.mode, body: state.body,
+        zones: [...state.zones], products: [...state.products],
+        rates: { ...state.rates }, equipment: state.equipment, ratioWater: state.ratioWater,
+        fleetProduct: state.fleetProduct, period: state.period,
+        fleetDaily: { ...state.fleetDaily }, fleetRates: { ...state.fleetRates }
+      });
+      write("sous-calc-saved", JSON.stringify(state.saved.slice(0, 6)));
       closeModal();
       render();
       toast("Шаблон сохранён", name);
@@ -430,11 +446,19 @@ const PAGE = {
       if (s.preset && PRESETS[s.preset]) {
         const p = PRESETS[s.preset];
         state.mode = "single"; state.body = p.body; state.zones = new Set(p.zones); state.products = new Set(p.products);
+        state.rates = {}; state.equipment = "foam_kit"; state.ratioWater = 8;
       } else {
         state.mode = s.mode || "single";
         if (s.body) state.body = s.body;
         if (s.zones) state.zones = new Set(s.zones);
         if (s.products) state.products = new Set(s.products);
+        if (s.rates) state.rates = { ...s.rates };
+        if (s.equipment) state.equipment = s.equipment;
+        if (s.ratioWater) state.ratioWater = Number(s.ratioWater) || 8;
+        if (s.fleetProduct) state.fleetProduct = s.fleetProduct;
+        if (s.period) state.period = s.period;
+        if (s.fleetDaily) state.fleetDaily = { ...s.fleetDaily };
+        if (s.fleetRates) state.fleetRates = { ...s.fleetRates };
       }
       render();
       toast("Шаблон загружен", s.name);

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612031608">
+<link rel="stylesheet" href="../shared/sous.css?v=202612031653">
 <style>
 .when-line{display:flex;align-items:center;gap:12px;color:var(--text-2);font-size:15px;margin-top:12px}
 .when-line .icon{color:var(--text-3)}
@@ -24,57 +24,61 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612031608"></script>
-<script src="../shared/sous.js?v=202612031608"></script>
+<script src="../shared/pages.js?v=202612031653"></script>
+<script src="../shared/sous.js?v=202612031653"></script>
 <script>
 /* =========================================================
    Подработки и подмены: данные
    Общие функции, шапка, окна и списки в ../shared/sous.js
-   Сегодня в прототипе: среда, 25 ноября
    ========================================================= */
 const SPECS = ["Мойка", "Полировка", "Химчистка", "Керамика", "Оклейка и PPF", "Прочее"];
 const WHEN = [["today", "Сегодня"], ["tomorrow", "Завтра"], ["weekend", "На выходных"], ["later", "Позже"]];
 const whenKey = (day) => day === 0 ? "today" : day === 1 ? "tomorrow" : day === 3 || day === 4 ? "weekend" : "later";
 const PAY_STEPS = [["", "Любая"], ["3000", "от 3 000 ₽"], ["5000", "от 5 000 ₽"], ["8000", "от 8 000 ₽"]];
 const MY_ORG = "Shine&Go";
+function fmtGigWhen(offset) {
+  const iso = addDays(isoDate(new Date()), offset), dt = parseDate(iso);
+  const p = offset === 0 ? "Сегодня" : offset === 1 ? "Завтра" : dt.toLocaleDateString("ru-RU", { weekday: "short" }).replace(/^./, (c) => c.toUpperCase());
+  return `${p}, ${dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}`;
+}
 
 let GIGS = [
-  { id: "gig-016", title: "Универсал на выходные", org: "Shine&Go", city: "Казань", area: "Сибирский тракт", spec: "Мойка", day: 3, when: "Сб и Вс, 28–29 ноября", time: "09:00–18:00", hours: 18, pay: 9500, unit: "за 2 смены", urgent: false, verified: true, posted: 3,
+  { id: "gig-016", title: "Универсал на выходные", org: "Shine&Go", city: "Казань", area: "Сибирский тракт", spec: "Мойка", day: 3, when: `${fmtGigWhen(3)} (2 дня)`, time: "09:00–18:00", hours: 18, pay: 9500, unit: "за 2 смены", urgent: false, verified: true, posted: 3,
     desc: "Нужен универсальный детейлер на два дня: комплексная мойка, уборка салона и помощь мастерам. Работа по регламенту студии, старший мастер покажет пост и стандарт сдачи.",
     tasks: ["Комплексная мойка кузова и дисков", "Уборка салона и багажника", "Подготовка автомобиля к полировке"],
     bring: ["Опыт комплексной мойки от полугода", "Сменная обувь, форму выдаём", "Химия и инвентарь на месте"],
     place: "Казань, Сибирский тракт, филиал «Центральный»", payout: "на карту в конце каждой смены" },
-  { id: "gig-015", title: "Мойщик на смену завтра", org: "CleanLab", city: "Москва", area: "Варшавское шоссе", spec: "Мойка", day: 1, when: "Завтра, 26 ноября", time: "09:00–17:00", hours: 8, pay: 2500, unit: "за смену", urgent: true, verified: true, posted: 1,
+  { id: "gig-015", title: "Мойщик на смену завтра", org: "CleanLab", city: "Москва", area: "Варшавское шоссе", spec: "Мойка", day: 1, when: fmtGigWhen(1), time: "09:00–17:00", hours: 8, pay: 2500, unit: "за смену", urgent: true, verified: true, posted: 1,
     desc: "Подмена основного мойщика. Работа по готовому регламенту, химия и инвентарь на месте.",
     tasks: ["Двухфазная мойка кузова", "Сушка и уборка салона", "Порядок на посту"],
     bring: ["Опыт мойки", "Сменная обувь"],
     place: "Москва, Варшавское шоссе", payout: "наличными в конце смены" },
-  { id: "gig-014", title: "Полировщик на один автомобиль", org: "АвтоПрофи", city: "Москва", area: "Ленинградский проспект", spec: "Полировка", day: 2, when: "Пт, 27 ноября", time: "10:00–16:00", hours: 6, pay: 7000, unit: "за смену", urgent: false, verified: true, posted: 20,
+  { id: "gig-014", title: "Полировщик на один автомобиль", org: "АвтоПрофи", city: "Москва", area: "Ленинградский проспект", spec: "Полировка", day: 2, when: fmtGigWhen(2), time: "10:00–16:00", hours: 6, pay: 7000, unit: "за смену", urgent: false, verified: true, posted: 20,
     desc: "Локальная полировка четырёх элементов премиального автомобиля под контролем старшего мастера.",
     tasks: ["Абразивная полировка капота, крыльев и двери", "Защитный состав после полировки", "Фотоотчёт до и после"],
     bring: ["Опыт абразивной полировки от года", "Портфолио или фото работ", "Свою машинку можно взять, если привычнее"],
     place: "Москва, Ленинградский проспект", payout: "на карту после сдачи автомобиля" },
-  { id: "gig-013", title: "Подмена мастера химчистки", org: "Detail House", city: "Екатеринбург", area: "ул. Малышева", spec: "Химчистка", day: 0, when: "Сегодня, 25 ноября", time: "14:00–20:00", hours: 6, pay: 4500, unit: "за смену", urgent: true, verified: true, posted: 2,
+  { id: "gig-013", title: "Подмена мастера химчистки", org: "Detail House", city: "Екатеринбург", area: "ул. Малышева", spec: "Химчистка", day: 0, when: fmtGigWhen(0), time: "14:00–20:00", hours: 6, pay: 4500, unit: "за смену", urgent: true, verified: true, posted: 2,
     desc: "Основной мастер заболел, на вечер записаны два автомобиля на химчистку салона.",
     tasks: ["Химчистка текстиля и пластика", "Чистка кожаных сидений", "Сушка и озонирование"],
     bring: ["Опыт химчистки салона", "Оборудование и химия на месте"],
     place: "Екатеринбург, ул. Малышева", payout: "на карту в тот же день" },
-  { id: "gig-012", title: "Помощник на оклейку PPF", org: "Wrap Lab", city: "Санкт-Петербург", area: "Выборгский район", spec: "Оклейка и PPF", day: 3, when: "Сб, 28 ноября", time: "10:00–19:00", hours: 9, pay: 5000, unit: "за смену", urgent: false, verified: true, posted: 30,
+  { id: "gig-012", title: "Помощник на оклейку PPF", org: "Wrap Lab", city: "Санкт-Петербург", area: "Выборгский район", spec: "Оклейка и PPF", day: 3, when: fmtGigWhen(3), time: "10:00–19:00", hours: 9, pay: 5000, unit: "за смену", urgent: false, verified: true, posted: 30,
     desc: "Полная оклейка кроссовера. Нужен второй человек: подготовка поверхности, раскрой и подача плёнки.",
     tasks: ["Мойка и обезжиривание кузова", "Демонтаж и установка элементов", "Помощь мастеру при натяжке"],
     bring: ["Опыт подготовки под PPF", "Аккуратность с кромками"],
     place: "Санкт-Петербург, Выборгский район", payout: "на карту в конце смены" },
-  { id: "gig-011", title: "Керамика на два автомобиля", org: "Гараж 77", city: "Москва", area: "Ленинградский проспект", spec: "Керамика", day: 5, when: "Пн, 30 ноября", time: "09:00–21:00", hours: 12, pay: 12000, unit: "за смену", urgent: false, verified: false, posted: 48,
+  { id: "gig-011", title: "Керамика на два автомобиля", org: "Гараж 77", city: "Москва", area: "Ленинградский проспект", spec: "Керамика", day: 5, when: fmtGigWhen(5), time: "09:00–21:00", hours: 12, pay: 12000, unit: "за смену", urgent: false, verified: false, posted: 48,
     desc: "Подготовка и нанесение керамики на два автомобиля после полировки. Составы предоставляет студия.",
     tasks: ["Обезжиривание после полировки", "Нанесение керамики в два слоя", "Контроль под лампой"],
     bring: ["Опыт работы с керамикой от года", "Сертификат производителя будет плюсом"],
     place: "Москва, Ленинградский проспект", payout: "на карту после сдачи" },
-  { id: "gig-010", title: "Мойщик в ночную смену", org: "Мойка 24", city: "Казань", area: "проспект Победы", spec: "Мойка", day: 0, when: "Сегодня, 25 ноября", time: "21:00–07:00", hours: 10, pay: 3500, unit: "за смену", urgent: true, verified: false, posted: 5,
+  { id: "gig-010", title: "Мойщик в ночную смену", org: "Мойка 24", city: "Казань", area: "проспект Победы", spec: "Мойка", day: 0, when: fmtGigWhen(0), time: "21:00–07:00", hours: 10, pay: 3500, unit: "за смену", urgent: true, verified: false, posted: 5,
     desc: "Круглосуточная мойка, ночью поток небольшой. Подмена на одну ночь.",
     tasks: ["Мойка кузова и дисков", "Уборка салона по запросу"],
     bring: ["Опыт мойки", "Можно без опыта, если готовы учиться на месте"],
     place: "Казань, проспект Победы", payout: "наличными утром" },
-  { id: "gig-009", title: "Администратор на субботу", org: "Shine&Go", city: "Казань", area: "Сибирский тракт", spec: "Прочее", day: 3, when: "Сб, 28 ноября", time: "10:00–19:00", hours: 9, pay: 3000, unit: "за смену", urgent: false, verified: true, posted: 26,
+  { id: "gig-009", title: "Администратор на субботу", org: "Shine&Go", city: "Казань", area: "Сибирский тракт", spec: "Прочее", day: 3, when: fmtGigWhen(3), time: "10:00–19:00", hours: 9, pay: 3000, unit: "за смену", urgent: false, verified: true, posted: 26,
     desc: "Основной администратор в отпуске. Запись клиентов, приём и выдача автомобилей.",
     tasks: ["Приём и выдача автомобилей", "Запись клиентов в CRM", "Фотофиксация при приёмке"],
     bring: ["Опыт работы администратором", "Знание любой CRM"],
@@ -106,6 +110,8 @@ const WORKERS = [
 ];
 
 /* ---------- Состояние страницы ---------- */
+function loadFav(k) { try { const a = JSON.parse(read(k, "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); } }
+function saveFav(k, s) { write(k, JSON.stringify([...s])); }
 const emptyFilters = () => ({ spec: new Set(), when: new Set(), pay: "", urgent: false, verified: false });
 Object.assign(state, {
   tab: "gigs",
@@ -114,9 +120,10 @@ Object.assign(state, {
   sort: "soon", wsort: "rating",
   applied: new Set(),
   offered: new Set(),
-  fav: new Set(),
+  fav: loadFav("sous-fav-gigs"),
   chosen: {},
   ready: false,
+  createDraft: null,
 });
 const isMine = (g) => state.role === "employer" && g.org === MY_ORG;
 const myGigs = () => GIGS.filter((g) => g.org === MY_ORG);
@@ -442,21 +449,23 @@ function applySuccess(id) {
 function createModal(editId) {
   const guest = state.role === "guest";
   const g = editId ? GIGS.find((x) => x.id === editId) : null;
+  const dr = !g ? state.createDraft : null;
+  const minD = isoDate(new Date()), defD = dr?.date || addDays(minD, 1);
   openModal(`${mHead(g ? "Изменить подработку" : "Новая подработка", guest ? "Заполните без регистрации: черновик сохранится, а опубликовать можно после входа" : "Подработка появится в каталоге сразу, отклики придут в «Сообщения»")}
     <form class="m-body" id="mform">
-      <label class="field"><span>Что нужно сделать</span><input class="input" name="title" required placeholder="Например, полировщик на 1 день" value="${g ? esc(g.title) : ""}" autofocus></label>
+      <label class="field"><span>Что нужно сделать</span><input class="input" name="title" required placeholder="Например, полировщик на 1 день" value="${g ? esc(g.title) : esc(dr?.title || "")}" autofocus></label>
       <div class="grid2">
-        <div class="field"><span>Тип работ</span>${dd({ key: "f-spec", name: "spec", value: g?.spec || "Мойка", options: SPECS })}</div>
-        ${guest ? `<div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: "Казань", options: CITIES.slice(1) })}</div>`
-                : `<div class="field"><span>Филиал</span>${dd({ key: "f-branch", name: "city", value: "Казань, «Центральный»", options: ["Казань, «Центральный»", "Казань, «Северный»"] })}</div>`}
+        <div class="field"><span>Тип работ</span>${dd({ key: "f-spec", name: "spec", value: g?.spec || dr?.spec || "Мойка", options: SPECS })}</div>
+        ${guest ? `<div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: dr?.city || "Казань", options: CITIES.slice(1) })}</div>`
+                : `<div class="field"><span>Филиал</span>${dd({ key: "f-branch", name: "city", value: dr?.city && dr.city.includes("«") ? dr.city : "Казань, «Центральный»", options: ["Казань, «Центральный»", "Казань, «Северный»"] })}</div>`}
       </div>
       <div class="grid2">
-        <div class="field"><span>Дата смены</span>${datePick({ key: "f-date", name: "date", value: "2026-11-26", min: "2026-11-25", label: "Дата смены" })}</div>
-        <label class="field"><span>Время</span><input class="input num" name="time" required placeholder="09:00–18:00" value="${g ? g.time : "09:00–18:00"}"></label>
+        <div class="field"><span>Дата смены</span>${datePick({ key: "f-date", name: "date", value: defD, min: minD, label: "Дата смены" })}</div>
+        <label class="field"><span>Время</span><input class="input num" name="time" required placeholder="09:00–18:00" value="${g ? g.time : esc(dr?.time || "09:00–18:00")}"></label>
       </div>
-      <label class="field"><span>Оплата за смену, ₽</span><input class="input num" name="pay" inputmode="numeric" required placeholder="5 000" value="${g ? g.pay : ""}"></label>
-      <label class="check"><input type="checkbox" name="urgent" ${g?.urgent ? "checked" : ""}><span>Срочно: смену увидят все мастера в радиусе 30 км</span></label>
-      <label class="field"><span>Описание и требования</span><textarea class="textarea" name="desc" required placeholder="Что именно нужно делать, требования к исполнителю, что взять с собой">${g ? esc(g.desc) : ""}</textarea></label>
+      <label class="field"><span>Оплата за смену, ₽</span><input class="input num" name="pay" inputmode="numeric" required placeholder="5 000" value="${g ? g.pay : esc(dr?.pay || "")}"></label>
+      <label class="check"><input type="checkbox" name="urgent" ${(g?.urgent || dr?.urgent) ? "checked" : ""}><span>Срочно: смену увидят все мастера в радиусе 30 км</span></label>
+      <label class="field"><span>Описание и требования</span><textarea class="textarea" name="desc" required placeholder="Что именно нужно делать, требования к исполнителю, что взять с собой">${g ? esc(g.desc) : esc(dr?.desc || "")}</textarea></label>
     </form>
     <div class="m-foot">${guest ? `<button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">Сохранить и войти</button>`
       : `<button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send" data-edit="${editId || ""}">${g ? "Сохранить" : "Опубликовать"}</button>`}</div>`);
@@ -570,6 +579,7 @@ const PAGE = {
   onRoute() {
     if (route() === "/") state.tab = "gigs";
     if (route() === "/workers") state.tab = "workers";
+    if (route() === "/new" && ["guest", "employer"].includes(state.role)) setTimeout(() => createModal(), 50);
   },
   onDD(key, v) {
     if (key === "search-city" || key === "sheet-city") state.city = v;
@@ -582,17 +592,19 @@ const PAGE = {
   authText(kind, id) {
     return {
       apply: ["Войдите, чтобы откликнуться", `После входа вернём вас к смене «${esc(GIGS.find((g) => g.id === id)?.title || "")}», и отклик можно будет отправить сразу`],
-      fav: ["Войдите, чтобы сохранить", "Избранные подработки будут в кабинете на любом устройстве"],
+      fav: ["Войдите, чтобы сохранить", "Избранные подработки сохраняются в этом браузере"],
       offer: ["Войдите как работодатель", "Предложить смену исполнителю можно после входа в аккаунт компании"],
       ready: ["Войдите как специалист", "Студии увидят, когда вы свободны, и сами предложат смену"],
+      "create-pub": ["Войдите как работодатель", "Черновик подработки сохранён, после входа сразу вернётесь к публикации"],
     }[kind];
   },
-  loginRole: (p) => p.kind === "offer" ? "employer" : "worker",
+  loginRole: (p) => (p?.kind === "offer" || p?.kind === "create-pub") ? "employer" : "worker",
   afterLogin(p) {
     if (p.kind === "apply" && p.id) setTimeout(() => applyModal(p.id), 200);
     if (p.kind === "offer" && p.id) setTimeout(() => offerModal(p.id), 200);
     if (p.kind === "ready") setTimeout(readyModal, 200);
-    if (p.kind === "fav" && p.id) { state.fav.add(p.id); refresh(); }
+    if (p.kind === "fav" && p.id) { state.fav.add(p.id); saveFav("sous-fav-gigs", state.fav); refresh(); }
+    if (p.kind === "create-pub") setTimeout(() => createModal(), 200);
   },
   roleHints: { guest: "смотрит без входа", worker: "ищет смены", employer: "ищет человека на смену", client: "не целевая роль", supplier: "не целевая роль", partner: "не целевая роль" },
   actions: {
@@ -611,7 +623,8 @@ const PAGE = {
     fav: (el, e, id) => {
       if (needAuth("fav", id)) return;
       state.fav.has(id) ? state.fav.delete(id) : state.fav.add(id);
-      toast(state.fav.has(id) ? "Сохранено в избранное" : "Убрано из избранного", state.fav.has(id) ? "Избранное хранится в личном кабинете" : "");
+      saveFav("sous-fav-gigs", state.fav);
+      toast(state.fav.has(id) ? "Сохранено в избранное" : "Убрано из избранного", state.fav.has(id) ? "Закладка сохранена в этом браузере" : "");
       refresh();
     },
     ready: (el, e) => { e.preventDefault(); if (state.role === "worker" || !needAuth("ready")) readyModal(); },
@@ -634,13 +647,14 @@ const PAGE = {
     "create-send": (el) => {
       const f = $("#mform");
       if (!f.reportValidity()) return;
-      if (state.role === "guest") { closeModal(); state.pendingAction = null; toast("Черновик сохранён", "Войдите как работодатель, чтобы опубликовать"); setTimeout(() => setRole("employer"), 400); return; }
       const d = Object.fromEntries(new FormData(f));
+      if (state.role === "guest") { state.createDraft = d; needAuth("create-pub"); return; }
+      state.createDraft = null;
       const pay = Number(String(d.pay).replace(/\D/g, "")) || 0;
       const [a, b] = String(d.time).split(/[–-]/).map((s) => parseInt(s, 10));
       const hours = a >= 0 && b >= 0 ? ((b - a + 24) % 24) || 8 : 8;
       const dt = parseDate(d.date);
-      const day = Math.max(0, Math.round((dt - parseDate("2026-11-25")) / 864e5));
+      const day = Math.max(0, Math.round((dt - parseDate(isoDate(new Date()))) / 864e5));
       const when = day === 0 ? "Сегодня" : day === 1 ? "Завтра" : dt.toLocaleDateString("ru-RU", { weekday: "short" }).replace(/^./, (c) => c.toUpperCase());
       const fields = { title: d.title, spec: d.spec, time: d.time, hours, pay, urgent: !!d.urgent, desc: d.desc, day, when: `${when}, ${dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}` };
       if (el.dataset.edit) {

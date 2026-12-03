@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612031608">
+<link rel="stylesheet" href="../shared/sous.css?v=202612031653">
 <style>
 .pur-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 .pur-form{display:grid;gap:16px}
@@ -30,8 +30,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612031608"></script>
-<script src="../shared/sous.js?v=202612031608"></script>
+<script src="../shared/pages.js?v=202612031653"></script>
+<script src="../shared/sous.js?v=202612031653"></script>
 <script>
 /* =========================================================
    Новая коллективная закупка (/purchases/new)
@@ -100,7 +100,7 @@ function renderPage() {
         <h1>Коллективная закупка опубликована</h1>
         <p>${esc(state.created.title)} (${state.created.total} ${esc(state.created.unit)} по ${fmt(state.created.price)} ₽) добавлена в общий каталог. Студии уже могут присоединяться.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px">
-          <a class="btn primary" href="${pageHref("/suppliers")}">Открыть каталог закупок</a>
+          <a class="btn primary" href="${pageHref("/suppliers")}?tab=purchases">Открыть каталог закупок</a>
           <button class="btn" data-act="new-again">Создать ещё одну</button>
         </div>
       </section>
@@ -155,12 +155,31 @@ function renderPage() {
 
 function publishPurchase() {
   const d = state.draft;
-  state.created = {
+  const price = Number(String(d.price).replace(/\D/g, "")) || 1850;
+  const retail = Number(String(d.retail).replace(/\D/g, "")) || Math.round(price * 1.25);
+  const total = Number(d.total) || 20;
+  const item = {
+    id: "pur-" + Date.now(),
+    supplierId: "sup-001",
+    supplier: d.supplier || ROLES[state.role]?.name || "Партнёр",
+    cat: d.cat || "Автохимия",
+    city: d.city || "Москва",
     title: d.title.trim(),
-    price: Number(String(d.price).replace(/\D/g, "")) || 1850,
-    total: Number(d.total) || 20,
-    unit: d.unit
+    unit: d.unit || "л",
+    price,
+    retail,
+    total,
+    current: Number(d.minPart) || 1,
+    minPart: Number(d.minPart) || 1,
+    daysLeft: 7,
+    studios: 1,
+    desc: d.desc || "Условия коллективной закупки"
   };
+  try {
+    const prev = JSON.parse(read("sous-custom-purchases", "[]") || "[]");
+    write("sous-custom-purchases", JSON.stringify([item, ...(Array.isArray(prev) ? prev : [])]));
+  } catch {}
+  state.created = { title: item.title, price: item.price, total: item.total, unit: item.unit };
   render();
   toast("Закупка опубликована", "Студии могут присоединяться в каталоге");
 }

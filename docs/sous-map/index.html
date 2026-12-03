@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="../shared/sous.css?v=202612031608">
+<link rel="stylesheet" href="../shared/sous.css?v=202612031653">
 <style>
 .map-wrap{padding:20px 0 80px;display:grid;gap:16px}
 .map-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -69,8 +69,8 @@
 <div id="proto-root"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../shared/pages.js?v=202612031608"></script>
-<script src="../shared/sous.js?v=202612031608"></script>
+<script src="../shared/pages.js?v=202612031653"></script>
+<script src="../shared/sous.js?v=202612031653"></script>
 <script>
 /* =========================================================
    Карта СОУС: реальная карта Leaflet без API-ключей
@@ -86,6 +86,15 @@ const MAP_POINTS = [
 ];
 
 const CATS = [["all", "Все"], ["detailing", "Детейлинг"], ["wash", "Автомойки"], ["service", "Автосервис"]];
+const MAP_PHONES = {
+  "company-001": "+7 (843) 210-14-25",
+  "company-002": "+7 (495) 780-11-34",
+  "company-003": "+7 (495) 642-88-19",
+  "directory-001": "+7 (495) 120-44-18",
+  "company-004": "+7 (343) 290-45-12",
+  "company-005": "+7 (843) 233-09-50",
+  "company-007": "+7 (812) 409-62-18",
+};
 
 Object.assign(state, {
   q: "",
@@ -139,7 +148,7 @@ function cardHtml(cur) {
     </div>
     <div class="map-card-acts">
       <a class="btn sm primary" href="${mapCompanyHref(cur)}">Профиль компании</a>
-      <button type="button" class="btn sm" data-act="phone" data-id="${cur.id}">${icon("phone")}${state.phones.has(cur.id) ? "+7 (999) 521-22-51" : "Телефон"}</button>
+      <button type="button" class="btn sm" data-act="phone" data-id="${cur.id}">${icon("phone")}${state.phones.has(cur.id) ? (MAP_PHONES[cur.id] || "+7 (843) 210-14-25") : "Телефон"}</button>
     </div>
   </article>`;
 }

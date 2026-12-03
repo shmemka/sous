@@ -2101,3 +2101,24 @@ html[data-theme="light"][data-vacancy-design="proto-ref"] .c-side {
     display: none !important;
   }
 }
+
+@media (max-width: 480px) {
+  [data-vacancy-design^="sous-v2-"] .head h1,
+  [data-vacancy-design="ember"] .head h1,
+  [data-vacancy-design="editorial"] .head h1 {
+    font-size: clamp(26px, 8vw, 36px);
+    overflow-wrap: anywhere;
+  }
+  [data-vacancy-design^="sous-v2-"] .card,
+  [data-vacancy-design="ember"] .card {
+    padding: 16px 14px;
+    min-width: 0;
+  }
+  [data-vacancy-design^="sous-v2-"] .money,
+  [data-vacancy-design="ember"] .money {
+    font-size: 20px;
+  }
+  [data-vacancy-design="ember"] .spec-showcase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

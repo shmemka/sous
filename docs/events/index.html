@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612031608">
+<link rel="stylesheet" href="../shared/sous.css?v=202612031653">
 <style>
 .head-row h1{margin:0}
 .posters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -47,18 +47,23 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612031608"></script>
-<script src="../shared/sous.js?v=202612031608"></script>
+<script src="../shared/pages.js?v=202612031653"></script>
+<script src="../shared/sous.js?v=202612031653"></script>
 <script>
 /* =========================================================
    Мероприятия: афиши (#/) и подробности с оплатой (#/v/id)
    ========================================================= */
+function evDate(offset, hhmm) {
+  const dt = parseDate(addDays(isoDate(new Date()), offset));
+  return `${dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }).replace(" г.", "")}, ${hhmm}`;
+}
+
 const EVENTS = [
   {
     id: "ev-1",
     kind: "Форум",
     title: "Форум СОУС: Автомойка, Детейлинг, Автосервис",
-    date: "1 октября 2026, 18:00",
+    date: evDate(10, "18:00"),
     city: "Санкт-Петербург",
     place: "Конгресс-холл «Московский»",
     seats: 52,
@@ -75,7 +80,7 @@ const EVENTS = [
     id: "ev-2",
     kind: "Практикум",
     title: "Практикум по установке PPF на сложные элементы",
-    date: "14 декабря 2026, 11:00",
+    date: evDate(17, "11:00"),
     city: "Москва",
     place: "Учебный центр СОУС, Волгоградский пр., 42",
     seats: 14,
@@ -91,7 +96,7 @@ const EVENTS = [
     id: "ev-3",
     kind: "Встреча",
     title: "Встреча руководителей студий Поволжья",
-    date: "20 декабря 2026, 16:00",
+    date: evDate(24, "16:00"),
     city: "Казань",
     place: "Площадка Shine&Go, ул. Пушкина, 24",
     seats: 20,
@@ -191,7 +196,7 @@ function payPrice(e) {
   if (!state.promoCode) return e.price;
   if (state.promoCode === "SOUS20") return Math.round(e.price * 0.8);
   if (state.promoCode === "SOUS500") return Math.max(0, e.price - 500);
-  return Math.round(e.price * 0.9);
+  return e.price;
 }
 
 function payModal(id) {
@@ -262,6 +267,12 @@ const PAGE = {
     "pay-promo": (el) => {
       const f = $("#mform");
       const code = String(f?.promo?.value || "").trim().toUpperCase();
+      if (code && code !== "SOUS20" && code !== "SOUS500") {
+        state.promoCode = "";
+        payModal(el.dataset.id);
+        toast("Промокод не найден", "Действуют промокоды SOUS20 и SOUS500", "info");
+        return;
+      }
       state.promoCode = code;
       payModal(el.dataset.id);
       toast(code ? "Промокод применён" : "Промокод сброшен", code ? "Стоимость пересчитана" : "");
@@ -270,13 +281,12 @@ const PAGE = {
       const f = $("#mform"); if (!f.reportValidity()) return;
       const id = el.dataset.id;
       const e = EVENTS.find((x) => x.id === id);
-      const email = String(f.email?.value || "").trim();
       state.registered.add(id);
       state.promoCode = "";
       if (e) e.seats = Math.max(0, e.seats - 1);
       closeModal();
       render();
-      toast("Оплата прошла, вы участвуете", email ? `Чек и билет отправлены на ${email}` : "Билет сохранён в личном кабинете");
+      toast("Участие оформлено", "Билет сохранён в этом браузере (демо-режим)");
     },
     speaker: () => {
       if (needAuth("speaker")) return;

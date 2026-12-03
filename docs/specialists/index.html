@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612031608">
+<link rel="stylesheet" href="../shared/sous.css?v=202612031653">
 <style>
 .meta .on{color:var(--ok)}
 .action-card .status-line{font-size:13px}
@@ -23,8 +23,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612031608"></script>
-<script src="../shared/sous.js?v=202612031608"></script>
+<script src="../shared/pages.js?v=202612031653"></script>
+<script src="../shared/sous.js?v=202612031653"></script>
 <script>
 /* =========================================================
    Специалисты: данные
@@ -82,6 +82,32 @@ const SPECIALISTS = [
     jobs: [["С 2019 года", "Руководитель цеха полировки", "Detail House, Екатеринбург", "Команда из пяти мастеров, контроль качества"]],
     certs: [["Мастер детейлинга", "Учебный центр СОУС", "1 марта 2026", "UC-2026-009"]] },
 ];
+
+/* Синхронизация своего резюме с редактором /resume/#/edit */
+try {
+  const raw = read("sous-my-resume", "");
+  if (raw && typeof raw === "string") {
+    const r = JSON.parse(raw);
+    const me = SPECIALISTS[0];
+    if (r && me) {
+      if (r.name) me.name = r.name;
+      if (r.role) me.role = r.role;
+      if (r.city) me.city = r.city;
+      if (r.spec) me.spec = r.spec;
+      if (r.desc) me.desc = r.desc;
+      if (r.years !== undefined) me.years = Number(r.years) || 0;
+      if (r.salary !== undefined) me.salary = Number(String(r.salary).replace(/\D/g, "")) || null;
+      if (r.gigRate !== undefined) me.gigRate = Number(String(r.gigRate).replace(/\D/g, "")) || null;
+      if (r.schedule) me.schedule = r.schedule;
+      if (Array.isArray(r.skills)) me.skills = r.skills;
+      const st = [];
+      if (!r.off && r.job) st.push("job");
+      if (!r.off && r.gig) st.push("gig");
+      me.status = st;
+      if (typeof r.visible === "boolean") state.visible = r.visible;
+    }
+  }
+} catch {}
 
 /* Портфолио и отзывы для тех, у кого не заполнены вручную */
 const GALLERY = {

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612031608">
+<link rel="stylesheet" href="../shared/sous.css?v=202612031653">
 <style>
 .qr-box{width:176px;height:176px;margin:4px auto 14px;padding:14px;border-radius:14px;background:#fff;display:grid;place-items:center}
 .qr-code{text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:700;letter-spacing:.08em;color:var(--text)}
@@ -37,8 +37,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612031608"></script>
-<script src="../shared/sous.js?v=202612031608"></script>
+<script src="../shared/pages.js?v=202612031653"></script>
+<script src="../shared/sous.js?v=202612031653"></script>
 <script>
 /* =========================================================
    Кешбэк и акции: данные и состояние
@@ -159,6 +159,8 @@ let PROMOS = [
   }
 ];
 
+function loadFav(k) { try { const a = JSON.parse(read(k, "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); } }
+function saveFav(k, s) { write(k, JSON.stringify([...s])); }
 Object.assign(state, {
   q: "",
   city: "Все города",
@@ -169,7 +171,10 @@ Object.assign(state, {
   f: { category: new Set(), kind: new Set(), verified: false },
   sort: "new",
   activated: new Set(["promo-002", "promo-003"]),
-  fav: new Set(),
+  usedIds: new Set(["promo-001"]),
+  expiredIds: new Set(["promo-004"]),
+  promoDraft: null,
+  fav: loadFav("sous-fav-promos"),
   receipts: [
     { date: "12.11.2026", org: "Детейлинг Партнёр", amount: 8500, status: "Одобрено" },
     { date: "02.11.2026", org: "Детейлинг Партнёр", amount: 6000, status: "Выплачено" }
@@ -217,7 +222,8 @@ function headAction() {
   if (state.role === "client" || state.role === "worker") {
     return `<a class="btn" href="${pageHref("/promos/my")}">${icon("zap")}<span class="l-full">Мои промокоды</span><span class="l-short">Промокоды</span></a>`;
   }
-  return `<button class="btn" data-act="create">${icon("plus")}<span class="l-full">Разместить акцию</span><span class="l-short">Акция</span></button>`;
+  if (state.role === "supplier") return "";
+  return `<button class="btn" data-act="create">${icon("plus")}<span class="l-full">Создать акцию</span><span class="l-short">Акция</span></button>`;
 }
 
 function roleNote() {
@@ -316,7 +322,8 @@ function catalogView() {
 function detailView(id) {
   document.body.className = "detail-page";
   const p = PROMOS.find((x) => x.id === id);
-  if (!p) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty"><h3>Акция завершена</h3><p>Посмотрите другие предложения партнёров</p><a class="btn" href="#/">К акциям</a></div></div>`;
+  if (!p) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty"><h3>Акция не найдена</h3><p>Возможно, ссылка устарела или акция была удалена</p><a class="btn" href="#/">К акциям</a></div></div>`;
+  if (p.ended) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty"><h3>Акция завершилась</h3><p>Посмотрите другие предложения партнёров</p><a class="btn" href="#/">К акциям</a></div></div>`;
   document.title = `${p.title} · ${p.org} · СОУС`;
   const mine = isMine(p);
   const active = state.activated.has(p.id);
@@ -393,15 +400,19 @@ function detailView(id) {
 function myPromosView() {
   document.body.className = "catalog-page";
   document.title = "Мои промокоды · СОУС";
+  if (state.role === "guest") {
+    return `<section class="head"><div class="wrap head-in"><div class="head-row"><a class="back" href="#/">${icon("back")}Все акции</a></div><h1>Мои промокоды</h1><p class="lead">Войдите, чтобы открыть ваши активированные промокоды и кешбэк</p></div></section>
+      <div class="wrap detail"><div class="empty">${icon("user", "lg")}<h3>Войдите в аккаунт</h3><p>Ваши сохранённые QR-коды и накопленный кешбэк появятся здесь после входа</p><button class="btn primary" data-act="login-my">${icon("login")}Войти в демороли</button></div></div>`;
+  }
   const tabs = `<div class="tabs" role="tablist" aria-label="Статус промокодов">
     <button type="button" class="tab" role="tab" aria-selected="${state.myTab === "active"}" data-act="mytab" data-tab="active">Готовы</button>
     <button type="button" class="tab" role="tab" aria-selected="${state.myTab === "used"}" data-act="mytab" data-tab="used">Использованы</button>
     <button type="button" class="tab" role="tab" aria-selected="${state.myTab === "expired"}" data-act="mytab" data-tab="expired">Истекли</button>
   </div>`;
   const listByTab = {
-    active: PROMOS.filter((p) => state.activated.has(p.id) || p.id === "promo-002"),
-    used: [PROMOS[0]],
-    expired: [PROMOS[3]],
+    active: PROMOS.filter((p) => (state.activated.has(p.id) || p.id === "promo-002") && !state.usedIds.has(p.id) && !state.expiredIds.has(p.id)),
+    used: PROMOS.filter((p) => state.usedIds.has(p.id)),
+    expired: PROMOS.filter((p) => state.expiredIds.has(p.id)),
   };
   const items = listByTab[state.myTab] || [];
   const noteByTab = {
@@ -438,6 +449,12 @@ function myPromosView() {
 function scanView() {
   document.body.className = "detail-page";
   document.title = "Сканер промокодов · СОУС";
+  if (state.role === "guest") {
+    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty">${icon("user", "lg")}<h3>Войдите как партнёр</h3><p>Проверка и погашение промокодов доступны сотрудникам и администраторам студий-партнёров</p><button class="btn primary" data-act="login-scan">${icon("login")}Войти в роли партнёра</button></div></div>`;
+  }
+  if (state.role !== "partner" && state.role !== "employer") {
+    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty">${icon("info", "lg")}<h3>Доступно партнёрам</h3><p>Этот раздел нужен для проверки QR-кодов клиентов на кассе. Ваши скидки находятся в разделе «Мои промокоды»</p><a class="btn primary" href="${pageHref("/promos/my")}">Мои промокоды</a></div></div>`;
+  }
   const tabs = `<div class="tabs" role="tablist" aria-label="Режим проверки">
     <button type="button" class="tab" role="tab" aria-selected="${state.scanMode === "manual"}" data-act="scanmode" data-mode="manual">Ввод кода</button>
     <button type="button" class="tab" role="tab" aria-selected="${state.scanMode === "camera"}" data-act="scanmode" data-mode="camera">Камера</button>
@@ -483,6 +500,9 @@ function cashbackView(id) {
   document.body.className = "detail-page";
   const p = PROMOS.find((x) => x.id === id) || PROMOS[0];
   document.title = `${p.title} · Кешбэк · СОУС`;
+  if (state.role === "guest") {
+    return `<div class="wrap detail"><a class="back" href="#/v/${p.id}">${icon("back")}К акции</a><div class="empty">${icon("user", "lg")}<h3>Войдите, чтобы участвовать в кешбэке</h3><p>После входа сможете загружать чеки и отслеживать начисления по программе</p><button class="btn primary" data-act="login-cb" data-id="${p.id}">${icon("login")}Войти в демороли</button></div></div>`;
+  }
   return `<div class="wrap detail">
     <a class="back" href="#/v/${p.id}">${icon("back")}К акции</a>
     <div class="d-grid">
@@ -516,7 +536,7 @@ function cashbackView(id) {
         <section class="panel">
           <h2>Отправить новый чек</h2>
           <form class="m-body" style="padding:12px 0 0" data-act-submit="receipt-send">
-            <div class="field"><span>Дата услуги</span>${datePick({ key: "r-date", name: "date", value: "2026-11-28", min: "2026-11-01", label: "Дата услуги" })}</div>
+            <div class="field"><span>Дата услуги</span>${datePick({ key: "r-date", name: "date", value: isoDate(new Date()), min: "2026-11-01", label: "Дата услуги" })}</div>
             <label class="field"><span>Сумма чека, ₽</span><input class="input num" name="amount" inputmode="numeric" required placeholder="8 500"></label>
             <div class="field"><span>Фото или PDF чека</span>${filePick({ name: "receipt", accept: "image/*,.pdf", label: "Выбрать фото или PDF" })}</div>
             <button class="btn primary block" type="submit">${icon("upload")}Отправить на проверку</button>
@@ -578,24 +598,25 @@ function qrModal(id) {
 
 function createModal() {
   const guest = state.role === "guest";
-  openModal(`${mHead("Новая акция", guest ? "Заполните форму, а опубликовать можно после входа" : "Акция сразу появится в каталоге")}
+  const d = state.promoDraft || {};
+  openModal(`${mHead("Новая акция", guest ? "Заполните форму: опубликовать можно после входа" : "Акция сразу появится в каталоге")}
     <form class="m-body" id="mform">
-      <label class="field"><span>Название акции</span><input class="input" name="title" required placeholder="Например, скидка 20% на керамику" autofocus></label>
+      <label class="field"><span>Название акции</span><input class="input" name="title" required value="${esc(d.title || "")}" placeholder="Например, скидка 20% на керамику" autofocus></label>
       <div class="grid2">
-        <div class="field"><span>Услуга</span>${dd({ key: "f-cat", name: "category", value: CATEGORIES[0], options: CATEGORIES })}</div>
-        <div class="field"><span>Механика</span>${dd({ key: "f-kind", name: "kind", value: "qr", options: MECHANICS })}</div>
+        <div class="field"><span>Услуга</span>${dd({ key: "f-cat", name: "category", value: d.category || CATEGORIES[0], options: CATEGORIES })}</div>
+        <div class="field"><span>Механика</span>${dd({ key: "f-kind", name: "kind", value: d.kind || "qr", options: MECHANICS })}</div>
       </div>
       <div class="grid2">
-        <label class="field"><span>Размер выгоды</span><input class="input" name="benefit" required placeholder="−20% или 2 000 ₽"></label>
-        <div class="field"><span>Действует до</span>${datePick({ key: "f-until", name: "until", value: "2026-12-15", min: "2026-11-28", label: "Действует до" })}</div>
+        <label class="field"><span>Размер выгоды</span><input class="input" name="benefit" required value="${esc(d.benefit || "")}" placeholder="−20% или 2 000 ₽"></label>
+        <div class="field"><span>Действует до</span>${datePick({ key: "f-until", name: "until", value: d.until || "2026-12-25", min: "2026-12-01", label: "Действует до" })}</div>
       </div>
       <div class="grid2">
-        <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: "Москва", options: PROMO_CITIES.slice(1) })}</div>
-        <label class="field"><span>Лимит использований</span><input class="input num" name="limit" inputmode="numeric" placeholder="50" value="50"></label>
+        <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: d.city || "Москва", options: PROMO_CITIES.slice(1) })}</div>
+        <label class="field"><span>Лимит использований</span><input class="input num" name="limit" inputmode="numeric" placeholder="50" value="${esc(d.limit || "50")}"></label>
       </div>
-      <label class="field"><span>Условия акции</span><textarea class="textarea" name="desc" required placeholder="На какие услуги распространяется и как воспользоваться"></textarea></label>
+      <label class="field"><span>Условия акции</span><textarea class="textarea" name="desc" required placeholder="На какие услуги распространяется и как воспользоваться">${esc(d.desc || "")}</textarea></label>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">${guest ? "Сохранить и войти" : "Опубликовать акцию"}</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">${guest ? "Войти и продолжить" : "Опубликовать акцию"}</button></div>`);
 }
 
 function filtersSheet() {
@@ -674,18 +695,22 @@ const PAGE = {
   authText(kind, id) {
     return {
       activate: ["Войдите, чтобы активировать акцию", `Промокод «${esc(PROMOS.find((x) => x.id === id)?.title || "")}» сохранится в вашем разделе`],
-      fav: ["Войдите, чтобы сохранить", "Избранные акции будут доступны в личном кабинете"],
+      fav: ["Войдите, чтобы сохранить", "Закладка сохранится в вашем браузере"],
+      create: ["Войдите как партнёр", "Черновик акции сохранён, вернём вас сразу к публикации"],
+      login: ["Войдите в аккаунт", "Откроются ваши промокоды и кешбэк"],
+      scan: ["Войдите как партнёр", "Откроется сканер промокодов"],
     }[kind];
   },
-  loginRole: () => "client",
+  loginRole: (p) => (p.kind === "create" || p.kind === "scan") ? "partner" : "client",
   afterLogin(p) {
+    if (p.kind === "create") { setTimeout(createModal, 120); return; }
     if (p.kind === "activate" && p.id) {
       state.activated.add(p.id);
       render();
       const promo = PROMOS.find((x) => x.id === p.id);
       if (promo?.kind === "qr") setTimeout(() => qrModal(p.id), 200);
     }
-    if (p.kind === "fav" && p.id) { state.fav.add(p.id); render(); }
+    if (p.kind === "fav" && p.id) { state.fav.add(p.id); saveFav("sous-fav-promos", state.fav); render(); }
   },
   roleHints: {
     guest: "смотрит без входа",
@@ -714,11 +739,15 @@ const PAGE = {
       toast("Скидка применена", "Использование записано в историю");
     },
     "scan-reset": () => { state.scanResult = null; render(); },
+    "login-my": () => needAuth("login"),
+    "login-scan": () => needAuth("scan"),
+    "login-cb": (el, e, id) => needAuth("activate", id),
     reissue: (el, e, id) => {
+      state.expiredIds.delete(id);
       state.activated.add(id);
       state.myTab = "active";
       render();
-      toast("QR перевыпущен", "Код готов к показу сотруднику");
+      toast("Промокод перевыпущен", "Код готов к показу сотруднику");
     },
     unchip: (el) => {
       const { k, v } = el.dataset;
@@ -745,20 +774,21 @@ const PAGE = {
     fav: (el, e, id) => {
       if (needAuth("fav", id)) return;
       state.fav.has(id) ? state.fav.delete(id) : state.fav.add(id);
-      toast(state.fav.has(id) ? "Сохранено в избранное" : "Убрано из избранного", "");
+      saveFav("sous-fav-promos", state.fav);
+      toast(state.fav.has(id) ? "Сохранено в избранное" : "Убрано из избранного", state.fav.has(id) ? "Закладка сохранена в этом браузере" : "");
       render();
     },
     create: () => createModal(),
     "create-send": () => {
       const f = $("#mform");
       if (!f.reportValidity()) return;
+      const d = Object.fromEntries(new FormData(f));
       if (state.role === "guest") {
-        closeModal();
-        toast("Черновик сохранён", "Войдите как партнёр, чтобы опубликовать");
-        setTimeout(() => setRole("partner"), 400);
+        state.promoDraft = d;
+        needAuth("create");
         return;
       }
-      const d = Object.fromEntries(new FormData(f));
+      state.promoDraft = null;
       const limit = Number(String(d.limit).replace(/\D/g, "")) || 50;
       PROMOS.unshift({
         id: "promo-" + Date.now(),

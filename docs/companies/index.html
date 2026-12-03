@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612031608">
+<link rel="stylesheet" href="../shared/sous.css?v=202612031653">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -62,8 +62,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612031608"></script>
-<script src="../shared/sous.js?v=202612031608"></script>
+<script src="../shared/pages.js?v=202612031653"></script>
+<script src="../shared/sous.js?v=202612031653"></script>
 <script>
 /* =========================================================
    Компании: каталог (#/), профиль (#/v/id), карточка открытого каталога (#/d/id)
@@ -134,6 +134,16 @@ const DIRECTORY = [
   { id: "directory-002", name: "Кузов Мастер", type: "Автосервис", city: "Екатеринбург", address: "ул. Шефская, 3", phone: "+7 (343) 310-27-90", hours: "Пн–Пт, 9:00–19:00", cats: ["Ремонт и ТО"], services: ["Кузовной ремонт", "Покраска элементов", "Удаление вмятин без покраски"] },
 ];
 const MY_COMPANY = "company-001";
+const COMPANY_PHONES = {
+  "company-001": "+7 (843) 210-14-25",
+  "company-002": "+7 (495) 780-11-34",
+  "company-003": "+7 (495) 642-88-19",
+  "company-004": "+7 (343) 290-45-12",
+  "company-005": "+7 (495) 504-33-71",
+  "company-006": "+7 (812) 409-62-18",
+  "company-007": "+7 (843) 233-09-50",
+};
+const maskPhone = (p) => p.slice(0, 5) + "••) •••-••-••";
 
 /* ---------- Состояние ---------- */
 const emptyFilters = () => ({ type: new Set(), cat: new Set(), jobs: false, verified: false });
@@ -238,11 +248,6 @@ function catalogView() {
         <button class="btn primary" type="submit">Найти</button>
       </form><button class="btn" data-act="sheet">${icon("sliders")}Фильтры${chipsCount ? `<span class="badge-n num">${chipsCount}</span>` : ""}</button></div>` : ""}
     </div></section>`;
-  if (state.role === "employer") return `${head(false)}<div class="wrap" style="padding:8px 0 96px"><div class="empty">
-      <h3>Каталог компаний закрыт для работодателей</h3>
-      <p>Его смотрят автовладельцы и специалисты</p>
-      <div class="parts"><a class="btn primary" href="#/v/${MY_COMPANY}">Профиль Shine&Go</a><a class="btn" href="${pageHref("/specialists")}">${icon("users")}Найти специалистов</a></div>
-    </div></div>`;
   return `${head(true)}
     <div class="wrap catalog">
       <section id="results" aria-live="polite">${resultsMarkup()}</section>
@@ -259,9 +264,9 @@ function detailView(id) {
   document.title = `${c.name} · ${c.type} · СОУС`;
   const r = state.role, mine = isMine(c), guest = r === "guest";
   const vac = c.jobs.filter(([k]) => k === "vacancy").length;
-  const followed = state.followed.has(c.id), phone = state.phones.has(c.id);
+  const followed = state.followed.has(c.id), phone = state.phones.has(c.id), rawPhone = COMPANY_PHONES[c.id] || "+7 (843) 210-14-25";
   const followBtn = `<button class="btn block" data-act="follow" data-id="${c.id}" aria-pressed="${followed}">${icon(followed ? "check" : "plus")}${followed ? "Вы подписаны" : "Подписаться"}</button>`;
-  const phoneRow = `<div class="contact-mask">${icon("phone")}<span class="num">${phone ? "+7 (843) 210-14-25" : "+7 (8••) •••-••-••"}</span>${phone ? "" : `<button class="link" data-act="phone" data-id="${c.id}" style="margin-left:auto;font-size:13px">Показать</button>`}</div>`;
+  const phoneRow = `<div class="contact-mask">${icon("phone")}<span class="num">${phone ? rawPhone : maskPhone(rawPhone)}</span>${phone ? "" : `<button class="link" data-act="phone" data-id="${c.id}" style="margin-left:auto;font-size:13px">Показать</button>`}</div>`;
 
   let card, mbar;
   if (mine) {
@@ -303,7 +308,7 @@ function detailView(id) {
           </div>
         </section>
         <section class="panel"><h2>О компании</h2><p class="prose">${esc(c.desc)}</p><div class="skills">${c.cats.map((k) => `<span>${k}</span>`).join("")}</div></section>
-        <section class="panel"><h2>Услуги и цены</h2><div class="prices">${c.services.map(([n, d, p]) => `<div class="price"><div><b>${n}</b>${d ? `<span>${d}</span>` : ""}</div><span class="num">от ${fmt(p)} ₽</span>${r === "client" || guest ? `<button class="btn sm" data-act="book" data-id="${c.id}" data-v="${esc(n)}">Записаться</button>` : "<span></span>"}</div>`).join("")}</div></section>
+        <section class="panel"><h2>Услуги и цены</h2><div class="prices">${c.services.map(([n, d, p]) => `<div class="price"><div><b>${n}</b>${d ? `<span>${d}</span>` : ""}</div><span class="num">от ${fmt(p)} ₽</span>${r === "client" || guest ? `<button class="btn sm" data-act="book" data-id="${c.id}" data-v="${esc(n)}">Запросить запись</button>` : "<span></span>"}</div>`).join("")}</div></section>
         <section class="panel"><h2>Филиалы<span class="count">${c.branches.length}</span></h2><div class="branches">${c.branches.map(([n, city, a]) => `<div class="branch">${icon("pin")}<div><b>${n}</b><span>${guest ? city : `${city}, ${a}`}</span></div>${guest ? `<button class="link" data-act="addr" data-id="${c.id}">Показать адрес</button>` : "<span></span>"}</div>`).join("")}</div></section>
         <section class="panel" id="jobs"><h2>Вакансии и подработки<span class="count">${c.jobs.length}</span></h2>
           ${c.jobs.length ? `<div class="jobs">${c.jobs.map((j) => `<a class="job" href="${jobHref(j)}"><div><b>${esc(j[2])}</b><span>${j[0] === "gig" ? "Подработка" : "Вакансия"}</span></div><span class="num">${j[3]}</span>${icon("right")}</a>`).join("")}</div>` : `<p class="prose">Сейчас открытых вакансий нет</p>`}
@@ -382,13 +387,13 @@ function writeModal(id, service = "") {
     <form class="m-body" id="mform">
       ${service ? `<div class="grid2">
         <div class="field"><span>Услуга</span>${dd({ key: "m-service", name: "service", value: service, options: c.services.map(([n, , p]) => [n, n, `от ${fmt(p)} ₽`]) })}</div>
-        <div class="field"><span>Дата</span>${datePick({ key: "m-date", name: "date", value: "2026-11-27", min: "2026-11-25", label: "Дата" })}</div>
+        <div class="field"><span>Дата</span>${datePick({ key: "m-date", name: "date", value: addDays(isoDate(new Date()), 2), min: isoDate(new Date()), label: "Дата" })}</div>
       </div>
       <div class="field"><span>Филиал</span>${dd({ key: "m-branch", name: "branch", value: c.branches[0][0], options: c.branches.map(([n, city, a]) => [n, n, `${city}, ${a}`]) })}</div>`
       : `<div class="field"><span>Тема</span>${dd({ key: "m-topic", name: "topic", value: topic, options: TOPICS })}</div>`}
       <label class="field"><span>Сообщение</span><textarea class="textarea" name="msg" placeholder="${service ? "Марка и модель автомобиля, удобное время" : "Ваш вопрос"}" autofocus></textarea></label>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="write-send" data-id="${id}">${icon("send")}${service ? "Записаться" : "Отправить"}</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="write-send" data-id="${id}">${icon("send")}${service ? "Отправить заявку" : "Отправить"}</button></div>`);
 }
 function writeSuccess(id, booked) {
   const c = byId(id);
@@ -496,7 +501,7 @@ const PAGE = {
     if (p.kind === "follow") { state.followed.add(p.id); render(); }
     if (p.kind === "claim") setTimeout(() => claimModal(p.id), 200);
   },
-  roleHints: { guest: "смотрит без входа", client: "ищет студию", worker: "ищет работодателя", employer: "каталог закрыт", supplier: "ищет клиентов", partner: "смотрит компании" },
+  roleHints: { guest: "смотрит без входа", client: "ищет студию", worker: "ищет работодателя", employer: "смотрит рынок", supplier: "ищет клиентов", partner: "смотрит компании" },
   actions: {
     reset: resetFilters,
     unchip: (el) => {

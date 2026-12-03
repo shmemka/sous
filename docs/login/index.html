@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612031608">
+<link rel="stylesheet" href="../shared/sous.css?v=202612031653">
 <style>
 .auth-page main{padding-bottom:0}
 .auth-wrap{width:100%;max-width:440px;margin:0 auto;min-height:calc(100dvh - 72px);display:grid;align-content:center;gap:12px;padding:24px 0}
@@ -55,6 +55,14 @@
   .auth-card{padding:22px 20px;gap:18px}
   .auth-head h1{font-size:34px}
 }
+@media (max-width:400px){
+  .auth-card{padding:18px 14px;gap:14px}
+  .auth-head h1{font-size:28px}
+  .auth-actions{flex-direction:column}
+  .auth-actions .btn{width:100%}
+  .otp-grid{gap:6px}
+  .otp-cell{height:48px;font-size:22px}
+}
 </style>
 </head>
 <body>
@@ -65,8 +73,8 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
-<script src="../shared/pages.js?v=202612031608"></script>
-<script src="../shared/sous.js?v=202612031608"></script>
+<script src="../shared/pages.js?v=202612031653"></script>
+<script src="../shared/sous.js?v=202612031653"></script>
 <script>
 const ROLES_LIST = [
   ["employer", "Работодатель", "Студия, мойка или автосервис"],
@@ -363,6 +371,9 @@ const PAGE = {
     guest: "Вход по СМС или паролю, вход сотрудника, восстановление и регистрация",
     employer: "Вы уже авторизованы как работодатель",
     worker: "Вы уже авторизованы как специалист",
+    client: "Вы уже авторизованы как автовладелец",
+    supplier: "Вы уже авторизованы как поставщик",
+    partner: "Вы уже авторизованы как партнёр",
   },
 };
 start();

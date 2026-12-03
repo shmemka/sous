@@ -82,6 +82,10 @@ window.SOUS_PAGES = [
 window.SOUS_FIND_PAGE = function (path) {
   const clean = (path || "/").split("?")[0].replace(/\/+$/, "") || "/";
   for (const group of window.SOUS_PAGES) {
+    const exact = group.pages.find((page) => page.path === clean);
+    if (exact) return exact;
+  }
+  for (const group of window.SOUS_PAGES) {
     for (const page of group.pages) {
       const re = new RegExp("^" + page.path.replace(/:[^/]+/g, "[^/]+") + "$");
       if (re.test(clean)) return page;

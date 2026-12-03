@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612031608">
+<link rel="stylesheet" href="../shared/sous.css?v=202612031653">
 <style>
 .pay-wrap{max-width:560px;padding:36px 0 72px;display:grid;gap:16px}
 .pay-card{display:grid;gap:20px}
@@ -64,8 +64,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612031608"></script>
-<script src="../shared/sous.js?v=202612031608"></script>
+<script src="../shared/pages.js?v=202612031653"></script>
+<script src="../shared/sous.js?v=202612031653"></script>
 <script>
 /* =========================================================
    Оплата (/payments, /payments/stub-pay/:id, /payments/success, /payments/fail)
@@ -144,6 +144,12 @@ function indexView() {
 function stubView() {
   const p = currentPay();
   document.title = `Оплата заказа ${p.id} · СОУС`;
+  if (state.role === "guest") {
+    return `<div class="wrap pay-wrap"><section class="panel pay-card">
+      <div class="pay-head"><div><h1>Войдите для оплаты</h1><p>Авторизуйтесь в аккаунте, чтобы оплатить счёт «${esc(p.title)}» и сохранить квитанцию в истории</p></div></div>
+      <div class="pay-actions"><button type="button" class="btn primary lg block" data-act="login">${icon("login")}Войти и продолжить оплату</button><a class="btn block" href="${pageHref("/vacancies")}">На главную</a></div>
+    </section></div>`;
+  }
   const methods = METHODS.map((m) => `<button type="button" class="pay-m" data-act="method" data-id="${m.id}" aria-pressed="${state.method === m.id}">
     ${m.icon === "sbp" ? SBP_SVG : icon(m.icon)}
     <b>${m.title}</b>
@@ -153,7 +159,7 @@ function stubView() {
   return `<div class="wrap pay-wrap">
     <section class="panel pay-card">
       <div class="pay-head">
-        <div><h1>Оплата заказа</h1><p>Моментальное подтверждение и электронный чек на почту</p></div>
+        <div><h1>Оплата заказа</h1><p>Демонстрация оплаты тарифа и квитанции в личном кабинете</p></div>
       </div>
       <div class="pay-sum">
         <div><span>${esc(p.title)}</span><b>${fmt(p.amount)} ₽</b></div>
@@ -163,14 +169,14 @@ function stubView() {
         <span>Способ оплаты</span>
         <div class="pay-methods">${methods}</div>
       </div>
-      ${state.method === "card" ? `<div class="grid2">
-        <label class="field"><span>Номер карты</span><input class="input num" inputmode="numeric" value="2200 7001 9412 4812" placeholder="0000 0000 0000 0000"></label>
-        <label class="field"><span>Срок и CVC</span><input class="input num" inputmode="numeric" value="08/28, 419" placeholder="ММ/ГГ, CVC"></label>
+      ${state.method === "card" ? `<div class="pay-rows">
+        <div class="pay-row"><span>Привязанная карта</span><b class="num">Mir •••• 4812</b></div>
+        <div class="pay-row"><span>Списание в прототипе</span><b>Без реального списания</b></div>
       </div>` : state.method === "sbp" ? `<div class="pay-rows">
         <div class="pay-row"><span>Система</span><b>Система быстрых платежей</b></div>
         <div class="pay-row"><span>Комиссия</span><b>0 ₽</b></div>
       </div>` : `<div class="pay-rows">
-        <div class="pay-row"><span>Плательщик</span><b>ООО «Шайн энд Гоу»</b></div>
+        <div class="pay-row"><span>Плательщик</span><b>${esc(ROLES[state.role]?.name || "Компания")}</b></div>
         <div class="pay-row"><span>Срок зачисления</span><b>В течение 1 рабочего дня</b></div>
       </div>`}
       <div class="pay-actions">
@@ -250,7 +256,9 @@ const PAGE = {
   },
   onRoute: readHash,
   render() { $("#app").innerHTML = renderPage(); },
+  loginRole: () => "employer",
   actions: {
+    login: () => needAuth("login"),
     method: (el) => { state.method = el.dataset.id; render(); },
     "pay-ok": () => {
       state.busy = true;

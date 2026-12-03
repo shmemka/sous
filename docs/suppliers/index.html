@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612031608">
+<link rel="stylesheet" href="../shared/sous.css?v=202612031653">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -41,8 +41,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612031608"></script>
-<script src="../shared/sous.js?v=202612031608"></script>
+<script src="../shared/pages.js?v=202612031653"></script>
+<script src="../shared/sous.js?v=202612031653"></script>
 <script>
 /* =========================================================
    Поставщики и закупки: каталог (#/) и профиль поставщика (#/v/id)
@@ -149,6 +149,19 @@ let PURCHASES = [
     desc: "Консолидация заказа на стойки света с регулировкой цветовой температуры 2700–6500K."
   }
 ];
+try {
+  const customPurchases = JSON.parse(read("sous-custom-purchases", "[]") || "[]");
+  if (Array.isArray(customPurchases) && customPurchases.length) PURCHASES = [...customPurchases, ...PURCHASES];
+} catch {}
+const SUPPLIER_PHONES = {
+  "sup-001": "+7 (495) 510-24-80",
+  "sup-002": "+7 (812) 448-19-30",
+  "sup-003": "+7 (843) 267-12-45",
+  "sup-004": "+7 (343) 380-55-12",
+  "sup-005": "+7 (495) 742-90-14",
+};
+function loadSet(k) { try { const a = JSON.parse(read(k, "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); } }
+function saveSet(k, s) { write(k, JSON.stringify([...s])); }
 
 Object.assign(state, {
   tab: "suppliers",
@@ -156,9 +169,9 @@ Object.assign(state, {
   city: "Все города",
   sort: "rating",
   f: { cat: new Set(), verified: false },
-  joined: new Set(),
-  requestedPrice: new Set(),
-  fav: new Set(),
+  joined: loadSet("sous-sup-joined"),
+  requestedPrice: loadSet("sous-sup-price"),
+  fav: loadSet("sous-fav-suppliers"),
 });
 
 const mySup = (s) => state.role === "supplier" && s.id === "sup-001";
@@ -377,7 +390,7 @@ function detailView(id) {
     ? `<div class="contact-mask">Прямые контакты склада и менеджера видны после входа по телефону</div>`
     : `<div class="org-line"><span>Склад</span><b>${esc(s.city)}, ${esc(s.warehouse)}</b></div>
        <div class="org-line"><span>Режим</span><b>${esc(s.hours)}</b></div>
-       <div class="org-line"><span>Телефон</span><b class="num">+7 (495) 510-24-80</b></div>`;
+       <div class="org-line"><span>Телефон</span><b class="num">${SUPPLIER_PHONES[s.id] || "+7 (495) 510-24-80"}</b></div>`;
 
   return `<div class="wrap detail">
     <a class="back" href="#/">${icon("back")}Все поставщики</a>
@@ -405,7 +418,7 @@ function detailView(id) {
           <div class="prices">${s.priceList.map(([name, pack, price, inStock]) => `<div class="price">
             <div><b>${esc(name)}</b><span>${esc(pack)}, ${inStock ? "в наличии" : "под заказ"}</span></div>
             <span class="num">${fmt(price)} ₽</span>
-            ${state.role === "client" ? "" : `<button class="btn sm" data-act="ask-price" data-id="${s.id}">Заказать</button>`}
+            ${state.role === "client" ? "" : `<button class="btn sm" data-act="ask-price" data-id="${s.id}">Запросить прайс</button>`}
           </div>`).join("")}</div>
         </section>
 
@@ -515,6 +528,9 @@ document.addEventListener("submit", (e) => {
 const PAGE = {
   section: "/suppliers",
   currentPath: () => route().startsWith("/v/") ? "/suppliers/:id" : "/suppliers",
+  onRoute() {
+    if (location.search.includes("tab=purchases") || location.hash.includes("tab=purchases")) state.tab = "purchases";
+  },
   render() {
     const m = route().match(/^\/v\/([\w-]+)/);
     $("#app").innerHTML = m ? detailView(m[1]) : catalogView();
@@ -523,16 +539,19 @@ const PAGE = {
     if (key === "search-city" || key === "sheet-city") { state.city = value; render(); }
     if (key === "sort") { state.sort = value; render(); }
   },
-  authText: {
-    price: ["Войдите, чтобы запросить прайс", "Поставщик отправит актуальный прайс и счёт в личные сообщения"],
-    join: ["Войдите, чтобы участвовать в закупке", "После входа подтвердите нужный объём"],
-    msg: ["Войдите, чтобы написать поставщику", "Переписка сохранится в разделе «Сообщения»"],
+  authText(kind) {
+    return {
+      price: ["Войдите, чтобы запросить прайс", "После входа вернём вас в карточку поставщика"],
+      join: ["Войдите, чтобы участвовать в закупке", "После входа подтвердите нужный объём"],
+      msg: ["Войдите, чтобы написать поставщику", "После входа сможете отправить запрос поставщику"],
+      create: ["Войдите как поставщик", "Создание закупки доступно поставщикам и партнёрам"],
+    }[kind];
   },
-  loginRole: (kind) => kind === "create" ? "supplier" : "employer",
+  loginRole: (p) => p?.kind === "create" ? "supplier" : "employer",
   afterLogin(pending) {
     if (pending.kind === "price") askPriceModal(pending.id);
     if (pending.kind === "join") joinPurchaseModal(pending.id);
-    if (pending.kind === "msg") toast("Диалог открыт", "Переписка с поставщиком в «Сообщениях»");
+    if (pending.kind === "msg") askPriceModal(pending.id);
   },
   roleHints: {
     guest: "можно просматривать прайсы",
@@ -554,7 +573,8 @@ const PAGE = {
     fav: (el) => {
       const id = el.dataset.id;
       state.fav.has(id) ? state.fav.delete(id) : state.fav.add(id);
-      toast(state.fav.has(id) ? "Сохранено в избранное" : "Убрано из избранного", "");
+      saveSet("sous-fav-suppliers", state.fav);
+      toast(state.fav.has(id) ? "Сохранено в избранное" : "Убрано из избранного", state.fav.has(id) ? "Закладка сохранена в этом браузере" : "");
       render();
     },
     "ask-price": (el) => {
@@ -569,9 +589,10 @@ const PAGE = {
     "price-send": (el) => {
       const id = el.dataset.id;
       state.requestedPrice.add(id);
+      saveSet("sous-sup-price", state.requestedPrice);
       closeModal();
       render();
-      toast("Запрос отправлен", "Менеджер пришлёт прайс и условия в сообщения");
+      toast("Запрос отправлен", "Ответ появится после подключения бэкенда");
     },
     "join-purchase": (el) => {
       const id = el.dataset.id;
@@ -584,9 +605,10 @@ const PAGE = {
       const p = PURCHASES.find((x) => x.id === el.dataset.id);
       if (p) { p.current = Math.min(p.total, p.current + qty); p.studios += 1; }
       state.joined.add(el.dataset.id);
+      saveSet("sous-sup-joined", state.joined);
       closeModal();
       render();
-      toast("Участие подтверждено", `Забронировано ${qty} ${p ? p.unit : "ед."}`);
+      toast("Заявка добавлена в сбор", `Указан объём ${qty} ${p ? p.unit : "ед."}`);
     },
     "create-purchase": () => {
       if (needAuth("create")) return;
@@ -595,23 +617,28 @@ const PAGE = {
     "purchase-send": () => {
       const f = $("#mform"); if (!f.reportValidity()) return;
       const fd = new FormData(f);
-      const id = "pur-" + String(PURCHASES.length + 1).padStart(3, "0");
-      PURCHASES.unshift({
-        id, supplierId: "sup-001", supplier: ROLES.supplier.name,
+      const id = "pur-" + Date.now();
+      const item = {
+        id, supplierId: "sup-001", supplier: ROLES[state.role]?.name || ROLES.supplier.name,
         cat: fd.get("cat") || CATS[0], city: fd.get("city") || "Москва",
         title: String(fd.get("title")).trim(), unit: "л",
         price: Number(String(fd.get("price")).replace(/\D/g, "")) || 1850,
         retail: 2450, total: Number(fd.get("total")) || 20, current: 1, minPart: 1,
         daysLeft: 7, studios: 1, desc: String(fd.get("desc")).trim()
-      });
+      };
+      PURCHASES.unshift(item);
+      try {
+        const prev = JSON.parse(read("sous-custom-purchases", "[]") || "[]");
+        write("sous-custom-purchases", JSON.stringify([item, ...(Array.isArray(prev) ? prev : [])]));
+      } catch {}
       state.tab = "purchases";
       closeModal();
       render();
-      toast("Закупка опубликована", "Студии могут присоединяться");
+      toast("Закупка опубликована", "Студии могут присоединяться в каталоге");
     },
     msg: (el) => {
       if (needAuth("msg", el.dataset.id)) return;
-      toast("Диалог открыт", "Переписка с поставщиком в разделе «Сообщения»");
+      askPriceModal(el.dataset.id);
     },
     report: () => openModal(`${mHead("Пожаловаться на профиль", "Проверим в течение суток")}<form class="m-body" id="mform"><label class="field"><span>Причина</span><textarea class="textarea" required placeholder="Опишите проблему" autofocus></textarea></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send">Отправить</button></div>`),
     "report-send": () => { const f = $("#mform"); if (!f.reportValidity()) return; closeModal(); toast("Жалоба отправлена", "Спасибо, проверим"); },
