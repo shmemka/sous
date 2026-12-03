@@ -623,6 +623,7 @@ function openModal(html) {
   $("#modal-root").innerHTML = `<div class="backdrop" data-act="close-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">${html}</div></div>`;
   const h2 = $("#modal-root .m-head h2");
   if (h2 && !h2.id) h2.id = "modal-title";
+  initSquishSwitches();
   const sheet = $("#modal-root .sheet-filters");
   const cityDD = $(".s-city .dd");
   if (sheet && cityDD && window.innerWidth <= 640 && !$('[data-dd="search-city"], [data-dd="sheet-city"]', sheet)) {
@@ -1157,11 +1158,124 @@ function initRubberSegments() {
 window.addEventListener("resize", () => initRubberSegments());
 document.fonts?.ready?.then(() => initRubberSegments());
 
+function ssKey(inp, idx) {
+  return inp.dataset.filter || inp.dataset.filterBool || inp.dataset.act || inp.dataset.actChange || inp.dataset.priv || `sw-${idx}`;
+}
+function ssAnimateThumb(sw, fromOn, toOn) {
+  const thumb = $(".squish-switch__thumb", sw);
+  if (!thumb) return;
+  const fromX = fromOn ? 23 : 3, toX = toOn ? 23 : 3;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  thumb.getAnimations?.().forEach((a) => a.cancel());
+  thumb.style.setProperty("--ss-x", `${toX}px`);
+  sw.toggleAttribute("data-on", toOn);
+  if (reduce || !thumb.animate) return;
+  const midX = (fromX + toX) / 2;
+  const overX = toOn ? toX + 1.5 : toX - 1.5;
+  const anim = thumb.animate([
+    { transform: `translateX(${fromX}px) scale(1, 1)`, offset: 0 },
+    { transform: `translateX(${midX}px) scale(1.28, 0.78)`, offset: 0.35 },
+    { transform: `translateX(${overX}px) scale(0.94, 1.07)`, offset: 0.74 },
+    { transform: `translateX(${toX}px) scale(1, 1)`, offset: 1 }
+  ], { duration: 340, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" });
+  anim.onfinish = () => { anim.cancel(); };
+}
+function initSquishSwitches() {
+  state._ssPrev = state._ssPrev || {};
+  $$("input.switch").forEach((inp, idx) => {
+    let wrap = inp.closest(".squish-wrap");
+    if (!wrap) {
+      wrap = document.createElement("span");
+      wrap.className = "squish-wrap";
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+      inp.classList.add("sr-only");
+      const sw = document.createElement("span");
+      sw.className = "squish-switch";
+      sw.setAttribute("aria-hidden", "true");
+      sw.innerHTML = `<span class="squish-switch__track"><span class="squish-switch__thumb"></span></span>`;
+      wrap.appendChild(sw);
+    }
+    const sw = $(".squish-switch", wrap);
+    const thumb = $(".squish-switch__thumb", sw);
+    const key = ssKey(inp, idx);
+    const on = !!inp.checked;
+    const prev = state._ssPrev[key];
+    state._ssPrev[key] = on;
+    if (prev !== undefined && prev !== on) {
+      ssAnimateThumb(sw, prev, on);
+    } else {
+      sw.toggleAttribute("data-on", on);
+      thumb?.style.setProperty("--ss-x", `${on ? 23 : 3}px`);
+    }
+    if (!sw.dataset.ssBound) {
+      sw.dataset.ssBound = "1";
+      let grip = null;
+      sw.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || inp.disabled) return;
+        e.preventDefault();
+        const rect = sw.getBoundingClientRect();
+        grip = { id: e.pointerId, startX: e.clientX, moved: false, rect, on0: inp.checked };
+        try { sw.setPointerCapture(e.pointerId); } catch {}
+        sw.dataset.held = "";
+      });
+      sw.addEventListener("pointermove", (e) => {
+        if (!grip || e.pointerId !== grip.id) return;
+        if (!grip.moved && Math.abs(e.clientX - grip.startX) > 4) grip.moved = true;
+        if (!grip.moved) return;
+        const x = Math.max(3, Math.min(23, (e.clientX - grip.rect.left) - 9));
+        thumb?.getAnimations?.().forEach((a) => a.cancel());
+        thumb?.style.setProperty("--ss-x", `${x}px`);
+        const nextOn = x > 13;
+        sw.toggleAttribute("data-on", nextOn);
+        if (nextOn !== inp.checked) {
+          inp.checked = nextOn;
+          state._ssPrev[key] = nextOn;
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+      const up = (e) => {
+        if (!grip || e.pointerId !== grip.id) return;
+        const g = grip; grip = null;
+        delete sw.dataset.held;
+        if (!g.moved) {
+          inp.checked = !g.on0;
+          state._ssPrev[key] = inp.checked;
+          ssAnimateThumb(sw, g.on0, inp.checked);
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
+        } else {
+          ssAnimateThumb(sw, !inp.checked, inp.checked);
+        }
+      };
+      sw.addEventListener("pointerup", up);
+      sw.addEventListener("pointercancel", up);
+      sw.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); });
+    }
+  });
+}
+document.addEventListener("change", (e) => {
+  const inp = e.target.closest?.("input.switch");
+  if (!inp) return;
+  const wrap = inp.closest(".squish-wrap");
+  const sw = wrap && $(".squish-switch", wrap);
+  if (!sw) return;
+  const idx = $$("input.switch").indexOf(inp);
+  const key = ssKey(inp, idx);
+  const prev = state._ssPrev?.[key];
+  state._ssPrev = state._ssPrev || {};
+  state._ssPrev[key] = inp.checked;
+  if (prev !== undefined && prev !== inp.checked) ssAnimateThumb(sw, prev, inp.checked);
+  else {
+    sw.toggleAttribute("data-on", inp.checked);
+    $(".squish-switch__thumb", sw)?.style.setProperty("--ss-x", `${inp.checked ? 23 : 3}px`);
+  }
+});
+
 function render() {
   const act = document.activeElement;
   const focusId = act && (act.tagName === "INPUT" || act.tagName === "TEXTAREA") && act.id ? act.id : "";
   const selA = focusId ? act.selectionStart : null, selB = focusId ? act.selectionEnd : null;
-  renderHeader(); renderFooter(); renderProto(); PAGE.render(); syncMobileSearchFilters(); initJellyRadios(); initRubberSegments();
+  renderHeader(); renderFooter(); renderProto(); PAGE.render(); syncMobileSearchFilters(); initJellyRadios(); initRubberSegments(); initSquishSwitches();
   if (focusId) {
     const next = document.getElementById(focusId);
     if (next) {
@@ -1413,6 +1527,7 @@ document.addEventListener("click", (e) => {
   const act = el.dataset.act, fn = PAGE.actions?.[act] || SHARED_ACTIONS[act];
   fn?.(el, e, el.dataset.id);
   if (tabParent && document.contains(tabParent)) initRubberSegments();
+  if (act === "reset" || act === "unchip") setTimeout(initSquishSwitches, 0);
 });
 
 window.addEventListener("hashchange", () => {
