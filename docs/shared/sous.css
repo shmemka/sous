@@ -729,6 +729,9 @@ html[data-theme="light"]:not([data-vacancy-design]){
 :root:not([data-vacancy-design]) .top-actions .top-login,
 :root:not([data-vacancy-design]) .top-actions .avatar,
 :root:not([data-vacancy-design]) .tabs,
+:root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn,
+:root:not([data-vacancy-design]) .num-step,
+:root:not([data-vacancy-design]) .file-pick,
 :root:not([data-vacancy-design]) .chip,
 :root:not([data-vacancy-design]) .proto-btn,
 :root:not([data-vacancy-design]) .proto-pages,
@@ -747,6 +750,9 @@ html[data-theme="light"]:not([data-vacancy-design]){
 :root:not([data-vacancy-design]) .top-actions .top-login::before,
 :root:not([data-vacancy-design]) .top-actions .avatar::before,
 :root:not([data-vacancy-design]) .tabs::before,
+:root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn::before,
+:root:not([data-vacancy-design]) .num-step::before,
+:root:not([data-vacancy-design]) .file-pick::before,
 :root:not([data-vacancy-design]) .chip::before,
 :root:not([data-vacancy-design]) .proto-btn::before,
 :root:not([data-vacancy-design]) .proto-pages::before,
@@ -763,55 +769,34 @@ html[data-theme="light"]:not([data-vacancy-design]){
 :root:not([data-vacancy-design]) .btn:not(.primary):not(.ghost):not(.done):not(.fav):hover::before,
 :root:not([data-vacancy-design]) .top-actions .btn.icon-only:hover::before,
 :root:not([data-vacancy-design]) .top-actions .top-login:hover::before,
-:root:not([data-vacancy-design]) .top-actions .avatar:hover::before{
+:root:not([data-vacancy-design]) .top-actions .avatar:hover::before,
+:root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn:hover::before,
+:root:not([data-vacancy-design]) .num-step:hover::before,
+:root:not([data-vacancy-design]) .file-pick:hover::before{
   background:linear-gradient(180deg,var(--edge-hover-top) 0%,var(--edge-hover-mid) 50%,transparent 100%);
 }
 
-:root:not([data-vacancy-design]) .input:not(.s-field *),
-:root:not([data-vacancy-design]) .textarea,
-:root:not([data-vacancy-design]) .select,
-:root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn,
-:root:not([data-vacancy-design]) .num-step,
-:root:not([data-vacancy-design]) .file-pick{
-  border:1px solid rgba(255,224,204,.10);
-  background:var(--sunken);
+:root:not([data-vacancy-design]) .field:not(.is-invalid) .input:not(.s-field *),
+:root:not([data-vacancy-design]) .input:not(.s-field *):not(.field *),
+:root:not([data-vacancy-design]) .field:not(.is-invalid) .textarea,
+:root:not([data-vacancy-design]) .textarea:not(.field *),
+:root:not([data-vacancy-design]) .field:not(.is-invalid) .select,
+:root:not([data-vacancy-design]) .select:not(.field *){
+  border:0;
+  background:var(--fill);
+  box-shadow:inset 0 1px 0 var(--edge-top),inset 1px 0 0 var(--edge-mid),inset -1px 0 0 var(--edge-mid);
 }
-:root:not([data-vacancy-design]) .input:not(.s-field *):hover,
-:root:not([data-vacancy-design]) .textarea:hover,
-:root:not([data-vacancy-design]) .select:hover,
-:root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn:hover,
-:root:not([data-vacancy-design]) .num-step:hover,
-:root:not([data-vacancy-design]) .file-pick:hover,
-:root:not([data-vacancy-design]) .file-pick.is-drag{
-  border-color:rgba(255,224,204,.18);
-  background:var(--sunken);
+:root:not([data-vacancy-design]) .field:not(.is-invalid) .input:not(.s-field *):hover,
+:root:not([data-vacancy-design]) .input:not(.s-field *):not(.field *):hover,
+:root:not([data-vacancy-design]) .field:not(.is-invalid) .textarea:hover,
+:root:not([data-vacancy-design]) .textarea:not(.field *):hover,
+:root:not([data-vacancy-design]) .field:not(.is-invalid) .select:hover,
+:root:not([data-vacancy-design]) .select:not(.field *):hover{
+  background:var(--fill-2);
+  box-shadow:inset 0 1px 0 var(--edge-hover-top),inset 1px 0 0 var(--edge-hover-mid),inset -1px 0 0 var(--edge-hover-mid);
 }
 :root:not([data-vacancy-design]) .input:not(.s-field *):focus,
 :root:not([data-vacancy-design]) .textarea:focus,
-:root:not([data-vacancy-design]) .select:focus,
-:root:not([data-vacancy-design]) .dd:not(.bare):not(.compact).open .dd-btn,
-:root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn:focus-visible,
-:root:not([data-vacancy-design]) .num-step:has(:focus-visible),
-:root:not([data-vacancy-design]) .file-pick:has(:focus-visible){
-  border-color:transparent;
+:root:not([data-vacancy-design]) .select:focus{
   box-shadow:var(--ring);
-}
-html[data-theme="light"]:not([data-vacancy-design]) .input:not(.s-field *),
-html[data-theme="light"]:not([data-vacancy-design]) .textarea,
-html[data-theme="light"]:not([data-vacancy-design]) .select,
-html[data-theme="light"]:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn,
-html[data-theme="light"]:not([data-vacancy-design]) .num-step,
-html[data-theme="light"]:not([data-vacancy-design]) .file-pick{
-  border-color:var(--line);
-  background:var(--fill);
-}
-html[data-theme="light"]:not([data-vacancy-design]) .input:not(.s-field *):hover,
-html[data-theme="light"]:not([data-vacancy-design]) .textarea:hover,
-html[data-theme="light"]:not([data-vacancy-design]) .select:hover,
-html[data-theme="light"]:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn:hover,
-html[data-theme="light"]:not([data-vacancy-design]) .num-step:hover,
-html[data-theme="light"]:not([data-vacancy-design]) .file-pick:hover,
-html[data-theme="light"]:not([data-vacancy-design]) .file-pick.is-drag{
-  border-color:var(--line-2);
-  background:var(--fill-2);
 }
