@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Контакты · СОУС</title>
+<meta name="description" content="Контакты службы поддержки, партнёрского отдела и реквизиты платформы СОУС">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=202612041603">
+<style>
+.c-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start;padding:24px 0 80px}
+.c-col{display:grid;gap:16px;min-width:0}
+.c-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.c-box{padding:16px;border-radius:12px;background:var(--fill);display:grid;gap:4px}
+.c-box span{font-size:12px;color:var(--text-3)}
+.c-box b{font-size:15px;font-weight:600}
+.c-box a{color:var(--primary);font-weight:600;font-size:15px}
+.c-form{display:grid;gap:14px;margin-top:14px}
+.c-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+@media (max-width:900px){.c-grid{grid-template-columns:1fr}}
+@media (max-width:640px){.c-cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+
+<script src="../shared/pages.js?v=202612041603"></script>
+<script src="../shared/sous.js?v=202612041603"></script>
+<script>
+const TOPICS = ["Поддержка пользователей", "Партнёрство и поставщики", "Мероприятия и обучение", "Ошибки и предложения"];
+
+function renderPage() {
+  document.body.className = "catalog-page";
+  document.title = "Контакты · СОУС";
+  return `<section class="head"><div class="wrap head-in">
+      <h1>Контакты</h1>
+      <p class="lead">Служба поддержки, партнёрский отдел и юридические реквизиты платформы СОУС</p>
+    </div></section>
+    <div class="wrap c-grid">
+      <div class="c-col">
+        <section class="panel">
+          <h2>Связь с командой</h2>
+          <div class="c-cards" style="margin-top:14px">
+            <div class="c-box"><span>Поддержка пользователей</span><a href="mailto:support@sous.pro">support@sous.pro</a><small style="color:var(--text-3)">Ежедневно, 09:00–21:00 МСК</small></div>
+            <div class="c-box"><span>Горячая линия</span><a class="num" href="tel:+78005553535">+7 (800) 555-35-35</a><small style="color:var(--text-3)">Бесплатно по России</small></div>
+            <div class="c-box"><span>Поставщикам и партнёрам</span><a href="mailto:partners@sous.pro">partners@sous.pro</a><small style="color:var(--text-3)">Подключение и акции</small></div>
+            <div class="c-box"><span>Telegram-поддержка</span><b>@sous_support</b><small style="color:var(--text-3)">Ответ в течение 15 минут</small></div>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Реквизиты</h2>
+          <div style="display:grid;gap:10px;margin-top:12px">
+            <div class="org-line"><span>Юридическое лицо</span><b>ООО «СОУС Платформа»</b></div>
+            <div class="org-line"><span>ИНН / КПП</span><b class="num">1655482910 / 165501001</b></div>
+            <div class="org-line"><span>ОГРН</span><b class="num">1241600038421</b></div>
+            <div class="org-line"><span>Юридический адрес</span><b>420111, г. Казань, ул. Пушкина, д. 24, оф. 402</b></div>
+          </div>
+          <div class="c-links">
+            <a class="btn sm" href="${pageHref("/terms")}">Пользовательское соглашение</a>
+            <a class="btn sm" href="${pageHref("/privacy")}">Политика данных</a>
+            <a class="btn sm" href="${pageHref("/consent")}">Согласие на обработку</a>
+          </div>
+        </section>
+      </div>
+      <aside class="c-col">
+        <section class="panel">
+          <h2>Написать в поддержку</h2>
+          <form class="c-form" id="c-form" data-act-submit="send">
+            <div class="field"><span>Тема обращения</span>${dd({ key: "c-topic", name: "topic", value: TOPICS[0], options: TOPICS })}</div>
+            <label class="field"><span>Контакт для ответа</span><input class="input" name="contact" required placeholder="Телефон или почта"></label>
+            <label class="field"><span>Сообщение</span><textarea class="textarea" name="msg" required placeholder="Опишите вопрос или ситуацию"></textarea></label>
+            <button class="btn primary block" type="submit">${icon("send")}Отправить обращение</button>
+          </form>
+        </section>
+      </aside>
+    </div>`;
+}
+
+document.addEventListener("submit", (e) => {
+  if (e.target.dataset.actSubmit !== "send") return;
+  e.preventDefault();
+  if (!e.target.reportValidity()) return;
+  e.target.reset();
+  toast("Обращение отправлено", "Ответим на указанный контакт в рабочее время");
+});
+
+const PAGE = {
+  section: "/contacts",
+  currentPath: () => "/contacts",
+  render() { $("#app").innerHTML = renderPage(); },
+  roleHints: {
+    guest: "контакты и форма обратной связи",
+    client: "поддержка автовладельцев",
+    worker: "поддержка специалистов",
+    employer: "поддержка студий и сервисов",
+    supplier: "поддержка поставщиков",
+    partner: "поддержка партнёров",
+  },
+};
+
+start();
+</script>
+</body>
+</html>

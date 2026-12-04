@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Политика персональных данных · СОУС</title>
+<meta name="description" content="Политика конфиденциальности и обработки персональных данных платформы СОУС">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=202612041603">
+<style>
+.doc-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start;padding:24px 0 80px}
+.doc-main{display:grid;gap:16px;min-width:0}
+.doc-sec{display:grid;gap:10px}
+.doc-sec p,.doc-sec li{font-size:14.5px;line-height:1.65;color:var(--text-2)}
+.doc-sec ul{display:grid;gap:6px;padding-left:18px;list-style:disc}
+.doc-nav{display:grid;gap:4px;margin-top:10px}
+.doc-nav a{padding:8px 10px;border-radius:8px;font-size:13.5px;color:var(--text-2);transition:background-color .14s var(--ease),color .14s var(--ease)}
+.doc-nav a:hover{background:var(--fill);color:var(--text)}
+@media (max-width:900px){.doc-grid{grid-template-columns:1fr}.doc-aside{order:-1}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+
+<script src="../shared/pages.js?v=202612041603"></script>
+<script src="../shared/sous.js?v=202612041603"></script>
+<script>
+const SECTIONS = [
+  ["p1", "1. Общие положения", [
+    "Настоящая Политика определяет порядок обработки и защиты персональных данных пользователей платформы СОУС в соответствии с Федеральным законом № 152-ФЗ «О персональных данных».",
+    "Оператором персональных данных выступает ООО «СОУС Платформа» (ИНН 1655482910)."
+  ]],
+  ["p2", "2. Состав обрабатываемых данных", [
+    "Мы обрабатываем только данные, необходимые для работы сервисов: имя, номер телефона, электронную почту, город, сведения об опыте в резюме, параметры автомобиля в заявках и чеки для начисления кешбэка.",
+    "В целях безопасности и стабильности работы сервиса могут сохраняться технические cookie и настройки интерфейса (тема оформления, выбранный город)."
+  ]],
+  ["p3", "3. Цели и передача данных", [
+    "Данные используются для авторизации, публикации заявок и вакансий, обмена откликами, оформления билетов на мероприятия и начисления кешбэка.",
+    "Точный адрес автовладельца и контакты участников открываются контрагенту только после отклика или подтверждения взаимодействия внутри платформы."
+  ]],
+  ["p4", "4. Хранение, защита и отзыв согласия", [
+    "Персональные данные хранятся на защищённых серверах на территории Российской Федерации и не передаются третьим лицам в рекламных целях.",
+    "Пользователь может запросить уточнение, выгрузку или удаление своих данных через настройки приватности в личном кабинете или направив письмо на support@sous.pro."
+  ]]
+];
+
+function renderPage() {
+  document.body.className = "catalog-page";
+  document.title = "Политика персональных данных · СОУС";
+  return `<section class="head"><div class="wrap head-in">
+      <h1>Политика конфиденциальности</h1>
+      <p class="lead">Как платформа СОУС собирает, хранит и защищает персональные данные пользователей</p>
+    </div></section>
+    <div class="wrap doc-grid">
+      <div class="doc-main">
+        ${SECTIONS.map(([id, title, pars]) => `<section class="panel doc-sec" id="${id}"><h2>${esc(title)}</h2>${pars.map((p) => `<p>${esc(p)}</p>`).join("")}</section>`).join("")}
+      </div>
+      <aside class="doc-aside">
+        <section class="panel">
+          <b>Разделы</b>
+          <nav class="doc-nav">${SECTIONS.map(([id, title]) => `<a href="#${id}" data-act="jump" data-id="${id}">${esc(title)}</a>`).join("")}</nav>
+          <div style="display:grid;gap:8px;margin-top:16px">
+            <a class="btn sm" href="${pageHref("/consent")}">Согласие на обработку</a>
+            <a class="btn sm" href="${pageHref("/terms")}">Пользовательское соглашение</a>
+            <a class="btn sm" href="${pageHref("/contacts")}">Контакты</a>
+          </div>
+        </section>
+      </aside>
+    </div>`;
+}
+
+const PAGE = {
+  section: "/privacy",
+  currentPath: () => "/privacy",
+  render() { $("#app").innerHTML = renderPage(); },
+  actions: {
+    jump: (el, e, id) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); },
+  },
+  roleHints: {
+    guest: "политика обработки данных",
+    client: "защита данных автовладельцев",
+    worker: "защита данных специалистов",
+    employer: "защита данных компаний",
+    supplier: "защита данных поставщиков",
+    partner: "защита данных партнёров",
+  },
+};
+
+start();
+</script>
+</body>
+</html>

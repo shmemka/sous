@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Согласие на обработку данных · СОУС</title>
+<meta name="description" content="Текст согласия на обработку персональных данных на платформе СОУС">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=202612041603">
+<style>
+.doc-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start;padding:24px 0 80px}
+.doc-main{display:grid;gap:16px;min-width:0}
+.doc-sec{display:grid;gap:10px}
+.doc-sec p,.doc-sec li{font-size:14.5px;line-height:1.65;color:var(--text-2)}
+.doc-sec ul{display:grid;gap:6px;padding-left:18px;list-style:disc}
+@media (max-width:900px){.doc-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+
+<script src="../shared/pages.js?v=202612041603"></script>
+<script src="../shared/sous.js?v=202612041603"></script>
+<script>
+function renderPage() {
+  document.body.className = "catalog-page";
+  document.title = "Согласие на обработку данных · СОУС";
+  return `<section class="head"><div class="wrap head-in">
+      <h1>Согласие на обработку данных</h1>
+      <p class="lead">Форма согласия пользователя платформы СОУС на обработку персональных данных</p>
+    </div></section>
+    <div class="wrap doc-grid">
+      <div class="doc-main">
+        <section class="panel doc-sec">
+          <h2>1. Предмет согласия</h2>
+          <p>Действуя свободно, своей волей и в своём интересе, пользователь даёт согласие ООО «СОУС Платформа» (ИНН 1655482910, 420111, г. Казань, ул. Пушкина, д. 24, оф. 402) на обработку своих персональных данных, указанных при регистрации, заполнении профиля, создании заявок, откликах и оплате участия в мероприятиях.</p>
+        </section>
+        <section class="panel doc-sec">
+          <h2>2. Перечень данных и действий</h2>
+          <ul>
+            <li>Фамилия, имя, номер телефона, адрес электронной почты, город присутствия и сведения о компании или резюме.</li>
+            <li>Способы обработки: сбор, запись, систематизация, хранение, уточнение, использование, передача в рамках отклика или заказа, блокирование и удаление.</li>
+          </ul>
+        </section>
+        <section class="panel doc-sec">
+          <h2>3. Срок действия и порядок отзыва</h2>
+          <p>Согласие действует в течение всего срока использования учётной записи на платформе СОУС и может быть отозвано в любой момент путём направления обращения на <a class="link accent" href="mailto:support@sous.pro">support@sous.pro</a> или через раздел «Настройки приватности» в личном кабинете.</p>
+        </section>
+      </div>
+      <aside>
+        <section class="panel" style="display:grid;gap:8px">
+          <b>Связанные документы</b>
+          <a class="btn sm" href="${pageHref("/privacy")}">Политика конфиденциальности</a>
+          <a class="btn sm" href="${pageHref("/terms")}">Пользовательское соглашение</a>
+          <a class="btn sm" href="${pageHref("/contacts")}">Контакты поддержки</a>
+        </section>
+      </aside>
+    </div>`;
+}
+
+const PAGE = {
+  section: "/consent",
+  currentPath: () => "/consent",
+  render() { $("#app").innerHTML = renderPage(); },
+  roleHints: {
+    guest: "согласие на обработку персональных данных",
+    client: "согласие на обработку данных",
+    worker: "согласие на обработку данных",
+    employer: "согласие на обработку данных",
+    supplier: "согласие на обработку данных",
+    partner: "согласие на обработку данных",
+  },
+};
+
+start();
+</script>
+</body>
+</html>

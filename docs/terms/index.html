@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Пользовательское соглашение · СОУС</title>
+<meta name="description" content="Пользовательское соглашение и публичная оферта платформы СОУС">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=202612041603">
+<style>
+.doc-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start;padding:24px 0 80px}
+.doc-main{display:grid;gap:16px;min-width:0}
+.doc-sec{display:grid;gap:10px}
+.doc-sec p,.doc-sec li{font-size:14.5px;line-height:1.65;color:var(--text-2)}
+.doc-sec ul{display:grid;gap:6px;padding-left:18px;list-style:disc}
+.doc-nav{display:grid;gap:4px;margin-top:10px}
+.doc-nav a{padding:8px 10px;border-radius:8px;font-size:13.5px;color:var(--text-2);transition:background-color .14s var(--ease),color .14s var(--ease)}
+.doc-nav a:hover{background:var(--fill);color:var(--text)}
+@media (max-width:900px){.doc-grid{grid-template-columns:1fr}.doc-aside{order:-1}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+
+<script src="../shared/pages.js?v=202612041603"></script>
+<script src="../shared/sous.js?v=202612041603"></script>
+<script>
+const SECTIONS = [
+  ["s1", "1. Общие положения", [
+    "Настоящее Пользовательское соглашение регулирует порядок использования платформы СОУС (сервис поиска работы, подработок, заявок автовладельцев, коллективных закупок и отраслевых инструментов).",
+    "Регистрируясь на платформе или используя её разделы, пользователь подтверждает согласие с условиями соглашения и Политики обработки персональных данных."
+  ]],
+  ["s2", "2. Роли и учётная запись", [
+    "На платформе доступны роли: Автовладелец, Специалист, Работодатель (студия, автомойка, автосервис), Поставщик и Партнёр.",
+    "Юридические лица и ИП могут подтвердить статус компании по ИНН и выписке ЕГРЮЛ или ЕГРИП для получения отметки проверки и доступа к расширенным инструментам."
+  ]],
+  ["s3", "3. Размещение материалов и заявок", [
+    "Пользователь несёт ответственность за достоверность указанных условий вакансий, подработок, резюме, заявок на услуги, закупок и акций.",
+    "Запрещено размещать недостоверные предложения, требовать плату за трудоустройство и публиковать контактные данные третьих лиц без их согласия."
+  ]],
+  ["s4", "4. Платные сервисы и оферта", [
+    "Оплата тарифов, подписок, продвижения и билетов на мероприятия осуществляется безналичным способом через платёжных партнёров платформы.",
+    "Возврат средств за неоказанные услуги или отменённые мероприятия производится по заявке в службу поддержки на тех же реквизитах, с которых выполнена оплата."
+  ]],
+  ["s5", "5. Ограничение ответственности и модерация", [
+    "Платформа СОУС предоставляет технологическую площадку для взаимодействия участников рынка и не является стороной трудовых или подрядных договоров между пользователями.",
+    "Администрация вправе скрывать объявления, нарушающие правила сервиса, и ограничивать доступ к аккаунту при повторных нарушениях."
+  ]]
+];
+
+function renderPage() {
+  document.body.className = "catalog-page";
+  document.title = "Пользовательское соглашение · СОУС";
+  return `<section class="head"><div class="wrap head-in">
+      <h1>Пользовательское соглашение</h1>
+      <p class="lead">Условия использования платформы СОУС и публичная оферта сервисов. Редакция от 1 декабря 2026 года</p>
+    </div></section>
+    <div class="wrap doc-grid">
+      <div class="doc-main">
+        ${SECTIONS.map(([id, title, pars]) => `<section class="panel doc-sec" id="${id}"><h2>${esc(title)}</h2>${pars.map((p) => `<p>${esc(p)}</p>`).join("")}</section>`).join("")}
+      </div>
+      <aside class="doc-aside">
+        <section class="panel">
+          <b>Оглавление</b>
+          <nav class="doc-nav">${SECTIONS.map(([id, title]) => `<a href="#${id}" data-act="jump" data-id="${id}">${esc(title)}</a>`).join("")}</nav>
+          <div style="display:grid;gap:8px;margin-top:16px">
+            <a class="btn sm" href="${pageHref("/privacy")}">Политика данных</a>
+            <a class="btn sm" href="${pageHref("/consent")}">Согласие на обработку</a>
+            <a class="btn sm" href="${pageHref("/contacts")}">Контакты и реквизиты</a>
+          </div>
+        </section>
+      </aside>
+    </div>`;
+}
+
+const PAGE = {
+  section: "/terms",
+  currentPath: () => "/terms",
+  render() { $("#app").innerHTML = renderPage(); },
+  actions: {
+    jump: (el, e, id) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); },
+  },
+  roleHints: {
+    guest: "условия и оферта платформы",
+    client: "условия для автовладельцев",
+    worker: "условия для специалистов",
+    employer: "условия для компаний",
+    supplier: "условия для поставщиков",
+    partner: "условия для партнёров",
+  },
+};
+
+start();
+</script>
+</body>
+</html>
