@@ -12,30 +12,51 @@
 <link rel="stylesheet" href="../shared/sous.css?v=202612042234">
 <style>
 .head-row h1{margin:0}
-.posters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ev-tabs{margin-top:14px}
+.ev-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 28px;border-radius:var(--r-card);background:linear-gradient(135deg,rgba(255,112,51,.14) 0%,var(--surface) 62%);border:1px solid rgba(255,112,51,.35);margin-bottom:16px;transition:transform .22s var(--ease),box-shadow .18s var(--ease)}
+.ev-hero:hover{transform:scale(1.006);box-shadow:var(--shadow)}
+.ev-hero-main{display:grid;gap:8px;min-width:0}
+.ev-hero h2{font:700 clamp(22px,2.4vw,26px)/1.15 var(--font-display)}
+.ev-hero h2 a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.ev-hero p{font-size:14px;color:var(--text-2);line-height:1.45;max-width:680px}
+.ev-hero-side{display:grid;gap:10px;justify-items:end;flex:none;position:relative;z-index:1}
+.posters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .poster{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:14px;padding:24px;border-radius:var(--r-card);background:var(--surface);transition:background-color .18s var(--ease),transform .22s var(--ease),box-shadow .18s var(--ease)}
 .poster:hover{background:var(--surface-hover);transform:scale(1.012);box-shadow:var(--shadow)}
 .poster-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--text-3)}
 .poster-kind{font-weight:600;color:var(--primary)}
 .poster-body{display:grid;gap:8px;align-content:start}
-.poster h2{font:700 22px/1.15 var(--font-display)}
+.poster h2{font:700 20px/1.15 var(--font-display)}
 .poster h2 a::after{content:"";position:absolute;inset:0;border-radius:inherit}
 .poster p{font-size:14px;color:var(--text-2);line-height:1.45}
 .poster-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
 .poster-price{font:700 18px/1 var(--font-display)}
 .poster-seats{font-size:12px;color:var(--text-3)}
-.prog-list{display:grid;gap:10px}
-.prog-row{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:10px;background:var(--fill)}
-.prog-num{font:700 17px/1.2 var(--font-display);color:var(--primary)}
-.prog-row b{display:block;font-size:15px;font-weight:600;margin-bottom:2px}
+.prog-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prog-row{display:grid;gap:6px;padding:14px 16px;border-radius:12px;background:var(--fill);align-content:start}
+.prog-num{font:700 16px/1.2 var(--font-display);color:var(--primary)}
+.prog-row b{display:block;font-size:15px;font-weight:600}
 .prog-row p{font-size:13px;color:var(--text-2);line-height:1.45}
 .promo-row{display:flex;gap:8px;align-items:center}
 .promo-row .input{flex:1;min-width:0}
 .consent-check{align-items:flex-start;line-height:1.45;font-size:13px}
 .consent-check input{margin-top:2px}
 .consent-check a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
-@media (max-width:960px){.posters{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.posters{grid-template-columns:1fr}}
+.modal:has(.pay-split){width:min(760px,100%)}
+.pay-split{display:grid;grid-template-columns:250px minmax(0,1fr)}
+.pay-ticket{padding:22px;background:var(--fill);border-right:1px solid var(--line);display:grid;gap:16px;align-content:space-between}
+.pay-ticket-meta{display:grid;gap:6px}
+.pay-ticket-kind{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--primary)}
+.pay-ticket-title{font:700 17px/1.2 var(--font-display)}
+.pay-ticket-info{font-size:13px;color:var(--text-2);line-height:1.45}
+.pay-ticket-box{padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;gap:6px}
+.pay-ticket-box .org-line{padding:4px 0;font-size:13px}
+@media (max-width:720px){
+  .ev-hero{flex-direction:column;align-items:flex-start;padding:20px}
+  .ev-hero-side{justify-items:start;width:100%}
+  .posters,.prog-list,.pay-split{grid-template-columns:1fr}
+  .pay-ticket{border-right:0;border-bottom:1px solid var(--line)}
+}
 </style>
 </head>
 <body>
@@ -110,15 +131,40 @@ const EVENTS = [
 ];
 
 Object.assign(state, {
-  registered: new Set()
+  registered: new Set(),
+  evKind: "Все"
 });
 
+const EV_KINDS = ["Все", "Форум", "Практикум", "Встреча"];
 const priceLabel = (p) => p > 0 ? `${fmt(p)} ₽` : "Бесплатно";
 
 function catalogView() {
   document.body.className = "catalog-page";
   document.title = "Мероприятия · СОУС";
-  const posters = EVENTS.map((e) => {
+  const list = state.evKind === "Все" ? EVENTS : EVENTS.filter((e) => e.kind === state.evKind);
+  const heroEv = list[0];
+  const rest = list.slice(1);
+
+  const heroHtml = heroEv ? (() => {
+    const reg = state.registered.has(heroEv.id);
+    const actLabel = heroEv.price > 0 ? `Оплатить ${fmt(heroEv.price)} ₽` : "Стать участником";
+    return `<article class="ev-hero">
+      <div class="ev-hero-main">
+        <div class="meta"><span class="poster-kind">${esc(heroEv.kind)}</span><span>${esc(heroEv.date)}</span><span>${esc(heroEv.city)}</span></div>
+        <h2><a href="#/v/${heroEv.id}">${esc(heroEv.title)}</a></h2>
+        <p>${esc(heroEv.lead)}</p>
+        <div class="meta"><span>${icon("pin")}${esc(heroEv.place)}</span><span>Осталось ${heroEv.seats} мест</span></div>
+      </div>
+      <div class="ev-hero-side">
+        <div class="poster-price num">${priceLabel(heroEv.price)}</div>
+        ${reg
+          ? `<span class="btn sm done">${icon("check")}Вы участвуете</span>`
+          : `<button type="button" class="btn sm primary" data-act="join" data-id="${heroEv.id}">${actLabel}</button>`}
+      </div>
+    </article>`;
+  })() : "";
+
+  const posters = rest.map((e) => {
     const reg = state.registered.has(e.id);
     return `<article class="poster">
       <div class="poster-top"><span class="poster-kind">${esc(e.kind)}</span><span>${esc(e.city)}</span></div>
@@ -135,11 +181,16 @@ function catalogView() {
     </article>`;
   }).join("");
 
+  const tabs = `<div class="tabs ev-tabs" role="tablist" aria-label="Формат мероприятия">
+    ${EV_KINDS.map((k) => `<button type="button" class="tab" role="tab" aria-selected="${state.evKind === k}" data-act="ev-kind" data-kind="${k}">${k}</button>`).join("")}
+  </div>`;
+
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row"><h1>Мероприятия</h1><button class="btn" data-act="speaker">${icon("message")}Выступить спикером</button></div>
-      <p class="lead">Афиша форумов, практикумов и встреч. Нажмите на афишу, чтобы открыть программу и оплатить участие</p>
+      <p class="lead">Афиша форумов, практикумов и встреч. Выберите событие, чтобы открыть программу и оформить участие</p>
+      ${tabs}
     </div></section>
-    <div class="wrap catalog"><div class="posters">${posters}</div></div>`;
+    <div class="wrap catalog">${heroHtml}${posters ? `<div class="posters">${posters}</div>` : ""}</div>`;
 }
 
 function detailView(id) {
@@ -204,20 +255,34 @@ function payModal(id) {
   if (!e) return;
   const total = payPrice(e);
   const disc = e.price - total;
-  openModal(`${mHead("Оплата участия", e.title)}
-    <form class="m-body" id="mform">
-      <div class="field"><span>Способ оплаты</span>${dd({ key: "pay-method", value: "sbp", options: [["sbp", "СБП (мгновенно)", "", "sbp"], ["card", "Банковская карта", "", "creditCard"], ["invoice", "Счёт для юрлица", "", "buildingBank"]] })}</div>
-      <label class="field"><span>Почта для отправки чека</span><input class="input" type="email" name="email" required placeholder="name@example.ru" autocomplete="email"></label>
-      <div class="field"><span>Промокод</span>
-        <div class="promo-row">
-          <input class="input" name="promo" placeholder="Например, SOUS20" value="${esc(state.promoCode || "")}">
-          <button type="button" class="btn" data-act="pay-promo" data-id="${id}">Применить</button>
+  openModal(`${mHead("Оформление участия", e.title)}
+    <div class="pay-split">
+      <aside class="pay-ticket">
+        <div class="pay-ticket-meta">
+          <span class="pay-ticket-kind">Билет</span>
+          <div class="pay-ticket-title">${esc(e.title)}</div>
+          <div class="pay-ticket-info">${esc(e.date)}<br>${esc(e.city)}, ${esc(e.place)}</div>
         </div>
-        ${disc > 0 ? `<small style="color:var(--ok)">Скидка по промокоду: ${fmt(disc)} ₽</small>` : ""}
-      </div>
-      <div class="org-line"><span>К оплате</span><b class="num">${fmt(total)} ₽</b></div>
-      <label class="check consent-check"><input type="checkbox" name="consent" required><span>Я принимаю условия <a href="${pageHref("/terms")}">пользовательского соглашения</a> и даю <a href="${pageHref("/consent")}">согласие на обработку персональных данных</a> согласно <a href="${pageHref("/privacy")}">политике конфиденциальности</a></span></label>
-    </form>
+        <div class="pay-ticket-box">
+          <div class="org-line"><span>Участник</span><b>1 билет</b></div>
+          <div class="org-line"><span>Свободно</span><b class="num">${e.seats} мест</b></div>
+          ${disc > 0 ? `<div class="org-line"><span>Скидка</span><b class="num" style="color:var(--ok)">−${fmt(disc)} ₽</b></div>` : ""}
+          <div class="org-line"><span>К оплате</span><b class="num" style="color:var(--primary)">${fmt(total)} ₽</b></div>
+        </div>
+      </aside>
+      <form class="m-body" id="mform">
+        <div class="field"><span>Способ оплаты</span>${dd({ key: "pay-method", value: "sbp", options: [["sbp", "СБП (мгновенно)", "", "sbp"], ["card", "Банковская карта", "", "creditCard"], ["invoice", "Счёт для юрлица", "", "buildingBank"]] })}</div>
+        <label class="field"><span>Почта для отправки чека</span><input class="input" type="email" name="email" required placeholder="name@example.ru" autocomplete="email"></label>
+        <div class="field"><span>Промокод</span>
+          <div class="promo-row">
+            <input class="input" name="promo" placeholder="Например, SOUS20" value="${esc(state.promoCode || "")}">
+            <button type="button" class="btn" data-act="pay-promo" data-id="${id}">Применить</button>
+          </div>
+          ${disc > 0 ? `<small style="color:var(--ok)">Промокод применён: скидка ${fmt(disc)} ₽</small>` : ""}
+        </div>
+        <label class="check consent-check"><input type="checkbox" name="consent" required><span>Я принимаю условия <a href="${pageHref("/terms")}">пользовательского соглашения</a> и даю <a href="${pageHref("/consent")}">согласие на обработку персональных данных</a> согласно <a href="${pageHref("/privacy")}">политике конфиденциальности</a></span></label>
+      </form>
+    </div>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="pay-confirm" data-id="${id}">Оплатить ${fmt(total)} ₽</button></div>`);
 }
 
@@ -254,6 +319,7 @@ const PAGE = {
     if (pending.kind === "speaker") speakerModal();
   },
   actions: {
+    "ev-kind": (el) => { state.evKind = el.dataset.kind; render(); },
     join: (el) => {
       const id = el.dataset.id;
       if (needAuth("join", id)) return;
