@@ -11,15 +11,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/sous.css?v=202612041603">
 <style>
-.dash-wrap{padding:28px 0 64px;display:grid;gap:20px}
+.dash-wrap{padding:24px 0 64px;display:grid;gap:18px}
 .dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .dash-user{display:flex;align-items:center;gap:14px;min-width:0}
+.dash-avatar{width:48px;height:48px;border-radius:14px;background:var(--accent-fill);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
 .dash-user h1{font:700 clamp(24px,3vw,32px)/1.1 var(--font-display);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dash-user p{font-size:14px;color:var(--text-2);margin-top:2px}
 .dash-acts{display:flex;gap:8px;flex-wrap:wrap}
 .dash-shell{display:grid;grid-template-columns:196px minmax(0,1fr) 304px;gap:20px;align-items:start}
 .dash-shell.no-rail{grid-template-columns:196px minmax(0,1fr)}
-.dash-side{padding:8px;display:grid;gap:4px;position:sticky;top:84px}
+.dash-side{padding:8px;display:grid;gap:4px;align-self:start;margin-top:0}
 .dash-nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--text-2);font-size:14px;font-weight:500;text-align:left;transition:background-color .16s var(--ease),color .16s var(--ease)}
 .dash-nav-btn:hover{background:var(--fill);color:var(--text)}
 .dash-nav-btn[aria-current="page"]{background:var(--seg-on);color:var(--text);font-weight:600}
