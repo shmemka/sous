@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Аналитика · СОУС</title>
+<meta name="description" content="ГеоАналитика СОУС: спрос, цены и конкуренты по районам города, сезонность услуг, свободные ниши и расчёт окупаемости точки">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=202612042234">
+<style>
+#app{min-width:0;width:100%;overflow-x:clip}
+.an-wrap{padding:24px 0 72px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.an-wrap>*,.an-grid2>*,.an-kpis>*{min-width:0}
+.an-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.an-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.an-filters .dd{width:190px}
+.an-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.an-kpi{padding:16px 18px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);display:grid;gap:8px;text-align:left;transition:background-color .16s var(--ease),border-color .16s var(--ease)}
+.an-kpi:hover{background:var(--surface-hover)}
+.an-kpi.is-on{background:var(--seg-on);border-color:var(--primary)}
+.an-kpi-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.an-kpi-name{font-size:13px;color:var(--text-2);font-weight:500}
+.an-kpi-val{font:700 28px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.an-kpi.is-hot .an-kpi-val{color:var(--primary)}
+.an-kpi-sub{font-size:12px;color:var(--text-3)}
+.an-bar{height:4px;border-radius:999px;background:var(--fill);overflow:hidden}
+.an-bar i{display:block;height:100%;border-radius:999px;background:var(--primary)}
+.an-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.an-table{width:100%;border-collapse:collapse;font-size:14px}
+.an-table th{text-align:left;font-size:12px;font-weight:500;color:var(--text-3);padding:0 0 10px;border-bottom:1px solid var(--line)}
+.an-table th:last-child,.an-table td:last-child{text-align:right}
+.an-table td{padding:11px 0;border-bottom:1px solid var(--line)}
+.an-table tr:last-child td{border-bottom:0;padding-bottom:0}
+.an-up{color:var(--ok);font-weight:600}
+.an-flat{color:var(--text-2);font-weight:500}
+.an-down{color:var(--danger);font-weight:600}
+.an-stack{display:grid;gap:10px}
+.an-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--fill)}
+.an-row b{display:block;font-size:14px;font-weight:600}
+.an-row span{font-size:12px;color:var(--text-3)}
+.an-calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.an-calc-res{padding:14px 16px;border-radius:12px;background:var(--fill);display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.an-calc-res b{font:700 24px/1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--primary)}
+.an-calc-res span{font-size:13px;color:var(--text-2)}
+.an-chat-box{display:grid;gap:10px;max-height:280px;overflow-y:auto;padding:12px;border-radius:12px;background:var(--fill);margin-bottom:12px}
+.an-msg{padding:10px 12px;border-radius:10px;background:var(--surface);font-size:14px;line-height:1.45}
+.an-msg.mine{background:var(--seg-on);justify-self:end;max-width:85%}
+.an-msg b{display:block;font-size:12px;color:var(--text-3);margin-bottom:4px}
+.guide-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.guide-link{padding:10px 14px;border-radius:10px;background:var(--fill);font-size:14px;font-weight:500;color:var(--text-2);transition:background-color .16s var(--ease),color .16s var(--ease)}
+.guide-link:hover{background:var(--fill-2);color:var(--text)}
+.guide-sec{display:grid;gap:8px}
+.guide-sec-head{display:flex;align-items:baseline;gap:10px}
+.guide-num{font-size:12px;font-weight:700;color:var(--primary)}
+.guide-sec p{font-size:14px;color:var(--text-2);line-height:1.55}
+@media (max-width:960px){
+  .an-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .an-grid2{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  html,body{max-width:100vw;overflow-x:clip}
+  .head-row{flex-wrap:wrap}
+  .an-wrap{max-width:calc(100vw - 32px)}
+  .an-filters{width:100%}
+  .an-filters .dd{width:100%}
+  .an-kpis,.an-calc-grid,.guide-nav{grid-template-columns:1fr}
+  .an-table th,.an-table td{font-size:13px}
+}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+
+<script src="../shared/pages.js?v=202612042234"></script>
+<script src="../shared/sous.js?v=202612042234"></script>
+<script>
+const AN_CITIES = CITIES.slice(1);
+const DISTRICTS = [
+  { name: "Центральный", score: 100, label: "Самый высокий спрос", rank: "4 из 18", check: 12400, diff: "+8% к рынку", salary: "На уровне медианы" },
+  { name: "Северный", score: 78, label: "Высокий спрос", rank: "3 из 14", check: 11200, diff: "+4% к рынку", salary: "На уровне медианы" },
+  { name: "Южный", score: 64, label: "Средний спрос", rank: "2 из 11", check: 10500, diff: "Как по рынку", salary: "Ниже медианы на 5%" },
+  { name: "Западный", score: 41, label: "Мало предложений", rank: "1 из 7", check: 11800, diff: "+6% к рынку", salary: "Выше медианы на 7%" }
+];
+
+const SEASONALITY = [
+  { service: "Химчистка", peak: "Апрель–май", status: "Рост", cls: "an-up", delta: "+18%" },
+  { service: "PPF", peak: "Май–июнь", status: "Стабильно", cls: "an-flat", delta: "+6%" },
+  { service: "Полировка", peak: "Сентябрь", status: "Спад", cls: "an-down", delta: "−4%" }
+];
+
+const NICHES = [
+  ["Озонирование", "Заявки есть, компаний нет"],
+  ["Детские автокресла", "12 заявок за месяц"],
+  ["Кожа премиум", "2 компании на район"]
+];
+
+const GUIDE_SECTIONS = [
+  ["Карта районов", "Выберите город и район. Индекс 100 получает самый активный район, остальные сравниваются с ним."],
+  ["Сигналы рынка", "Новые компании, рост или падение бюджетов, движение зарплат и свежие резюме."],
+  ["Мои позиции", "Сравнение вашей студии с конкурентами по рейтингу, ценам и зарплатам."],
+  ["Сезонность", "Индекс спроса по каждому месяцу помогает планировать закупки и акции."],
+  ["Свободные ниши", "Услуги, по которым есть заявки, но пока нет предложения в каталоге."],
+  ["Калькулятор точки", "Оценка выручки, прибыли и окупаемости по реальным данным района."],
+  ["AI-аналитик", "Ответы на вопросы словами на основе данных выбранного города и района."],
+  ["Отчёт AI", "Полный отчёт с цифрами, рисками и пятью конкретными шагами."]
+];
+
+Object.assign(state, {
+  city: "Москва",
+  district: "Все районы",
+  rent: 180000,
+  avgCheck: 12000,
+  chatLog: [
+    { mine: false, author: "AI-аналитик", text: "Спрос на химчистку вырос на 18%. Средний чек 12 000 ₽, активных конкурентов 7.", time: "Только что" }
+  ]
+});
+
+function currentDistrictInfo() {
+  return DISTRICTS.find((d) => d.name === state.district) || DISTRICTS[0];
+}
+
+function calcProfit() {
+  const rent = Math.max(0, Number(state.rent) || 0);
+  const check = Math.max(1000, Number(state.avgCheck) || 12000);
+  const orders = state.district === "Центральный" ? 44 : state.district === "Северный" ? 38 : state.district === "Южный" ? 32 : 36;
+  const gross = Math.round(orders * check * 0.65);
+  const profit = Math.max(0, gross - rent);
+  const payback = profit > 0 ? Math.max(3, Math.round(1500000 / profit)) : 0;
+  return { profit, payback };
+}
+
+function renderOverview() {
+  document.body.className = "catalog-page";
+  document.title = "Аналитика · СОУС";
+  const cur = currentDistrictInfo();
+  const { profit, payback } = calcProfit();
+  const roleHint = (state.role === "client" || state.role === "worker")
+    ? `<div class="note">${icon("info")}<span>Раздел помогает студиям и поставщикам оценивать спрос по районам. Вы можете изучать открытые цифры рынка.</span></div>`
+    : "";
+
+  return `<section class="head"><div class="wrap head-in">
+      <div class="head-row">
+        <h1>Аналитика</h1>
+        <div class="an-acts">
+          <a class="btn sm" href="#/guide">${icon("info")}Инструкция</a>
+          <button type="button" class="btn sm" data-act="open-chat">${icon("message")}AI-аналитик</button>
+          <button type="button" class="btn sm primary" data-act="open-report">${icon("zap")}Отчёт AI</button>
+        </div>
+      </div>
+      <p class="lead">Спрос, цены и конкуренты по районам для ${esc(state.city)}</p>
+    </div></section>
+
+    <div class="wrap an-wrap">
+      ${roleHint}
+      <div class="an-tools">
+        <div class="an-filters">
+          ${dd({ key: "city", value: state.city, options: AN_CITIES, iconName: "pin", label: "Город" })}
+          ${dd({ key: "district", value: state.district, options: ["Все районы", ...DISTRICTS.map((d) => d.name)], label: "Район" })}
+          <button type="button" class="btn icon-only" data-act="refresh" aria-label="Обновить данные">${icon("clock")}</button>
+        </div>
+        <div class="meta">
+          <span>248 заявок</span>
+          <span>86 конкурентов</span>
+          <span>42 вакансии</span>
+        </div>
+      </div>
+
+      <div class="an-kpis">
+        ${DISTRICTS.map((d) => {
+          const active = state.district === d.name;
+          return `<button type="button" class="an-kpi${active ? " is-on" : ""}${d.score === 100 ? " is-hot" : ""}" data-act="pick-district" data-district="${d.name}">
+            <div class="an-kpi-top"><span class="an-kpi-name">${d.name}</span><b class="an-kpi-val num">${d.score}</b></div>
+            <span class="an-kpi-sub">${d.label}</span>
+            <div class="an-bar"><i style="width:${d.score}%"></i></div>
+          </button>`;
+        }).join("")}
+      </div>
+
+      <div class="an-grid2">
+        <section class="panel">
+          <div class="panel-head"><h2>Сезонность услуг</h2></div>
+          <table class="an-table">
+            <thead><tr><th>Услуга</th><th>Пик</th><th>Сейчас</th><th>Прогноз</th></tr></thead>
+            <tbody>
+              ${SEASONALITY.map((r) => `<tr>
+                <td><b>${r.service}</b></td>
+                <td>${r.peak}</td>
+                <td class="${r.cls}">${r.status}</td>
+                <td class="num ${r.cls}">${r.delta}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Незанятые ниши</h2></div>
+          <div class="an-stack">
+            ${NICHES.map(([t, s]) => `<div class="an-row"><div><b>${t}</b><span>${s}</span></div><button type="button" class="btn sm" data-act="open-report">Подробнее</button></div>`).join("")}
+          </div>
+        </section>
+      </div>
+
+      <div class="an-grid2">
+        <section class="panel">
+          <div class="panel-head"><h2>Мои позиции</h2><span class="st-muted" style="font-size:12px">${esc(cur.name)} район</span></div>
+          <div class="org-line"><span>Место в районе</span><b class="num">${cur.rank}</b></div>
+          <div class="org-line"><span>Средний чек</span><b class="num">${fmt(cur.check)} ₽, ${cur.diff}</b></div>
+          <div class="org-line"><span>Зарплаты</span><b>${cur.salary}</b></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Калькулятор точки</h2></div>
+          <div class="an-calc-grid">
+            <label class="field"><span>Аренда в месяц, ₽</span><input class="input num" type="number" min="0" step="10000" data-calc="rent" value="${state.rent}"></label>
+            <label class="field"><span>Средний чек, ₽</span><input class="input num" type="number" min="1000" step="500" data-calc="avgCheck" value="${state.avgCheck}"></label>
+          </div>
+          <div class="an-calc-res">
+            <div><span style="display:block;font-size:12px;color:var(--text-3)">Оценка прибыли в месяц</span><b class="num" id="calc-profit">${fmt(profit)} ₽</b></div>
+            <span id="calc-payback">${payback ? `Окупаемость ${payback} мес.` : "Увеличьте чек или снизьте аренду"}</span>
+          </div>
+        </section>
+      </div>
+    </div>`;
+}
+
+function renderGuide() {
+  document.body.className = "detail-page";
+  document.title = "Инструкция по аналитике · СОУС";
+  return `<div class="wrap detail">
+    <a class="back" href="#/">${icon("back")}ГеоАналитика</a>
+    <h1 style="font:700 clamp(26px,3.2vw,34px)/1.12 var(--font-display);margin:14px 0 8px">Как работает ГеоАналитика</h1>
+    <p class="lead" style="margin-bottom:20px">Спрос, конкуренты и возможности по районам города на реальных данных платформы</p>
+    <nav class="guide-nav" aria-label="Разделы инструкции">
+      ${GUIDE_SECTIONS.map(([t], i) => `<a class="guide-link" href="#guide-${i}">${i + 1}. ${t}</a>`).join("")}
+    </nav>
+    <div class="an-stack">
+      ${GUIDE_SECTIONS.map(([t, text], i) => `<section class="panel guide-sec" id="guide-${i}">
+        <div class="guide-sec-head"><span class="guide-num num">0${i + 1}</span><h2>${t}</h2></div>
+        <p>${text}</p>
+      </section>`).join("")}
+    </div>
+    <div style="margin-top:20px"><a class="btn primary" href="#/">${icon("zap")}Открыть аналитику</a></div>
+  </div>`;
+}
+
+function reportModal() {
+  const cur = currentDistrictInfo();
+  openModal(`${mHead("Отчёт AI по району", `${state.city}, ${cur.name} район`)}
+    <div class="m-body">
+      <div class="an-row" style="margin-bottom:14px"><div><b>Главная возможность</b><span>Спрос на химчистку растёт быстрее предложения: +18% за две недели</span></div></div>
+      <div class="an-calc-grid" style="margin-bottom:14px">
+        <div class="an-row"><div><span>Заявок за месяц</span><b class="num" style="font-size:20px">248</b></div></div>
+        <div class="an-row"><div><span>Конкурентов</span><b class="num" style="font-size:20px">86</b></div></div>
+      </div>
+      <h3 style="font-size:15px;margin-bottom:8px">Пять шагов</h3>
+      <ol style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;color:var(--text-2)">
+        <li>Усилить предложение химчистки в каталоге.</li>
+        <li>Проверить цену: рынок вырос на 6%.</li>
+        <li>Открыть две подменные смены на выходные.</li>
+        <li>Подготовить запасы к пику в апреле.</li>
+        <li>Запустить акцию на озонирование: конкурентов нет.</li>
+      </ol>
+    </div>
+    <div class="m-foot">
+      <button type="button" class="btn" data-act="close">Закрыть</button>
+      <button type="button" class="btn primary" data-act="download-report">Скачать отчёт</button>
+    </div>`);
+}
+
+function chatModal() {
+  openModal(`${mHead("AI-аналитик", `Данные по городу ${state.city}`)}
+    <div class="m-body">
+      <div class="an-chat-box" id="an-chat-box">
+        ${state.chatLog.map((m) => `<div class="an-msg${m.mine ? " mine" : ""}"><b>${esc(m.author)}, ${esc(m.time)}</b>${esc(m.text)}</div>`).join("")}
+      </div>
+      <form style="display:flex;gap:8px" data-act-submit="ask-ai">
+        <input class="input" name="q" required placeholder="Например, какую цену поставить?">
+        <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("send")}</button>
+      </form>
+    </div>`);
+}
+
+document.addEventListener("input", (e) => {
+  const key = e.target.dataset.calc;
+  if (!key) return;
+  state[key] = e.target.value;
+  const { profit, payback } = calcProfit();
+  const pEl = $("#calc-profit");
+  const bEl = $("#calc-payback");
+  if (pEl) pEl.textContent = `${fmt(profit)} ₽`;
+  if (bEl) bEl.textContent = payback ? `Окупаемость ${payback} мес.` : "Увеличьте чек или снизьте аренду";
+});
+
+document.addEventListener("submit", (e) => {
+  if (e.target.dataset.actSubmit !== "ask-ai") return;
+  e.preventDefault();
+  const q = e.target.q.value.trim();
+  if (!q) return;
+  state.chatLog.push({ mine: true, author: "Вы", text: q, time: "Только что" });
+  state.chatLog.push({ mine: false, author: "AI-аналитик", text: `По району «${currentDistrictInfo().name}» оптимальный чек сейчас ${fmt(currentDistrictInfo().check)} ₽. Свободная ниша: озонирование.`, time: "Только что" });
+  chatModal();
+});
+
+const PAGE = {
+  section: "/analytics",
+  currentPath: () => route().startsWith("/guide") ? "/analytics/guide" : "/analytics",
+  render() {
+    $("#app").innerHTML = route().startsWith("/guide") ? renderGuide() : renderOverview();
+  },
+  onDD(key, value) {
+    if (key === "city") { state.city = value; render(); }
+    if (key === "district") { state.district = value; render(); }
+  },
+  authText: {
+    report: ["Войдите, чтобы скачать отчёт", "Отчёт сформируется в PDF и сохранится в личном кабинете"]
+  },
+  loginRole: () => "employer",
+  roleHints: {
+    guest: "обзор рынка открыт, отчёт после входа",
+    employer: "спрос, цены и расчёт новой точки",
+    supplier: "спрос студий по районам",
+    partner: "потенциал акций по городам",
+    worker: "обзор рынка труда по районам",
+    client: "ознакомительный просмотр"
+  },
+  actions: {
+    "pick-district": (el) => {
+      state.district = state.district === el.dataset.district ? "Все районы" : el.dataset.district;
+      render();
+    },
+    refresh: () => toast("Данные обновлены", `${state.city}, ${state.district}`),
+    "open-report": reportModal,
+    "open-chat": chatModal,
+    "download-report": () => {
+      if (state.role === "guest") { needAuth("report"); return; }
+      closeModal();
+      toast("Отчёт сформирован", "PDF сохранён в загрузках", "ok");
+    }
+  }
+};
+
+start();
+</script>
+</body>
+</html>
