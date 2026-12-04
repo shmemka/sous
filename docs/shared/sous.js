@@ -55,17 +55,17 @@ const NAV = [
     ["/vacancies", "Вакансии"],
     ["/specialists", "Специалисты"],
     ["/gigs", "Подработки и подмены"],
-    ["/orders", "Найти заказы"],
+    ["/orders", "Заказы клиентов"],
   ]],
   ["Автовладельцам", [
-    ["/orders", "Оставить заявку"],
+    ["/orders", "Создать заявку на услугу"],
     ["/promos", "Акции и кешбэк"],
     ["/companies", "Мойки, детейлинг, сервисы"],
   ]],
   ["Закупки", [
-    ["/supply-requests", "Доска заявок"],
-    ["/suppliers", "Поставщики и закупки"],
-    ["/purchases/new", "Новая закупка"],
+    ["/supply-requests", "Заявки на закупку"],
+    ["/suppliers", "Поставщики и коллективные закупки"],
+    ["/purchases/new", "Создать закупку"],
   ]],
   ["Инструменты", [
     ["/calculator", "Калькулятор расхода"],
@@ -527,9 +527,9 @@ function mobileMenu() {
     ["/vacancies", "Создать вакансию", ["guest", "employer"], "#/new"],
     ["/gigs", "Разместить подработку", ["guest", "employer"], "#/new"],
     ["/resume/new", "Создать резюме", ["guest", "worker"], "#/new"],
-    ["/orders", "Оставить заявку на услугу", ["guest", "client"], "#/new"],
+    ["/orders", "Создать заявку на услугу", ["guest", "client"], "#/new"],
     ["/supply-requests", "Заявка на закупку", ["employer"], "#/new"],
-    ["/purchases/new", "Коллективная закупка", ["supplier", "employer"], "#/new"],
+    ["/purchases/new", "Создать закупку", ["supplier", "employer"], "#/new"],
   ];
   const quickLinks = quickAll.filter(([,, roles]) => roles.includes(r))
     .map(([path, label, , hash]) => {
