@@ -17,20 +17,27 @@
 .dash-user h1{font:700 clamp(24px,3vw,32px)/1.1 var(--font-display);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dash-user p{font-size:14px;color:var(--text-2);margin-top:2px}
 .dash-acts{display:flex;gap:8px;flex-wrap:wrap}
-.dash-shell{display:grid;grid-template-columns:228px minmax(0,1fr);gap:24px;align-items:start}
-.dash-side{padding:10px;display:grid;gap:4px;position:sticky;top:84px}
+.dash-shell{display:grid;grid-template-columns:196px minmax(0,1fr) 304px;gap:20px;align-items:start}
+.dash-shell.no-rail{grid-template-columns:196px minmax(0,1fr)}
+.dash-side{padding:8px;display:grid;gap:4px;position:sticky;top:84px}
 .dash-nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--text-2);font-size:14px;font-weight:500;text-align:left;transition:background-color .16s var(--ease),color .16s var(--ease)}
 .dash-nav-btn:hover{background:var(--fill);color:var(--text)}
 .dash-nav-btn[aria-current="page"]{background:var(--seg-on);color:var(--text);font-weight:600}
 .dash-nav-btn .icon{color:var(--text-3);flex:none}
 .dash-nav-btn[aria-current="page"] .icon{color:var(--primary)}
-.dash-main{display:grid;gap:16px;min-width:0}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.metric{padding:16px 18px;border-radius:var(--r-card);background:var(--surface);display:grid;gap:4px;text-align:left;transition:background-color .16s var(--ease)}
-.metric:hover{background:var(--surface-hover)}
-.metric span{font-size:13px;color:var(--text-3)}
-.metric b{font:700 28px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
-.metric small{font-size:12px;color:var(--text-2)}
+.dash-main,.dash-rail{display:grid;gap:16px;min-width:0}
+.kpi-list{display:grid;gap:0}
+.kpi-row{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);text-align:left;transition:opacity .16s var(--ease)}
+.kpi-row:first-child{padding-top:2px}
+.kpi-row:last-child{border-bottom:0;padding-bottom:0}
+.kpi-row:hover{opacity:.82}
+.kpi-row span{display:block;font-size:13px;color:var(--text-2)}
+.kpi-row small{display:block;font-size:11px;color:var(--text-3);margin-top:2px}
+.kpi-row b{font:700 22px/1 var(--font-display);font-variant-numeric:tabular-nums;flex:none}
+.rail-plan{display:grid;gap:10px}
+.rail-plan-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.rail-plan-top h3{font-size:16px;font-weight:700}
+.rail-plan p{font-size:13px;color:var(--text-3);line-height:1.45}
 .att-list,.bill-rows,.blk-list{display:grid;gap:8px}
 .att-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease)}
 .att-row:hover{background:var(--fill-2)}
@@ -51,12 +58,16 @@
 .tariff{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:12px;background:var(--fill)}
 .tariff.is-cur{background:var(--seg-on)}
 .guest-box{max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start}
+@media (max-width:1100px){
+  .dash-shell{grid-template-columns:196px minmax(0,1fr)}
+  .dash-rail{grid-column:2}
+}
 @media (max-width:960px){
-  .dash-shell{grid-template-columns:1fr}
+  .dash-shell,.dash-shell.no-rail{grid-template-columns:1fr}
+  .dash-rail{grid-column:auto}
   .dash-side{position:static;display:flex;overflow-x:auto;gap:6px;padding:8px;scrollbar-width:none}
   .dash-side::-webkit-scrollbar{display:none}
   .dash-nav-btn{width:auto;white-space:nowrap;padding:8px 12px}
-  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
   .dash-wrap{padding:16px 0 64px;gap:16px}
@@ -192,14 +203,26 @@ function dashSidebar(d) {
 }
 
 function overviewTab(d) {
-  const metrics = `<div class="metrics">${d.metrics.map(([v, l, sub]) => `<button type="button" class="metric" data-act="tab" data-tab="items"><span>${esc(l)}</span><b class="num">${esc(v)}</b><small>${esc(sub)}</small></button>`).join("")}</div>`;
   const tasks = `<section class="panel"><div class="panel-head" style="margin-bottom:10px"><h2>Требует внимания</h2></div>
     <div class="att-list">${d.tasks.map(([t, s, tab, cnt]) => `<button type="button" class="att-row" data-act="tab" data-tab="${tab}">${icon("bell")}<div><b>${esc(t)}</b><small>${esc(s)}</small></div><span class="att-cnt num">${esc(cnt)}</span></button>`).join("")}</div>
   </section>`;
   const recent = `<section class="panel"><div class="panel-head" style="margin-bottom:10px"><h2>${esc(d.itemsTab)}</h2><button class="link" data-act="tab" data-tab="items" style="font-size:13px">Все</button></div>
     <div class="att-list">${d.items.slice(0, 3).map((x) => `<a class="item-row" href="${pageHref(x.href)}"><div><b>${esc(x.title)}</b><span>${esc(x.meta)}</span></div><strong class="num" style="white-space:nowrap">${esc(x.val)}</strong></a>`).join("")}</div>
   </section>`;
-  return `${metrics}${tasks}${recent}`;
+  return `${tasks}${recent}`;
+}
+
+function dashRail(d) {
+  const summary = `<section class="panel">
+    <div class="panel-head" style="margin-bottom:10px"><h2>Сводка</h2><button class="link" data-act="tab" data-tab="items" style="font-size:12px">${esc(d.itemsTab)}</button></div>
+    <div class="kpi-list">${d.metrics.map(([v, l, sub]) => `<button type="button" class="kpi-row" data-act="tab" data-tab="items"><div><span>${esc(l)}</span><small>${esc(sub)}</small></div><b class="num">${esc(v)}</b></button>`).join("")}</div>
+  </section>`;
+  const plan = `<section class="panel rail-plan">
+    <div class="rail-plan-top"><h3>Тариф «${esc(state.tariff)}»</h3><span class="st-ok">Активен</span></div>
+    <p>Следующее списание 15 декабря. ${state.autoPay ? "Автопродление включено." : "Автопродление отключено."}</p>
+    <button type="button" class="btn sm block" data-act="tab" data-tab="billing">Управлять подпиской</button>
+  </section>`;
+  return `<aside class="dash-rail">${summary}${plan}</aside>`;
 }
 
 function itemsTab(d) {
@@ -325,12 +348,13 @@ function dashboardView() {
   document.title = "Личный кабинет · СОУС";
   if (state.role === "guest") return guestView();
   const d = ROLE_DATA[state.role] || ROLE_DATA.employer;
+  const isOverview = state.tab !== "items" && state.tab !== "profile" && state.tab !== "billing" && state.tab !== "privacy";
   const content = state.tab === "items" ? itemsTab(d)
     : state.tab === "profile" ? profileTab(d)
     : state.tab === "billing" ? billingTab()
     : state.tab === "privacy" ? privacyTab()
     : overviewTab(d);
-  return `<div class="wrap dash-wrap">${dashHeader(d)}<div class="dash-shell">${dashSidebar(d)}<div class="dash-main">${content}</div></div></div>`;
+  return `<div class="wrap dash-wrap">${dashHeader(d)}<div class="dash-shell${isOverview ? "" : " no-rail"}">${dashSidebar(d)}<div class="dash-main">${content}</div>${isOverview ? dashRail(d) : ""}</div></div>`;
 }
 
 function tariffsModal() {

@@ -11,17 +11,26 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/sous.css?v=202612041603">
 <style>
-.c-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start;padding:24px 0 80px}
-.c-col{display:grid;gap:16px;min-width:0}
-.c-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.c-box{padding:16px;border-radius:12px;background:var(--fill);display:grid;gap:4px}
-.c-box span{font-size:12px;color:var(--text-3)}
-.c-box b{font-size:15px;font-weight:600}
-.c-box a{color:var(--primary);font-weight:600;font-size:15px}
+.c-grid{display:grid;grid-template-columns:minmax(0,1.15fr) 440px;gap:48px;align-items:start;padding:24px 0 80px}
+.c-dir{display:grid;gap:32px;min-width:0}
+.c-channels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.c-ch{display:grid;gap:6px;align-content:start}
+.c-ch-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--text-3)}
+.c-ch-val{font-size:18px;font-weight:700;color:var(--text);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px;justify-self:start;transition:color .16s var(--ease),text-decoration-color .16s var(--ease)}
+.c-ch-val:hover{color:var(--primary);text-decoration-color:var(--primary)}
+.c-ch-note{font-size:13px;color:var(--text-3)}
+.c-legal{display:grid;gap:14px}
+.c-legal h2{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-3)}
+.c-legal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
+.c-kv{display:grid;gap:2px}
+.c-kv span{font-size:12px;color:var(--text-3)}
+.c-kv b{font-size:14px;font-weight:500}
+.c-docs{display:flex;flex-wrap:wrap;gap:16px;margin-top:4px}
+.c-docs a{font-size:13px;font-weight:500;color:var(--text-2);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;transition:color .16s var(--ease),text-decoration-color .16s var(--ease)}
+.c-docs a:hover{color:var(--primary);text-decoration-color:var(--primary)}
 .c-form{display:grid;gap:14px;margin-top:14px}
-.c-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-@media (max-width:900px){.c-grid{grid-template-columns:1fr}}
-@media (max-width:640px){.c-cards{grid-template-columns:1fr}}
+@media (max-width:960px){.c-grid{grid-template-columns:1fr;gap:32px}}
+@media (max-width:640px){.c-channels,.c-legal-grid{grid-template-columns:1fr;gap:18px}}
 </style>
 </head>
 <body>
@@ -46,38 +55,51 @@ function renderPage() {
       <p class="lead">Служба поддержки, партнёрский отдел и юридические реквизиты платформы СОУС</p>
     </div></section>
     <div class="wrap c-grid">
-      <div class="c-col">
-        <section class="panel">
-          <h2>Связь с командой</h2>
-          <div class="c-cards" style="margin-top:14px">
-            <div class="c-box"><span>Поддержка пользователей</span><a href="mailto:support@sous.pro">support@sous.pro</a><small style="color:var(--text-3)">Ежедневно, 09:00–21:00 МСК</small></div>
-            <div class="c-box"><span>Горячая линия</span><a class="num" href="tel:+78005553535">+7 (800) 555-35-35</a><small style="color:var(--text-3)">Бесплатно по России</small></div>
-            <div class="c-box"><span>Поставщикам и партнёрам</span><a href="mailto:partners@sous.pro">partners@sous.pro</a><small style="color:var(--text-3)">Подключение и акции</small></div>
-            <div class="c-box"><span>Telegram-поддержка</span><b>@sous_support</b><small style="color:var(--text-3)">Ответ в течение 15 минут</small></div>
+      <div class="c-dir">
+        <div class="c-channels">
+          <div class="c-ch">
+            <span class="c-ch-label">Поддержка пользователей</span>
+            <a class="c-ch-val" href="mailto:support@sous.pro">support@sous.pro</a>
+            <span class="c-ch-note">Ежедневно, 09:00–21:00 МСК</span>
           </div>
-        </section>
-        <section class="panel">
+          <div class="c-ch">
+            <span class="c-ch-label">Горячая линия</span>
+            <a class="c-ch-val num" href="tel:+78005553535">+7 (800) 555-35-35</a>
+            <span class="c-ch-note">Бесплатно по России</span>
+          </div>
+          <div class="c-ch">
+            <span class="c-ch-label">Поставщикам и партнёрам</span>
+            <a class="c-ch-val" href="mailto:partners@sous.pro">partners@sous.pro</a>
+            <span class="c-ch-note">Подключение и акции</span>
+          </div>
+          <div class="c-ch">
+            <span class="c-ch-label">Telegram-поддержка</span>
+            <a class="c-ch-val" href="https://t.me/sous_support" target="_blank" rel="noopener">@sous_support</a>
+            <span class="c-ch-note">Ответ в течение 15 минут</span>
+          </div>
+        </div>
+        <section class="c-legal">
           <h2>Реквизиты</h2>
-          <div style="display:grid;gap:10px;margin-top:12px">
-            <div class="org-line"><span>Юридическое лицо</span><b>ООО «СОУС Платформа»</b></div>
-            <div class="org-line"><span>ИНН / КПП</span><b class="num">1655482910 / 165501001</b></div>
-            <div class="org-line"><span>ОГРН</span><b class="num">1241600038421</b></div>
-            <div class="org-line"><span>Юридический адрес</span><b>420111, г. Казань, ул. Пушкина, д. 24, оф. 402</b></div>
+          <div class="c-legal-grid">
+            <div class="c-kv"><span>Юридическое лицо</span><b>ООО «СОУС Платформа»</b></div>
+            <div class="c-kv"><span>ИНН / КПП</span><b class="num">1655482910 / 165501001</b></div>
+            <div class="c-kv"><span>ОГРН</span><b class="num">1241600038421</b></div>
+            <div class="c-kv"><span>Юридический адрес</span><b>420111, г. Казань, ул. Пушкина, д. 24, оф. 402</b></div>
           </div>
-          <div class="c-links">
-            <a class="btn sm" href="${pageHref("/terms")}">Пользовательское соглашение</a>
-            <a class="btn sm" href="${pageHref("/privacy")}">Политика данных</a>
-            <a class="btn sm" href="${pageHref("/consent")}">Согласие на обработку</a>
+          <div class="c-docs">
+            <a href="${pageHref("/terms")}">Пользовательское соглашение</a>
+            <a href="${pageHref("/privacy")}">Политика данных</a>
+            <a href="${pageHref("/consent")}">Согласие на обработку</a>
           </div>
         </section>
       </div>
-      <aside class="c-col">
+      <aside>
         <section class="panel">
           <h2>Написать в поддержку</h2>
           <form class="c-form" id="c-form" data-act-submit="send">
             <div class="field"><span>Тема обращения</span>${dd({ key: "c-topic", name: "topic", value: TOPICS[0], options: TOPICS })}</div>
             <label class="field"><span>Контакт для ответа</span><input class="input" name="contact" required placeholder="Телефон или почта"></label>
-            <label class="field"><span>Сообщение</span><textarea class="textarea" name="msg" required placeholder="Опишите вопрос или ситуацию"></textarea></label>
+            <label class="field"><span>Сообщение</span><textarea class="textarea" name="msg" rows="5" required placeholder="Опишите вопрос или ситуацию"></textarea></label>
             <button class="btn primary block" type="submit">${icon("send")}Отправить обращение</button>
           </form>
         </section>
