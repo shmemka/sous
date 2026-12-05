@@ -614,7 +614,6 @@ function mobileMenu() {
         ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}"${items === PAGE.section ? ' aria-current="page"' : ""} href="${pageHref(items)}" data-act="drawer-go"><span>${t}</span>${icon("right")}</a>`
         : acc(t, mItems(navPaths(items)), i === cur, NAV_GROUP_ICONS[i])).join("")}
       ${quickLinks ? acc("Быстрое размещение", quickLinks, false, "plus") : ""}
-      <button type="button" class="m-map-link" data-act="drawer-roles"><span>Роль в прототипе</span>${icon("users")}</button>
       <a class="m-map-link${mapHere ? " here" : ""}"${mapHere ? ' aria-current="page"' : ""} href="${pageHref("/sous-map")}" data-act="drawer-go"><span>СОУС Карты</span>${icon("pin")}</a>
     </div></aside>`;
   document.body.appendChild(wrap);
@@ -1492,7 +1491,6 @@ const SHARED_ACTIONS = {
     const name = card?.querySelector("h1,h2,h3,.post-author b")?.textContent.trim();
     openModal(`${mHead(title)}<div class="m-body">${name ? `<strong>${esc(name)}</strong>` : ""}<p>${detail}</p></div><div class="m-foot"><button class="btn" data-act="close">Закрыть</button></div>`);
   },
-  "drawer-roles": () => { closeDrawer(); state.protoOpen = true; state.pagesOpen = false; state.dlOpen = false; renderProto(); },
   "drawer-go": () => { closeDrawer(); },
   "m-acc": (el) => { const acc = el.closest(".m-acc"); const open = acc.classList.toggle("open"); el.setAttribute("aria-expanded", open); $(".m-acc-body", acc)?.toggleAttribute("inert", !open); },
   "close-drawer": closeDrawer,
