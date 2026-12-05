@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .map-wrap{padding:20px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
 .map-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0;max-width:100%}
@@ -71,20 +71,22 @@
 <div id="proto-root"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 /* =========================================================
    Карта СОУС: реальная карта Leaflet без API-ключей
    ========================================================= */
 const MAP_POINTS = [
-  { id: "company-001", name: "Shine&Go", branch: "Центральный филиал", city: "Казань", cat: "detailing", catLabel: "Детейлинг", address: "ул. Пушкина, 24", rating: "10", reviews: 42, verified: true, open: true, hours: "09:00–21:00", lat: 55.7897, lng: 49.1243, services: ["PPF", "Полировка", "Керамика"] },
-  { id: "company-002", name: "CleanLab", branch: "Тверская", city: "Москва", cat: "wash", catLabel: "Автомойка", address: "ул. Тверская, 12", rating: "9", reviews: 36, verified: true, open: true, hours: "Круглосуточно", lat: 55.7647, lng: 37.6056, services: ["Мойка", "Химчистка"] },
-  { id: "company-003", name: "АвтоПрофи", branch: "Невский", city: "Санкт-Петербург", cat: "service", catLabel: "Автосервис", address: "Невский пр., 88", rating: "9", reviews: 28, verified: true, open: false, hours: "Откроется в 09:00", lat: 59.9329, lng: 30.3519, services: ["Детейлинг", "Автосервис"] },
-  { id: "directory-001", name: "Детейлинг Партнёр", branch: "Арбат", city: "Москва", cat: "detailing", catLabel: "Детейлинг", address: "ул. Арбат, 18", rating: "9", reviews: 19, verified: false, open: true, hours: "10:00–22:00", lat: 55.7506, lng: 37.5936, services: ["Полировка", "Химчистка"] },
-  { id: "company-004", name: "Detail House", branch: "Центр", city: "Екатеринбург", cat: "detailing", catLabel: "Детейлинг", address: "ул. Малышева, 51", rating: "10", reviews: 24, verified: true, open: true, hours: "09:00–20:00", lat: 56.8364, lng: 60.6140, services: ["Керамика", "Химчистка"] },
-  { id: "company-005", name: "Мойка 24", branch: "Север", city: "Казань", cat: "wash", catLabel: "Автомойка", address: "пр. Победы, 142", rating: "9", reviews: 16, verified: true, open: true, hours: "08:00–22:00", lat: 55.7836, lng: 49.2108, services: ["Мойка", "Экспресс"] },
-  { id: "company-007", name: "Wrap Lab", branch: "Петроградский", city: "Санкт-Петербург", cat: "detailing", catLabel: "PPF и защита", address: "Большой пр. ПС, 44", rating: "10", reviews: 31, verified: true, open: true, hours: "10:00–21:00", lat: 59.9606, lng: 30.3046, services: ["PPF", "Полировка"] }
+  { id: "company-001", name: "Shine&Go", branch: "Центральный", city: "Казань", cat: "detailing", catLabel: "Детейлинг-центр", address: "ул. Пушкина, 24", rating: "10", reviews: 42, verified: true, open: true, hours: "09:00–21:00", lat: 55.7897, lng: 49.1243, services: ["PPF", "Полировка", "Керамика"] },
+  { id: "company-002", name: "CleanLab", branch: "Хамовники", city: "Москва", cat: "wash", catLabel: "Автомойка", address: "Комсомольский пр., 15", rating: "9", reviews: 31, verified: true, open: true, hours: "Круглосуточно", lat: 55.7268, lng: 37.5794, services: ["Мойка", "Химчистка"] },
+  { id: "company-003", name: "АвтоПрофи", branch: "Каширское шоссе", city: "Москва", cat: "service", catLabel: "Автосервис", address: "Каширское ш., 61", rating: "9", reviews: 27, verified: true, open: true, hours: "09:00–20:00", lat: 55.6225, lng: 37.7118, services: ["Ремонт и ТО", "Полировка"] },
+  { id: "company-004", name: "Detail House", branch: "Центр", city: "Екатеринбург", cat: "detailing", catLabel: "Детейлинг-центр", address: "ул. Малышева, 51", rating: "10", reviews: 19, verified: true, open: true, hours: "10:00–21:00", lat: 56.8364, lng: 60.6140, services: ["Химчистка", "Полировка", "Керамика"] },
+  { id: "company-005", name: "Гараж 77", branch: "Южный порт", city: "Москва", cat: "detailing", catLabel: "Детейлинг-центр", address: "2-й Южнопортовый пр., 18", rating: "9", reviews: 12, verified: false, open: true, hours: "10:00–22:00", lat: 55.7068, lng: 37.6852, services: ["Керамика", "Полировка"] },
+  { id: "company-006", name: "Wrap Lab", branch: "Васильевский", city: "Санкт-Петербург", cat: "detailing", catLabel: "Детейлинг-центр", address: "Средний пр. В.О., 88", rating: "10", reviews: 23, verified: true, open: false, hours: "Пн–Сб 10:00–20:00", lat: 59.9369, lng: 30.2649, services: ["Оклейка плёнкой", "Полировка"] },
+  { id: "company-007", name: "Мойка 24", branch: "Горки", city: "Казань", cat: "wash", catLabel: "Автомойка", address: "пр. Победы, 141", rating: "9", reviews: 54, verified: true, open: true, hours: "Круглосуточно", lat: 55.7836, lng: 49.2108, services: ["Мойка", "Химчистка"] },
+  { id: "directory-001", name: "Аква Стар", branch: "Юго-Запад", city: "Москва", cat: "wash", catLabel: "Автомойка", address: "ул. Профсоюзная, 104", rating: "", reviews: 0, directory: true, verified: false, open: true, hours: "08:00–23:00", lat: 55.6435, lng: 37.5236, services: ["Мойка", "Химчистка"] },
+  { id: "directory-002", name: "Кузов Мастер", branch: "Эльмаш", city: "Екатеринбург", cat: "service", catLabel: "Автосервис", address: "ул. Шефская, 3", rating: "", reviews: 0, directory: true, verified: false, open: false, hours: "Пн–Пт 09:00–19:00", lat: 56.8891, lng: 60.6414, services: ["Ремонт и ТО"] }
 ];
 
 const CATS = [["all", "Все"], ["detailing", "Детейлинг"], ["wash", "Автомойки"], ["service", "Автосервис"]];
@@ -92,10 +94,12 @@ const MAP_PHONES = {
   "company-001": "+7 (843) 210-14-25",
   "company-002": "+7 (495) 780-11-34",
   "company-003": "+7 (495) 642-88-19",
-  "directory-001": "+7 (495) 120-44-18",
   "company-004": "+7 (343) 290-45-12",
-  "company-005": "+7 (843) 233-09-50",
-  "company-007": "+7 (812) 409-62-18",
+  "company-005": "+7 (495) 504-33-71",
+  "company-006": "+7 (812) 409-62-18",
+  "company-007": "+7 (843) 233-09-50",
+  "directory-001": "+7 (495) 120-44-18",
+  "directory-002": "+7 (343) 310-27-90",
 };
 
 function loadMapState() {
@@ -138,7 +142,7 @@ function filtered() {
 }
 
 function mapCompanyHref(c) {
-  return c.id === "directory-001" ? pageHref("/companies/directory/directory-001") : pageHref(`/companies/${c.id}`);
+  return c.directory ? pageHref(`/companies/directory/${c.id}`) : pageHref(`/companies/${c.id}`);
 }
 
 function listHtml(items, cur) {
@@ -147,7 +151,7 @@ function listHtml(items, cur) {
     <span class="map-item-body">
       <span class="map-item-top"><b>${esc(c.name)}</b>${c.verified ? verifiedMark() : ""}</span>
       <span class="map-item-sub">${esc(c.city)}, ${esc(c.address)}</span>
-      <span class="map-item-meta"><b class="num">${c.rating}/10</b><span>${esc(c.catLabel)}</span><span class="map-open ${c.open ? "" : "closed"}">${c.open ? "Открыто" : "Закрыто"}</span></span>
+      <span class="map-item-meta">${c.directory ? `<span>Открытый реестр</span>` : `<b class="num">${c.rating}/10</b>`}<span>${esc(c.catLabel)}</span><span class="map-open ${c.open ? "" : "closed"}">${c.open ? "Открыто" : "Закрыто"}</span></span>
     </span>
   </button>`).join("") : `<div class="empty" style="padding:32px 16px"><h3>Ничего не найдено</h3><button class="btn sm" data-act="reset">Сбросить</button></div>`;
 }
@@ -161,7 +165,7 @@ function cardHtml(cur) {
         <h2>${esc(cur.name)}</h2>
         <div class="meta"><span>${icon("pin")}${esc(cur.city)}, ${esc(cur.address)}</span><span>${icon("clock")}${esc(cur.hours)}</span></div>
       </div>
-      <b class="num" style="font-size:20px">${cur.rating}/10</b>
+      ${cur.directory ? `<span style="font-size:12px;color:var(--text-3)">Открытый реестр</span>` : `<b class="num" style="font-size:20px">${cur.rating}/10</b>`}
     </div>
     <div class="map-card-acts">
       <a class="btn sm primary" href="${mapCompanyHref(cur)}">Профиль компании</a>
@@ -228,14 +232,19 @@ function syncMap(fit = false) {
     marker.on("click", () => {
       state.selected = c.id;
       syncMap(false);
-      lMap.panTo([c.lat, c.lng], { animate: true });
+      try { lMap.panTo([c.lat, c.lng], { animate: false }); } catch {}
     });
     marker.addTo(lLayer);
   });
 
   if (fit && coords.length) {
-    if (coords.length === 1) lMap.setView(coords[0], 13, { animate: true });
-    else lMap.fitBounds(coords, { padding: [56, 56], maxZoom: 13, animate: true });
+    try {
+      const box = $("#leafletMap");
+      if (box && box.offsetParent !== null) {
+        if (coords.length === 1) lMap.setView(coords[0], 13, { animate: false });
+        else lMap.fitBounds(coords, { padding: [56, 56], maxZoom: 13, animate: false });
+      }
+    } catch {}
   }
 }
 
@@ -338,7 +347,7 @@ const PAGE = {
       state.selected = el.dataset.id;
       syncMap(false);
       const c = MAP_POINTS.find((x) => x.id === state.selected);
-      if (c && lMap) lMap.setView([c.lat, c.lng], Math.max(lMap.getZoom(), 12), { animate: true });
+      if (c && lMap) try { lMap.setView([c.lat, c.lng], Math.max(lMap.getZoom(), 12), { animate: false }); } catch {}
     },
     "zoom-in": () => { lMap?.zoomIn(); },
     "zoom-out": () => { lMap?.zoomOut(); },

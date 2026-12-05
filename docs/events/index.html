@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .head-row h1{margin:0}
 .ev-tabs{margin-top:14px}
@@ -68,8 +68,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 /* =========================================================
    Мероприятия: афиши (#/) и подробности с оплатой (#/v/id)
@@ -127,11 +127,48 @@ const EVENTS = [
       ["Экономика поста", "Как считать маржинальность полировки, керамики и химчистки"],
       ["Закупки без заморозки", "Совместные заказы химии и микрофибры со студиями города"]
     ]
+  },
+  {
+    id: "ev-past",
+    kind: "Практикум",
+    past: true,
+    title: "Практикум: запуск экспресс-мойки на 4 поста",
+    date: evDate(-14, "16:00"),
+    city: "Казань",
+    place: "Технопарк автоуслуг, ул. Тихорецкая, 18",
+    seats: 0,
+    price: 0,
+    lead: "Прошедшее мероприятие. Ниже доступны итоговые материалы и чек-лист приёмки постов.",
+    materials: [
+      ["Презентация: экономика экспресс-мойки", "Смета запуска и окупаемость по месяцам (PDF, 2.4 МБ)"],
+      ["Чек-лист приёмки поста перед сменой", "Давление АВД, дозировка пены и свет (PDF, 480 КБ)"]
+    ],
+    program: [
+      ["Подбор оборудования и дозировки", "Как снизить перерасход шампуня на 18% без потери качества"],
+      ["Разбор кейсов участников", "Типовые ошибки первого квартала работы"]
+    ]
   }
 ];
 
+function evRegKey() { return `sous-ev-reg-${state.role || "guest"}`; }
+function evTicketsKey() { return `sous-ev-tickets-${state.role || "guest"}`; }
+function loadEvReg() {
+  try {
+    const a = JSON.parse(read(evRegKey(), "[]") || "[]");
+    return new Set(Array.isArray(a) ? a : []);
+  } catch { return new Set(); }
+}
+function saveEvReg(set) { write(evRegKey(), JSON.stringify([...set])); }
+function loadEvTickets() {
+  try {
+    const o = JSON.parse(read(evTicketsKey(), "{}") || "{}");
+    return o && typeof o === "object" ? o : {};
+  } catch { return {}; }
+}
+function saveEvTicket(id, data) { const all = loadEvTickets(); all[id] = data; write(evTicketsKey(), JSON.stringify(all)); }
+
 Object.assign(state, {
-  registered: new Set(),
+  registered: loadEvReg(),
   evKind: "Все"
 });
 
@@ -141,7 +178,9 @@ const priceLabel = (p) => p > 0 ? `${fmt(p)} ₽` : "Бесплатно";
 function catalogView() {
   document.body.className = "catalog-page";
   document.title = "Мероприятия · СОУС";
-  const list = state.evKind === "Все" ? EVENTS : EVENTS.filter((e) => e.kind === state.evKind);
+  const list = (state.evKind === "Все" ? EVENTS : EVENTS.filter((e) => e.kind === state.evKind))
+    .slice()
+    .sort((a, b) => Number(!!a.past) - Number(!!b.past));
   const heroEv = list[0];
   const rest = list.slice(1);
 
@@ -153,13 +192,15 @@ function catalogView() {
         <div class="meta"><span class="poster-kind">${esc(heroEv.kind)}</span><span>${esc(heroEv.date)}</span><span>${esc(heroEv.city)}</span></div>
         <h2><a href="#/v/${heroEv.id}">${esc(heroEv.title)}</a></h2>
         <p>${esc(heroEv.lead)}</p>
-        <div class="meta"><span>${icon("pin")}${esc(heroEv.place)}</span><span>Осталось ${heroEv.seats} мест</span></div>
+        <div class="meta"><span>${icon("pin")}${esc(heroEv.place)}</span><span>${heroEv.past ? "Завершено" : `Осталось ${heroEv.seats} мест`}</span></div>
       </div>
       <div class="ev-hero-side">
-        <div class="poster-price num">${priceLabel(heroEv.price)}</div>
-        ${reg
-          ? `<span class="btn sm done">${icon("check")}Вы участвуете</span>`
-          : `<button type="button" class="btn sm primary" data-act="join" data-id="${heroEv.id}">${actLabel}</button>`}
+        <div class="poster-price num">${heroEv.past ? "Материалы" : priceLabel(heroEv.price)}</div>
+        ${heroEv.past
+          ? `<a class="btn sm" href="#/v/${heroEv.id}">Открыть материалы</a>`
+          : reg
+            ? `<button type="button" class="btn sm done" data-act="ticket" data-id="${heroEv.id}">${icon("check")}Билет</button>`
+            : `<button type="button" class="btn sm primary" data-act="join" data-id="${heroEv.id}">${actLabel}</button>`}
       </div>
     </article>`;
   })() : "";
@@ -169,14 +210,14 @@ function catalogView() {
     return `<article class="poster">
       <div class="poster-top"><span class="poster-kind">${esc(e.kind)}</span><span>${esc(e.city)}</span></div>
       <div class="poster-body">
-        ${reg ? `<span class="mine-tag">${icon("dot")}Вы участвуете</span>` : ""}
+        ${e.past ? `<span class="mine-tag">${icon("clock")}Завершено</span>` : reg ? `<span class="mine-tag">${icon("dot")}Вы участвуете</span>` : ""}
         <h2><a href="#/v/${e.id}">${esc(e.title)}</a></h2>
         <div class="meta"><span>${icon("calendar")}${esc(e.date)}</span></div>
         <p>${esc(e.lead)}</p>
       </div>
       <div class="poster-foot">
-        <div><div class="poster-price num">${priceLabel(e.price)}</div><span class="poster-seats">Осталось ${e.seats} мест</span></div>
-        ${reg ? `<span class="mine-tag">${icon("done")}Билет готов</span>` : `<span style="color:var(--text-3)">${icon("right")}</span>`}
+        <div><div class="poster-price num">${e.past ? "Материалы" : priceLabel(e.price)}</div><span class="poster-seats">${e.past ? "Запись закрыта" : `Осталось ${e.seats} мест`}</span></div>
+        ${e.past ? `<span style="color:var(--text-3)">${icon("right")}</span>` : reg ? `<span class="mine-tag">${icon("done")}Билет готов</span>` : `<span style="color:var(--text-3)">${icon("right")}</span>`}
       </div>
     </article>`;
   }).join("");
@@ -195,22 +236,44 @@ function catalogView() {
 
 function detailView(id) {
   document.body.className = "detail-page";
-  const e = EVENTS.find((x) => x.id === id) || EVENTS[0];
+  const e = EVENTS.find((x) => x.id === id);
+  if (!e) {
+    document.title = "Мероприятие не найдено · СОУС";
+    return `<div class="wrap detail">
+      <a class="back" href="#/">${icon("back")}Все мероприятия</a>
+      <section class="panel" style="margin-top:16px">
+        <h1>Мероприятие не найдено</h1>
+        <p class="prose">Событие с этим номером удалено или ссылка устарела.</p>
+      </section>
+    </div>`;
+  }
   document.title = `${e.title} · СОУС`;
   const reg = state.registered.has(e.id);
+  const tickets = loadEvTickets();
+  const ticket = tickets[e.id];
   const actLabel = e.price > 0 ? `Оплатить ${fmt(e.price)} ₽` : "Стать участником";
 
-  const card = `<section class="panel action-card">
-    <div class="money num">${priceLabel(e.price)}<small>осталось ${e.seats} мест</small></div>
-    ${reg
-      ? `<span class="btn lg block done">${icon("check")}Вы участвуете</span>`
-      : `<button class="btn primary lg block" data-act="join" data-id="${e.id}">${icon("users")}${actLabel}</button>`}
-    <button class="btn block" data-act="speaker">${icon("message")}Подать заявку спикера</button>
-  </section>`;
+  const card = e.past
+    ? `<section class="panel action-card">
+        <div class="money num">Завершено<small>регистрация закрыта</small></div>
+        <span class="btn block" style="pointer-events:none;opacity:.75">${icon("clock")}Мероприятие прошло</span>
+        <a class="btn primary block" href="#materials">${icon("pages")}Материалы события</a>
+      </section>`
+    : `<section class="panel action-card">
+        <div class="money num">${priceLabel(ticket ? ticket.total : e.price)}<small>${ticket ? (ticket.promo ? `промокод ${esc(ticket.promo)}` : "билет оформлен") : `осталось ${e.seats} мест`}</small></div>
+        ${reg
+          ? `<button type="button" class="btn lg block done" data-act="ticket" data-id="${e.id}">${icon("check")}Посмотреть билет</button>`
+          : `<button type="button" class="btn primary lg block" data-act="join" data-id="${e.id}">${icon("users")}${actLabel}</button>`}
+        <hr style="border:0;border-top:1px solid var(--border);margin:6px 0">
+        <span style="font-size:12px;color:var(--text-3)">Для экспертов и владельцев студий</span>
+        <button type="button" class="btn block" data-act="speaker">${icon("message")}Подать заявку спикера</button>
+      </section>`;
 
-  const mbar = reg
-    ? `<span class="btn done">${icon("check")}Вы участвуете</span>`
-    : `<button class="btn primary" data-act="join" data-id="${e.id}">${actLabel}</button>`;
+  const mbar = e.past
+    ? `<a class="btn" href="#materials">Материалы</a>`
+    : reg
+      ? `<button type="button" class="btn done" data-act="ticket" data-id="${e.id}">${icon("check")}Билет</button>`
+      : `<button type="button" class="btn primary" data-act="join" data-id="${e.id}">${actLabel}</button>`;
 
   return `<div class="wrap detail">
     <a class="back" href="#/">${icon("back")}Все мероприятия</a>
@@ -222,11 +285,14 @@ function detailView(id) {
           <div class="facts">
             <div><b>${esc(e.date)}</b><span>дата и время</span></div>
             <div><b>${esc(e.place)}</b><span>площадка</span></div>
-            <div><b class="num">${priceLabel(e.price)}</b><span>участие</span></div>
-            <div><b class="num">${e.seats} мест</b><span>свободно</span></div>
+            <div><b class="num">${e.past ? "Архив" : priceLabel(e.price)}</b><span>участие</span></div>
+            <div><b class="num">${e.past ? "Завершено" : `${e.seats} мест`}</b><span>${e.past ? "статус" : "свободно"}</span></div>
           </div>
         </section>
         <section class="panel"><h2>О событии</h2><p class="prose">${esc(e.lead)}</p></section>
+        ${e.materials ? `<section class="panel" id="materials"><h2>Материалы события</h2>
+          <div class="prog-list">${e.materials.map(([t, d], i) => `<div class="prog-row"><span class="prog-num">0${i + 1}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div><button type="button" class="btn sm" data-act="material-dl" data-title="${esc(t)}">Скачать</button></div>`).join("")}</div>
+        </section>` : ""}
         <section class="panel"><h2>Программа</h2>
           <div class="prog-list">${e.program.map(([t, d], i) => `<div class="prog-row"><span class="prog-num">0${i + 1}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`).join("")}</div>
         </section>
@@ -240,7 +306,7 @@ function detailView(id) {
       </aside>
     </div>
   </div>
-  <div class="mbar"><div class="money num">${priceLabel(e.price)}<small>осталось ${e.seats} мест</small></div>${mbar}</div>`;
+  <div class="mbar"><div class="money num">${e.past ? "Материалы" : priceLabel(e.price)}<small>${e.past ? "запись закрыта" : `осталось ${e.seats} мест`}</small></div>${mbar}</div>`;
 }
 
 function payPrice(e) {
@@ -280,10 +346,34 @@ function payModal(id) {
           </div>
           ${disc > 0 ? `<small style="color:var(--ok)">Промокод применён: скидка ${fmt(disc)} ₽</small>` : ""}
         </div>
-        <label class="check consent-check"><input type="checkbox" name="consent" required><span>Я принимаю условия <a href="${pageHref("/terms")}">пользовательского соглашения</a> и даю <a href="${pageHref("/consent")}">согласие на обработку персональных данных</a> согласно <a href="${pageHref("/privacy")}">политике конфиденциальности</a></span></label>
+        <label class="check consent-check"><input type="checkbox" name="consent" required><span>Я принимаю условия <a href="${pageHref("/terms")}" data-act="legal-go">пользовательского соглашения</a> и даю <a href="${pageHref("/consent")}" data-act="legal-go">согласие на обработку персональных данных</a> согласно <a href="${pageHref("/privacy")}" data-act="legal-go">политике конфиденциальности</a></span></label>
       </form>
     </div>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="pay-confirm" data-id="${id}">Оплатить ${fmt(total)} ₽</button></div>`);
+}
+
+function ticketModal(id) {
+  const e = EVENTS.find((x) => x.id === id);
+  if (!e) return;
+  const tickets = loadEvTickets();
+  const t = tickets[id] || { code: `EV-${id.toUpperCase()}-104`, total: e.price, promo: "" };
+  openModal(`${mHead("Ваш билет", e.title)}
+    <div class="m-body">
+      <div class="pay-ticket" style="width:100%">
+        <div class="pay-ticket-meta">
+          <span class="pay-ticket-kind">Билет № ${esc(t.code)}</span>
+          <div class="pay-ticket-title">${esc(e.title)}</div>
+          <div class="pay-ticket-info">${esc(e.date)}<br>${esc(e.city)}, ${esc(e.place)}</div>
+        </div>
+        <div class="pay-ticket-box">
+          <div class="org-line"><span>Статус</span><b style="color:var(--ok)">Регистрация подтверждена</b></div>
+          <div class="org-line"><span>Стоимость</span><b class="num">${t.total > 0 ? `${fmt(t.total)} ₽` : "Бесплатно"}</b></div>
+          ${t.promo ? `<div class="org-line"><span>Промокод</span><b>${esc(t.promo)}</b></div>` : ""}
+        </div>
+      </div>
+      <div class="note" style="margin:12px 0 0">${icon("info")}<p>Билет и адрес площадки сохранены. Вы можете показать этот экран на регистрации.</p></div>
+    </div>
+    <div class="m-foot"><button class="btn primary" data-act="close">Готово</button></div>`);
 }
 
 function speakerModal() {
@@ -302,6 +392,7 @@ const PAGE = {
   section: "/events",
   currentPath: () => "/events",
   render() {
+    state.registered = loadEvReg();
     const m = route().match(/^\/v\/([\w-]+)/);
     $("#app").innerHTML = m ? detailView(m[1]) : catalogView();
   },
@@ -311,24 +402,36 @@ const PAGE = {
   },
   loginRole: () => "worker",
   afterLogin(pending) {
+    state.registered = loadEvReg();
     if (pending.kind === "join") {
       const e = EVENTS.find((x) => x.id === pending.id);
       if (e && e.price > 0) payModal(e.id);
-      else { state.registered.add(pending.id); render(); toast("Вы стали участником", ""); }
+      else if (e) {
+        state.registered.add(e.id);
+        saveEvReg(state.registered);
+        saveEvTicket(e.id, { code: `EV-${e.id.toUpperCase()}-104`, total: 0, promo: "" });
+        render();
+        ticketModal(e.id);
+      }
     }
     if (pending.kind === "speaker") speakerModal();
   },
   actions: {
     "ev-kind": (el) => { state.evKind = el.dataset.kind; render(); },
+    ticket: (el) => ticketModal(el.dataset.id),
+    "material-dl": (el) => toast("Материал открыт", `${el.dataset.title || "Файл"} сохранён для ознакомления`, "info"),
     join: (el) => {
       const id = el.dataset.id;
-      if (needAuth("join", id)) return;
       const e = EVENTS.find((x) => x.id === id);
-      if (e && e.price > 0) { payModal(id); return; }
+      if (!e || e.past) return;
+      if (needAuth("join", id)) return;
+      if (e.price > 0) { payModal(id); return; }
       state.registered.add(id);
-      if (e) e.seats = Math.max(0, e.seats - 1);
+      saveEvReg(state.registered);
+      saveEvTicket(id, { code: `EV-${id.toUpperCase()}-104`, total: 0, promo: "" });
+      e.seats = Math.max(0, e.seats - 1);
       render();
-      toast("Вы стали участником", "Билет и адрес пришли в уведомления");
+      ticketModal(id);
     },
     "pay-promo": (el) => {
       const f = $("#mform");
@@ -347,12 +450,18 @@ const PAGE = {
       const f = $("#mform"); if (!f.reportValidity()) return;
       const id = el.dataset.id;
       const e = EVENTS.find((x) => x.id === id);
+      if (!e) return;
+      const total = payPrice(e);
+      const promo = state.promoCode || "";
       state.registered.add(id);
+      saveEvReg(state.registered);
+      saveEvTicket(id, { code: `EV-${id.toUpperCase()}-104`, total, promo });
       state.promoCode = "";
-      if (e) e.seats = Math.max(0, e.seats - 1);
+      e.seats = Math.max(0, e.seats - 1);
       closeModal();
       render();
-      toast("Участие оформлено", "Билет сохранён в этом браузере (демо-режим)");
+      ticketModal(id);
+      toast("Участие оформлено", "Билет сохранён в этом браузере");
     },
     speaker: () => {
       if (needAuth("speaker")) return;

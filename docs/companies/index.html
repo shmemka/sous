@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -62,8 +62,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 /* =========================================================
    Компании: каталог (#/), профиль (#/v/id), карточка открытого каталога (#/d/id)
@@ -197,7 +197,7 @@ function filtersMarkup() {
 function card(c) {
   const dir = isDir(c), mine = isMine(c), n = vacCount(c);
   let action = "";
-  if (mine) action = `<a class="btn sm" href="${pageHref("/dashboard")}">${icon("edit")}Редактировать</a>`;
+  if (mine) action = `<a class="btn sm" href="${pageHref("/dashboard/#/profile")}">${icon("edit")}Редактировать</a>`;
   else if (!dir && state.role === "worker" && n) action = `<a class="btn sm" href="#/v/${c.id}/jobs">Вакансии<span class="count">${n}</span></a>`;
   else if (!dir) action = `<button class="btn sm" data-act="write" data-id="${c.id}">${icon("message")}Написать</button>`;
   const branches = c.branches ? c.branches.length : 1;
@@ -272,10 +272,10 @@ function detailView(id) {
   if (mine) {
     card = `<section class="panel action-card">
       <span class="mine-tag">${icon("dot")}Это ваша компания</span>
-      <a class="btn primary lg block" href="${pageHref("/dashboard")}">${icon("edit")}Редактировать профиль</a>
+      <a class="btn primary lg block" href="${pageHref("/dashboard/#/profile")}">${icon("edit")}Редактировать профиль</a>
       <a class="btn block" href="${pageHref("/vacancies")}">${icon("briefcase")}Вакансии и подработки</a>
     </section>`;
-    mbar = `<a class="btn primary" href="${pageHref("/dashboard")}">Редактировать</a>`;
+    mbar = `<a class="btn primary" href="${pageHref("/dashboard/#/profile")}">Редактировать</a>`;
   } else {
     const primary = r === "worker" && c.jobs.length
       ? `<button class="btn primary lg block" data-act="goto" data-id="jobs">${icon("briefcase")}Вакансии<span class="count">${c.jobs.length}</span></button><button class="btn block" data-act="write" data-id="${c.id}">${icon("message")}Написать компании</button>`
@@ -314,7 +314,7 @@ function detailView(id) {
           ${c.jobs.length ? `<div class="jobs">${c.jobs.map((j) => `<a class="job" href="${jobHref(j)}"><div><b>${esc(j[2])}</b><span>${j[0] === "gig" ? "Подработка" : "Вакансия"}</span></div><span class="num">${j[3]}</span>${icon("right")}</a>`).join("")}</div>` : `<p class="prose">Сейчас открытых вакансий нет</p>`}
         </section>
         <section class="panel"><h2>Портфолио</h2><div class="gallery">${c.works.map((w) => `<figure>${icon("image")}<figcaption>${esc(w)}</figcaption></figure>`).join("")}</div></section>
-        <section class="panel"><div class="panel-head"><h2>Отзывы</h2><button class="btn sm ghost" type="button" data-act="all-reviews" data-id="${c.id}">Смотреть все</button></div>
+        <section class="panel"><div class="panel-head"><h2>Отзывы</h2>${c.reviews ? `<button class="btn sm ghost" type="button" data-act="all-reviews" data-id="${c.id}">Смотреть все</button>` : ""}</div>
           <div class="rating-sum"><b class="num">${c.rating}/10</b><span>${reviewsWord(c.reviews)}<br>от клиентов и сотрудников</span></div>
           <div class="reviews">${c.reviewsList.map(([au, d, t]) => `<article class="review"><p>${esc(t)}</p><footer><b>${esc(au)}</b><span>${d}</span></footer></article>`).join("")}</div>
         </section>
@@ -356,7 +356,7 @@ function directoryView(id) {
             <p>${c.type}</p>
             <div class="sub"><span>${c.city}</span><span>Открытый каталог</span></div>
           </div></div>
-          <p class="dir-line">${icon("info")}Компания ещё не подтвердила карточку: данные могут быть неточными</p>
+          <p class="dir-line">${icon("info")}Открытый реестр: компания ещё не подтвердила карточку, данные из открытых источников</p>
           <div class="facts d-facts">
             <div><b>${c.address}</b><span>адрес</span></div>
             <div><b class="num">${c.phone}</b><span>телефон</span></div>
@@ -480,8 +480,17 @@ const PAGE = {
     if (key === "search-city" || key === "sheet-city") state.city = v;
     else if (key === "sort") state.sort = v;
     else return false;
+    try { sessionStorage.setItem("sous-comp-city", state.city); sessionStorage.setItem("sous-comp-sort", state.sort); } catch {}
     syncFilterInputs(); renderResults();
     return true;
+  },
+  onRoute() {
+    try {
+      const sc = sessionStorage.getItem("sous-comp-city");
+      const ss = sessionStorage.getItem("sous-comp-sort");
+      if (sc) state.city = sc;
+      if (ss) state.sort = ss;
+    } catch {}
   },
   authText(kind) {
     return {
@@ -531,7 +540,13 @@ const PAGE = {
       toast("Заявка отправлена", "Проверка обычно занимает один рабочий день");
     },
     report: reportModal,
-    "report-send": () => { closeModal(); toast("Жалоба отправлена", "Ответ придёт в уведомления"); },
+    "report-send": () => {
+      const f = $("#mform");
+      const r = f ? String(new FormData(f).get("r") || "") : "";
+      const txt = $("#mform textarea")?.value || "";
+      saveReport({ target: "Компания", kind: r, reason: txt });
+      closeModal(); toast("Обращение принято", "Статус обращения: На рассмотрении");
+    },
     "all-reviews": (el, e, id) => {
       const c = COMPANIES.find((x) => x.id === id);
       if (c) reviewsModal({ title: `Отзывы о ${c.name}`, rating: `${c.rating}/10`, subtitle: `${reviewsWord(c.reviews)}<br>от клиентов и сотрудников`, reviews: c.reviewsList });

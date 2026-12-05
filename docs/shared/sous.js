@@ -47,7 +47,6 @@ const NAV_ICONS = {
   "/analytics": "info",
   "/feed": "pages",
   "/chats": "message",
-  "/blacklist": "flag",
   "/training": "award",
   "/events": "calendar",
 };
@@ -76,11 +75,19 @@ const NAV = [
   ["Сообщество", [
     ["/feed", "Лента новостей"],
     ["/chats", "Чаты"],
-    ["/blacklist", "Чёрные списки"],
     ["/training", "Учебный центр"],
     ["/events", "Мероприятия"],
   ]],
 ];
+
+const SOUS_CONTACTS = {
+  phone: "+7 (800) 555-35-35",
+  tel: "tel:+78005553535",
+  email: "support@sous.pro",
+  partnersEmail: "partners@sous.pro",
+  telegram: "https://t.me/sous_support",
+  telegramLabel: "@sous_support",
+};
 
 const CITIES = ["Все города", "Москва", "Санкт-Петербург", "Казань", "Екатеринбург"];
 
@@ -104,8 +111,8 @@ const state = {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const fmt = (n) => n.toLocaleString("ru-RU").replace(/ /g, " ");
-const salary = (a, b) => b ? `${fmt(a)}–${fmt(b)} ₽` : `от ${fmt(a)} ₽`;
+const fmt = (n) => (n == null || n === "" || Number.isNaN(Number(n))) ? "0" : Number(n).toLocaleString("ru-RU").replace(/\u00a0/g, "\u202f");
+const salary = (a, b) => (!a && !b) ? "По договорённости" : b ? `${fmt(a)}–${fmt(b)}\u00a0₽` : `от ${fmt(a)}\u00a0₽`;
 const ago = (d) => d === 0 ? "Сегодня" : d === 1 ? "Вчера" : d < 5 ? `${d} дня назад` : d < 7 ? `${d} дней назад` : d < 14 ? "Неделю назад" : "Две недели назад";
 const initials = (s) => s.replace(/[«»"]/g, "").split(/[\s&]+/).filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
 function plural(n, one, few, many) {
@@ -323,6 +330,32 @@ function pickDD(v) {
   PAGE.onDD?.(key, v, el);
 }
 
+function isEmployeeSession() { return read("sous-employee-mode", "") === "1"; }
+function saveReport({ target = "", kind = "Жалоба", reason = "" } = {}) {
+  try {
+    const prev = JSON.parse(read("sous-reports", "[]") || "[]");
+    const entry = {
+      id: "rep-" + Date.now(),
+      target: String(target || PAGE.section || "Платформа"),
+      kind,
+      reason: String(reason || "").trim(),
+      status: "На рассмотрении",
+      date: new Date().toLocaleDateString("ru-RU"),
+      role: state.role,
+    };
+    write("sous-reports", JSON.stringify([entry, ...(Array.isArray(prev) ? prev : [])].slice(0, 20)));
+    return entry;
+  } catch { return null; }
+}
+function roleAccountProfile(role) {
+  const base = ROLES[role] || ROLES.client;
+  try {
+    const acc = JSON.parse(read("sous-demo-account", "null") || "null");
+    if (acc && acc.role === role) return { ...base, ...acc };
+  } catch {}
+  return base;
+}
+
 /* ---------- Кастомный выбор даты: datePick({ key, name, value, min, max }) ----------
    Значение в скрытом поле в формате ГГГГ-ММ-ДД, на кнопке «Чт, 26 ноября».
    Окно календаря живёт в той же системе, что и dd: позиция, закрытие кликом мимо, Esc. */
@@ -469,7 +502,7 @@ document.addEventListener("scroll", (e) => { if (ddOpen && !ddOpen.pop.contains(
 
 /* ---------- Шапка, мобильное меню, футер ---------- */
 const navPaths = (items) => Array.isArray(items) && items[0]?.group ? items.flatMap((g) => g.items) : items;
-const SOON_NAV = new Set(["/analytics", "/blacklist"]);
+const SOON_NAV = new Set();
 const navBasePath = (path) => String(path || "").split("?")[0].split("#")[0];
 function navItemHere(path) {
   if (typeof PAGE === "undefined") return false;
@@ -660,7 +693,8 @@ function renderFooter() {
     <div class="footer-brand">
       <a class="logo" href="${pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
       <p>Профессиональное сообщество детейлинга, автосервиса и автомойки</p>
-      <span class="footer-copy">© 2026 СОУС</span>
+      <div class="footer-contacts"><a class="num" href="${SOUS_CONTACTS.tel}">${SOUS_CONTACTS.phone}</a><a href="mailto:${SOUS_CONTACTS.email}">${SOUS_CONTACTS.email}</a></div>
+      <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
     </div>
     <nav class="footer-col" aria-label="Профессионалам">
       <b>Профессионалам</b>
@@ -680,8 +714,9 @@ function renderFooter() {
       <b>Информация</b>
       <a href="${pageHref("/sous-map")}">СОУС Карты</a>
       <a href="${pageHref("/contacts")}">Контакты</a>
-      <a href="${pageHref("/terms")}">Оферта</a>
-      <a href="${pageHref("/privacy")}">Приватность</a>
+      <a href="${pageHref("/terms")}" data-act="legal-go">Оферта</a>
+      <a href="${pageHref("/privacy")}" data-act="legal-go">Приватность</a>
+      <a href="${pageHref("/consent")}" data-act="legal-go">Согласие на данные</a>
     </nav>
   </div></div>`;
 }
@@ -744,9 +779,11 @@ function authModal(kind, id) {
     login: ["Вход", ""],
     register: ["Регистрация", ""],
   };
-  const text = PAGE.authText?.(kind, id) || base[kind] || base.login;
+  const custom = typeof PAGE.authText === "function" ? PAGE.authText(kind, id) : PAGE.authText?.[kind];
+  const text = custom || base[kind] || base.login;
   const isReg = kind === "register";
   const org = state.authOrg === true;
+  const savedPhone = read("sous-auth-phone", "");
   state.pendingAction = { kind, id };
   openModal(`${mHead(text[0], text[1])}
     <div class="m-body">
@@ -756,10 +793,14 @@ function authModal(kind, id) {
       </div>` : ""}
       <form class="auth-form" id="auth-form">
         ${isReg && org ? `<label class="field"><span>Выписка из ЕГРЮЛ / ЕГРИП</span>${filePick({ name: "egrul", accept: ".pdf,.jpg,.png", label: "Прикрепить выписку ЕГРЮЛ / ЕГРИП" })}</label>` : ""}
-        <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" placeholder="+7 (999) 000-00-00" autocomplete="tel"></label>
+        <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(savedPhone)}" placeholder="+7 (999) 000-00-00" autocomplete="tel"></label>
         <label class="field"><span>Пароль</span><input class="input" type="password" name="password" placeholder="Придумайте или введите пароль" autocomplete="${isReg ? "new-password" : "current-password"}"></label>
       </form>
       <p class="hint">${icon("info")}Смотреть разделы и заполнять черновик можно без регистрации. Вход нужен только в момент публикации или отклика</p>
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px">
+        <a class="link" href="${pageHref("/login/#/employee")}" data-act="auth-full">Вход сотрудника</a>
+        <a class="link" href="${pageHref("/login/#/recover")}" data-act="auth-full">Забыли пароль?</a>
+      </div>
     </div>
     <div class="m-foot">${isReg ? "" : `<button class="btn" data-act="auth-register">Регистрация</button>`}<button class="btn primary" data-act="auth-login" autofocus>${isReg ? "Продолжить в демороли" : "Войти в демороли"}</button></div>`);
 }
@@ -998,7 +1039,7 @@ function dlPanel() {
     <div class="dl-head"><h3>Скачать HTML</h3><button class="btn sm icon-only" data-act="dl-menu" aria-label="Закрыть">${icon("x")}</button></div>
     ${isBundled ? `<button type="button" class="dl-item dl-main" data-act="dl-self"><span><b>Весь проект одним файлом</b><small>sous-all.html</small></span>${icon("download")}</button>`
       : `<button type="button" class="dl-item dl-main" data-act="dl-live"><span><b>Весь проект одним файлом</b><small>Соберётся из текущей версии сайта</small></span>${icon("download")}</button>`}
-    <button type="button" class="dl-item" data-act="dl-page"><span><b>Активная страница</b><small>${esc(pageTitle)}${isBundled ? "" : " · из текущей версии"}</small></span>${icon("download")}</button>
+    <button type="button" class="dl-item" data-act="dl-page"><span><b>Активная страница</b><small>${esc(pageTitle)}${isBundled ? "" : ", из текущей версии"}</small></span>${icon("download")}</button>
   </section>`;
 }
 function renderProto() {
@@ -1514,11 +1555,26 @@ const SHARED_ACTIONS = {
   "close-drawer": closeDrawer,
   login: (el, e) => { e.preventDefault(); closeDrawer(); authModal("login"); },
   register: () => { closeDrawer(); authModal("register"); },
+  "legal-go": () => {
+    try { sessionStorage.setItem("sous-legal-return", location.href); } catch {}
+  },
+  "auth-full": () => {
+    try {
+      const ph = $("#auth-form input[name=phone]")?.value?.trim();
+      if (ph) write("sous-auth-phone", ph);
+      sessionStorage.setItem("sous-auth-return", location.href);
+    } catch {}
+  },
   "auth-login": () => {
     const p = state.pendingAction || {};
-    const role = PAGE.loginRole?.(p) || "worker";
+    const ph = $("#auth-form input[name=phone]")?.value?.trim();
+    if (ph) write("sous-auth-phone", ph);
+    let savedAcc = null;
+    try { savedAcc = JSON.parse(read("sous-demo-account", "null") || "null"); } catch {}
+    const role = PAGE.loginRole?.(p) || (savedAcc?.role && savedAcc.role !== "guest" ? savedAcc.role : "") || (state.authOrg ? "employer" : "client");
+    write("sous-employee-mode", "0");
     closeModal(); setRole(role);
-    toast("Вы вошли", `${ROLES[role].name}, ${ROLES[role].label.toLowerCase()}`);
+    toast("Вы вошли", `${roleAccountProfile(role).name || ROLES[role].name}, ${ROLES[role].label.toLowerCase()}`);
     PAGE.afterLogin?.(p);
     state.pendingAction = null;
   },

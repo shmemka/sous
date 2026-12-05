@@ -1,11 +1,164 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>СОУС · прототипы</title>
-<meta http-equiv="refresh" content="0; url=vacancies/">
-<style>body{margin:0;background:#0a0503;color:#fff;font:15px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}a{color:#ee5a20}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>СОУС · платформа автоиндустрии</title>
+<meta name="description" content="Платформа СОУС для автовладельцев, мастеров, студий, поставщиков и партнёров">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/sous.css?v=202612050353">
+<style>
+.home-hero{padding:36px 0 24px}
+.home-hero h1{font:700 clamp(30px,5vw,48px)/1.05 var(--font-display);letter-spacing:-.02em;max-width:740px}
+.home-hero .lead{display:block;max-width:620px;margin-top:12px;font-size:16px;color:var(--text-2)}
+.home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:64px}
+.role-card{display:grid;gap:14px;align-content:start;padding:22px;border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow)}
+.role-card h2{font:700 20px/1.2 var(--font-display)}
+.role-card p{font-size:14px;color:var(--text-2);line-height:1.45}
+.role-acts{display:grid;gap:8px;margin-top:auto}
+.role-acts .btn{width:100%;justify-content:space-between}
+.home-top{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--top-bg);backdrop-filter:blur(12px);position:sticky;top:0;z-index:20}
+.home-top-acts{display:flex;align-items:center;gap:10px}
+@media(max-width:960px){.home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .home-top{height:56px;padding:0 16px}
+  .home-hero{padding:20px 0 16px}
+  .home-grid{grid-template-columns:1fr;gap:12px}
+  .role-card{padding:16px}
+}
+</style>
 </head>
-<body><p>Открываем прототип: <a href="vacancies/">Вакансии и резюме</a></p></body>
+<body class="catalog-page">
+<a class="sr-only" href="#app">Перейти к выбору задачи</a>
+<header class="home-top">
+  <a class="logo" href="vacancies/"><img src="assets/logo.png?v=202612050353" alt=""><span>СОУС</span></a>
+  <div class="home-top-acts">
+    <a class="btn sm ghost" href="sous-map/">СОУС Карты</a>
+    <a class="btn sm" id="home-auth-btn" href="login/">Войти</a>
+  </div>
+</header>
+<main id="app" tabindex="-1">
+  <section class="home-hero">
+    <div class="wrap">
+      <h1>Выберите, какую задачу вы решаете в автоиндустрии</h1>
+      <p class="lead">Быстрый переход к нужному разделу без смены текущей роли и лишней регистрации. Смотреть каталоги, карту и условия можно сразу.</p>
+    </div>
+  </section>
+  <section class="wrap">
+    <div class="home-grid">
+      <article class="role-card">
+        <div>
+          <h2>Автовладельцу</h2>
+          <p>Подбор проверенной мойки, детейлинга или автосервиса, заявка на услугу и скидки по акциям.</p>
+        </div>
+        <div class="role-acts">
+          <a class="btn primary" href="sous-map/"><span>Найти автосервис</span><span aria-hidden="true">→</span></a>
+          <a class="btn" href="orders/#/new"><span>Оставить заявку на услугу</span><span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="promos/"><span>Акции и кэшбэк</span><span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="role-card">
+        <div>
+          <h2>Специалисту и мастеру</h2>
+          <p>Постоянные вакансии в студиях и сервисах, разовые смены на подработку и публикация резюме.</p>
+        </div>
+        <div class="role-acts">
+          <a class="btn primary" href="vacancies/"><span>Найти работу</span><span aria-hidden="true">→</span></a>
+          <a class="btn" href="gigs/"><span>Найти смену</span><span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="resume/#/new"><span>Создать резюме</span><span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="role-card">
+        <div>
+          <h2>Руководителю и студии</h2>
+          <p>Поиск мастеров в штат или на смену, расчёт расхода автохимии и заказы у поставщиков.</p>
+        </div>
+        <div class="role-acts">
+          <a class="btn primary" href="specialists/"><span>Найти сотрудника</span><span aria-hidden="true">→</span></a>
+          <a class="btn" href="vacancies/#/new"><span>Разместить вакансию</span><span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="supply-requests/"><span>Заявки на закупку</span><span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="role-card">
+        <div>
+          <h2>Поставщику</h2>
+          <p>Запросы от студий и автовладельцев на автохимию и оборудование, а также сбор оптовых партий.</p>
+        </div>
+        <div class="role-acts">
+          <a class="btn primary" href="supply-requests/"><span>Посмотреть заявки на закупку</span><span aria-hidden="true">→</span></a>
+          <a class="btn" href="purchases/"><span>Предложить партию</span><span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="role-card">
+        <div>
+          <h2>Партнёру</h2>
+          <p>Размещение акций и программ кэшбэка для клиентов, проверка промокодов на кассе.</p>
+        </div>
+        <div class="role-acts">
+          <a class="btn primary" href="promos/"><span>Открыть акции</span><span aria-hidden="true">→</span></a>
+          <a class="btn" href="promos/#/scan"><span>Сканер кодов</span><span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="role-card">
+        <div>
+          <h2>Сервисы и обучение</h2>
+          <p>Калькулятор расхода автохимии, курсы Учебного центра, мероприятия и лента сообщества.</p>
+        </div>
+        <div class="role-acts">
+          <a class="btn" href="calculator/"><span>Калькулятор расхода</span><span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="training/"><span>Учебный центр</span><span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="events/"><span>Мероприятия</span><span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="index.html"><img src="assets/logo.png?v=202612050353" alt=""><span>СОУС</span></a>
+        <p>Профессиональное сообщество детейлинга, автосервиса и автомойки</p>
+        <div class="footer-contacts"><a class="num" href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
+        <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
+      </div>
+      <nav class="footer-col" aria-label="Разделы">
+        <b>Разделы</b>
+        <a href="vacancies/">Вакансии</a>
+        <a href="specialists/">Специалисты</a>
+        <a href="suppliers/">Поставщики</a>
+        <a href="sous-map/">СОУС Карты</a>
+      </nav>
+      <nav class="footer-col" aria-label="Автовладельцам">
+        <b>Автовладельцам</b>
+        <a href="orders/">Заявки на услуги</a>
+        <a href="promos/">Акции и кэшбэк</a>
+        <a href="companies/">Компании</a>
+      </nav>
+      <nav class="footer-col" aria-label="Информация">
+        <b>Информация</b>
+        <a href="contacts/">Контакты</a>
+        <a href="terms/">Оферта</a>
+        <a href="privacy/">Приватность</a>
+        <a href="consent/">Согласие на данные</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+<script>
+try {
+  const theme = localStorage.getItem("sous-design-theme") || "dark";
+  document.documentElement.dataset.theme = theme;
+  const role = localStorage.getItem("sous-role") || "guest";
+  const btn = document.getElementById("home-auth-btn");
+  if (btn && role !== "guest") {
+    btn.textContent = "Кабинет";
+    btn.href = "dashboard/";
+  }
+} catch {}
+</script>
+</body>
 </html>

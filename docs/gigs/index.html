@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .when-line{display:flex;align-items:center;gap:12px;color:var(--text-2);font-size:15px;margin-top:12px}
 .when-line .icon{color:var(--text-3)}
@@ -24,8 +24,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 /* =========================================================
    Подработки и подмены: данные
@@ -112,16 +112,40 @@ const WORKERS = [
 /* ---------- Состояние страницы ---------- */
 function loadFav(k) { try { const a = JSON.parse(read(k, "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); } }
 function saveFav(k, s) { write(k, JSON.stringify([...s])); }
+function loadGigState() {
+  try {
+    const s = JSON.parse(read("sous-gig-state", "{}") || "{}");
+    return s && typeof s === "object" ? s : {};
+  } catch { return {}; }
+}
+const gigState = loadGigState();
+if (Array.isArray(gigState.custom) && gigState.custom.length) {
+  GIGS.unshift(...gigState.custom.filter((c) => !GIGS.some((g) => g.id === c.id)));
+}
+const closedGigSet = new Set(Array.isArray(gigState.closed) ? gigState.closed : []);
+GIGS.forEach((g) => { if (closedGigSet.has(g.id)) g.closed = true; });
+function saveGigState() {
+  const custom = GIGS.filter((g) => g.isCustom);
+  const closed = GIGS.filter((g) => g.closed).map((g) => g.id);
+  write("sous-gig-state", JSON.stringify({ custom, closed, chosen: state.chosen }));
+}
+const gigMsgHref = (id, name, g) => pageHref(`/messages#/open?${new URLSearchParams({
+  to: id,
+  name,
+  topic: "Смена: " + g.title,
+  back: "/gigs/#/v/" + g.id,
+  backLabel: g.title,
+}).toString()}`);
 const emptyFilters = () => ({ spec: new Set(), when: new Set(), pay: "", urgent: false, verified: false });
 Object.assign(state, {
   tab: "gigs",
   q: "", city: "Все города",
   f: emptyFilters(),
   sort: "soon", wsort: "rating",
-  applied: new Set(),
+  applied: loadFav("sous-gig-applied"),
   offered: new Set(),
   fav: loadFav("sous-fav-gigs"),
-  chosen: {},
+  chosen: gigState.chosen && typeof gigState.chosen === "object" ? gigState.chosen : {},
   ready: false,
   createDraft: null,
 });
@@ -142,6 +166,7 @@ function filtered() {
   const { spec, when, pay, urgent, verified } = state.f;
   if (isGigs()) {
     let items = GIGS.filter((g) => {
+      if (g.closed) return false;
       if (q && ![g.title, g.org, g.spec, g.desc, g.area].join(" ").toLowerCase().includes(q)) return false;
       if (state.city !== "Все города" && g.city !== state.city) return false;
       if (spec.size && !spec.has(g.spec)) return false;
@@ -332,20 +357,22 @@ function respMarkup(g) {
       <div class="resp-side">
         <div class="money num">${fmt(x.rate)} ₽</div>
         <div class="row">${chosen === x.id
-          ? `<span class="btn sm done">${icon("check")}Выбран</span>`
-          : `<a class="btn sm ghost" href="${pageHref("/messages")}">${icon("message")}Написать</a>${chosen ? "" : `<button class="btn sm" data-act="choose" data-id="${g.id}" data-w="${x.id}">Выбрать</button>`}`}</div>
+          ? `<a class="btn sm done" href="${gigMsgHref(x.id, x.name, g)}">${icon("check")}Выбран, написать</a>`
+          : `<a class="btn sm ghost" href="${gigMsgHref(x.id, x.name, g)}">${icon("message")}Написать</a>${chosen || g.closed ? "" : `<button class="btn sm" data-act="choose" data-id="${g.id}" data-w="${x.id}">Выбрать</button>`}`}</div>
       </div>
     </div>`).join("")}</div></section>`;
 }
 
 function detailView(id) {
   const g = GIGS.find((x) => x.id === id);
-  if (!g) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все подработки</a><div class="empty"><h3>Подработка закрыта</h3><p>Смену уже взяли или заказчик снял её с публикации. Посмотрите другие смены рядом</p><a class="btn" href="#/">К подработкам</a></div></div>`;
+  if (!g) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все подработки</a><div class="empty"><h3>Подработка не найдена</h3><p>Посмотрите другие смены рядом</p><a class="btn" href="#/">К подработкам</a></div></div>`;
+  const r = state.role, mine = isMine(g), applied = state.applied.has(g.id), chosen = state.chosen[g.id];
+  const isParticipant = mine || applied || Boolean(chosen);
+  if (g.closed && !isParticipant) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все подработки</a><div class="empty"><h3>Подработка закрыта</h3><p>Смену уже взяли или заказчик снял её с публикации. Посмотрите другие смены рядом</p><a class="btn" href="#/">К подработкам</a></div></div>`;
   document.body.className = "detail-page";
   document.title = `${g.title} · ${g.org} · СОУС`;
-  const r = state.role, mine = isMine(g), applied = state.applied.has(g.id), chosen = state.chosen[g.id];
-  const related = GIGS.filter((x) => x.id !== g.id && (x.city === g.city || x.spec === g.spec)).slice(0, 3);
-  while (related.length < 3) { const extra = GIGS.find((x) => x.id !== g.id && !related.includes(x)); if (!extra) break; related.push(extra); }
+  const related = GIGS.filter((x) => x.id !== g.id && !x.closed && (x.city === g.city || x.spec === g.spec)).slice(0, 3);
+  while (related.length < 3) { const extra = GIGS.find((x) => x.id !== g.id && !x.closed && !related.includes(x)); if (!extra) break; related.push(extra); }
   const money = `<div class="money num">${gigMoney(g)}</div>`;
 
   let card, mbar;
@@ -354,26 +381,28 @@ function detailView(id) {
     const who = chosen && list.find((x) => x.id === chosen);
     card = who
       ? `<section class="panel action-card">
-          <span class="mine-tag">${icon("dot")}Исполнитель выбран</span>
+          <span class="mine-tag">${icon("dot")}${g.closed ? "Смена закрыта" : "Исполнитель выбран"}</span>
           <div class="resume-mini"><span class="tile round">${initials(who.name)}</span><div><b>${esc(who.name)}</b><span>${fmt(who.rate)} ₽, ${g.when}</span></div></div>
-          <a class="btn primary lg block" href="${pageHref("/messages")}">${icon("message")}Написать исполнителю</a>
+          <a class="btn primary lg block" href="${gigMsgHref(who.id, who.name, g)}">${icon("message")}Написать исполнителю</a>
         </section>`
       : `<section class="panel action-card">
-          <span class="mine-tag">${icon("dot")}Ваша подработка</span>
+          <span class="mine-tag">${icon("dot")}${g.closed ? "Смена закрыта" : "Ваша подработка"}</span>
           <div class="stat-row"><div><b class="num">${list.length}</b><span>${plural(list.length, "отклик", "отклика", "откликов").split(" ")[1]}</span></div><div><b class="num">${fresh}</b><span>новых</span></div></div>
           ${list.length ? `<button class="btn primary lg block" data-act="to-resp">Выбрать исполнителя</button>` : `<a class="btn primary lg block" href="#/workers">Найти исполнителя</a>`}
-          <div class="grid2"><button class="btn" data-act="create" data-edit="${g.id}">${icon("edit")}Изменить</button><button class="btn" data-act="close-gig" data-id="${g.id}">Закрыть</button></div>
+          ${g.closed ? "" : `<div class="grid2"><button class="btn" data-act="create" data-edit="${g.id}">${icon("edit")}Изменить</button><button class="btn" data-act="close-gig" data-id="${g.id}">Закрыть</button></div>`}
         </section>`;
-    mbar = who ? `<a class="btn primary" href="${pageHref("/messages")}">Написать</a>` : list.length ? `<button class="btn primary" data-act="to-resp">Отклики<span class="count">${list.length}</span></button>` : `<a class="btn primary" href="#/workers">Исполнители</a>`;
+    mbar = who ? `<a class="btn primary" href="${gigMsgHref(who.id, who.name, g)}">Написать</a>` : list.length ? `<button class="btn primary" data-act="to-resp">Отклики<span class="count">${list.length}</span></button>` : `<a class="btn primary" href="#/workers">Исполнители</a>`;
   } else if (r === "guest" || r === "worker") {
-    const btn = applied
-      ? `<span class="btn lg block done">${icon("check")}Отклик отправлен</span><a class="btn block" href="${pageHref("/messages")}">${icon("message")}Перейти к диалогу</a>`
-      : `<button class="btn primary lg block" data-act="apply" data-id="${g.id}">Откликнуться</button><button class="btn block fav" data-act="fav" data-id="${g.id}" aria-pressed="${state.fav.has(g.id)}">${icon("bookmark")}${state.fav.has(g.id) ? "В избранном" : "Сохранить"}</button>`;
+    const btn = (g.closed || chosen)
+      ? `<span class="btn lg block done">Смена закрыта, отклик недоступен</span>${applied ? `<a class="btn block" href="${gigMsgHref("org-" + g.org, g.org, g)}">${icon("message")}Перейти к диалогу</a>` : ""}`
+      : applied
+        ? `<span class="btn lg block done">${icon("check")}Отклик отправлен</span><a class="btn block" href="${gigMsgHref("org-" + g.org, g.org, g)}">${icon("message")}Перейти к диалогу</a>`
+        : `<button class="btn primary lg block" data-act="apply" data-id="${g.id}">Откликнуться</button><button class="btn block fav" data-act="fav" data-id="${g.id}" aria-pressed="${state.fav.has(g.id)}">${icon("bookmark")}${state.fav.has(g.id) ? "В избранном" : "Сохранить"}</button>`;
     card = `<section class="panel action-card">
       ${money}
       ${btn}
     </section>`;
-    mbar = applied ? `<span class="btn done">${icon("check")}Отправлен</span>` : `<button class="btn primary" data-act="apply" data-id="${g.id}">Откликнуться</button>`;
+    mbar = (g.closed || chosen) ? `<span class="btn done">Смена закрыта</span>` : applied ? `<span class="btn done">${icon("check")}Отправлен</span>` : `<button class="btn primary" data-act="apply" data-id="${g.id}">Откликнуться</button>`;
   } else {
     const why = r === "employer" ? "На подработки откликаются специалисты. Чтобы найти человека на свою смену, опубликуйте подработку" : "Откликаться на подработки могут специалисты";
     card = `<section class="panel action-card">
@@ -442,8 +471,8 @@ function applyModal(id) {
 
 function applySuccess(id) {
   const g = GIGS.find((x) => x.id === id);
-  $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>Отклик отправлен</h3><p>Мы создали диалог с ${esc(g.org)} и отправили туда отклик. Обсудите детали и ставку в сообщениях</p></div></div>
-    <div class="m-foot"><button class="btn" data-act="close">К подработкам</button><a class="btn primary" href="${pageHref("/messages")}">Перейти к диалогу</a></div>`;
+  $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>Отклик отправлен</h3><p>Заявка на смену «${esc(g.title)}» передана в диалог с ${esc(g.org)}.</p></div></div>
+    <div class="m-foot"><button class="btn" data-act="close">К подработкам</button><a class="btn primary" href="${gigMsgHref("org-" + g.org, g.org, g)}">Перейти к диалогу</a></div>`;
 }
 
 function createModal(editId) {
@@ -451,20 +480,19 @@ function createModal(editId) {
   const g = editId ? GIGS.find((x) => x.id === editId) : null;
   const dr = !g ? state.createDraft : null;
   const minD = isoDate(new Date()), defD = dr?.date || addDays(minD, 1);
-  openModal(`${mHead(g ? "Изменить подработку" : "Новая подработка", guest ? "Заполните без регистрации: черновик сохранится, а опубликовать можно после входа" : "Подработка появится в каталоге сразу, отклики придут в «Сообщения»")}
+  openModal(`${mHead(g ? "Изменить подработку" : "Новая подработка", guest ? "Заполните без регистрации: черновик сохранится, а опубликовать можно после входа" : "Подработка появится в каталоге сразу, отклики придут сюда и в «Сообщения»")}
     <form class="m-body" id="mform">
       <label class="field"><span>Что нужно сделать</span><input class="input" name="title" required placeholder="Например, полировщик на 1 день" value="${g ? esc(g.title) : esc(dr?.title || "")}" autofocus></label>
       <div class="grid2">
         <div class="field"><span>Тип работ</span>${dd({ key: "f-spec", name: "spec", value: g?.spec || dr?.spec || "Мойка", options: SPECS })}</div>
-        ${guest ? `<div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: dr?.city || "Казань", options: CITIES.slice(1) })}</div>`
-                : `<div class="field"><span>Филиал</span>${dd({ key: "f-branch", name: "city", value: dr?.city && dr.city.includes("«") ? dr.city : "Казань, «Центральный»", options: ["Казань, «Центральный»", "Казань, «Северный»"] })}</div>`}
+        <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: g?.city || dr?.city || "Москва", options: CITIES.slice(1) })}</div>
       </div>
       <div class="grid2">
         <div class="field"><span>Дата смены</span>${datePick({ key: "f-date", name: "date", value: defD, min: minD, label: "Дата смены" })}</div>
         <label class="field"><span>Время</span><input class="input num" name="time" required placeholder="09:00–18:00" value="${g ? g.time : esc(dr?.time || "09:00–18:00")}"></label>
       </div>
       <label class="field"><span>Оплата за смену, ₽</span><input class="input num" name="pay" inputmode="numeric" required placeholder="5 000" value="${g ? g.pay : esc(dr?.pay || "")}"></label>
-      <label class="check"><input type="checkbox" name="urgent" ${(g?.urgent || dr?.urgent) ? "checked" : ""}><span>Срочно: смену увидят все мастера в радиусе 30 км</span></label>
+      <label class="check"><input type="checkbox" name="urgent" ${(g?.urgent || dr?.urgent) ? "checked" : ""}><span>Срочная смена (выделить в каталоге)</span></label>
       <label class="field"><span>Описание и требования</span><textarea class="textarea" name="desc" required placeholder="Что именно нужно делать, требования к исполнителю, что взять с собой">${g ? esc(g.desc) : esc(dr?.desc || "")}</textarea></label>
     </form>
     <div class="m-foot">${guest ? `<button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">Сохранить и войти</button>`
@@ -619,7 +647,16 @@ const PAGE = {
     },
     sheet: filtersSheet,
     apply: (el, e, id) => { if (!needAuth("apply", id)) applyModal(id); },
-    "apply-send": (el, e, id) => { state.applied.add(id); const g = GIGS.find((x) => x.id === id); g.responses++; applySuccess(id); refresh(); },
+    "apply-send": (el, e, id) => {
+      if (!state.applied.has(id)) {
+        state.applied.add(id);
+        saveFav("sous-gig-applied", state.applied);
+        const g = GIGS.find((x) => x.id === id);
+        if (g) g.responses = (g.responses || 0) + 1;
+      }
+      applySuccess(id);
+      refresh();
+    },
     fav: (el, e, id) => {
       if (needAuth("fav", id)) return;
       state.fav.has(id) ? state.fav.delete(id) : state.fav.add(id);
@@ -642,7 +679,13 @@ const PAGE = {
     "offer-send": (el, e, id) => { state.offered.add(id); closeModal(); toast("Смена предложена", "Ответ исполнителя придёт в «Сообщения»"); refresh(); },
     "to-resp": () => $("#resp")?.scrollIntoView({ behavior: "smooth", block: "start" }),
     choose: (el, e, id) => chooseModal(id, el.dataset.w),
-    "choose-send": (el, e, id) => { state.chosen[id] = el.dataset.w; closeModal(); render(); toast("Смена подтверждена", "Исполнитель получил адрес и контакт"); },
+    "choose-send": (el, e, id) => {
+      state.chosen[id] = el.dataset.w;
+      const g = GIGS.find((x) => x.id === id);
+      if (g) g.closed = true;
+      saveGigState();
+      closeModal(); render(); toast("Исполнитель выбран", "Смена закрыта и закреплена за исполнителем");
+    },
     create: (el, e) => { e.preventDefault(); if (["guest", "employer"].includes(state.role)) createModal(el.dataset.edit); },
     "create-send": (el) => {
       const f = $("#mform");
@@ -656,20 +699,34 @@ const PAGE = {
       const dt = parseDate(d.date);
       const day = Math.max(0, Math.round((dt - parseDate(isoDate(new Date()))) / 864e5));
       const when = day === 0 ? "Сегодня" : day === 1 ? "Завтра" : dt.toLocaleDateString("ru-RU", { weekday: "short" }).replace(/^./, (c) => c.toUpperCase());
-      const fields = { title: d.title, spec: d.spec, time: d.time, hours, pay, urgent: !!d.urgent, desc: d.desc, day, when: `${when}, ${dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}` };
+      const city = String(d.city || "Москва").split(",")[0].trim() || "Москва";
+      const fields = { title: d.title, spec: d.spec, city, place: city, time: d.time, hours, pay, urgent: !!d.urgent, desc: d.desc, day, when: `${when}, ${dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}` };
       if (el.dataset.edit) {
         Object.assign(GIGS.find((g) => g.id === el.dataset.edit), fields);
+        saveGigState();
         closeModal(); toast("Подработка обновлена", "Откликнувшимся придёт уведомление об изменениях"); render(); return;
       }
-      GIGS.unshift({ id: "gig-" + Date.now(), org: MY_ORG, city: "Казань", area: "Сибирский тракт", unit: "за смену", verified: true, posted: 0, responses: 0,
-        tasks: [d.desc], bring: ["Условия уточняются у заказчика"], place: "Казань, Сибирский тракт, филиал «Центральный»", payout: "по договорённости", ...fields });
+      GIGS.unshift({ id: "gig-" + Date.now(), isCustom: true, closed: false, org: MY_ORG, area: "Центральный филиал", unit: "за смену", verified: true, posted: 0, responses: 0,
+        tasks: [d.desc], bring: ["Условия уточняются у заказчика"], payout: "по договорённости", ...fields });
+      saveGigState();
       closeModal(); location.hash = "#/"; state.tab = "gigs"; render();
-      toast("Подработка опубликована", fields.urgent ? "Мастера в радиусе 30 км получили уведомление" : "Отклики придут сюда и в «Сообщения»");
+      toast("Подработка опубликована", "Смена уже в каталоге, отклики придут сюда и в «Сообщения»");
     },
     "close-gig": (el, e, id) => closeGigModal(id),
-    "close-gig-send": (el, e, id) => { GIGS = GIGS.filter((g) => g.id !== id); closeModal(); location.hash = "#/"; toast("Подработка закрыта", "Вернуть её можно в кабинете"); },
+    "close-gig-send": (el, e, id) => {
+      const g = GIGS.find((x) => x.id === id);
+      if (g) g.closed = true;
+      saveGigState();
+      closeModal(); location.hash = "#/"; toast("Подработка закрыта", "Смена скрыта из общего поиска, но видна участникам");
+    },
     report: reportModal,
-    "report-send": () => { closeModal(); toast("Жалоба отправлена", "Ответ придёт в уведомления"); },
+    "report-send": () => {
+      const f = $("#mform");
+      const r = f ? String(new FormData(f).get("r") || "") : "";
+      const txt = $("#mform textarea")?.value || "";
+      saveReport({ target: "Подработка", kind: r, reason: txt });
+      closeModal(); toast("Обращение принято", "Статус обращения: На рассмотрении");
+    },
   },
 };
 

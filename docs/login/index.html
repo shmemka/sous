@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .auth-page main{padding-bottom:0}
 .auth-wrap{width:100%;max-width:440px;margin:0 auto;min-height:calc(100dvh - 72px);display:grid;align-content:center;gap:12px;padding:24px 0}
@@ -190,8 +190,8 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 const ROLES_LIST = [
   ["employer", "Работодатель", "Студия, мойка или автосервис"],
@@ -212,8 +212,9 @@ const NEXT_BY_ROLE = {
 
 Object.assign(state, {
   loginMethod: "sms", // "sms" | "pass"
-  regRole: "employer",
-  phone: "+7 (999) 521-22-51",
+  regRole: read("sous-reg-role", "worker"),
+  phone: read("sous-auth-phone", "+7 (999) 521-22-51"),
+  consent: true,
   step: "form", // "form" | "code" | "newpass" | "done"
   flow: "login", // "login" | "employee" | "register" | "forgot"
   otp: ["1", "2", "3", "4"],
@@ -247,6 +248,16 @@ function mode() {
   if (r.startsWith("/employee")) return "employee";
   if (r.startsWith("/register")) return "register";
   return "login";
+}
+
+function resolveLoginRole(flow) {
+  if (flow === "register") return state.regRole;
+  if (flow === "employee") return "employer";
+  try {
+    const acc = JSON.parse(read("sous-demo-account", "null") || "null");
+    if (acc?.role && acc.role !== "guest") return acc.role;
+  } catch {}
+  return "worker";
 }
 
 function pwField(name, placeholder, autocomplete, defaultVal = "") {
@@ -284,12 +295,14 @@ function otpView(title) {
 }
 
 function doneView() {
-  const role = state.flow === "employee" ? "employer" : state.flow === "register" ? state.regRole : "employer";
+  const role = resolveLoginRole(state.flow);
+  const isEmp = state.flow === "employee";
   const [path, cta] = NEXT_BY_ROLE[role] || ["/vacancies", "Начать работу"];
   const title = state.flow === "register" ? "Аккаунт создан" : "Вы вошли";
+  const who = isEmp ? `Сотрудник организации ${ROLES.employer.name} (рабочий доступ)` : `${ROLES[role].name} (${ROLES[role].label})`;
   return `<div class="auth-done">
     <span class="auth-done-icon">${icon("check", "lg")}</span>
-    <div class="auth-head"><h1>${title}</h1><p>${ROLES[role].name} (${ROLES[role].label}), переходим в раздел...</p></div>
+    <div class="auth-head"><h1>${title}</h1><p>${who}, переходим в раздел...</p></div>
     <div class="auth-done-acts">
       <a class="btn primary lg block" href="${pageHref(path)}">${cta}</a>
       <a class="btn lg block" href="${pageHref("/dashboard")}">Личный кабинет</a>
@@ -345,7 +358,7 @@ function employeeView() {
   if (state.step === "done") return doneView();
   if (state.step === "code") return otpView("Подтвердите вход");
   return `<a class="auth-back" href="#/">${icon("back")}Обычный вход</a>
-    <div class="auth-head"><h1>Вход сотрудника</h1></div>
+    <div class="auth-head"><h1>Вход сотрудника</h1><p>Доступ к рабочим операциям организации без прав владельца на тарифы и оплату</p></div>
     <form class="auth-fields" data-act-submit="employee-send">
       <label class="field"><span>Рабочий телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
       <button class="btn primary lg block" type="submit">Получить код в СМС</button>
@@ -358,15 +371,26 @@ function registerView() {
   if (state.step === "code") return otpView("Подтвердите номер");
   const isOrg = ORG_ROLES.has(state.regRole);
   return `<div class="auth-head"><h1>Регистрация</h1></div>
-    <form class="auth-fields" data-act-submit="reg-send">
+    <form class="auth-fields" id="reg-form" data-act-submit="reg-send">
       <label class="field"><span>Роль</span>${dd({ key: "reg-role", value: state.regRole, options: ROLES_LIST, label: "Роль на платформе" })}</label>
       ${isOrg ? `<label class="field"><span>Выписка из ЕГРЮЛ или ЕГРИП</span>${filePick({ name: "egrul", accept: ".pdf,.jpg,.png", label: "Прикрепить выписку" })}</label>` : ""}
       <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
       ${pwField("password", "Минимум 6 символов", "new-password")}
+      <label class="check"><input type="checkbox" name="consent" required ${state.consent ? "checked" : ""}><span>Принимаю <a href="${pageHref("/terms")}" data-act="legal-go">условия</a>, <a href="${pageHref("/privacy")}" data-act="legal-go">политику</a> и <a href="${pageHref("/consent")}" data-act="legal-go">согласие на данные</a></span></label>
       <button class="btn primary lg block" type="submit">Создать аккаунт</button>
     </form>
     <div class="auth-foot"><span>Уже есть аккаунт? <a href="#/">Войти</a></span></div>`;
 }
+
+document.addEventListener("input", (e) => {
+  if (e.target.name === "phone") {
+    state.phone = e.target.value;
+    write("sous-auth-phone", state.phone);
+  }
+});
+document.addEventListener("change", (e) => {
+  if (e.target.name === "consent") state.consent = e.target.checked;
+});
 
 document.addEventListener("submit", (e) => {
   const form = e.target.closest("[data-act-submit]");
@@ -381,9 +405,25 @@ function finishAuth(role) {
   clearTimeout(redirectId);
   state.role = role;
   write("sous-role", role);
+  write("sous-employee-mode", state.flow === "employee" ? "1" : "0");
+  write("sous-auth-phone", state.phone || "");
+  if (state.flow === "register" || state.flow === "login") {
+    write("sous-demo-account", JSON.stringify({
+      role,
+      name: ROLES[role]?.name || ROLES.worker.name,
+      phone: state.phone || "",
+      employee: false,
+    }));
+  }
   const title = state.flow === "register" ? "Аккаунт создан" : "Вход выполнен";
-  toast(title, `${ROLES[role].name}, ${ROLES[role].label.toLowerCase()}`);
-  const [path] = NEXT_BY_ROLE[role] || ["/vacancies"];
+  toast(title, state.flow === "employee" ? "Сотрудник организации" : `${ROLES[role].name}, ${ROLES[role].label.toLowerCase()}`);
+  let ret = "";
+  try { ret = sessionStorage.getItem("sous-auth-return") || ""; sessionStorage.removeItem("sous-auth-return"); } catch {}
+  if (ret && !ret.includes("/login")) {
+    redirectId = setTimeout(() => { location.href = ret; }, 350);
+    return;
+  }
+  const [path] = state.flow === "employee" ? ["/dashboard"] : (NEXT_BY_ROLE[role] || ["/vacancies"]);
   const target = pageHref(path);
   if (target && !target.startsWith("#!")) {
     redirectId = setTimeout(() => {
@@ -532,8 +572,15 @@ function goOtp(flow, phone) {
 const PAGE = {
   section: "/login",
   currentPath: () => mode() === "employee" ? "/login/employee" : mode() === "register" ? "/register" : "/login",
-  onRoute() { clearTimeout(redirectId); state.step = "form"; state.flow = mode(); state.otpErr = ""; clearInterval(timerId); },
-  onDD(key, v) { if (key === "reg-role") { state.regRole = v; render(); return true; } },
+  onRoute() {
+    clearTimeout(redirectId);
+    state.step = "form";
+    const r = route();
+    state.flow = r.startsWith("/recover") ? "forgot" : mode();
+    state.otpErr = "";
+    clearInterval(timerId);
+  },
+  onDD(key, v) { if (key === "reg-role") { state.regRole = v; write("sous-reg-role", v); render(); return true; } },
   render() {
     const m = mode();
     document.body.className = "auth-page";
@@ -541,9 +588,7 @@ const PAGE = {
     const body = m === "employee" ? employeeView() : m === "register" ? registerView() : loginView();
     const below = m === "login" && state.flow === "login" && state.step === "form"
       ? `<a class="auth-emp" href="#/employee">${icon("briefcase")}Вход для сотрудника компании</a>`
-      : m === "register" && state.step === "form"
-        ? `<p class="auth-legal">Нажимая «Создать аккаунт», вы принимаете <a href="${pageHref("/terms")}">условия</a> и <a href="${pageHref("/privacy")}">политику данных</a></p>`
-        : "";
+      : "";
     $("#app").innerHTML = `<div class="wrap"><div class="auth-wrap"><section class="auth-card">${body}</section>${below}</div></div>`;
   },
   actions: {
@@ -558,10 +603,11 @@ const PAGE = {
     "login-send": (el) => {
       state.phone = el.phone.value || state.phone;
       state.flow = "login";
-      finishAuth("employer");
+      finishAuth(resolveLoginRole("login"));
     },
     "newpass-send": () => {
-      finishAuth("employer");
+      state.flow = "login";
+      finishAuth(resolveLoginRole("login"));
       toast("Пароль обновлён", "Вы вошли в аккаунт");
     },
     "code-send": () => {
@@ -602,7 +648,7 @@ const PAGE = {
           render();
           return;
         }
-        const role = state.flow === "register" ? state.regRole : "employer";
+        const role = resolveLoginRole(state.flow);
         finishAuth(role);
       }, 620);
     },

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .msg-wrap{padding:20px 0 32px}
 .msg-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;height:calc(100dvh - 116px);min-height:540px;max-height:780px}
@@ -90,35 +90,53 @@ html[data-theme="light"] .msg-search .input:hover,html[data-theme="light"] .msg-
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 /* =========================================================
    Личные сообщения (/messages)
    ========================================================= */
-let DIALOGS = [
-  { id: "mike", name: "Михаил Соколов", init: "МС", role: "Специалист, Москва", unread: 0, verified: true, href: "/specialists/worker-001", last: "Готов выйти на смену в субботу" },
-  { id: "shine", name: "Shine&Go", init: "SG", role: "Работодатель, Казань", unread: 2, verified: true, href: "/companies/company-001", last: "Отправили условия закупки" },
-  { id: "ivan", name: "Иван Михайлов", init: "ИМ", role: "Автовладелец, Москва", unread: 0, verified: false, href: "/orders/order-001", last: "Спасибо за отличную химчистку" },
-  { id: "koch", name: "Koch Chemie Россия", init: "KC", role: "Поставщик, Москва", unread: 1, verified: true, href: "/suppliers/sup-001", last: "Прайс и остатки обновлены" }
+const BASE_DIALOGS = [
+  { id: "mike", name: "Михаил Соколов", init: "МС", role: "Специалист, Москва", unread: 0, verified: true, href: "/specialists/worker-001", topic: "Отклик на смену в субботу", last: "Готов выйти на смену в субботу" },
+  { id: "shine", name: "Shine&Go", init: "SG", role: "Работодатель, Казань", unread: 2, verified: true, href: "/companies/company-001", topic: "Коллективная закупка пасты", last: "Отправили условия закупки" },
+  { id: "ivan", name: "Иван Михайлов", init: "ИМ", role: "Автовладелец, Москва", unread: 0, verified: false, href: "/orders/order-001", topic: "Антибактериальная химчистка RAV4", last: "Спасибо за отличную химчистку" },
+  { id: "koch", name: "Koch Chemie Россия", init: "KC", role: "Поставщик, Москва", unread: 1, verified: true, href: "/suppliers/sup-001", topic: "Прайс для студий", last: "Прайс и остатки обновлены" }
 ];
+let DIALOGS = (() => {
+  try {
+    const saved = JSON.parse(read("sous-msg-dialogs", "null") || "null");
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch {}
+  return BASE_DIALOGS;
+})();
 
-const THREADS = {
-  mike: [
-    { id: "m1", text: "Добрый день! Посмотрел вашу заявку на смену в субботу, готов выйти к 9:00.", time: "14:08", mine: false },
-    { id: "m2", text: "Отлично, адрес: ул. Покровка, 28. Ждём вас в субботу.", time: "14:12", mine: true, read: true }
-  ],
-  shine: [
-    { id: "m3", text: "Здравствуйте! Направили расчёт по коллективной закупке полировальной пасты.", time: "13:40", mine: false },
-    { id: "m4", text: "Подскажите, доставка до бокса включена?", time: "13:42", mine: false }
-  ],
-  ivan: [
-    { id: "m5", text: "Машину забрал, всё чисто и без запаха. Спасибо за работу!", time: "Вчера", mine: false }
-  ],
-  koch: [
-    { id: "m6", text: "Обновили прайс на пасты и составы для кожи. Скидка для студий до 30%.", time: "Пн", mine: false }
-  ]
-};
+const THREADS = (() => {
+  const base = {
+    mike: [
+      { id: "m1", text: "Добрый день! Посмотрел вашу заявку на смену в субботу, готов выйти к 9:00.", time: "14:08", mine: false },
+      { id: "m2", text: "Отлично, адрес: ул. Покровка, 28. Ждём вас в субботу.", time: "14:12", mine: true, read: true }
+    ],
+    shine: [
+      { id: "m3", text: "Здравствуйте! Направили расчёт по коллективной закупке полировальной пасты.", time: "13:40", mine: false },
+      { id: "m4", text: "Подскажите, доставка до бокса включена?", time: "13:42", mine: false }
+    ],
+    ivan: [
+      { id: "m5", text: "Машину забрал, всё чисто и без запаха. Спасибо за работу!", time: "Вчера", mine: false }
+    ],
+    koch: [
+      { id: "m6", text: "Обновили прайс на пасты и составы для кожи. Скидка для студий до 30%.", time: "Пн", mine: false }
+    ]
+  };
+  try {
+    const saved = JSON.parse(read("sous-msg-threads", "null") || "null");
+    if (saved && typeof saved === "object") return { ...base, ...saved };
+  } catch {}
+  return base;
+})();
+function saveDialogs() {
+  write("sous-msg-dialogs", JSON.stringify(DIALOGS));
+  write("sous-msg-threads", JSON.stringify(THREADS));
+}
 
 Object.assign(state, {
   active: "shine",
@@ -179,9 +197,9 @@ function renderPage() {
           <div class="msg-head-l">
             <button type="button" class="btn sm ghost icon-only msg-back" data-act="back-list" aria-label="К списку">${icon("back")}</button>
             <span class="tile round">${esc(cur.init)}</span>
-            <div><b>${esc(cur.name)}${cur.verified ? verifiedMark() : ""}</b><small>${esc(statusText)}</small></div>
+            <div><b>${esc(cur.name)}${cur.verified ? verifiedMark() : ""}</b><small>${esc(cur.topic ? `${cur.topic}, ${statusText}` : statusText)}</small></div>
           </div>
-          <a class="btn sm" href="${pageHref(cur.href)}">${icon("user")}Профиль</a>
+          <a class="btn sm" href="${esc((cur.back || "").startsWith(".") ? cur.back : pageHref(cur.back || cur.href))}">${icon("user")}${esc(cur.backLabel || "Профиль")}</a>
         </header>
         <div class="msg-feed">${msgsHtml}</div>
         ${editMsg ? `<div class="msg-edit-bar"><span><b>Изменение</b>${esc(editMsg.text)}</span><button type="button" class="btn sm ghost icon-only" data-act="cancel-edit" aria-label="Отменить редактирование">${icon("x")}</button></div>` : ""}
@@ -307,6 +325,7 @@ document.addEventListener("submit", (e) => {
   THREADS[cur.id] = THREADS[cur.id] || [];
   THREADS[cur.id].push(msg);
   cur.last = text;
+  saveDialogs();
   render();
   const dlgId = cur.id;
   setTimeout(() => {
@@ -321,6 +340,40 @@ document.addEventListener("submit", (e) => {
 const PAGE = {
   section: "/messages",
   currentPath: () => "/messages",
+  onRoute() {
+    const [, qs] = location.hash.split("?");
+    if (!qs) return;
+    const params = new URLSearchParams(qs);
+    const to = params.get("to"), name = params.get("name"), topic = params.get("topic"), back = params.get("back"), backLabel = params.get("backLabel");
+    if (!name && !to) return;
+    const key = to || name;
+    let existing = DIALOGS.find((d) => d.id === key || (name && d.name.toLowerCase() === name.toLowerCase()));
+    if (!existing) {
+      existing = {
+        id: key,
+        name: name || key,
+        init: initials(name || key),
+        role: "Участник СОУС",
+        unread: 0,
+        verified: true,
+        href: back || "/companies",
+        back: back || "",
+        backLabel: backLabel || "К карточке",
+        topic: topic || "",
+        last: topic || "Новый диалог",
+      };
+      DIALOGS.unshift(existing);
+      THREADS[existing.id] = THREADS[existing.id] || [];
+    } else {
+      if (name) { existing.name = name; existing.init = initials(name); }
+      if (topic) existing.topic = topic;
+      if (back) existing.back = back;
+      if (backLabel) existing.backLabel = backLabel;
+    }
+    state.active = existing.id;
+    state.mobileThread = true;
+    saveDialogs();
+  },
   render() { $("#app").innerHTML = renderPage(); },
   authText: {
     login: ["Войдите в аккаунт", "После входа откроются ваши личные диалоги"],
@@ -377,9 +430,10 @@ const PAGE = {
       const text = String(fd.get("text")).trim();
       const id = "dlg-" + Date.now();
       DIALOGS.unshift({ id, name, init: initials(name), role: "Собеседник", unread: 0, verified: false, href: "/companies", last: text });
-      THREADS[id] = [{ text, time: "Сейчас", mine: true, read: false }];
+      THREADS[id] = [{ id: "m-" + Date.now(), text, time: "Сейчас", mine: true, read: false }];
       state.active = id;
       state.mobileThread = true;
+      saveDialogs();
       closeModal();
       render();
       toast("Сообщение отправлено", name);

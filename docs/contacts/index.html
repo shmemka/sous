@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .c-grid{display:grid;grid-template-columns:minmax(0,1.15fr) 440px;gap:48px;align-items:start;padding:24px 0 80px}
 .c-dir{display:grid;gap:32px;min-width:0}
@@ -42,14 +42,38 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 const TOPICS = ["Поддержка пользователей", "Партнёрство и поставщики", "Мероприятия и обучение", "Ошибки и предложения"];
+const C_DRAFT_KEY = "sous-contact-draft";
+
+function loadContactDraft() {
+  try {
+    return JSON.parse(sessionStorage.getItem(C_DRAFT_KEY) || "null") || { topic: TOPICS[0], contact: "", msg: "" };
+  } catch {
+    return { topic: TOPICS[0], contact: "", msg: "" };
+  }
+}
+
+function saveContactDraft(patch) {
+  const cur = Object.assign(loadContactDraft(), patch);
+  try { sessionStorage.setItem(C_DRAFT_KEY, JSON.stringify(cur)); } catch {}
+}
+
+Object.assign(state, { sentContact: null, contactErrors: {} });
 
 function renderPage() {
   document.body.className = "catalog-page";
   document.title = "Контакты · СОУС";
+  const c = typeof SOUS_CONTACTS !== "undefined" ? SOUS_CONTACTS : {
+    phone: "+7 (800) 555-35-35", tel: "tel:+78005553535",
+    email: "support@sous.pro", partnersEmail: "partners@sous.pro",
+    telegram: "https://t.me/sous_support", telegramLabel: "@sous_support"
+  };
+  const draft = loadContactDraft();
+  const err = state.contactErrors || {};
+
   return `<section class="head"><div class="wrap head-in">
       <h1>Контакты</h1>
       <p class="lead">Служба поддержки, партнёрский отдел и юридические реквизиты платформы СОУС</p>
@@ -59,22 +83,22 @@ function renderPage() {
         <div class="c-channels">
           <div class="c-ch">
             <span class="c-ch-label">Поддержка пользователей</span>
-            <a class="c-ch-val" href="mailto:support@sous.pro">support@sous.pro</a>
+            <a class="c-ch-val" href="mailto:${esc(c.email)}">${esc(c.email)}</a>
             <span class="c-ch-note">Ежедневно, 09:00–21:00 МСК</span>
           </div>
           <div class="c-ch">
             <span class="c-ch-label">Горячая линия</span>
-            <a class="c-ch-val num" href="tel:+78005553535">+7 (800) 555-35-35</a>
+            <a class="c-ch-val num" href="${esc(c.tel)}">${esc(c.phone)}</a>
             <span class="c-ch-note">Бесплатно по России</span>
           </div>
           <div class="c-ch">
             <span class="c-ch-label">Поставщикам и партнёрам</span>
-            <a class="c-ch-val" href="mailto:partners@sous.pro">partners@sous.pro</a>
+            <a class="c-ch-val" href="mailto:${esc(c.partnersEmail)}">${esc(c.partnersEmail)}</a>
             <span class="c-ch-note">Подключение и акции</span>
           </div>
           <div class="c-ch">
             <span class="c-ch-label">Telegram-поддержка</span>
-            <a class="c-ch-val" href="https://t.me/sous_support" target="_blank" rel="noopener">@sous_support</a>
+            <a class="c-ch-val" href="${esc(c.telegram)}" target="_blank" rel="noopener">${esc(c.telegramLabel || "@sous_support")}</a>
             <span class="c-ch-note">Ответ в течение 15 минут</span>
           </div>
         </div>
@@ -87,38 +111,82 @@ function renderPage() {
             <div class="c-kv"><span>Юридический адрес</span><b>420111, г. Казань, ул. Пушкина, д. 24, оф. 402</b></div>
           </div>
           <div class="c-docs">
-            <a href="${pageHref("/terms")}">Пользовательское соглашение</a>
-            <a href="${pageHref("/privacy")}">Политика данных</a>
-            <a href="${pageHref("/consent")}">Согласие на обработку</a>
+            <a href="${pageHref("/terms")}" data-act="legal-go">Пользовательское соглашение</a>
+            <a href="${pageHref("/privacy")}" data-act="legal-go">Политика данных</a>
+            <a href="${pageHref("/consent")}" data-act="legal-go">Согласие на обработку</a>
           </div>
         </section>
       </div>
       <aside>
         <section class="panel">
-          <h2>Написать в поддержку</h2>
-          <form class="c-form" id="c-form" data-act-submit="send">
-            <div class="field"><span>Тема обращения</span>${dd({ key: "c-topic", name: "topic", value: TOPICS[0], options: TOPICS })}</div>
-            <label class="field"><span>Контакт для ответа</span><input class="input" name="contact" required placeholder="Телефон или почта"></label>
-            <label class="field"><span>Сообщение</span><textarea class="textarea" name="msg" rows="5" required placeholder="Опишите вопрос или ситуацию"></textarea></label>
-            <button class="btn primary block" type="submit">${icon("send")}Отправить обращение</button>
-          </form>
+          ${state.sentContact ? `
+            <h2>Обращение принято</h2>
+            <p class="prose" style="margin-top:8px">Мы зафиксировали ваше сообщение и свяжемся по указанному контакту в рабочее время.</p>
+            <div class="c-legal-grid" style="margin:14px 0">
+              <div class="c-kv"><span>Тема</span><b>${esc(state.sentContact.topic)}</b></div>
+              <div class="c-kv"><span>Контакт для ответа</span><b>${esc(state.sentContact.contact)}</b></div>
+            </div>
+            <button type="button" class="btn block" data-act="reset-contact">Отправить ещё одно</button>
+          ` : `
+            <h2>Написать в поддержку</h2>
+            <form class="c-form" id="c-form" data-act-submit="send" novalidate>
+              <div class="field"><span>Тема обращения</span>${dd({ key: "c-topic", name: "topic", value: draft.topic || TOPICS[0], options: TOPICS })}</div>
+              <label class="field"><span>Контакт для ответа</span><input class="input" name="contact" value="${esc(draft.contact)}" placeholder="Телефон или почта" aria-invalid="${err.contact ? "true" : "false"}">${err.contact ? `<small style="color:var(--danger)">${esc(err.contact)}</small>` : ""}</label>
+              <label class="field"><span>Сообщение</span><textarea class="textarea" name="msg" rows="5" placeholder="Опишите вопрос или ситуацию" aria-invalid="${err.msg ? "true" : "false"}">${esc(draft.msg)}</textarea>${err.msg ? `<small style="color:var(--danger)">${esc(err.msg)}</small>` : ""}</label>
+              <button class="btn primary block" type="submit">${icon("send")}Отправить обращение</button>
+            </form>
+          `}
         </section>
       </aside>
     </div>`;
 }
 
+document.addEventListener("input", (e) => {
+  const f = e.target.closest("#c-form");
+  if (!f) return;
+  saveContactDraft({
+    topic: f.topic?.value || TOPICS[0],
+    contact: f.contact?.value || "",
+    msg: f.msg?.value || ""
+  });
+});
+
 document.addEventListener("submit", (e) => {
   if (e.target.dataset.actSubmit !== "send") return;
   e.preventDefault();
-  if (!e.target.reportValidity()) return;
-  e.target.reset();
-  toast("Обращение отправлено", "Ответим на указанный контакт в рабочее время");
+  const fd = new FormData(e.target);
+  const topic = String(fd.get("topic") || TOPICS[0]).trim();
+  const contact = String(fd.get("contact") || "").trim();
+  const msg = String(fd.get("msg") || "").trim();
+  const errs = {};
+  if (contact.length < 5 || (!/@.+\./.test(contact) && contact.replace(/\D/g, "").length < 7)) {
+    errs.contact = "Укажите корректный телефон или электронную почту";
+  }
+  if (msg.length < 5) {
+    errs.msg = "Напишите сообщение (минимум 5 символов)";
+  }
+  if (Object.keys(errs).length) {
+    state.contactErrors = errs;
+    render();
+    return;
+  }
+  state.contactErrors = {};
+  state.sentContact = { topic, contact };
+  try { sessionStorage.removeItem(C_DRAFT_KEY); } catch {}
+  render();
+  toast("Обращение принято", "Ответим на указанный контакт в рабочее время");
 });
 
 const PAGE = {
   section: "/contacts",
   currentPath: () => "/contacts",
   render() { $("#app").innerHTML = renderPage(); },
+  onDD(key, value) {
+    if (key === "c-topic") saveContactDraft({ topic: value });
+  },
+  actions: {
+    "reset-contact": () => { state.sentContact = null; state.contactErrors = {}; render(); }
+  },
   roleHints: {
     guest: "контакты и форма обратной связи",
     client: "поддержка автовладельцев",

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .pay-wrap{max-width:560px;padding:36px 0 72px;display:grid;gap:16px}
 .pay-card{display:grid;gap:20px}
@@ -64,8 +64,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 /* =========================================================
    Оплата (/payments, /payments/stub-pay/:id, /payments/success, /payments/fail)
@@ -88,6 +88,31 @@ Object.assign(state, {
   method: "card",
   busy: false
 });
+
+function paidSet() {
+  try { return new Set(JSON.parse(read("sous-paid-ids", "[]") || "[]")); } catch { return new Set(); }
+}
+function recordPaid(p) {
+  const paid = paidSet();
+  if (paid.has(p.id)) return;
+  paid.add(p.id);
+  write("sous-paid-ids", JSON.stringify([...paid]));
+  try {
+    const prev = JSON.parse(read("sous-pay-history", "[]") || "[]");
+    const entry = {
+      id: "hist-" + p.id,
+      invoice: p.id,
+      title: p.title,
+      date: new Date().toLocaleDateString("ru-RU"),
+      amount: p.amount,
+      period: "Разовый / подписка",
+      method: methodLabel(state.method),
+      status: "Оплачено",
+      tone: "ok",
+    };
+    write("sous-pay-history", JSON.stringify([entry, ...(Array.isArray(prev) ? prev : [])]));
+  } catch {}
+}
 
 function readHash() {
   const raw = ((typeof window.__SOUS_HASH__ === "string" && window.__SOUS_HASH__) || location.hash || "#/").replace(/^#/, "");
@@ -123,10 +148,14 @@ function methodLabel(id) {
 
 function indexView() {
   document.title = "Платежи и счета · СОУС";
-  const list = Object.values(PAYMENTS).map((p) => `<div class="pay-item">
-    <div><b>${esc(p.title)}</b><span>${esc(p.desc)}</span></div>
-    <div class="pay-item-side"><strong class="num">${fmt(p.amount)} ₽</strong><a class="btn sm primary" href="#/stub-pay/${p.id}">Оплатить</a></div>
-  </div>`).join("");
+  const paid = paidSet();
+  const list = Object.values(PAYMENTS).map((p) => {
+    const isPaid = paid.has(p.id);
+    return `<div class="pay-item">
+      <div><b>${esc(p.id)}: ${esc(p.title)}</b><span>${esc(p.desc)}, ${isPaid ? "Оплачен" : "Не оплачен"}</span></div>
+      <div class="pay-item-side"><strong class="num">${fmt(p.amount)} ₽</strong><a class="btn sm ${isPaid ? "" : "primary"}" href="#/stub-pay/${p.id}">${isPaid ? "Квитанция" : "Оплатить"}</a></div>
+    </div>`;
+  }).join("");
   return `<div class="wrap pay-wrap">
     <section class="panel pay-card">
       <div class="pay-head">
@@ -143,6 +172,7 @@ function indexView() {
 
 function stubView() {
   const p = currentPay();
+  const isPaid = paidSet().has(p.id);
   document.title = `Оплата заказа ${p.id} · СОУС`;
   if (state.role === "guest") {
     return `<div class="wrap pay-wrap"><section class="panel pay-card">
@@ -162,8 +192,8 @@ function stubView() {
         <div><h1>Оплата заказа</h1><p>Демонстрация оплаты тарифа и квитанции в личном кабинете</p></div>
       </div>
       <div class="pay-sum">
-        <div><span>${esc(p.title)}</span><b>${fmt(p.amount)} ₽</b></div>
-        <span style="font-size:12px;color:var(--text-3)">${esc(p.recipient)}</span>
+        <div><span>${esc(p.id)}: ${esc(p.title)}</span><b>${fmt(p.amount)} ₽</b></div>
+        <span style="font-size:12px;color:${isPaid ? "var(--ok)" : "var(--text-3)"}">${esc(p.recipient)}, ${isPaid ? "Оплачен" : "Не оплачен"}</span>
       </div>
       <div class="field">
         <span>Способ оплаты</span>
@@ -181,7 +211,8 @@ function stubView() {
       </div>`}
       <div class="pay-actions">
         <button type="button" class="btn primary lg block" data-act="pay-ok" ${state.busy ? "disabled" : ""}>${state.busy ? "Проводим платёж..." : `Оплатить ${fmt(p.amount)} ₽`}</button>
-        <a class="btn block" href="${pageHref("/dashboard/billing")}">Вернуться в кабинет</a>
+        <button type="button" class="btn block" data-act="pay-fail" ${state.busy ? "disabled" : ""}>Смоделировать ошибку оплаты</button>
+        <a class="btn ghost block" href="${pageHref("/dashboard/billing")}">Вернуться в кабинет</a>
       </div>
     </section>
   </div>`;
@@ -206,7 +237,7 @@ function successView() {
       </div>
       <div class="pay-actions">
         <a class="btn primary lg block" href="${pageHref("/dashboard/billing")}">Перейти в подписку</a>
-        <button type="button" class="btn block" data-act="receipt">${icon("download")}Скачать квитанцию</button>
+        <button type="button" class="btn block" data-act="receipt">${icon("download")}Посмотреть квитанцию</button>
         <a class="btn ghost block" href="${pageHref("/dashboard/billing/history")}">История платежей</a>
       </div>
     </section>
@@ -265,6 +296,7 @@ const PAGE = {
       render();
       setTimeout(() => {
         state.busy = false;
+        recordPaid(currentPay());
         location.hash = `#/success/${state.payId}`;
       }, 450);
     },
@@ -276,7 +308,21 @@ const PAGE = {
         location.hash = `#/fail/${state.payId}`;
       }, 450);
     },
-    receipt: () => toast("Квитанция сформирована", `Чек по операции ${state.payId} готов`)
+    receipt: () => {
+      const p = currentPay();
+      const isPaid = paidSet().has(p.id) || state.route === "success";
+      openModal(`${mHead(`Квитанция ${p.id}`, p.title)}
+        <div class="m-body">
+          <div class="pay-rows">
+            <div class="pay-row"><span>Номер счёта</span><b class="num">${esc(p.id)}</b></div>
+            <div class="pay-row"><span>Назначение</span><b>${esc(p.title)}</b></div>
+            <div class="pay-row"><span>Сумма</span><b class="num">${fmt(p.amount)} ₽</b></div>
+            <div class="pay-row"><span>Способ</span><b>${esc(methodLabel(state.method))}</b></div>
+            <div class="pay-row"><span>Статус</span><b style="color:var(--ok)">${isPaid ? "Оплачено" : "Не оплачен"}</b></div>
+          </div>
+        </div>
+        <div class="m-foot"><button class="btn primary" data-act="close">Закрыть</button></div>`);
+    }
   }
 };
 

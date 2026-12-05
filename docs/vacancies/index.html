@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=Geologica:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Onest:wght@500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Tektur:wght@600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
-<link rel="stylesheet" href="designs.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
+<link rel="stylesheet" href="designs.css?v=202612050353">
 </head>
 <body>
 <a class="sr-only" href="#app">Перейти к содержимому</a>
@@ -21,8 +21,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 /* =========================================================
    Вакансии и резюме: данные
@@ -72,16 +72,38 @@ let VACANCIES = [
 /* ---------- Состояние страницы ---------- */
 function loadFav(k) { try { const a = JSON.parse(read(k, "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); } }
 function saveFav(k, s) { write(k, JSON.stringify([...s])); }
+function loadVacState() {
+  try {
+    const s = JSON.parse(read("sous-vac-state", "{}") || "{}");
+    return s && typeof s === "object" ? s : {};
+  } catch { return {}; }
+}
+const vacState = loadVacState();
+if (Array.isArray(vacState.custom) && vacState.custom.length) {
+  VACANCIES.unshift(...vacState.custom.filter((c) => !VACANCIES.some((v) => v.id === c.id)));
+}
+const pausedVacSet = new Set(Array.isArray(vacState.paused) ? vacState.paused : []);
+const vacReplyCounts = vacState.replyCounts && typeof vacState.replyCounts === "object" ? vacState.replyCounts : {};
+VACANCIES.forEach((v) => {
+  v.paused = pausedVacSet.has(v.id);
+  if (vacReplyCounts[v.id] != null) v.responses = vacReplyCounts[v.id];
+});
+function saveVacState() {
+  const custom = VACANCIES.filter((v) => v.isCustom);
+  const paused = VACANCIES.filter((v) => v.paused).map((v) => v.id);
+  const replyCounts = Object.fromEntries(VACANCIES.map((v) => [v.id, v.responses || 0]));
+  write("sous-vac-state", JSON.stringify({ custom, paused, replyCounts }));
+}
 Object.assign(state, {
   q: "", city: "Все города",
   f: { spec: new Set(), exp: new Set(), schedule: new Set(), salary: "", verified: false },
   sort: "new",
-  applied: new Set(),
+  applied: loadFav("sous-vac-applied"),
   fav: loadFav("sous-fav-vacancies"),
   previewId: null,
   createDraft: null,
 });
-const isMine = (v) => state.role === "employer" && v.org === ROLES.employer.name;
+const isMine = (v) => state.role === "employer" && v.org === (roleAccountProfile("employer").name || ROLES.employer.name);
 
 /* =========================================================
    Каталог
@@ -91,6 +113,7 @@ function filtered() {
   const q = state.q.trim().toLowerCase();
   const { spec, exp, schedule, salary: min, verified } = state.f;
   let items = VACANCIES.filter((it) => {
+    if (it.paused) return false;
     if (q && ![it.title, it.org, it.spec, it.desc].join(" ").toLowerCase().includes(q)) return false;
     if (state.city !== "Все города" && it.city !== state.city) return false;
     if (spec.size && !spec.has(it.spec)) return false;
@@ -327,21 +350,22 @@ function detailView(id) {
   const catalogHref = state.vacancyCatalogHref || "#/";
   document.body.className = "detail-page";
   const v = VACANCIES.find((x) => x.id === id);
-  if (!v) return `<div class="wrap detail"><a class="back" href="${catalogHref}">${icon("back")}Все вакансии</a><div class="empty"><h3>Вакансия снята с публикации</h3><p>Посмотрите похожие предложения в каталоге</p><a class="btn" href="${catalogHref}">К вакансиям</a></div></div>`;
-  document.title = `${v.title} · ${v.org} · СОУС`;
+  if (!v) return `<div class="wrap detail"><a class="back" href="${catalogHref}">${icon("back")}Все вакансии</a><div class="empty"><h3>Вакансия не найдена</h3><p>Посмотрите похожие предложения в каталоге</p><a class="btn" href="${catalogHref}">К вакансиям</a></div></div>`;
   const r = state.role, mine = isMine(v), applied = state.applied.has(v.id);
-  const related = VACANCIES.filter((x) => x.id !== v.id && (x.spec === v.spec || x.city === v.city)).slice(0, 3);
-  while (related.length < 3) { const extra = VACANCIES.find((x) => x.id !== v.id && !related.includes(x)); if (!extra) break; related.push(extra); }
+  if (v.paused && !mine) return `<div class="wrap detail"><a class="back" href="${catalogHref}">${icon("back")}Все вакансии</a><div class="empty"><h3>Вакансия снята с публикации</h3><p>Посмотрите похожие предложения в каталоге</p><a class="btn" href="${catalogHref}">К вакансиям</a></div></div>`;
+  document.title = `${v.title} · ${v.org} · СОУС`;
+  const related = VACANCIES.filter((x) => x.id !== v.id && !x.paused && (x.spec === v.spec || x.city === v.city)).slice(0, 3);
+  while (related.length < 3) { const extra = VACANCIES.find((x) => x.id !== v.id && !x.paused && !related.includes(x)); if (!extra) break; related.push(extra); }
 
   let card, mbar;
   if (mine) {
     card = `<section class="panel action-card">
-      <span class="mine-tag">${icon("dot")}Ваша вакансия</span>
-      <div class="stat-row"><div><b class="num">${v.responses}</b><span>откликов</span></div><div><b class="num">${v.fresh}</b><span>новых</span></div></div>
-      <a class="btn primary lg block" href="${pageHref(`/dashboard`)}">Смотреть отклики</a>
-      <div class="grid2"><a class="btn" href="#" data-act="create" data-edit="${v.id}">${icon("edit")}Изменить</a><button class="btn" data-act="unpublish" data-id="${v.id}">Снять</button></div>
+      <span class="mine-tag">${icon("dot")}${v.paused ? "Снята с публикации" : "Ваша вакансия"}</span>
+      <div class="stat-row"><div><b class="num">${v.responses || 0}</b><span>откликов</span></div><div><b class="num">${v.fresh || 0}</b><span>новых</span></div></div>
+      <a class="btn primary lg block" href="${pageHref(`/dashboard/#/items`)}">Смотреть отклики</a>
+      <div class="grid2"><a class="btn" href="#" data-act="create" data-edit="${v.id}">${icon("edit")}Изменить</a>${v.paused ? `<button class="btn" data-act="restore" data-id="${v.id}">Восстановить</button>` : `<button class="btn" data-act="unpublish" data-id="${v.id}">Снять</button>`}</div>
     </section>`;
-    mbar = `<a class="btn primary" href="${pageHref(`/dashboard`)}">Отклики<span class="count">${v.responses}</span></a>`;
+    mbar = `<a class="btn primary" href="${pageHref(`/dashboard/#/items`)}">Отклики<span class="count">${v.responses || 0}</span></a>`;
   } else if (r === "guest" || r === "worker") {
     const btn = applied ? `<span class="btn lg block done">${icon("check")}Отклик отправлен</span>` : `<button class="btn primary lg block" data-act="apply" data-id="${v.id}">Откликнуться</button>`;
     card = `<section class="panel action-card">
@@ -414,21 +438,28 @@ function applyModal(id) {
 
 function applySuccess(id) {
   const v = VACANCIES.find((x) => x.id === id);
-  $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>Отклик отправлен</h3><p>${esc(v.org)} получит ваше резюме в личных сообщениях. Ответ придёт туда же, мы пришлём уведомление</p></div></div>
-    <div class="m-foot"><button class="btn" data-act="close">К вакансиям</button><a class="btn primary" href="${pageHref(`/messages`)}">Открыть сообщения</a></div>`;
+  const msgHref = pageHref(`/messages#/open?${new URLSearchParams({
+    to: "org-" + v.org,
+    name: v.org,
+    topic: "Отклик: " + v.title,
+    back: "/vacancies/#/v/" + v.id,
+    backLabel: v.title,
+  }).toString()}`);
+  $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>Отклик отправлен</h3><p>Вакансия «${esc(v.title)}» (${esc(v.org)}): резюме доставлено в диалог с работодателем.</p></div></div>
+    <div class="m-foot"><button class="btn" data-act="close">К вакансиям</button><a class="btn primary" href="${msgHref}">Открыть сообщения</a></div>`;
 }
 
 function createModal(editId) {
   const guest = state.role === "guest";
   const v = editId ? VACANCIES.find((x) => x.id === editId) : null;
   const dr = !v ? state.createDraft : null;
+  const defCity = v?.city || dr?.city || roleAccountProfile("employer").city || "Москва";
   openModal(`${mHead(v ? "Изменить вакансию" : "Новая вакансия", guest ? "Заполните без регистрации: черновик сохранится, а опубликовать можно после входа" : "Вакансия появится в каталоге сразу после публикации")}
     <form class="m-body" id="mform">
       <label class="field"><span>Должность</span><input class="input" name="title" required placeholder="Например, детейлер-полировщик" value="${v ? esc(v.title) : esc(dr?.title || "")}" autofocus></label>
       <div class="grid2">
         <div class="field"><span>Специализация</span>${dd({ key: "f-spec", name: "spec", value: v?.spec || dr?.spec, options: SPECS })}</div>
-        ${guest ? `<div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: dr?.city || "Казань", options: CITIES.slice(1) })}</div>`
-                : `<div class="field"><span>Филиал</span>${dd({ key: "f-branch", name: "city", value: dr?.city && dr.city.includes("«") ? dr.city : "Казань, «Центральный»", options: ["Казань, «Центральный»", "Казань, «Северный»"] })}</div>`}
+        <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: defCity, options: CITIES.slice(1) })}</div>
       </div>
       <div class="grid2">
         <div class="field"><span>График</span>${dd({ key: "f-schedule", name: "schedule", value: v?.schedule || dr?.schedule, options: SCHEDULES })}</div>
@@ -580,7 +611,16 @@ const PAGE = {
     },
     sheet: filtersSheet,
     apply: (el, e, id) => { if (!needAuth("apply", id)) applyModal(id); },
-    "apply-send": (el, e, id) => { state.applied.add(id); applySuccess(id); refresh(); },
+    "apply-send": (el, e, id) => {
+      if (!state.applied.has(id)) {
+        state.applied.add(id);
+        saveFav("sous-vac-applied", state.applied);
+        const v = VACANCIES.find((x) => x.id === id);
+        if (v) { v.responses = (v.responses || 0) + 1; v.fresh = (v.fresh || 0) + 1; saveVacState(); }
+      }
+      applySuccess(id);
+      refresh();
+    },
     fav: (el, e, id) => {
       if (needAuth("fav", id)) return;
       state.fav.has(id) ? state.fav.delete(id) : state.fav.add(id);
@@ -597,17 +637,39 @@ const PAGE = {
       state.createDraft = null;
       const num = (s) => Number(String(s).replace(/\D/g, "")) || 0;
       if (el.dataset.edit) {
-        Object.assign(VACANCIES.find((v) => v.id === el.dataset.edit), { title: d.title, spec: d.spec, schedule: d.schedule, exp: d.exp, from: num(d.from), to: num(d.to) || null, desc: d.desc });
+        Object.assign(VACANCIES.find((v) => v.id === el.dataset.edit), { title: d.title, spec: d.spec, city: d.city || "Москва", place: d.city || "Москва", schedule: d.schedule, exp: d.exp, from: num(d.from), to: num(d.to) || null, desc: d.desc });
+        saveVacState();
         closeModal(); toast("Вакансия обновлена", "Изменения уже видны в каталоге"); render(); return;
       }
-      VACANCIES.unshift({ id: "vac-" + Date.now(), title: d.title, org: "Shine&Go", city: "Казань", from: num(d.from), to: num(d.to) || null, schedule: d.schedule, exp: d.exp, spec: d.spec, days: 0, verified: true, responses: 0, fresh: 0,
-        desc: d.desc, duties: [d.desc], terms: ["Условия уточняются у работодателя"], place: d.city });
-      closeModal(); location.hash = state.vacancyCatalogHref || "#/"; render(); toast("Вакансия размещена", "Она уже в каталоге, отклики придут в «Сообщения»");
+      const orgName = roleAccountProfile("employer").name || ROLES.employer.name;
+      const city = String(d.city || "Москва").split(",")[0].trim() || "Москва";
+      VACANCIES.unshift({ id: "vac-" + Date.now(), isCustom: true, paused: false, title: d.title, org: orgName, city, from: num(d.from), to: num(d.to) || null, schedule: d.schedule, exp: d.exp, spec: d.spec, days: 0, verified: true, responses: 0, fresh: 0,
+        desc: d.desc, duties: [d.desc], terms: ["Условия уточняются у работодателя"], place: d.city || city });
+      saveVacState();
+      closeModal(); location.hash = state.vacancyCatalogHref || "#/"; render(); toast("Вакансия размещена", `Опубликована в городе ${city}`);
     },
     unpublish: (el, e, id) => unpublishModal(id),
-    "unpublish-send": (el, e, id) => { VACANCIES = VACANCIES.filter((v) => v.id !== id); closeModal(); location.hash = state.vacancyCatalogHref || "#/"; toast("Вакансия снята с публикации", "Вернуть её можно в кабинете"); },
+    "unpublish-send": (el, e, id) => {
+      const v = VACANCIES.find((x) => x.id === id);
+      if (v) v.paused = true;
+      saveVacState();
+      closeModal(); location.hash = state.vacancyCatalogHref || "#/"; toast("Вакансия снята с публикации", "Вернуть её можно в кабинете");
+    },
+    restore: (el, e, id) => {
+      const v = VACANCIES.find((x) => x.id === id);
+      if (v) v.paused = false;
+      saveVacState();
+      render();
+      toast("Вакансия восстановлена", "Она снова видна в каталоге");
+    },
     report: reportModal,
-    "report-send": (el, e, id) => { closeModal(); toast("Жалоба отправлена", "Ответ придёт в уведомления"); },
+    "report-send": () => {
+      const f = $("#mform");
+      const r = f ? String(new FormData(f).get("r") || "") : "";
+      const txt = $("#mform textarea")?.value || "";
+      saveReport({ target: "Вакансия", kind: r, reason: txt });
+      closeModal(); toast("Обращение принято", "Статус обращения: На рассмотрении");
+    },
   },
 };
 

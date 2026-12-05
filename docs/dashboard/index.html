@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .dash-wrap{padding:24px 0 64px;display:grid;gap:18px}
 .dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -86,8 +86,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 /* =========================================================
    Личный кабинет (/dashboard, /dashboard/blocked, /dashboard/billing/history)
@@ -141,25 +141,59 @@ const ROLE_DATA = {
   }
 };
 
-let BLOCKED = [
+const BASE_BLOCKED = [
   { id: "blk-1", name: "Спам Аккаунт", role: "Автовладелец", date: "12 ноября 2026", reason: "Повторная рассылка рекламных сообщений" },
   { id: "blk-2", name: "Нарушитель Правил", role: "Специалист", date: "24 ноября 2026", reason: "Неявка на подтверждённую смену без предупреждения" }
 ];
+function loadBlocked() {
+  try {
+    const raw = JSON.parse(read(`sous-blocked-${read("sous-role", "guest")}`, "null") || "null");
+    if (Array.isArray(raw)) return raw;
+  } catch {}
+  return [...BASE_BLOCKED];
+}
+let BLOCKED = loadBlocked();
+function saveBlocked() { write(`sous-blocked-${state.role || "guest"}`, JSON.stringify(BLOCKED)); }
 
-const PAYMENTS = [
-  { id: "pay-4", date: "15.11.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Оплачено", tone: "ok" },
-  { id: "pay-3", date: "15.10.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Оплачено", tone: "ok" },
-  { id: "pay-2", date: "15.09.2026", amount: 2990, period: "1 месяц", method: "СБП", status: "Оплачено", tone: "ok" },
-  { id: "pay-1", date: "15.08.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Возврат", tone: "muted" }
+const BASE_PAYMENTS = [
+  { id: "pay-4", invoice: "payment-001", title: "Тариф «Профессиональный»", date: "15.11.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Оплачено", tone: "ok" },
+  { id: "pay-3", invoice: "payment-001", title: "Тариф «Профессиональный»", date: "15.10.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Оплачено", tone: "ok" },
+  { id: "pay-2", invoice: "payment-002", title: "Пакет откликов", date: "15.09.2026", amount: 990, period: "Разовый", method: "СБП", status: "Оплачено", tone: "ok" },
+  { id: "pay-1", invoice: "payment-001", title: "Тариф «Профессиональный»", date: "15.08.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Возврат", tone: "muted" }
 ];
+function allPayments() {
+  try {
+    const extra = JSON.parse(read("sous-pay-history", "[]") || "[]");
+    return [...(Array.isArray(extra) ? extra : []), ...BASE_PAYMENTS];
+  } catch { return [...BASE_PAYMENTS]; }
+}
+function loadPrivacy() {
+  try {
+    const p = JSON.parse(read(`sous-privacy-${read("sous-role", "guest")}`, "null") || "null");
+    if (p && typeof p === "object") return p;
+  } catch {}
+  return { online: true, messages: true, phoneAfter: true, push: true };
+}
+function roleReports() {
+  try {
+    const r = JSON.parse(read("sous-reports", "[]") || "[]");
+    return Array.isArray(r) ? r : [];
+  } catch { return []; }
+}
+function roleVacanciesSync() {
+  try {
+    const vs = JSON.parse(read("sous-vac-state", "{}") || "{}");
+    return vs && typeof vs === "object" ? vs : {};
+  } catch { return {}; }
+}
 
 Object.assign(state, {
   tab: "overview",
-  tariff: "Профессиональный",
-  autoPay: true,
+  tariff: read(`sous-tariff-${read("sous-role", "guest")}`, "Профессиональный"),
+  autoPay: read(`sous-autopay-${read("sous-role", "guest")}`, "1") !== "0",
   payStatusFilter: "Все",
   pausedIds: new Set(["v3", "c2"]),
-  privacy: { online: true, messages: true, phoneAfter: true, push: true }
+  privacy: loadPrivacy()
 });
 
 function guestView() {
@@ -174,28 +208,30 @@ function guestView() {
 }
 
 function dashHeader(d) {
-  const u = ROLES[state.role];
+  const u = roleAccountProfile(state.role);
+  const isEmp = isEmployeeSession();
   return `<div class="dash-head">
     <div class="dash-user">
-      <span class="tile ${state.role === "worker" || state.role === "client" ? "round" : "sq"}" style="width:52px;height:52px;font-size:17px">${esc(u.initials)}</span>
+      <span class="tile ${state.role === "worker" || state.role === "client" ? "round" : "sq"}" style="width:52px;height:52px;font-size:17px">${esc(u.initials || "СО")}</span>
       <div>
-        <h1>${esc(u.name)}${verifiedMark()}</h1>
-        <p>${esc(u.label)}, ${esc(d.city)}</p>
+        <h1>${esc(u.name || "Профиль")}${verifiedMark()}</h1>
+        <p>${isEmp ? `Сотрудник организации ${esc(u.name)}, рабочий доступ` : `${esc(u.label)}, ${esc(d.city)}`}</p>
       </div>
     </div>
     <div class="dash-acts">
-      <a class="btn" href="${pageHref(d.publicHref)}">${icon("eye")}Профиль</a>
+      <a class="btn" href="${pageHref(d.publicHref)}">${icon("eye")}Мой профиль</a>
       <a class="btn primary" href="${pageHref(d.primaryHref)}">${icon("plus")}${esc(d.primaryLabel)}</a>
     </div>
   </div>`;
 }
 
 function dashSidebar(d) {
+  const isEmp = isEmployeeSession();
   const nav = [
     ["overview", "Обзор", "pages"],
     ["items", d.itemsTab, "briefcase"],
     ["profile", "Профиль", "user"],
-    ["billing", "Подписка", "creditCard"],
+    ...(isEmp ? [] : [["billing", "Подписка", "creditCard"]]),
     ["privacy", "Безопасность", "flag"]
   ];
   return `<aside class="panel dash-side" aria-label="Разделы кабинета">
@@ -218,26 +254,37 @@ function dashRail(d) {
     <div class="panel-head" style="margin-bottom:10px"><h2>Сводка</h2><button class="link" data-act="tab" data-tab="items" style="font-size:12px">${esc(d.itemsTab)}</button></div>
     <div class="kpi-list">${d.metrics.map(([v, l, sub]) => `<button type="button" class="kpi-row" data-act="tab" data-tab="items"><div><span>${esc(l)}</span><small>${esc(sub)}</small></div><b class="num">${esc(v)}</b></button>`).join("")}</div>
   </section>`;
-  const plan = `<section class="panel rail-plan">
-    <div class="rail-plan-top"><h3>Тариф «${esc(state.tariff)}»</h3><span class="st-ok">Активен</span></div>
-    <p>Следующее списание 15 декабря. ${state.autoPay ? "Автопродление включено." : "Автопродление отключено."}</p>
-    <button type="button" class="btn sm block" data-act="tab" data-tab="billing">Управлять подпиской</button>
-  </section>`;
+  const plan = isEmployeeSession()
+    ? `<section class="panel rail-plan">
+        <div class="rail-plan-top"><h3>Тариф «${esc(state.tariff)}»</h3><span class="st-ok">Активен</span></div>
+        <p>Управление тарифом и оплатой доступно владельцу организации.</p>
+      </section>`
+    : `<section class="panel rail-plan">
+        <div class="rail-plan-top"><h3>Тариф «${esc(state.tariff)}»</h3><span class="st-ok">Активен</span></div>
+        <p>Следующее списание 15 декабря. ${state.autoPay ? "Автопродление включено." : "Автопродление отключено."}</p>
+        <button type="button" class="btn sm block" data-act="tab" data-tab="billing">Управлять подпиской</button>
+      </section>`;
   return `<aside class="dash-rail">${summary}${plan}</aside>`;
 }
 
 function itemsTab(d) {
+  const vacSync = state.role === "employer" ? roleVacanciesSync() : {};
+  const customVacs = Array.isArray(vacSync.custom) ? vacSync.custom.map((v) => ({
+    id: "vacref-" + v.id, vacId: v.id, title: v.title, meta: `${v.city}, ${v.schedule}`, val: salary(v.from, v.to), href: `/vacancies/#/v/${v.id}`
+  })) : [];
+  const pausedVacs = new Set(Array.isArray(vacSync.paused) ? vacSync.paused : []);
+  const allItems = [...customVacs, ...d.items];
   return `<section class="panel"><div class="panel-head">
       <h2>${esc(d.itemsTab)}</h2>
       <a class="btn sm primary" href="${pageHref(d.primaryHref)}">${icon("plus")}${esc(d.primaryLabel)}</a>
     </div>
-    <div style="display:grid;gap:10px">${d.items.map((x) => {
-      const paused = state.pausedIds.has(x.id);
+    <div style="display:grid;gap:10px">${allItems.map((x) => {
+      const paused = x.vacId ? pausedVacs.has(x.vacId) : state.pausedIds.has(x.id);
       return `<div class="item-row">
-        <div><b><a href="${pageHref(x.href)}">${esc(x.title)}</a></b><span>${esc(x.meta)}, ${paused ? "на паузе" : "активно"}</span></div>
+        <div><b><a href="${pageHref(x.href)}">${esc(x.title)}</a></b><span>${esc(x.meta)}, ${paused ? "снята с публикации" : "активно"}</span></div>
         <div class="item-side">
           <strong class="num" style="white-space:nowrap">${esc(x.val)}</strong>
-          <button type="button" class="btn sm" data-act="toggle-pause" data-id="${x.id}">${paused ? "Включить" : "На паузу"}</button>
+          <button type="button" class="btn sm" data-act="toggle-pause" data-id="${x.id}"${x.vacId ? ` data-vac="${esc(x.vacId)}"` : ""}>${paused ? "Восстановить" : "Снять с публикации"}</button>
         </div>
       </div>`;
     }).join("")}</div>
@@ -266,9 +313,13 @@ function profileTab(d) {
 }
 
 function billingTab() {
+  if (isEmployeeSession()) {
+    return `<section class="panel"><h2>Подписка и оплата</h2><p class="prose" style="margin-top:8px">Вы вошли как сотрудник компании. Просмотр и изменение тарифа, а также оплата счетов доступны только владельцу аккаунта.</p></section>`;
+  }
   const price = state.tariff === "Базовый" ? "0 ₽" : state.tariff === "Студия+" ? "5 990 ₽" : "2 990 ₽";
+  const hist = allPayments();
   return `<section class="panel">
-      <div class="panel-head"><h2>Подписка и тариф</h2><a class="btn sm" href="${pageHref("/payments/stub-pay/payment-001")}">${icon("creditCard")}Оплатить подписку</a></div>
+      <div class="panel-head"><h2>Подписка и тариф</h2><a class="btn sm" href="${pageHref("/payments")}">${icon("creditCard")}Счета к оплате</a></div>
       <div class="plan-box">
         <div><span style="font-size:12px;color:var(--text-3)">Текущий тариф</span><h3>${esc(state.tariff)}</h3><p style="font-size:13px;color:var(--text-2);margin-top:4px">Приоритет в каталоге, отклики без ограничений и аналитика</p></div>
         <div class="plan-price num">${price}<small style="display:block;font-size:12px;color:var(--text-3);font-weight:500">в месяц</small></div>
@@ -283,11 +334,13 @@ function billingTab() {
     </section>
     <section class="panel">
       <div class="panel-head" style="margin-bottom:10px"><h2>Последние платежи</h2><a class="link" href="#/billing/history" style="font-size:13px">Все</a></div>
-      <div class="bill-rows">${PAYMENTS.slice(0, 2).map((p) => `<div class="item-row"><div><b>${fmt(p.amount)} ₽</b><span>${p.date}, ${p.period}, ${p.method}</span></div><span class="st-${p.tone}">${esc(p.status)}</span></div>`).join("")}</div>
+      <div class="bill-rows">${hist.slice(0, 3).map((p) => `<div class="item-row"><div><b>${fmt(p.amount)} ₽</b><span>${esc(p.title || "Подписка")}, ${p.date}, ${p.method}</span></div><span class="st-${p.tone}">${esc(p.status)}</span></div>`).join("")}</div>
     </section>`;
 }
 
 function privacyTab() {
+  BLOCKED = loadBlocked();
+  const reports = roleReports();
   const rows = [
     ["online", "Показывать статус в сети", state.privacy.online],
     ["messages", "Разрешить личные сообщения от новых контактов", state.privacy.messages],
@@ -299,9 +352,14 @@ function privacyTab() {
       <div style="display:grid;gap:14px">${rows.map(([k, label, val]) => `<label class="toggle-row"><span>${esc(label)}</span><input class="switch" type="checkbox" data-priv="${k}" ${val ? "checked" : ""}></label>`).join("")}</div>
     </section>
     <section class="panel">
-      <div class="panel-head"><h2>Чёрный список</h2><a class="btn sm" href="#/blocked">Открыть список (${BLOCKED.length})</a></div>
-      <p style="font-size:14px;color:var(--text-2);margin-bottom:14px">Заблокированные пользователи не могут писать вам и видеть новые публикации.</p>
-      <button class="btn ghost" style="color:var(--danger)" data-act="del-acc">${icon("trash")}Удалить аккаунт</button>
+      <div class="panel-head"><h2>Блокировка контактов</h2><a class="btn sm" href="#/blocked">Список (${BLOCKED.length})</a></div>
+      <p style="font-size:14px;color:var(--text-2);margin-bottom:14px">Заблокированные контакты не могут писать вам в личные сообщения.</p>
+      ${isEmployeeSession() ? "" : `<button class="btn ghost" style="color:var(--danger)" data-act="del-acc">${icon("trash")}Удалить аккаунт</button>`}
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Жалобы на публикации</h2></div>
+      ${reports.length ? `<div class="blk-list">${reports.map((rep) => `<div class="item-row"><div><b>${esc(rep.target)}: ${esc(rep.kind)}</b><span>${esc(rep.date)}${rep.reason ? `, ${esc(rep.reason)}` : ""}</span></div><span class="st-ok">${esc(rep.status)}</span></div>`).join("")}</div>`
+      : `<p style="font-size:14px;color:var(--text-2)">Отправленных жалоб на публикации пока нет.</p>`}
     </section>`;
 }
 
@@ -328,7 +386,8 @@ function billingHistoryView() {
   document.body.className = "detail-page";
   document.title = "История платежей · СОУС";
   if (state.role === "guest") return guestView();
-  const list = PAYMENTS.filter((p) => state.payStatusFilter === "Все" || p.status === state.payStatusFilter);
+  if (isEmployeeSession()) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}В кабинет</a><section class="panel"><h2>История платежей</h2><p class="prose">Доступна только владельцу аккаунта организации.</p></section></div>`;
+  const list = allPayments().filter((p) => state.payStatusFilter === "Все" || p.status === state.payStatusFilter);
   return `<div class="wrap detail">
     <a class="back" href="#/billing">${icon("back")}Назад к подписке</a>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 20px">
@@ -337,8 +396,8 @@ function billingHistoryView() {
     </div>
     <section class="panel">
       <div class="bill-rows">${list.length ? list.map((p) => `<div class="item-row">
-        <div><b>${fmt(p.amount)} ₽</b><span>${p.date}, ${p.period}, ${p.method}</span></div>
-        <div class="item-side"><span class="st-${p.tone}">${esc(p.status)}</span><button class="btn sm" data-act="receipt" data-id="${p.id}">Квитанция</button></div>
+        <div><b>${fmt(p.amount)} ₽</b><span>${esc(p.invoice || p.id)}, ${esc(p.title || "Подписка")}, ${p.date}, ${p.method}</span></div>
+        <div class="item-side"><span class="st-${p.tone}">${esc(p.status)}</span><button class="btn sm" data-act="receipt" data-id="${esc(p.id)}">Посмотреть квитанцию</button></div>
       </div>`).join("") : `<p class="muted" style="font-size:14px">Платежей с таким статусом нет</p>`}</div>
     </section>
   </div>`;
@@ -376,9 +435,15 @@ function tariffsModal() {
 
 document.addEventListener("change", (e) => {
   const p = e.target.dataset.priv;
-  if (p) { state.privacy[p] = e.target.checked; toast("Настройка сохранена", ""); return; }
+  if (p) {
+    state.privacy[p] = e.target.checked;
+    write(`sous-privacy-${state.role || "guest"}`, JSON.stringify(state.privacy));
+    toast("Настройка сохранена", "");
+    return;
+  }
   if (e.target.dataset.act === "toggle-autopay") {
     state.autoPay = e.target.checked;
+    write(`sous-autopay-${state.role || "guest"}`, state.autoPay ? "1" : "0");
     render();
     toast(state.autoPay ? "Автопродление включено" : "Автопродление отключено", "");
   }
@@ -387,7 +452,15 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.target.dataset.actSubmit === "save-profile") {
     if (!e.target.reportValidity()) return;
-    toast("Профиль обновлён", "");
+    const fd = new FormData(e.target);
+    write("sous-demo-account", JSON.stringify({
+      role: state.role,
+      name: String(fd.get("name") || "").trim() || ROLES[state.role]?.name,
+      city: String(fd.get("city") || "").trim(),
+      phone: String(fd.get("phone") || "").trim(),
+      email: String(fd.get("email") || "").trim(),
+    }));
+    toast("Профиль обновлён", "Изменения сохранены для этого аккаунта");
   }
 });
 
@@ -401,7 +474,15 @@ const PAGE = {
     return "/dashboard";
   },
   onRoute() {
-    if (route() === "/billing") state.tab = "billing";
+    BLOCKED = loadBlocked();
+    state.privacy = loadPrivacy();
+    state.tariff = read(`sous-tariff-${state.role || "guest"}`, "Профессиональный");
+    state.autoPay = read(`sous-autopay-${state.role || "guest"}`, "1") !== "0";
+    const r = route();
+    if (r === "/billing") state.tab = "billing";
+    else if (r === "/items") state.tab = "items";
+    else if (r === "/profile") state.tab = "profile";
+    else if (r === "/privacy") state.tab = "privacy";
   },
   render() {
     const r = route();
@@ -428,24 +509,52 @@ const PAGE = {
     login: () => needAuth("login"),
     tab: (el) => { state.tab = el.dataset.tab; render(); },
     "toggle-pause": (el) => {
+      const vacId = el.dataset.vac;
+      if (vacId) {
+        const vs = roleVacanciesSync();
+        const paused = new Set(Array.isArray(vs.paused) ? vs.paused : []);
+        const was = paused.has(vacId);
+        was ? paused.delete(vacId) : paused.add(vacId);
+        vs.paused = [...paused];
+        if (Array.isArray(vs.custom)) vs.custom.forEach((c) => { if (c.id === vacId) c.paused = !was; });
+        write("sous-vac-state", JSON.stringify(vs));
+        render();
+        toast(was ? "Вакансия восстановлена" : "Вакансия снята с публикации", "");
+        return;
+      }
       const id = el.dataset.id;
       state.pausedIds.has(id) ? state.pausedIds.delete(id) : state.pausedIds.add(id);
       render();
-      toast(state.pausedIds.has(id) ? "Снято с публикации" : "Снова активно", "");
+      toast(state.pausedIds.has(id) ? "Снято с публикации" : "Восстановлено", "");
     },
     "compare-tariffs": tariffsModal,
     "pick-tariff": (el) => {
       state.tariff = el.dataset.name;
+      write(`sous-tariff-${state.role || "guest"}`, state.tariff);
       closeModal();
       render();
       toast("Тариф обновлён", state.tariff);
     },
     unblock: (el) => {
       BLOCKED = BLOCKED.filter((b) => b.id !== el.dataset.id);
+      saveBlocked();
       render();
-      toast("Пользователь разблокирован", "");
+      toast("Контакт разблокирован", "Убран из списка заблокированных");
     },
-    receipt: () => toast("Квитанция сформирована", "PDF отправлен на вашу почту"),
+    receipt: (el) => {
+      const p = allPayments().find((x) => x.id === el.dataset.id);
+      if (!p) return;
+      openModal(`${mHead(`Квитанция ${p.invoice || p.id}`, p.title || "Оплата услуг СОУС")}
+        <div class="m-body">
+          <div class="org-line"><span>Номер счёта</span><b class="num">${esc(p.invoice || p.id)}</b></div>
+          <div class="org-line"><span>Назначение</span><b>${esc(p.title || "Подписка")}</b></div>
+          <div class="org-line"><span>Сумма</span><b class="num">${fmt(p.amount)} ₽</b></div>
+          <div class="org-line"><span>Способ</span><b>${esc(p.method)}</b></div>
+          <div class="org-line"><span>Дата</span><b>${esc(p.date)}</b></div>
+          <div class="org-line"><span>Статус</span><b class="st-${p.tone}">${esc(p.status)}</b></div>
+        </div>
+        <div class="m-foot"><button class="btn primary" data-act="close">Закрыть</button></div>`);
+    },
     "del-acc": () => openModal(`${mHead("Удалить аккаунт?", "Все публикации, резюме и отклики будут скрыты")}<div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="close">Подтвердить</button></div>`),
   }
 };

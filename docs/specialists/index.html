@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .meta .on{color:var(--ok)}
 .action-card .status-line{font-size:13px}
@@ -23,8 +23,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 /* =========================================================
    Специалисты: данные
@@ -63,10 +63,10 @@ const SPECIALISTS = [
     skills: ["Керамика в 2–3 слоя", "Подготовка ЛКП", "Полировка", "Работа с толщиномером"],
     jobs: [["С 2022 года", "Мастер по керамике", "Гараж 77, Москва", "Керамика на премиальные автомобили, сдача клиенту"], ["2021–2022", "Детейлер", "Shine&Go, Казань", "Полировка и защитные составы"]],
     certs: [["Керамические покрытия", "Учебный центр СОУС", "18 августа 2026", "UC-2026-112"], ["Сертификат производителя составов", "Внешний курс", "2 апреля 2025", "CR-2025-031"]] },
-  { id: "worker-005", name: "Елена Орлова", role: "Администратор студии", city: "Санкт-Петербург", spec: "Администратор", years: 1, status: ["job"], salary: 55000, gigRate: null, schedule: "Сменный", rating: "9", reviews: 4, positive: 100, verified: false, works: 0, days: 6,
+  { id: "worker-005", name: "Елена Орлова", role: "Администратор студии", city: "Санкт-Петербург", spec: "Администратор", years: 1, status: ["job"], salary: 55000, gigRate: null, schedule: "Сменный", rating: "0", reviews: 0, positive: 0, verified: false, works: 0, days: 6,
     desc: "Запись клиентов, работа с CRM, приём и выдача автомобилей с фотофиксацией.",
     skills: ["CRM", "Запись клиентов", "Приёмка с фотофиксацией", "Кассовая дисциплина"],
-    jobs: [["С 2025 года", "Администратор", "Wrap Lab, Санкт-Петербург", "Запись клиентов, приём и выдача автомобилей"]], certs: [] },
+    jobs: [["С 2025 года", "Администратор", "Wrap Lab, Санкт-Петербург", "Запись клиентов, приём и выдача автомобилей"]], certs: [], reviewsList: [] },
   { id: "worker-006", name: "Артём Белов", role: "Универсал: мойка и салон", city: "Казань", spec: "Мойка", years: 3, status: ["gig"], gigWhen: "сегодня и на выходных", salary: null, gigRate: 3000, schedule: "Сменный", rating: "9", reviews: 7, positive: 86, verified: true, works: 12, days: 3,
     desc: "Комплексная мойка, уборка салона, подготовка автомобиля к полировке. Беру подработки между основными сменами.",
     skills: ["Комплексная мойка", "Уборка салона", "Подготовка к полировке"],
@@ -115,10 +115,37 @@ const GALLERY = {
   "Химчистка": ["Химчистка сидений", "Кожаный салон", "Потолок и стойки"], "Керамика": ["Керамика на седан", "Подготовка ЛКП", "Контроль под лампой"],
   "Оклейка и PPF": ["PPF на капот", "Полная оклейка", "Кромки и стыки"], "Администратор": ["", "", ""],
 };
-const reviewsOf = (s) => s.reviewsList || [["Shine&Go", "Октябрь 2026", "Пунктуален, работает по регламенту студии, после смены оставляет пост в порядке"], ["CleanLab", "Август 2026", "Хорошо выполнил свою часть работы, готовы звать снова"]];
+const reviewsOf = (s) => !s.reviews ? [] : (s.reviewsList || [["Shine&Go", "Октябрь 2026", "Пунктуален, работает по регламенту студии, после смены оставляет пост в порядке"], ["CleanLab", "Август 2026", "Хорошо выполнил свою часть работы, готовы звать снова"]]);
 const extraOf = (s) => s.extra || [["Гражданство", "Россия"], ["Медкнижка", "Есть"], ["Командировки", "Не готов"]];
 
 /* ---------- Состояние страницы ---------- */
+const ME = "worker-001";
+const savedResume = (() => {
+  try {
+    const r = JSON.parse(read("sous-my-resume", "null") || "null");
+    return r && typeof r === "object" ? r : null;
+  } catch { return null; }
+})();
+if (savedResume) {
+  const meSpec = SPECIALISTS.find((s) => s.id === ME);
+  if (meSpec) {
+    if (savedResume.name) meSpec.name = savedResume.name;
+    if (savedResume.role) meSpec.role = savedResume.role;
+    if (savedResume.spec) meSpec.spec = savedResume.spec;
+    if (savedResume.city) meSpec.city = savedResume.city;
+    if (savedResume.desc) meSpec.desc = savedResume.desc;
+    if (savedResume.years !== undefined && savedResume.years !== "") meSpec.years = Number(savedResume.years) || 0;
+    if (savedResume.salary) meSpec.salary = Number(String(savedResume.salary).replace(/\D/g, "")) || meSpec.salary;
+    if (savedResume.gigRate) meSpec.gigRate = Number(String(savedResume.gigRate).replace(/\D/g, "")) || meSpec.gigRate;
+    const st = [];
+    if (!savedResume.off) {
+      if (savedResume.job) st.push("job");
+      if (savedResume.gig) st.push("gig");
+    }
+    meSpec.status = st;
+    if (savedResume.gigWhen) meSpec.gigWhen = savedResume.gigWhen;
+  }
+}
 const emptyFilters = () => ({ spec: new Set(), exp: new Set(), salary: "", verified: false, certs: false });
 Object.assign(state, {
   tab: "all",
@@ -126,9 +153,8 @@ Object.assign(state, {
   f: emptyFilters(),
   sort: "rating",
   invited: new Set(), offered: new Set(),
-  visible: true,
+  visible: savedResume && savedResume.visible !== undefined ? Boolean(savedResume.visible) : true,
 });
-const ME = "worker-001";
 const isMe = (s) => state.role === "worker" && s.id === ME;
 const hires = () => state.role === "guest" || state.role === "employer";
 const statusMarkup = (s) => {
@@ -145,9 +171,11 @@ const statusFull = (s) => {
   if (s.status.includes("gig")) parts.push(`<span class="on">${icon("zap")}Готов к подработке ${s.gigWhen}</span>`);
   return parts.join("") || `<span>${icon("dot")}Не ищет работу</span>`;
 };
-const moneyMarkup = (s) => s.status.includes("job") ? `от ${fmt(s.salary)} ₽<small>ожидания в месяц</small>`
-  : s.status.includes("gig") ? `от ${fmt(s.gigRate)} ₽<small>за смену</small>`
-  : `${s.works}<small>работ в портфолио</small>`;
+const moneyMarkup = (s) => s.status.includes("job")
+  ? (s.salary ? `от ${fmt(s.salary)} ₽<small>ожидания в месяц</small>` : `По договорённости<small>ожидания в месяц</small>`)
+  : s.status.includes("gig")
+    ? (s.gigRate ? `от ${fmt(s.gigRate)} ₽<small>за смену</small>` : `По договорённости<small>за смену</small>`)
+    : `${s.works}<small>работ в портфолио</small>`;
 /* главное действие работодателя зависит от статуса специалиста */
 const mainAction = (s) => s.status.includes("job") ? "invite" : s.status.includes("gig") ? "offer" : "write";
 const ACTION_LABEL = { invite: "Пригласить", offer: "Предложить смену", write: "Написать" };
@@ -233,8 +261,8 @@ function card(s) {
     <div class="c-main">
       ${mine ? `<span class="mine-tag">${icon("dot")}${state.visible ? "Ваше резюме: так его видят работодатели" : "Ваше резюме скрыто из поиска"}</span>` : ""}
       <h2 class="c-title"><a href="#/v/${s.id}">${esc(s.name)}</a></h2>
-      <div class="c-org">${esc(s.role)}${s.verified ? verifiedMark("person") : ""}</div>
-      <div class="meta">${statusMarkup(s)}<span>${icon("pin")}${s.city}</span><span>${icon("briefcase")}Опыт ${yearsText(s.years)}</span><span>${icon("star")}${s.rating}/10, ${plural(s.reviews, "отзыв", "отзыва", "отзывов")}</span></div>
+      <div class="c-org">${esc(s.role)}${s.verified ? verifiedMark("person") : `<span style="color:var(--text-3);font-size:12px">Документы не проверены</span>`}</div>
+      <div class="meta">${statusMarkup(s)}<span>${icon("pin")}${s.city}</span><span>${icon("briefcase")}Опыт ${yearsText(s.years)}</span><span>${icon("star")}${s.reviews ? `${s.rating}/10, ${plural(s.reviews, "отзыв", "отзыва", "отзывов")}` : "Пока нет отзывов"}</span></div>
       <p class="c-desc">${esc(s.desc)}</p>
     </div>
     <div class="c-side">
@@ -270,11 +298,21 @@ function catalogView() {
   }[state.tab];
   const chipsCount = activeChips().length;
   document.title = `${state.tab === "job" ? "Резюме специалистов" : state.tab === "gig" ? "Специалисты на подработку" : "Специалисты"} · СОУС`;
+  const ddMarkup = sectionDropdown({
+    id: "spec-sec",
+    label: "Статус специалиста",
+    items: TABS.map(([k, l, h]) => ({
+      title: l,
+      href: h,
+      active: state.tab === k,
+      count: visibleAll().filter((s) => inTab(s, k)).length,
+    })),
+  });
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">
-        <div class="tabs" role="tablist" aria-label="Статус специалиста">
+        <div class="tabs has-sec-dd" role="tablist" aria-label="Статус специалиста">
           ${TABS.map(([k, l, h]) => `<a class="tab" role="tab" aria-selected="${state.tab === k}" href="${h}">${l} <small class="num">${visibleAll().filter((s) => inTab(s, k)).length}</small></a>`).join("")}
-        </div>
+        </div>${ddMarkup}
         ${headAction()}
       </div>
       <h1>Специалисты</h1>
@@ -298,7 +336,7 @@ function catalogView() {
    Профиль и резюме специалиста
    ========================================================= */
 function detailView(id) {
-  const s = SPECIALISTS.find((x) => x.id === id);
+  const s = visibleAll().find((x) => x.id === id);
   if (!s) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все специалисты</a><div class="empty"><h3>Профиль скрыт</h3><p>Специалист скрыл резюме из поиска или удалил профиль</p><a class="btn" href="#/">К специалистам</a></div></div>`;
   document.body.className = "detail-page";
   document.title = `${s.name} · ${s.role} · СОУС`;
@@ -350,23 +388,23 @@ function detailView(id) {
           <div class="d-person"><span class="tile round" aria-hidden="true">${initials(s.name)}</span><div>
             <h1>${esc(s.name)}</h1>
             <p>${esc(s.role)}</p>
-            <div class="sub">${s.verified ? `<span class="verified">${icon("badge")}Документы проверены</span>` : ""}<span>${s.city}</span><span>На СОУС с марта 2026</span></div>
+            <div class="sub">${s.verified ? `<span class="verified">${icon("badge")}Документы проверены</span>` : `<span>Документы не проверены</span>`}<span>${s.city}</span><span>На СОУС с марта 2026</span></div>
           </div></div>
           <div class="status-line d-status">${statusFull(s)}</div>
           <div class="facts">
             <div><b class="num">${fact1[0]}</b><span>${fact1[1]}</span></div>
             <div><b>${yearsText(s.years)}</b><span>опыт работы</span></div>
             <div><b>${s.schedule}</b><span>график</span></div>
-            <div><b class="num">${s.rating}/10</b><span>${plural(s.reviews, "отзыв", "отзыва", "отзывов")}</span></div>
+            <div><b class="num">${s.reviews ? `${s.rating}/10` : "Пока нет отзывов"}</b><span>${s.reviews ? plural(s.reviews, "отзыв", "отзыва", "отзывов") : "отзывы"}</span></div>
           </div>
         </section>
         <section class="panel"><h2>О себе</h2><p class="prose">${esc(s.desc)}</p><div class="skills">${s.skills.map((k) => `<span>${esc(k)}</span>`).join("")}</div></section>
         <section class="panel"><h2>Опыт работы</h2><div class="timeline">${s.jobs.map(([p, t, o, d]) => `<article><time>${p}</time><div><b>${esc(t)}</b><span>${esc(o)}</span><p>${esc(d)}</p></div></article>`).join("")}</div></section>
         ${s.works && gallery.length ? `<section class="panel"><h2>Портфолио<span class="count">${s.works}</span></h2><div class="gallery">${gallery.map((c) => `<figure>${icon("image")}<figcaption>${esc(c)}</figcaption></figure>`).join("")}</div></section>` : ""}
         ${s.certs.length ? `<section class="panel"><h2>Сертификаты</h2>${s.certs.map(([n, by, d, num]) => `<div class="cert">${icon("award")}<div><b>${esc(n)}${by.includes("СОУС") ? verifiedMark("cert") : ""}</b><span class="parts"><span>${by}, ${d}</span><span class="num">№ ${num}</span></span></div>${by.includes("СОУС") ? `<a class="btn sm" href="${pageHref(`/training/certificate/${num}`)}">Проверить</a>` : `<span></span>`}</div>`).join("")}</section>` : ""}
-        <section class="panel"><div class="panel-head"><h2>Отзывы работодателей</h2><button class="btn sm ghost" type="button" data-act="all-reviews" data-id="${s.id}">Смотреть все</button></div>
-          <div class="rating-sum"><b class="num">${s.rating}/10</b><span>${plural(s.reviews, "отзыв", "отзыва", "отзывов")}<br>${s.positive}% положительных</span></div>
-          <div class="reviews">${reviewsOf(s).map(([au, d, t]) => `<article class="review"><p>${esc(t)}</p><footer><b>${esc(au)}</b><span>${d}</span></footer></article>`).join("")}</div>
+        <section class="panel"><div class="panel-head"><h2>Отзывы работодателей</h2>${s.reviews ? `<button class="btn sm ghost" type="button" data-act="all-reviews" data-id="${s.id}">Смотреть все</button>` : ""}</div>
+          ${s.reviews ? `<div class="rating-sum"><b class="num">${s.rating}/10</b><span>${plural(s.reviews, "отзыв", "отзыва", "отзывов")}<br>${s.positive}% положительных</span></div>
+          <div class="reviews">${reviewsOf(s).map(([au, d, t]) => `<article class="review"><p>${esc(t)}</p><footer><b>${esc(au)}</b><span>${d}</span></footer></article>`).join("")}</div>` : `<p class="hint" style="margin-top:8px">Пока нет отзывов работодателей</p>`}
         </section>
         <section class="panel"><h2>Дополнительно</h2><div class="lines">${extraOf(s).map(([k, v]) => `<div class="org-line"><span>${k}</span><b>${v}</b></div>`).join("")}</div></section>
         ${mine ? "" : `<button class="report" data-act="report">${icon("flag")}Пожаловаться на профиль</button>`}
@@ -409,13 +447,13 @@ function offerModal(id) {
 function sentSuccess(id, kind) {
   const s = byId(id);
   $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>${kind === "invite" ? "Приглашение отправлено" : "Смена предложена"}</h3><p>${esc(s.name)} получит его в личных сообщениях и уведомлением. Продолжите общение в диалоге, чтобы обсудить детали</p></div></div>
-    <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref("/messages")}">Перейти к диалогу</a></div>`;
+    <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref(`/messages#/open?${new URLSearchParams({ to: s.id, name: s.name, topic: (kind === "invite" ? "Приглашение: " : "Смена: ") + s.role, back: "/specialists/#/v/" + s.id, backLabel: s.name }).toString()}`)}">Перейти к диалогу</a></div>`;
 }
 
 function contactsModal() {
   openModal(`${mHead("Прямые контакты", "Телефон, email и Telegram специалистов открываются работодателям с подпиской")}
     <div class="m-body"><p class="hint">${icon("info")}Без подписки связаться можно приглашением на вакансию или в чате: отклик и переписка останутся на платформе. Просмотр контактов фиксируется</p></div>
-    <div class="m-foot"><button class="btn" data-act="close">Позже</button><a class="btn primary" href="${pageHref("/dashboard/billing/history")}">Сравнить тарифы</a></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Позже</button><a class="btn primary" href="${pageHref("/dashboard/#/billing")}">Сравнить тарифы</a></div>`);
 }
 
 function reportModal() {
@@ -532,11 +570,36 @@ const PAGE = {
     "invite-send": (el, e, id) => { state.invited.add(id); sentSuccess(id, "invite"); refresh(); },
     offer: (el, e, id) => { if (!needAuth("offer", id)) offerModal(id); },
     "offer-send": (el, e, id) => { state.offered.add(id); sentSuccess(id, "offer"); refresh(); },
-    write: (el, e, id) => { if (!needAuth("write", id)) soon("/messages"); },
+    write: (el, e, id) => {
+      if (!needAuth("write", id)) {
+        const s = byId(id);
+        location.href = pageHref(`/messages#/open?${new URLSearchParams({
+          to: id,
+          name: s?.name || "Специалист",
+          topic: s ? s.role : "Сообщение специалисту",
+          back: "/specialists/#/v/" + id,
+          backLabel: s?.name || "Профиль",
+        }).toString()}`);
+      }
+    },
     contacts: () => { if (!needAuth("contacts")) contactsModal(); },
-    visible: (el) => { state.visible = el.checked; render(); toast(state.visible ? "Резюме снова в поиске" : "Резюме скрыто из поиска", state.visible ? "Работодатели видят его в каталоге" : "Работодатели его не видят. Отклики на вакансии работают как раньше"); },
+    visible: (el) => {
+      state.visible = el.checked;
+      try {
+        const raw = JSON.parse(read("sous-my-resume", "{}") || "{}");
+        if (raw && typeof raw === "object") { raw.visible = state.visible; write("sous-my-resume", JSON.stringify(raw)); }
+      } catch {}
+      render();
+      toast(state.visible ? "Резюме снова в поиске" : "Резюме скрыто из поиска", state.visible ? "Работодатели видят его в каталоге" : "Работодатели его не видят. Отклики на вакансии работают как раньше");
+    },
     report: reportModal,
-    "report-send": () => { closeModal(); toast("Жалоба отправлена", "Ответ придёт в уведомления"); },
+    "report-send": () => {
+      const f = $("#mform");
+      const r = f ? String(new FormData(f).get("r") || "") : "";
+      const txt = $("#mform textarea")?.value || "";
+      saveReport({ target: "Специалист", kind: r, reason: txt });
+      closeModal(); toast("Обращение принято", "Статус обращения: На рассмотрении");
+    },
     "all-reviews": (el, e, id) => {
       const s = SPECIALISTS.find((x) => x.id === id);
       if (s) reviewsModal({ title: `Отзывы о ${s.name}`, rating: `${s.rating}/10`, subtitle: `${plural(s.reviews, "отзыв", "отзыва", "отзывов")}<br>${s.positive}% положительных`, reviews: reviewsOf(s) });

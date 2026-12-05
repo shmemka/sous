@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .n-wrap{max-width:860px;padding:28px 0 72px;display:grid;gap:16px}
 .n-list{display:grid;gap:10px}
@@ -42,8 +42,8 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 const ITEMS_BY_ROLE = {
   employer: [
@@ -73,6 +73,11 @@ const ITEMS_BY_ROLE = {
   ],
 };
 
+function notifKey(s) { return `sous-notif-${s}-${state.role || "guest"}`; }
+function loadNotifSet() {
+  try { const a = JSON.parse(read(notifKey("read"), "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); }
+}
+
 Object.assign(state, {
   tab: "all",
   push: true,
@@ -80,7 +85,15 @@ Object.assign(state, {
   readAll: false,
 });
 
+function syncRoleNotifs() {
+  state.readIds = loadNotifSet();
+  state.readAll = read(notifKey("all"), "") === "1";
+  const p = read(notifKey("push"), "1");
+  state.push = p !== "0";
+}
+
 function currentItems() {
+  syncRoleNotifs();
   const base = ITEMS_BY_ROLE[state.role] || ITEMS_BY_ROLE.employer;
   return base.map((x) => ({ ...x, read: x.read || state.readAll || state.readIds.has(x.id) }));
 }
@@ -124,29 +137,35 @@ const PAGE = {
             <button type="button" class="tab" role="tab" aria-selected="${state.tab === "all"}" data-act="tab" data-tab="all">Все</button>
             <button type="button" class="tab" role="tab" aria-selected="${state.tab === "unread"}" data-act="tab" data-tab="unread">Непрочитанные${unreadCount ? ` <small class="num">${unreadCount}</small>` : ""}</button>
           </div>
-          <div style="display:flex;gap:8px">
-            <button type="button" class="btn" data-act="push" aria-pressed="${state.push}" aria-label="${state.push ? "Выключить Push" : "Включить Push"}">${icon("bell")}<span class="l-full">${state.push ? "Push вкл" : "Push выкл"}</span><span class="l-short">Push</span></button>
-            ${unreadCount ? `<button type="button" class="btn primary" data-act="read-all" aria-label="Прочитать все">${icon("check")}<span class="l-full">Прочитать все</span></button>` : ""}
-          </div>
+          ${unreadCount ? `<button type="button" class="btn primary" data-act="read-all">${icon("check")}<span class="l-full">Отметить все прочитанными</span><span class="l-short">Прочитать все</span></button>` : ""}
         </div>
         <h1>Уведомления</h1>
       </div></section>
-      <div class="wrap"><div class="n-wrap">${listHtml}</div></div>`;
+      <div class="wrap"><div class="n-wrap">
+        <section class="panel" style="margin-bottom:14px;display:grid;gap:8px">
+          <label class="toggle-row"><span>Уведомления: ${state.push ? "Включены" : "Выключены"}</span><input class="switch" type="checkbox" data-act="push" ${state.push ? "checked" : ""}></label>
+          ${!state.push ? `<p style="font-size:13px;color:var(--text-3)">Уведомления отключены в настройках устройства. Новые события видны только внутри этого списка.</p>` : ""}
+        </section>
+        ${listHtml}
+      </div></div>`;
   },
   actions: {
     tab: (el) => { state.tab = el.dataset.tab; render(); },
     push: () => {
       state.push = !state.push;
-      toast(state.push ? "Push-уведомления включены" : "Push-уведомления выключены", "", "info");
+      write(notifKey("push"), state.push ? "1" : "0");
+      toast(state.push ? "Уведомления включены" : "Уведомления выключены", state.push ? "" : "Уведомления отключены в настройках устройства", "info");
       render();
     },
     "read-all": () => {
       state.readAll = true;
+      write(notifKey("all"), "1");
       toast("Все уведомления прочитаны");
       render();
     },
     "open-n": (el) => {
       state.readIds.add(el.dataset.id);
+      write(notifKey("read"), JSON.stringify([...state.readIds]));
       const href = pageHref(el.dataset.path);
       if (href.startsWith("#!")) { soon(el.dataset.path); render(); return; }
       if (window.parent !== window) {

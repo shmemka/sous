@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 /* Быстрый старт */
 .rs-new{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;padding:8px 0 96px}
@@ -129,8 +129,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 /* =========================================================
    Резюме: быстрый старт (#/new) и редактор (#/edit)
@@ -565,6 +565,11 @@ const PAGE = {
     $("#app").innerHTML = isEdit() ? editView() : newView();
   },
   onDD(key, v) {
+    if (key === "n-city" || key === "n-spec") {
+      state.draft = state.draft || {};
+      state.draft[key === "n-city" ? "city" : "spec"] = v;
+      return true;
+    }
     const map = { "r-sched": "schedule", "r-spec": "spec", "r-city": "city", "r-when": "gigWhen", "r-cit": "citizenship", "r-med": "medbook", "r-lic": "license" };
     if (!map[key]) return false;
     R()[map[key]] = v;
@@ -578,8 +583,9 @@ const PAGE = {
     if (p.kind !== "resume" || !state.draft) return;
     const d = state.draft;
     state.resume = { ...myResume(), photo: false, name: d.name, role: d.role, spec: d.spec, city: d.city, years: d.years || "0", job: d.job, gig: d.gig, off: d.off,
-      salary: "", schedule: "Полный день", gigWhen: "на выходных", gigRate: "", desc: "", skills: [], jobs: [], certs: [], works: [], email: "", tg: "", langs: "", trips: false };
+      salary: "", schedule: "Полный день", gigWhen: "на выходных", gigRate: "", desc: "", skills: [], jobs: [], certs: [], works: [], email: "", tg: "", langs: "", trips: false, visible: true };
     state.draft = null;
+    persistResume();
     location.hash = "#/edit";
     setTimeout(() => toast("Резюме опубликовано", "Оно уже в каталоге. Дополните опыт и портфолио: так студии пригласят быстрее"), 50);
   },
@@ -593,7 +599,7 @@ const PAGE = {
       if (!needAuth("resume")) PAGE.afterLogin({ kind: "resume" });
     },
     goto: (el, e, id) => { const s = $("#" + id); s.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); s.querySelector("input:not([type=hidden]), textarea, .dd-btn, button")?.focus({ preventScroll: true }); },
-    visible: (el) => { R().visible = el.checked; saved(); toast(el.checked ? "Резюме снова в поиске" : "Резюме скрыто из поиска", el.checked ? "Студии видят его в каталоге" : "Студии его не видят. Отклики на вакансии работают как раньше"); },
+    visible: (el) => { R().visible = el.checked; persistResume(); saved(); toast(el.checked ? "Резюме снова в поиске" : "Резюме скрыто из поиска", el.checked ? "Студии видят его в каталоге" : "Студии его не видят. Отклики на вакансии работают как раньше"); },
     photo: photoModal,
     "photo-del": () => { closeModal(); change((r) => { r.photo = false; }, ["Фото удалено"]); },
     "sk-pick": (el) => addSkill(el.dataset.v),

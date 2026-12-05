@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .head-row h1{margin:0}
 .theory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -47,8 +47,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 /* =========================================================
    Учебный центр (/training) и Проверка сертификата (/training/certificate/:id)
@@ -72,24 +72,34 @@ const CERTS = [
   { id: "UC-2026-002", owner: "Дмитрий Ким", city: "Санкт-Петербург", course: "Химчистка салона PRO", date: "03.11.2026", valid: true }
 ];
 
+function trainEnrollKey() { return `sous-train-enrolled-${state.role || "guest"}`; }
+function loadTrainEnrolled() {
+  try {
+    const o = JSON.parse(read(trainEnrollKey(), "{}") || "{}");
+    return o && typeof o === "object" ? o : {};
+  } catch { return {}; }
+}
+function saveTrainEnrolled(map) { write(trainEnrollKey(), JSON.stringify(map || {})); }
+
 Object.assign(state, {
   tab: "courses",
-  enrolled: new Set(),
+  enrolled: loadTrainEnrolled(),
   certQuery: "UC-2026-001"
 });
 
 function coursesMarkup() {
   return `<div class="list">${COURSES.map((c) => {
-    const done = state.enrolled.has(c.id);
+    const stream = state.enrolled[c.id];
     return `<article class="card">
       <div class="c-main">
         <h2 class="c-title">${esc(c.title)}</h2>
         <div class="meta"><span>${icon("pin")}${esc(c.city)}</span><span>${icon("clock")}${esc(c.days)}</span><span>Осталось ${c.seats} места</span></div>
         <p class="c-desc">${esc(c.desc)}</p>
+        ${stream ? `<p class="c-desc" style="color:var(--ok);margin-top:6px">Выбранный поток: ${esc(stream)}</p>` : ""}
       </div>
       <div class="c-side">
         <div class="money num">${fmt(c.price)} ₽<small>практика и сертификат</small></div>
-        <div class="c-actions">${done ? `<span class="btn sm done">${icon("check")}Заявка отправлена</span>` : `<button class="btn sm primary" data-act="enroll" data-id="${c.id}">Записаться</button>`}</div>
+        <div class="c-actions">${stream ? `<span class="btn sm done">${icon("check")}Заявка отправлена</span>` : `<button class="btn sm primary" data-act="enroll" data-id="${c.id}">Записаться</button>`}</div>
       </div>
     </article>`;
   }).join("")}</div>`;
@@ -100,7 +110,7 @@ function theoryMarkup() {
     <span class="tile">${icon("pages", "lg")}</span>
     <b>${esc(t.title)}</b>
     <p>${esc(t.desc)}</p>
-    <small>${esc(t.count)}, видео и памятки</small>
+    <small>${esc(t.count)}, вводный обзор бесплатно</small>
   </button>`).join("")}</div>`;
 }
 
@@ -162,7 +172,23 @@ function trainingView() {
 
 function certView(id) {
   document.body.className = "detail-page";
-  const c = CERTS.find((x) => x.id.toUpperCase() === id.toUpperCase()) || CERTS[0];
+  const c = CERTS.find((x) => x.id.toUpperCase() === id.toUpperCase());
+  if (!c) {
+    document.title = "Сертификат не найден · СОУС";
+    return `<div class="wrap">
+      <div class="cert-wrap">
+        <a class="back" href="#/">${icon("back")}В учебный центр</a>
+        <section class="panel cert-card">
+          <h1>Сертификат не найден</h1>
+          <p class="prose">Документ с номером «${esc(id)}» отсутствует в реестре выпускников. Проверьте правильность номера.</p>
+          <form class="verify-form" data-act-submit="verify-cert">
+            <input class="input" name="code" required placeholder="Например, UC-2026-001" value="${esc(id)}">
+            <button class="btn primary" type="submit">${icon("search")}Проверить другой номер</button>
+          </form>
+        </section>
+      </div>
+    </div>`;
+  }
   document.title = `Сертификат ${c.id} · СОУС`;
   return `<div class="wrap">
     <div class="cert-wrap">
@@ -196,12 +222,16 @@ function certView(id) {
 
 function enrollModal(id) {
   const c = COURSES.find((x) => x.id === id);
+  if (!c) return;
+  const prof = typeof roleAccountProfile === "function" ? roleAccountProfile(state.role) : null;
+  const defName = state.role === "guest" ? "" : (prof?.name || ROLES[state.role]?.name || "");
+  const defPhone = state.role === "guest" ? "" : (prof?.phone || read("sous-auth-phone", ""));
   openModal(`${mHead("Запись на курс", `${c.title}, ${c.days}, ${fmt(c.price)} ₽`)}
     <form class="m-body" id="mform">
       <div class="field"><span>Поток и город</span>${dd({ key: "c-date", name: "date", value: c.dates[0], options: c.dates })}</div>
       <div class="grid2">
-        <label class="field"><span>Имя и фамилия</span><input class="input" name="name" required value="${esc(ROLES[state.role]?.name || "Михаил Соколов")}" autofocus></label>
-        <label class="field"><span>Телефон</span><input class="input num" name="phone" required value="+7 (999) 521-22-51"></label>
+        <label class="field"><span>Имя и фамилия</span><input class="input" name="name" required value="${esc(defName)}" placeholder="Например, Алексей Смирнов" autofocus></label>
+        <label class="field"><span>Телефон</span><input class="input num" name="phone" required value="${esc(defPhone)}" placeholder="+7 (___) ___-__-__"></label>
       </div>
       <label class="field"><span>Опыт и цель обучения</span><textarea class="textarea" name="msg" placeholder="Есть базовый опыт, хочу подтвердить квалификацию"></textarea></label>
     </form>
@@ -214,12 +244,17 @@ document.addEventListener("submit", (e) => {
     state.certQuery = String(new FormData(e.target).get("code") || "").trim();
     render();
   }
+  if (e.target.dataset.actSubmit === "verify-cert") {
+    const code = String(new FormData(e.target).get("code") || "").trim();
+    if (code) go(`/cert/${encodeURIComponent(code)}`);
+  }
 });
 
 const PAGE = {
   section: "/training",
   currentPath: () => route().startsWith("/cert/") ? "/training/certificate/:id" : "/training",
   render() {
+    state.enrolled = loadTrainEnrolled();
     const m = route().match(/^\/cert\/([\w-]+)/);
     $("#app").innerHTML = m ? certView(m[1]) : trainingView();
   },
@@ -228,15 +263,17 @@ const PAGE = {
     enroll: (el) => enrollModal(el.dataset.id),
     "enroll-send": (el) => {
       const f = $("#mform"); if (!f.reportValidity()) return;
-      state.enrolled.add(el.dataset.id);
+      const chosenDate = f.date?.value || "";
+      state.enrolled[el.dataset.id] = chosenDate || "Выбранный поток";
+      saveTrainEnrolled(state.enrolled);
       closeModal();
       render();
-      toast("Заявка отправлена", "Координатор учебного центра свяжется с вами");
+      toast("Заявка отправлена", chosenDate ? `Поток: ${chosenDate}` : "Координатор учебного центра свяжется с вами");
     },
     material: (el) => {
       const t = THEORY.find((x) => x.id === el.dataset.id);
       if (!t) return;
-      openModal(`${mHead(t.title, t.count)}<div class="m-body"><p class="prose">${esc(t.desc)}</p><div class="note" style="margin:0">${icon("info")}<p>Полная библиотека видеоуроков и технологических карт доступна слушателям курсов Учебного центра.</p></div></div><div class="m-foot"><button class="btn primary" data-act="close">Понятно</button></div>`);
+      openModal(`${mHead(t.title, `${t.count}, ознакомительный обзор`)}<div class="m-body"><p class="prose">${esc(t.desc)}</p><div class="note" style="margin:0">${icon("info")}<p>Ознакомительный фрагмент открыт бесплатно. Полная библиотека видеоуроков и технологических карт доступна слушателям курсов Учебного центра.</p></div></div><div class="m-foot"><button class="btn primary" data-act="close">Понятно</button></div>`);
     },
     "copy-cert": async () => {
       try { await navigator.clipboard.writeText(location.href); toast("Ссылка скопирована", ""); }

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .doc-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start;padding:24px 0 80px}
 .doc-main{display:grid;gap:16px;min-width:0}
@@ -31,8 +31,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 const SECTIONS = [
   ["p1", "1. Общие положения", [
@@ -56,7 +56,9 @@ const SECTIONS = [
 function renderPage() {
   document.body.className = "catalog-page";
   document.title = "Политика персональных данных · СОУС";
+  const ret = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("sous-legal-return") : "";
   return `<section class="head"><div class="wrap head-in">
+      ${ret ? `<a class="back" href="${esc(ret)}" style="margin-bottom:8px;display:inline-flex">${icon("back")}Вернуться назад</a>` : ""}
       <h1>Политика конфиденциальности</h1>
       <p class="lead">Как платформа СОУС собирает, хранит и защищает персональные данные пользователей</p>
     </div></section>

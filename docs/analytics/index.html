@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 #app{min-width:0;width:100%;overflow-x:clip}
 .an-wrap{padding:24px 0 72px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
@@ -82,15 +82,17 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 const AN_CITIES = CITIES.slice(1);
+const PERIODS = ["Месяц", "Квартал"];
 const DISTRICTS = [
-  { name: "Центральный", score: 100, label: "Самый высокий спрос", rank: "4 из 18", check: 12400, diff: "+8% к рынку", salary: "На уровне медианы" },
-  { name: "Северный", score: 78, label: "Высокий спрос", rank: "3 из 14", check: 11200, diff: "+4% к рынку", salary: "На уровне медианы" },
-  { name: "Южный", score: 64, label: "Средний спрос", rank: "2 из 11", check: 10500, diff: "Как по рынку", salary: "Ниже медианы на 5%" },
-  { name: "Западный", score: 41, label: "Мало предложений", rank: "1 из 7", check: 11800, diff: "+6% к рынку", salary: "Выше медианы на 7%" }
+  { name: "Центральный", score: 100, label: "Самый высокий спрос", rank: "4 из 18", check: 12400, diff: "+8% к рынку", salary: "На уровне медианы", orders: 94, competitors: 32, vacancies: 16, chemGrowth: "+22%" },
+  { name: "Северный", score: 78, label: "Высокий спрос", rank: "3 из 14", check: 11200, diff: "+4% к рынку", salary: "На уровне медианы", orders: 72, competitors: 25, vacancies: 12, chemGrowth: "+16%" },
+  { name: "Южный", score: 64, label: "Средний спрос", rank: "2 из 11", check: 10500, diff: "Как по рынку", salary: "Ниже медианы на 5%", orders: 48, competitors: 19, vacancies: 9, chemGrowth: "+11%" },
+  { name: "Западный", score: 41, label: "Мало предложений", rank: "1 из 7", check: 11800, diff: "+6% к рынку", salary: "Выше медианы на 7%", orders: 34, competitors: 10, vacancies: 5, chemGrowth: "+9%" },
+  { name: "Восточный", noData: true, score: 0, label: "Нет данных", rank: "Нет данных", check: null, diff: "Недостаточно данных", salary: "Нет данных", orders: null, competitors: null, vacancies: null, chemGrowth: "Нет данных" }
 ];
 
 const SEASONALITY = [
@@ -119,35 +121,75 @@ const GUIDE_SECTIONS = [
 Object.assign(state, {
   city: "Москва",
   district: "Все районы",
+  period: "Месяц",
   rent: 180000,
   avgCheck: 12000,
   chatLog: [
-    { mine: false, author: "AI-аналитик", text: "Спрос на химчистку вырос на 18%. Средний чек 12 000 ₽, активных конкурентов 7.", time: "Только что" }
+    { mine: false, author: "AI-аналитик", text: "Выберите район или задайте вопрос: покажу средний чек, спрос и свободные ниши по текущей выборке.", time: "Сейчас" }
   ]
 });
 
+function cityScale() {
+  const idx = Math.max(0, AN_CITIES.indexOf(state.city));
+  return Math.max(0.65, 1 - idx * 0.08);
+}
+
+function periodScale() {
+  return state.period === "Квартал" ? 2.7 : 1;
+}
+
 function currentDistrictInfo() {
-  return DISTRICTS.find((d) => d.name === state.district) || DISTRICTS[0];
+  if (state.district === "Все районы") {
+    const valid = DISTRICTS.filter((d) => !d.noData);
+    const scale = cityScale();
+    const pScale = periodScale();
+    return {
+      name: "Все районы",
+      noData: false,
+      rank: "Сводка по городу",
+      check: Math.round(11500 * scale),
+      diff: "+5% к рынку",
+      salary: "На уровне медианы",
+      orders: Math.round(valid.reduce((s, d) => s + d.orders, 0) * scale * pScale),
+      competitors: Math.round(valid.reduce((s, d) => s + d.competitors, 0) * scale),
+      vacancies: Math.round(valid.reduce((s, d) => s + d.vacancies, 0) * scale),
+      chemGrowth: "+18%"
+    };
+  }
+  const base = DISTRICTS.find((d) => d.name === state.district) || DISTRICTS[0];
+  if (base.noData) return base;
+  const scale = cityScale();
+  const pScale = periodScale();
+  return {
+    ...base,
+    check: Math.round(base.check * scale),
+    orders: Math.round(base.orders * scale * pScale),
+    competitors: Math.max(1, Math.round(base.competitors * scale)),
+    vacancies: Math.max(1, Math.round(base.vacancies * scale))
+  };
 }
 
 function calcProfit() {
+  const cur = currentDistrictInfo();
+  if (cur.noData) return { noData: true, profit: 0, payback: 0 };
   const rent = Math.max(0, Number(state.rent) || 0);
   const check = Math.max(1000, Number(state.avgCheck) || 12000);
-  const orders = state.district === "Центральный" ? 44 : state.district === "Северный" ? 38 : state.district === "Южный" ? 32 : 36;
+  const baseOrders = state.district === "Центральный" ? 44 : state.district === "Северный" ? 38 : state.district === "Южный" ? 32 : state.district === "Западный" ? 28 : 40;
+  const orders = Math.round(baseOrders * cityScale());
   const gross = Math.round(orders * check * 0.65);
   const profit = Math.max(0, gross - rent);
   const payback = profit > 0 ? Math.max(3, Math.round(1500000 / profit)) : 0;
-  return { profit, payback };
+  return { noData: false, profit, payback };
 }
 
 function renderOverview() {
   document.body.className = "catalog-page";
   document.title = "Аналитика · СОУС";
   const cur = currentDistrictInfo();
-  const { profit, payback } = calcProfit();
+  const calc = calcProfit();
   const roleHint = (state.role === "client" || state.role === "worker")
-    ? `<div class="note">${icon("info")}<span>Раздел помогает студиям и поставщикам оценивать спрос по районам. Вы можете изучать открытые цифры рынка.</span></div>`
-    : "";
+    ? `<div class="note">${icon("info")}<span>Раздел помогает студиям и поставщикам оценивать спрос по районам. Вы можете изучать демонстрационные цифры рынка.</span></div>`
+    : `<div class="note">${icon("info")}<span><b>Демонстрационные данные рынка СОУС.</b> Индекс 100 показывает максимальный спрос среди районов города; например, «+18%» к предыдущему периоду значит рост числа заявок на услугу. <a href="#/guide">Как читать метрики</a></span></div>`;
 
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">
@@ -158,7 +200,7 @@ function renderOverview() {
           <button type="button" class="btn sm primary" data-act="open-report">${icon("zap")}Отчёт AI</button>
         </div>
       </div>
-      <p class="lead">Спрос, цены и конкуренты по районам для ${esc(state.city)}</p>
+      <p class="lead">Спрос, цены и конкуренты: ${esc(state.city)}, ${esc(cur.name)} (${esc(state.period)})</p>
     </div></section>
 
     <div class="wrap an-wrap">
@@ -167,12 +209,13 @@ function renderOverview() {
         <div class="an-filters">
           ${dd({ key: "city", value: state.city, options: AN_CITIES, iconName: "pin", label: "Город" })}
           ${dd({ key: "district", value: state.district, options: ["Все районы", ...DISTRICTS.map((d) => d.name)], label: "Район" })}
+          ${dd({ key: "period", value: state.period, options: PERIODS, iconName: "calendar", label: "Период" })}
           <button type="button" class="btn icon-only" data-act="refresh" aria-label="Обновить данные">${icon("clock")}</button>
         </div>
         <div class="meta">
-          <span>248 заявок</span>
-          <span>86 конкурентов</span>
-          <span>42 вакансии</span>
+          ${cur.noData
+            ? `<span>Нет данных по выбранному району</span>`
+            : `<span>${fmt(cur.orders)} заявок</span><span>${fmt(cur.competitors)} конкурентов</span><span>${fmt(cur.vacancies)} вакансии</span>`}
         </div>
       </div>
 
@@ -180,9 +223,9 @@ function renderOverview() {
         ${DISTRICTS.map((d) => {
           const active = state.district === d.name;
           return `<button type="button" class="an-kpi${active ? " is-on" : ""}${d.score === 100 ? " is-hot" : ""}" data-act="pick-district" data-district="${d.name}">
-            <div class="an-kpi-top"><span class="an-kpi-name">${d.name}</span><b class="an-kpi-val num">${d.score}</b></div>
+            <div class="an-kpi-top"><span class="an-kpi-name">${d.name}</span><b class="an-kpi-val num">${d.noData ? "н/д" : d.score}</b></div>
             <span class="an-kpi-sub">${d.label}</span>
-            <div class="an-bar"><i style="width:${d.score}%"></i></div>
+            <div class="an-bar"><i style="width:${d.noData ? 0 : d.score}%"></i></div>
           </button>`;
         }).join("")}
       </div>
@@ -213,10 +256,10 @@ function renderOverview() {
 
       <div class="an-grid2">
         <section class="panel">
-          <div class="panel-head"><h2>Мои позиции</h2><span class="st-muted" style="font-size:12px">${esc(cur.name)} район</span></div>
-          <div class="org-line"><span>Место в районе</span><b class="num">${cur.rank}</b></div>
-          <div class="org-line"><span>Средний чек</span><b class="num">${fmt(cur.check)} ₽, ${cur.diff}</b></div>
-          <div class="org-line"><span>Зарплаты</span><b>${cur.salary}</b></div>
+          <div class="panel-head"><h2>Мои позиции</h2><span class="st-muted" style="font-size:12px">${esc(cur.name)}</span></div>
+          <div class="org-line"><span>Место в районе</span><b class="num">${esc(cur.rank)}</b></div>
+          <div class="org-line"><span>Средний чек</span><b class="num">${cur.noData ? "Нет данных" : `${fmt(cur.check)} ₽, ${cur.diff}`}</b></div>
+          <div class="org-line"><span>Зарплаты</span><b>${esc(cur.salary)}</b></div>
         </section>
 
         <section class="panel">
@@ -226,8 +269,8 @@ function renderOverview() {
             <label class="field"><span>Средний чек, ₽</span><input class="input num" type="number" min="1000" step="500" data-calc="avgCheck" value="${state.avgCheck}"></label>
           </div>
           <div class="an-calc-res">
-            <div><span style="display:block;font-size:12px;color:var(--text-3)">Оценка прибыли в месяц</span><b class="num" id="calc-profit">${fmt(profit)} ₽</b></div>
-            <span id="calc-payback">${payback ? `Окупаемость ${payback} мес.` : "Увеличьте чек или снизьте аренду"}</span>
+            <div><span style="display:block;font-size:12px;color:var(--text-3)">Оценка прибыли в месяц</span><b class="num" id="calc-profit">${calc.noData ? "Нет данных" : `${fmt(calc.profit)} ₽`}</b></div>
+            <span id="calc-payback">${calc.noData ? "Недостаточно данных по району для расчёта" : (calc.payback ? `Окупаемость ${calc.payback} мес.` : "Увеличьте чек или снизьте аренду")}</span>
           </div>
         </section>
       </div>
@@ -256,30 +299,33 @@ function renderGuide() {
 
 function reportModal() {
   const cur = currentDistrictInfo();
-  openModal(`${mHead("Отчёт AI по району", `${state.city}, ${cur.name} район`)}
+  openModal(`${mHead("Отчёт AI", `${state.city}, ${cur.name}, ${state.period}`)}
     <div class="m-body">
-      <div class="an-row" style="margin-bottom:14px"><div><b>Главная возможность</b><span>Спрос на химчистку растёт быстрее предложения: +18% за две недели</span></div></div>
+      ${cur.noData
+        ? `<div class="note" style="margin:0 0 12px">${icon("info")}<p><b>Недостаточно данных по району «${esc(cur.name)}».</b> В выборке нет подтверждённых заявок и чеков, поэтому указывать конкретную цену или число заказов нельзя. Выберите соседний район или включите сбор заявок.</p></div>`
+        : `<div class="an-row" style="margin-bottom:14px"><div><b>Главная возможность</b><span>Химчистка в выборке (${esc(cur.name)}, ${esc(state.period)}): динамика ${esc(cur.chemGrowth)}, оптимальный чек ${fmt(cur.check)} ₽</span></div></div>
       <div class="an-calc-grid" style="margin-bottom:14px">
-        <div class="an-row"><div><span>Заявок за месяц</span><b class="num" style="font-size:20px">248</b></div></div>
-        <div class="an-row"><div><span>Конкурентов</span><b class="num" style="font-size:20px">86</b></div></div>
+        <div class="an-row"><div><span>Заявок за ${esc(state.period.toLowerCase())}</span><b class="num" style="font-size:20px">${fmt(cur.orders)}</b></div></div>
+        <div class="an-row"><div><span>Конкурентов</span><b class="num" style="font-size:20px">${fmt(cur.competitors)}</b></div></div>
       </div>
       <h3 style="font-size:15px;margin-bottom:8px">Пять шагов</h3>
       <ol style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;color:var(--text-2)">
-        <li>Усилить предложение химчистки в каталоге.</li>
-        <li>Проверить цену: рынок вырос на 6%.</li>
+        <li>Усилить предложение химчистки для выборки ${esc(state.city)} (${esc(cur.name)}).</li>
+        <li>Ориентироваться на чек около ${fmt(cur.check)} ₽ (${esc(cur.diff)}).</li>
         <li>Открыть две подменные смены на выходные.</li>
-        <li>Подготовить запасы к пику в апреле.</li>
-        <li>Запустить акцию на озонирование: конкурентов нет.</li>
-      </ol>
+        <li>Подготовить запасы к сезону.</li>
+        <li>Запустить акцию на озонирование: свободная ниша.</li>
+      </ol>`}
     </div>
     <div class="m-foot">
       <button type="button" class="btn" data-act="close">Закрыть</button>
-      <button type="button" class="btn primary" data-act="download-report">Скачать отчёт</button>
+      ${cur.noData ? "" : `<button type="button" class="btn primary" data-act="download-report">Скачать отчёт</button>`}
     </div>`);
 }
 
 function chatModal() {
-  openModal(`${mHead("AI-аналитик", `Данные по городу ${state.city}`)}
+  const cur = currentDistrictInfo();
+  openModal(`${mHead("AI-аналитик", `${state.city}, ${cur.name}, ${state.period}`)}
     <div class="m-body">
       <div class="an-chat-box" id="an-chat-box">
         ${state.chatLog.map((m) => `<div class="an-msg${m.mine ? " mine" : ""}"><b>${esc(m.author)}, ${esc(m.time)}</b>${esc(m.text)}</div>`).join("")}
@@ -295,11 +341,11 @@ document.addEventListener("input", (e) => {
   const key = e.target.dataset.calc;
   if (!key) return;
   state[key] = e.target.value;
-  const { profit, payback } = calcProfit();
+  const calc = calcProfit();
   const pEl = $("#calc-profit");
   const bEl = $("#calc-payback");
-  if (pEl) pEl.textContent = `${fmt(profit)} ₽`;
-  if (bEl) bEl.textContent = payback ? `Окупаемость ${payback} мес.` : "Увеличьте чек или снизьте аренду";
+  if (pEl) pEl.textContent = calc.noData ? "Нет данных" : `${fmt(calc.profit)} ₽`;
+  if (bEl) bEl.textContent = calc.noData ? "Недостаточно данных по району для расчёта" : (calc.payback ? `Окупаемость ${calc.payback} мес.` : "Увеличьте чек или снизьте аренду");
 });
 
 document.addEventListener("submit", (e) => {
@@ -307,8 +353,12 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   const q = e.target.q.value.trim();
   if (!q) return;
+  const cur = currentDistrictInfo();
   state.chatLog.push({ mine: true, author: "Вы", text: q, time: "Только что" });
-  state.chatLog.push({ mine: false, author: "AI-аналитик", text: `По району «${currentDistrictInfo().name}» оптимальный чек сейчас ${fmt(currentDistrictInfo().check)} ₽. Свободная ниша: озонирование.`, time: "Только что" });
+  const ans = cur.noData
+    ? `По району «${cur.name}» (${state.city}, ${state.period}) пока нет данных о чеках и заявках, поэтому назвать точную цену нельзя.`
+    : `Для выборки ${state.city}, ${cur.name} (${state.period}) оптимальный чек сейчас ${fmt(cur.check)} ₽, заявок ${fmt(cur.orders)}, конкурентов ${fmt(cur.competitors)}.`;
+  state.chatLog.push({ mine: false, author: "AI-аналитик", text: ans, time: "Только что" });
   chatModal();
 });
 
@@ -321,6 +371,7 @@ const PAGE = {
   onDD(key, value) {
     if (key === "city") { state.city = value; render(); }
     if (key === "district") { state.district = value; render(); }
+    if (key === "period") { state.period = value; render(); }
   },
   authText: {
     report: ["Войдите, чтобы скачать отчёт", "Отчёт сформируется в PDF и сохранится в личном кабинете"]

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .doc-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start;padding:24px 0 80px}
 .doc-main{display:grid;gap:16px;min-width:0}
@@ -28,13 +28,16 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 function renderPage() {
   document.body.className = "catalog-page";
   document.title = "Согласие на обработку данных · СОУС";
+  const ret = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("sous-legal-return") : "";
+  const supEmail = typeof SOUS_CONTACTS !== "undefined" ? SOUS_CONTACTS.email : "support@sous.pro";
   return `<section class="head"><div class="wrap head-in">
+      ${ret ? `<a class="back" href="${esc(ret)}" style="margin-bottom:8px;display:inline-flex">${icon("back")}Вернуться назад</a>` : ""}
       <h1>Согласие на обработку данных</h1>
       <p class="lead">Форма согласия пользователя платформы СОУС на обработку персональных данных</p>
     </div></section>
@@ -53,7 +56,7 @@ function renderPage() {
         </section>
         <section class="panel doc-sec">
           <h2>3. Срок действия и порядок отзыва</h2>
-          <p>Согласие действует в течение всего срока использования учётной записи на платформе СОУС и может быть отозвано в любой момент путём направления обращения на <a class="link accent" href="mailto:support@sous.pro">support@sous.pro</a> или через раздел «Настройки приватности» в личном кабинете.</p>
+          <p>Согласие действует в течение всего срока использования учётной записи на платформе СОУС и может быть отозвано в любой момент путём направления обращения на <a class="link accent" href="mailto:${esc(supEmail)}">${esc(supEmail)}</a> или через раздел «Настройки приватности» в личном кабинете.</p>
         </section>
       </div>
       <aside>

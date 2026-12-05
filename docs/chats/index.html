@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
 <style>
 .chat-wrap{padding:20px 0 48px}
 .chat-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;min-height:600px}
@@ -61,8 +61,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=2026120500242"></script>
-<script src="../shared/sous.js?v=2026120500242"></script>
+<script src="../shared/pages.js?v=202612050353"></script>
+<script src="../shared/sous.js?v=202612050353"></script>
 <script>
 /* =========================================================
    Тематические чаты (/chats)
@@ -98,24 +98,27 @@ Object.assign(state, {
   active: "detailing",
   q: "",
   mobileThread: false,
-  requestedAccess: false,
+  requestedAccess: read(`sous-chats-req-${read("sous-role", "guest")}`, "") === "1",
   draftMsg: ""
 });
 
 function renderPage() {
   document.body.className = "catalog-page";
   document.title = "Тематические чаты · СОУС";
+  state.requestedAccess = read(`sous-chats-req-${state.role}`, "") === "1";
   const q = state.q.trim().toLowerCase();
   const list = CHANNELS.filter((c) => !q || c.name.toLowerCase().includes(q));
-  const cur = CHANNELS.find((c) => c.id === state.active) || CHANNELS[0];
+  const cur = list.find((c) => c.id === state.active) || CHANNELS.find((c) => c.id === state.active) || CHANNELS[0];
   const msgs = MESSAGES[cur.id] || [];
   const locked = cur.locked && state.role !== "employer";
 
-  const itemsHtml = list.map((c) => `<button type="button" class="chat-item" data-act="open-ch" data-id="${c.id}" aria-current="${c.id === cur.id ? "page" : "false"}">
-    <span class="tile">${esc(c.init)}</span>
-    <span class="chat-item-body"><b>${esc(c.name)}</b><p>${esc(c.last)}</p></span>
-    ${c.unread ? `<span class="chat-unread num">${c.unread}</span>` : ""}
-  </button>`).join("");
+  const itemsHtml = list.length
+    ? list.map((c) => `<button type="button" class="chat-item" data-act="open-ch" data-id="${c.id}" aria-current="${c.id === cur.id ? "page" : "false"}">
+        <span class="tile">${esc(c.init)}</span>
+        <span class="chat-item-body"><b>${esc(c.name)}</b><p>${c.locked ? "Закрытый канал, " : "Открытый канал, "}${esc(c.last)}</p></span>
+        ${c.unread ? `<span class="chat-unread num">${c.unread}</span>` : ""}
+      </button>`).join("")
+    : `<div class="empty" style="padding:24px 12px"><h3>Каналы не найдены</h3><button class="btn sm" data-act="reset-q">Показать все</button></div>`;
 
   const msgsHtml = msgs.map((m) => `<article class="msg ${m.mine ? "mine" : ""}">
     ${!m.mine ? `<div class="msg-top"><b>${esc(m.who)}</b><span>${esc(m.role)}</span></div>` : ""}
@@ -124,7 +127,7 @@ function renderPage() {
   </article>`).join("");
 
   const compose = locked
-    ? `<div class="chat-locked"><span>Закрытый канал для руководителей студий и сервисов</span>${state.role === "guest" ? `<button class="btn sm primary" data-act="req-access">Войти как руководитель</button>` : `<button class="btn sm primary" data-act="req-access">${state.requestedAccess ? "Заявка на проверке" : "Запросить доступ"}</button>`}</div>`
+    ? `<div class="chat-locked"><span>${state.requestedAccess ? "Заявка на рассмотрении. Модератор проверит профиль компании" : "Закрытый канал для руководителей студий и сервисов"}</span>${state.role === "guest" ? `<button class="btn sm primary" data-act="req-access">Войти и запросить доступ</button>` : `<button class="btn sm ${state.requestedAccess ? "done" : "primary"}" data-act="req-access"${state.requestedAccess ? " disabled" : ""}>${state.requestedAccess ? "Заявка на рассмотрении" : "Запросить доступ"}</button>`}</div>`
     : `<form class="chat-compose" data-act-submit="send">
         <input class="input" id="c-msg" name="text" required placeholder="Сообщение в канал" value="${esc(state.draftMsg || "")}" autocomplete="off">
         <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("arrowUp")}</button>
@@ -142,7 +145,7 @@ function renderPage() {
           <div class="chat-head-l">
             <button type="button" class="btn sm ghost icon-only chat-back" data-act="back-list" aria-label="К списку">${icon("back")}</button>
             <span class="tile">${esc(cur.init)}</span>
-            <div><b>${esc(cur.name)}</b><small>${cur.members} участников, ${cur.online} онлайн</small></div>
+            <div><b>${esc(cur.name)}</b><small>${cur.locked ? "Закрытый канал" : "Открытый канал"}, ${cur.members} участников, ${cur.online} онлайн</small></div>
           </div>
           <a class="btn sm ghost" href="${pageHref("/messages")}">${icon("message")}Личные</a>
         </header>
@@ -202,12 +205,14 @@ const PAGE = {
       state.mobileThread = true;
       render();
     },
+    "reset-q": () => { state.q = ""; render(); },
     "back-list": () => { state.mobileThread = false; render(); },
     "req-access": () => {
       if (needAuth("req-access")) return;
       state.requestedAccess = true;
+      write(`sous-chats-req-${state.role}`, "1");
       render();
-      toast("Запрос отправлен", "Модератор проверит профиль компании");
+      toast("Заявка на рассмотрении", "Доступ откроется после проверки");
     },
     "new-ch": () => {
       if (needAuth("create")) return;
