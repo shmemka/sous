@@ -29,10 +29,11 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:80px;scrollbar-gutter:stable}
-body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--font-sans);min-height:100dvh;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px;max-width:100%;overflow-x:clip}
+@media (min-width:861px){html{scrollbar-gutter:stable}}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--font-sans);min-height:100dvh;max-width:100%;overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(60% 78% at 100% 10%,rgba(255,112,51,.18) 0%,rgba(166,48,10,.08) 46%,transparent 76%),radial-gradient(45% 55% at 0% 80%,rgba(217,65,10,.07) 0%,transparent 70%)}
-main{flex:1 0 auto}
+main{flex:1 0 auto;min-width:0;max-width:100%}
 body.lock{overflow:hidden}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -570,8 +571,6 @@ html[data-theme="light"] .squish-switch:not([data-on]) .squish-switch__thumb{
 .pp-now-kicker{font-size:11px;font-weight:600;color:var(--primary)}
 .pp-now-title{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp-now-acts{display:flex;align-items:center;gap:6px;flex:none}
-.pp-now-link{font-size:12px;font-weight:600;color:var(--text);padding:6px 10px;border-radius:8px;background:var(--fill-2)}
-.pp-now-link:hover{background:var(--surface-hover)}
 .pp-now-copy{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;color:var(--text-2);background:var(--fill-2)}
 .pp-now-copy:hover{color:var(--text);background:var(--surface-hover)}
 .pp-route{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--text-3);line-height:1.2}
@@ -754,7 +753,7 @@ a.pp-row:hover{background:var(--fill-2)}
   .facts div:nth-child(3){padding-left:0;border-left:0}
   .panel{padding:16px}
   .panel.success{padding:28px 16px}
-  .related-grid{grid-template-columns:1fr}
+  .related-grid{grid-template-columns:minmax(0,1fr)}
   .backdrop{place-items:end stretch;padding:0}
   .modal{width:100%;max-height:92vh;border-radius:20px 20px 0 0}
   .m-head{padding:20px 16px 12px}
@@ -762,7 +761,7 @@ a.pp-row:hover{background:var(--fill-2)}
   .m-body{padding:6px 16px 18px}
   .m-foot{padding:10px 16px calc(18px + env(safe-area-inset-bottom))}
   .m-foot .btn{flex:1}
-  .grid2{grid-template-columns:1fr}
+  .grid2{grid-template-columns:minmax(0,1fr)}
   .head-row{min-width:0}
   /* Переключатель и основное действие в шапках каталогов: заголовок -> переключатель (вся ширина) -> кнопка (отдельной строкой) -> фильтры и результаты */
   body.catalog-page section.head .head-in{gap:10px}
@@ -802,7 +801,7 @@ a.pp-row:hover{background:var(--fill-2)}
   :not(section.head .head-in) > .tabs,.panel .tabs,.modal .tabs{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
   :not(section.head .head-in) > .tabs::-webkit-scrollbar,.panel .tabs::-webkit-scrollbar,.modal .tabs::-webkit-scrollbar{display:none}
   .d-person{gap:14px}.d-person .tile{width:52px;height:52px;font-size:18px}.d-person h1{font-size:clamp(22px,6.5vw,28px)}
-  .timeline article{grid-template-columns:1fr;gap:4px}
+  .timeline article{grid-template-columns:minmax(0,1fr);gap:4px}
   .gallery{grid-template-columns:1fr 1fr}
   .cert{grid-template-columns:32px minmax(0,1fr)}.cert .btn{grid-column:2}
   .resp-row{grid-template-columns:40px minmax(0,1fr)}

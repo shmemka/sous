@@ -9,14 +9,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
 <style>
 .doc-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start;padding:24px 0 80px}
 .doc-main{display:grid;gap:16px;min-width:0}
 .doc-sec{display:grid;gap:10px}
 .doc-sec p,.doc-sec li{font-size:14.5px;line-height:1.65;color:var(--text-2)}
 .doc-sec ul{display:grid;gap:6px;padding-left:18px;list-style:disc}
-@media (max-width:900px){.doc-grid{grid-template-columns:1fr}}
+@media (max-width:900px){.doc-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -28,8 +28,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050353"></script>
-<script src="../shared/sous.js?v=202612050353"></script>
+<script src="../shared/pages.js?v=202612050410"></script>
+<script src="../shared/sous.js?v=202612050410"></script>
 <script>
 function renderPage() {
   document.body.className = "catalog-page";

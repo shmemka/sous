@@ -815,37 +815,7 @@ function toast(title, text = "", kind = "ok") {
 }
 
 /* ---------- Панель прототипа: роли и страницы (в продукт не входит) ---------- */
-const REPO = "shmemka/sous";
-const issueUrl = (n) => `https://github.com/${REPO}/issues/${n}`;
-async function loadIssues() {
-  if (state.issuesLoading || Date.now() - (state.issuesTime || 0) < 60000) return;
-  try {
-    const cached = JSON.parse(sessionStorage.getItem("sous-issues") || "null");
-    if (cached && Date.now() - cached.t < 60000) {
-      state.issues = cached.d;
-      state.issuesTime = cached.t;
-      return;
-    }
-  } catch {}
-  state.issuesLoading = true;
-  try {
-    const response = await fetch(`https://api.github.com/repos/${REPO}/issues?labels=${encodeURIComponent("страница")}&state=all&per_page=100`);
-    if (!response.ok) return;
-    const issues = await response.json();
-    state.issues = Object.fromEntries(issues.map((issue) => [
-      issue.number, { closed: issue.state === "closed", comments: issue.comments }
-    ]));
-    state.issuesTime = Date.now();
-    try { sessionStorage.setItem("sous-issues", JSON.stringify({ t: state.issuesTime, d: state.issues })); } catch {}
-    if (state.pagesOpen) refreshPageStatuses();
-  } catch {
-    // Если GitHub недоступен, показываем статусы из карты экранов.
-  } finally {
-    state.issuesLoading = false;
-  }
-}
-const pageStatus = (page) => page.status === "review" && state.issues?.[page.issue]?.closed
-  ? "done" : (page.status || "todo");
+const pageStatus = (page) => page.status || "todo";
 const ST_LABEL = { review: "На проверке", done: "Готово", wip: "В работе", todo: "Не начато" };
 const PAGE_FILTERS = [["available", "Доступные"], ["all", "Все"]];
 const VACANCY_DESIGNS = [
@@ -916,10 +886,6 @@ function pageStatusLabel(page) {
   const status = pageStatus(page);
   return `<span class="pp-status"><i class="st st-${status}" aria-hidden="true"></i>${ST_LABEL[status]}</span>`;
 }
-function currentPageIssue(page) {
-  const comments = state.issues?.[page.issue]?.comments || 0;
-  return `Обсудить${comments ? ` (${comments})` : ""}`;
-}
 function currentPageMarkup(page) {
   if (!page) return "";
   return `<div class="pp-now" aria-label="Текущий экран">
@@ -929,7 +895,6 @@ function currentPageMarkup(page) {
       <code class="pp-route">${esc(page.path)}</code>
     </div>
     <div class="pp-now-acts">
-      ${page.issue ? `<a class="pp-now-link" data-pp-issue href="${issueUrl(page.issue)}" target="_blank" rel="noopener">${currentPageIssue(page)}</a>` : ""}
       <button type="button" class="pp-now-copy" data-act="pp-copy" title="Скопировать ссылку" aria-label="Скопировать ссылку">${icon("copy")}</button>
     </div>
   </div>`;
@@ -996,17 +961,6 @@ function refreshPageList() {
     (row || $(".pp-search input"))?.focus({ preventScroll: true });
   }
 }
-function refreshPageStatuses() {
-  const page = currentProtoPage();
-  const issue = $("[data-pp-issue]");
-  if (page && issue) issue.innerHTML = currentPageIssue(page);
-  const counts = pageFilterCounts();
-  $$("[data-act=pp-filter]").forEach((btn) => {
-    const c = btn.querySelector(".pp-fcount");
-    if (c && counts[btn.dataset.filter] != null) c.textContent = counts[btn.dataset.filter];
-  });
-  refreshPageList();
-}
 function pagesPanel() {
   const filter = state.pageFilter || "available";
   const design = state.pagePanelTab === "design";
@@ -1062,7 +1016,6 @@ function togglePages() {
   state.dlOpen = false;
   state.pageQuery = "";
   state.pageFilter = "available";
-  if (state.pagesOpen && state.pagePanelTab !== "design") loadIssues();
   renderProto();
   $(state.pagesOpen ? ".pages-panel [data-act=pages]" : ".proto-pages")?.focus({ preventScroll: true });
 }
@@ -1656,7 +1609,6 @@ const SHARED_ACTIONS = {
   pages: togglePages,
   "pp-tab": (el) => {
     state.pagePanelTab = el.dataset.tab;
-    if (state.pagePanelTab === "pages") loadIssues();
     renderProto();
     $(".pp-tabs [aria-pressed=true]")?.focus({ preventScroll: true });
   },

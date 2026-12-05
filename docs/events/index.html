@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
 <style>
 .head-row h1{margin:0}
 .ev-tabs{margin-top:14px}
@@ -54,7 +54,7 @@
 @media (max-width:720px){
   .ev-hero{flex-direction:column;align-items:flex-start;padding:20px}
   .ev-hero-side{justify-items:start;width:100%}
-  .posters,.prog-list,.pay-split{grid-template-columns:1fr}
+  .posters,.prog-list,.pay-split{grid-template-columns:minmax(0,1fr)}
   .pay-ticket{border-right:0;border-bottom:1px solid var(--line)}
 }
 </style>
@@ -68,8 +68,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050353"></script>
-<script src="../shared/sous.js?v=202612050353"></script>
+<script src="../shared/pages.js?v=202612050410"></script>
+<script src="../shared/sous.js?v=202612050410"></script>
 <script>
 /* =========================================================
    Мероприятия: афиши (#/) и подробности с оплатой (#/v/id)

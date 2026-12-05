@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050353">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
 <style>
 .chat-wrap{padding:20px 0 48px}
 .chat-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;min-height:600px}
@@ -45,7 +45,7 @@
 .chat-compose .input{min-height:42px}
 .chat-locked{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--text-2)}
 @media (max-width:860px){
-  .chat-shell{grid-template-columns:1fr}
+  .chat-shell{grid-template-columns:minmax(0,1fr)}
   .chat-shell.is-thread .chat-side{display:none}
   .chat-shell:not(.is-thread) .chat-main{display:none}
   .chat-back{display:inline-flex}
@@ -61,8 +61,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050353"></script>
-<script src="../shared/sous.js?v=202612050353"></script>
+<script src="../shared/pages.js?v=202612050410"></script>
+<script src="../shared/sous.js?v=202612050410"></script>
 <script>
 /* =========================================================
    Тематические чаты (/chats)
