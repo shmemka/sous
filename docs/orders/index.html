@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612042234">
+<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
 <style>
 .c-car{font-size:13px;font-weight:500;color:var(--text-2);margin-top:2px}
 .offer-list{display:grid;gap:10px;margin-top:14px}
@@ -33,8 +33,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612042234"></script>
-<script src="../shared/sous.js?v=202612042234"></script>
+<script src="../shared/pages.js?v=2026120500242"></script>
+<script src="../shared/sous.js?v=2026120500242"></script>
 <script>
 /* =========================================================
    Заявки автовладельцев: данные и состояние
@@ -44,7 +44,15 @@ const CAR_TYPES = ["Седан", "Хэтчбек", "Кроссовер", "Вне
 const BUDGET_STEPS = [["", "Любой"], ["10000", "от 10 000 ₽"], ["20000", "от 20 000 ₽"], ["30000", "от 30 000 ₽"]];
 const MY_CLIENT = "Иван Михайлов";
 
-let ORDERS = [
+function loadCustomOrders() {
+  try {
+    const custom = JSON.parse(read("sous-custom-orders", "[]") || "[]");
+    const deleted = new Set(JSON.parse(read("sous-deleted-orders", "[]") || "[]"));
+    return [...(Array.isArray(custom) ? custom : []), ...BASE_ORDERS].filter((o) => !deleted.has(o.id));
+  } catch { return [...BASE_ORDERS]; }
+}
+
+const BASE_ORDERS = [
   {
     id: "order-001",
     title: "Антибактериальная обработка и химчистка",
@@ -182,6 +190,7 @@ let ORDERS = [
     offers: []
   }
 ];
+let ORDERS = loadCustomOrders();
 
 function loadFav(k) { try { const a = JSON.parse(read(k, "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); } }
 function saveFav(k, s) { write(k, JSON.stringify([...s])); }
@@ -233,7 +242,7 @@ function activeChips() {
 
 function headAction() {
   if (state.role === "client" || state.role === "guest") {
-    return `<button class="btn primary" data-act="create">${icon("plus")}<span class="l-full">Оставить заявку</span><span class="l-short">Заявка</span></button>`;
+    return `<button class="btn primary" data-act="create">${icon("plus")}<span class="l-full">Создать заявку на услугу</span><span class="l-short">Создать заявку</span></button>`;
   }
   return "";
 }
@@ -241,7 +250,7 @@ function headAction() {
 function roleNote() {
   const notes = {
     supplier: `Здесь автовладельцы ищут мастеров и студии. Запросы студий на материалы находятся в <a href="${pageHref("/supply-requests")}">заявках на закупку</a>`,
-    partner: `Здесь автовладельцы ищут мастеров и студии. Акции и кешбэк настраиваются в <a href="${pageHref("/promos")}">разделе акций</a>`,
+    partner: `Здесь автовладельцы ищут мастеров и студии. Акции и кэшбэк настраиваются в <a href="${pageHref("/promos")}">Акциях и кэшбэке</a>`,
   };
   return notes[state.role] ? `<div class="note">${icon("info")}<p>${notes[state.role]}</p></div>` : "";
 }
@@ -356,9 +365,9 @@ function detailView(id) {
     card = `<section class="panel action-card">
       <div class="money num">${budgetText(o)}<small>бюджет</small></div>
       <p class="hint">${icon("info")}Откликаться на заявки могут мастера и студии</p>
-      ${state.role === "client" ? `<button class="btn primary block" data-act="create">${icon("plus")}Оставить свою заявку</button>` : ""}
+      ${state.role === "client" ? `<button class="btn primary block" data-act="create">${icon("plus")}Создать заявку на услугу</button>` : ""}
     </section>`;
-    if (state.role === "client") mbar = `<button class="btn primary" data-act="create">Оставить заявку</button>`;
+    if (state.role === "client") mbar = `<button class="btn primary" data-act="create">Создать заявку на услугу</button>`;
   }
 
   const offersBlock = mine ? `<section class="panel">
@@ -498,7 +507,10 @@ const PAGE = {
   section: "/orders",
   currentPath: () => route().startsWith("/v/") ? "/orders/:id" : "/orders",
   onRoute() {
-    if (route() === "/new" && ["guest", "client"].includes(state.role)) setTimeout(() => createModal(), 50);
+    if (route() === "/new") {
+      if (["guest", "client"].includes(state.role)) setTimeout(() => createModal(), 50);
+      else toast("Доступно автовладельцам", "Переключите роль на «Автовладелец» или «Гость», чтобы создать заявку на услугу");
+    }
   },
   render() {
     const m = route().match(/^\/v\/([\w-]+)/);
@@ -584,7 +596,7 @@ const PAGE = {
       }
       state.createDraft = null;
       const budget = Number(String(d.budget).replace(/\D/g, "")) || null;
-      ORDERS.unshift({
+      const newOrder = {
         id: "order-" + Date.now(),
         title: d.service,
         car: d.car,
@@ -604,15 +616,24 @@ const PAGE = {
         place: `${d.city}${d.area ? `, ${d.area}` : ""}`,
         exactAddress: `${d.area || "Центральный район"}, адрес уточняется в переписке`,
         offers: []
-      });
+      };
+      ORDERS.unshift(newOrder);
+      try {
+        const prev = JSON.parse(read("sous-custom-orders", "[]") || "[]");
+        write("sous-custom-orders", JSON.stringify([newOrder, ...(Array.isArray(prev) ? prev : [])]));
+      } catch {}
       closeModal();
       state.tab = "mine";
       location.hash = "#/";
       render();
-      toast("Заявка опубликована", "Мастера и студии уже видят её в каталоге");
+      toast("Заявка на услугу опубликована", "Мастера и студии уже видят её в каталоге");
     },
     unpublish: (el, e, id) => {
       ORDERS = ORDERS.filter((x) => x.id !== id);
+      try {
+        const deleted = JSON.parse(read("sous-deleted-orders", "[]") || "[]");
+        write("sous-deleted-orders", JSON.stringify([...(Array.isArray(deleted) ? deleted : []), id]));
+      } catch {}
       location.hash = "#/";
       render();
       toast("Заявка снята с публикации", "");

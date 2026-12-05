@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612042234">
+<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
 <style>
 .n-wrap{max-width:860px;padding:28px 0 72px;display:grid;gap:16px}
 .n-list{display:grid;gap:10px}
@@ -42,8 +42,8 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
-<script src="../shared/pages.js?v=202612042234"></script>
-<script src="../shared/sous.js?v=202612042234"></script>
+<script src="../shared/pages.js?v=2026120500242"></script>
+<script src="../shared/sous.js?v=2026120500242"></script>
 <script>
 const ITEMS_BY_ROLE = {
   employer: [
@@ -60,7 +60,7 @@ const ITEMS_BY_ROLE = {
   ],
   client: [
     { id: "n1", type: "order", icon: "zap", title: "Новое предложение по заявке", text: "Детейлинг Партнёр предложил 14 000 ₽ за полировку кузова", time: "15 минут назад", read: false, path: "/orders/order-001" },
-    { id: "n2", type: "promo", icon: "star", title: "Кешбэк начислен", text: "1 250 ₽ доступны в разделе «Мои промокоды»", time: "2 часа назад", read: false, path: "/promos/my" },
+    { id: "n2", type: "promo", icon: "star", title: "Кэшбэк начислен", text: "1 250 ₽ доступны в разделе «Мои промокоды»", time: "2 часа назад", read: false, path: "/promos/my" },
     { id: "n3", type: "message", icon: "message", title: "Напоминание о записи", text: "Завтра в 11:00 визит в Shine&Go, ул. Пушкина, 24", time: "Вчера", read: true, path: "/companies/company-001" },
   ],
   supplier: [
@@ -69,7 +69,7 @@ const ITEMS_BY_ROLE = {
   ],
   partner: [
     { id: "n1", type: "promo", icon: "star", title: "Активирован промокод по QR", text: "Скидка 20% на керамику применена на точке", time: "10 минут назад", read: false, path: "/promos/scan" },
-    { id: "n2", type: "message", icon: "message", title: "Новый чек на проверке", text: "Автовладелец отправил чек на 8 500 ₽ по программе кешбэка", time: "2 часа назад", read: true, path: "/promos" },
+    { id: "n2", type: "message", icon: "message", title: "Новый чек на проверке", text: "Автовладелец отправил чек на 8 500 ₽ по программе кэшбэка", time: "2 часа назад", read: true, path: "/promos" },
   ],
 };
 
@@ -107,7 +107,7 @@ const PAGE = {
       $("#app").innerHTML = `<section class="head"><div class="wrap head-in"><h1>Уведомления</h1></div></section>
         <div class="wrap"><div class="n-wrap"><section class="n-guest">
           <h2>Войдите, чтобы видеть уведомления</h2>
-          <p>Здесь появляются отклики на вакансии, ответы по заявкам, сообщения и начисления кешбэка</p>
+          <p>Здесь появляются отклики на вакансии, ответы по заявкам, сообщения и начисления кэшбэка</p>
           <a class="btn primary" href="${pageHref("/login")}">Войти</a>
         </section></div></div>`;
       return;
@@ -160,9 +160,9 @@ const PAGE = {
     guest: "Предлагает войти, чтобы видеть персональные уведомления",
     employer: "Отклики, закупки и подтверждения смен",
     worker: "Приглашения на вакансии, срочные смены и сертификаты",
-    client: "Предложения по заявкам и начисления кешбэка",
+    client: "Предложения по заявкам и начисления кэшбэка",
     supplier: "Новые заявки на закупку и коллективные заказы",
-    partner: "Активации промокодов по QR и чеки кешбэка",
+    partner: "Активации промокодов по QR и чеки кэшбэка",
   },
 };
 start();

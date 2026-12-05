@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612042234">
+<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
 <style>
 .head-row h1{margin:0}
 .theory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -47,8 +47,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612042234"></script>
-<script src="../shared/sous.js?v=202612042234"></script>
+<script src="../shared/pages.js?v=2026120500242"></script>
+<script src="../shared/sous.js?v=2026120500242"></script>
 <script>
 /* =========================================================
    Учебный центр (/training) и Проверка сертификата (/training/certificate/:id)
@@ -130,12 +130,22 @@ function verifyMarkup() {
 function trainingView() {
   document.body.className = "catalog-page";
   document.title = "Учебный центр · СОУС";
-  const tabs = `<div class="tabs" role="tablist" aria-label="Учебный центр">
+  const ddMarkup = sectionDropdown({
+    id: "training-sec",
+    label: "Раздел учебного центра",
+    items: [
+      { label: "Курсы", act: "tab", data: { tab: "courses" }, active: state.tab === "courses", count: COURSES.length },
+      { label: "Теория", act: "tab", data: { tab: "theory" }, active: state.tab === "theory" },
+      { label: "Выпускники", act: "tab", data: { tab: "grads" }, active: state.tab === "grads" },
+      { label: "Проверка", act: "tab", data: { tab: "verify" }, active: state.tab === "verify" },
+    ],
+  });
+  const tabs = `<div class="tabs has-sec-dd" role="tablist" aria-label="Учебный центр">
     <button type="button" class="tab" role="tab" aria-selected="${state.tab === "courses"}" data-act="tab" data-tab="courses">Курсы<span class="count">${COURSES.length}</span></button>
     <button type="button" class="tab" role="tab" aria-selected="${state.tab === "theory"}" data-act="tab" data-tab="theory">Теория</button>
     <button type="button" class="tab" role="tab" aria-selected="${state.tab === "grads"}" data-act="tab" data-tab="grads">Выпускники</button>
     <button type="button" class="tab" role="tab" aria-selected="${state.tab === "verify"}" data-act="tab" data-tab="verify">Проверка</button>
-  </div>`;
+  </div>${ddMarkup}`;
 
   const body = state.tab === "theory" ? theoryMarkup()
     : state.tab === "grads" ? graduatesMarkup()

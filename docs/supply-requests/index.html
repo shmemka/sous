@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612042234">
+<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
 <style>
 .head-row h1{margin:0}
 .offer-list{display:grid;gap:10px;margin-top:14px}
@@ -39,8 +39,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612042234"></script>
-<script src="../shared/sous.js?v=202612042234"></script>
+<script src="../shared/pages.js?v=2026120500242"></script>
+<script src="../shared/sous.js?v=2026120500242"></script>
 <script>
 /* =========================================================
    Заявки на закупку: доска (#/), создание (#/new) и тендер (#/v/id)
@@ -50,7 +50,7 @@ const UNITS = ["л", "шт.", "уп.", "кг", "м²"];
 const SORTS = [["new", "Сначала новые"], ["offers", "Больше предложений"], ["urgent", "Скоро закрываются"]];
 const MY_ORG = "Shine&Go";
 
-let REQUESTS = [
+const BASE_REQUESTS = [
   {
     id: "req-001",
     title: "Полировальная паста Heavy Cut H9.02",
@@ -67,8 +67,8 @@ let REQUESTS = [
     status: "open",
     desc: "Нужен оригинал с паспортами безопасности и документами для юрлица. Доставка до студии или самовывоз по Москве.",
     offers: [
-      { id: "off-1", supplier: "Koch Chemie Россия", verified: true, rating: "9,8", price: 1850, deliveryDays: 2, minQty: 5, msg: "Оригинал со склада в Москве, документы и ЭДО, доставка бесплатно", chosen: false },
-      { id: "off-2", supplier: "Shine Systems", verified: true, rating: "9,5", price: 1790, deliveryDays: 3, minQty: 10, msg: "Отгрузим партией 20 л с отсрочкой 5 дней для постоянных студий", chosen: false }
+      { id: "off-1", supplier: "Koch Chemie Россия", verified: true, rating: "10", price: 1850, deliveryDays: 2, minQty: 5, msg: "Оригинал со склада в Москве, документы и ЭДО, доставка бесплатно", chosen: false },
+      { id: "off-2", supplier: "Shine Systems", verified: true, rating: "10", price: 1790, deliveryDays: 3, minQty: 10, msg: "Отгрузим партией 20 л с отсрочкой 5 дней для постоянных студий", chosen: false }
     ]
   },
   {
@@ -87,7 +87,7 @@ let REQUESTS = [
     status: "open",
     desc: "Три цвета по 40 штук для кузова, стёкол и салона. Нужна плотная фибра без ворса на тёмном лаке.",
     offers: [
-      { id: "off-3", supplier: "Microfiber Pro", verified: true, rating: "9,1", price: 138, deliveryDays: 3, minQty: 50, msg: "Свое производство, 3 цвета в наличии, отправка СДЭК завтра", chosen: false }
+      { id: "off-3", supplier: "Microfiber Pro", verified: true, rating: "9", price: 138, deliveryDays: 3, minQty: 50, msg: "Свое производство, 3 цвета в наличии, отправка СДЭК завтра", chosen: false }
     ]
   },
   {
@@ -106,7 +106,7 @@ let REQUESTS = [
     status: "open",
     desc: "Ищем 3 стойки с регулировкой цветовой температуры и запасными аккумуляторами. Оплата по безналу с НДС.",
     offers: [
-      { id: "off-4", supplier: "Detail Equipment", verified: true, rating: "9,4", price: 18200, deliveryDays: 1, minQty: 1, msg: "Есть на складе в Петербурге, можем привезти завтра с демонстрацией", chosen: true }
+      { id: "off-4", supplier: "Detail Equipment", verified: true, rating: "9", price: 18200, deliveryDays: 1, minQty: 1, msg: "Есть на складе в Петербурге, можем привезти завтра с демонстрацией", chosen: true }
     ]
   },
   {
@@ -128,19 +128,54 @@ let REQUESTS = [
   }
 ];
 
+function loadRequests() {
+  try {
+    const custom = JSON.parse(read("sous-custom-supply-reqs", "[]") || "[]");
+    const offersMap = JSON.parse(read("sous-supply-offers", "{}") || "{}");
+    const chosenMap = JSON.parse(read("sous-supply-chosen", "{}") || "{}");
+    const deleted = new Set(JSON.parse(read("sous-supply-deleted", "[]") || "[]"));
+    return [...(Array.isArray(custom) ? custom : []), ...BASE_REQUESTS]
+      .filter((r) => !deleted.has(r.id))
+      .map((r) => {
+        const extraOffers = Array.isArray(offersMap[r.id]) ? offersMap[r.id] : [];
+        const allOffers = [...extraOffers, ...(r.offers || [])].map((o) => ({
+          ...o,
+          chosen: chosenMap[r.id] ? o.id === chosenMap[r.id] : o.chosen,
+        }));
+        return { ...r, offers: allOffers };
+      });
+  } catch { return [...BASE_REQUESTS]; }
+}
+let REQUESTS = loadRequests();
+
+function saveCustomRequest(item) {
+  try {
+    const prev = JSON.parse(read("sous-custom-supply-reqs", "[]") || "[]");
+    write("sous-custom-supply-reqs", JSON.stringify([item, ...(Array.isArray(prev) ? prev : [])]));
+  } catch {}
+}
+
+function saveOfferForRequest(reqId, offer) {
+  try {
+    const offersMap = JSON.parse(read("sous-supply-offers", "{}") || "{}");
+    offersMap[reqId] = [offer, ...(Array.isArray(offersMap[reqId]) ? offersMap[reqId] : [])];
+    write("sous-supply-offers", JSON.stringify(offersMap));
+  } catch {}
+}
+
 Object.assign(state, {
   tab: "all",
   q: "",
   city: "Все города",
   sort: "new",
   f: { cat: new Set(), onlyOpen: false },
-  responded: new Set(),
+  responded: new Set(REQUESTS.filter((r) => r.offers.some((o) => o.byDemoSupplier)).map((r) => r.id)),
   fav: new Set(),
   draft: {
     title: "",
     cat: CATS[0],
-    qty: "20",
-    unit: "л",
+    qty: "2",
+    unit: "шт.",
     city: "Москва",
     targetPrice: "",
     deadline: "2026-12-15",
@@ -148,7 +183,8 @@ Object.assign(state, {
   }
 });
 
-const isMine = (r) => state.role === "employer" && r.org === MY_ORG;
+const isMine = (r) => (state.role === "employer" && (r.org === MY_ORG || r.authorRole === "employer"))
+  || (state.role === "client" && (r.authorRole === "client" || r.org === ROLES.client.name));
 const hasChosen = (r) => r.offers.some((o) => o.chosen);
 
 function filtered() {
@@ -167,7 +203,7 @@ function filtered() {
     if (state.sort === "urgent") return a.daysLeft - b.daysLeft;
     return a.daysAgo - b.daysAgo;
   });
-  if (state.role === "employer") items.sort((a, b) => isMine(b) - isMine(a));
+  if (state.role === "employer" || state.role === "client") items.sort((a, b) => isMine(b) - isMine(a));
   return items;
 }
 
@@ -180,17 +216,16 @@ function activeChips() {
 }
 
 function headAction() {
-  if (state.role === "employer" || state.role === "guest") {
-    return `<a class="btn primary" href="#/new">${icon("plus")}<span class="l-full">Создать заявку</span><span class="l-short">Создать</span></a>`;
+  if (["employer", "client", "guest"].includes(state.role)) {
+    return `<a class="btn primary" href="#/new">${icon("plus")}<span class="l-full">Запросить товар</span><span class="l-short">Запросить</span></a>`;
   }
   return "";
 }
 
 function roleNote() {
   const notes = {
-    client: `Здесь студии и сервисы закупают расходники и оборудование у поставщиков. Услуги для вашего автомобиля в разделе <a href="${pageHref("/orders")}">Заявки на услуги</a>`,
-    worker: `Здесь студии размещают заявки для поставщиков. Вакансии и подработки смотрите в разделе <a href="${pageHref("/vacancies")}">Вакансии</a>`,
-    partner: `Здесь студии закупают материалы у поставщиков. Акции и кешбэк настраиваются в <a href="${pageHref("/promos")}">разделе акций</a>`
+    worker: `Здесь студии и автовладельцы запрашивают товары у поставщиков. Вакансии и подработки смотрите в разделе <a href="${pageHref("/vacancies")}">Вакансии</a>`,
+    partner: `Здесь размещаются заявки на товары для закупки. Акции и кэшбэк настраиваются в <a href="${pageHref("/promos")}">Акциях и кэшбэке</a>`
   };
   return notes[state.role] ? `<div class="note">${icon("info")}<p>${notes[state.role]}</p></div>` : "";
 }
@@ -205,8 +240,8 @@ function requestCard(r) {
     action = `<a class="btn sm" href="#/v/${r.id}">${icon("users")}Предложения<span class="count">${r.offers.length}</span></a>`;
   } else if (state.role === "supplier" || state.role === "guest") {
     action = responded
-      ? `<span class="btn sm done">${icon("check")}Цена отправлена</span>`
-      : `<button class="btn sm" data-act="respond" data-id="${r.id}">Предложить цену</button>`;
+      ? `<span class="btn sm done">${icon("check")}Условия предложены</span>`
+      : `<button class="btn sm" data-act="respond" data-id="${r.id}">Предложить условия</button>`;
   }
   const offersLabel = r.offers.length ? plural(r.offers.length, "предложение", "предложения", "предложений") : "Пока нет предложений";
   return `<article class="card ${mine ? "mine" : ""}">
@@ -240,7 +275,11 @@ function resultsMarkup() {
   const list = items.length
     ? `<div class="list">${items.map(requestCard).join("")}</div>`
     : `<div class="empty">${icon("search", "lg")}<h3>Заявок не нашлось</h3><p>Попробуйте другой город или сбросьте фильтры</p><button class="btn" data-act="reset">Сбросить фильтры</button></div>`;
-  return `<div class="toolbar">
+  const mineTabs = (state.role === "employer" || state.role === "client") ? `<div class="tabs" role="tablist" aria-label="Фильтр своих заявок" style="margin-bottom:14px">
+    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "all"}" data-act="tab" data-tab="all">Все заявки</button>
+    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "mine"}" data-act="tab" data-tab="mine">Мои заявки<span class="count">${REQUESTS.filter(isMine).length}</span></button>
+  </div>` : "";
+  return `${mineTabs}<div class="toolbar">
       ${countHtml(items.length, "заявка", "заявки", "заявок", "На данный момент активных заявок нет")}
       <div class="sort-wrap">${dd({ key: "sort", value: state.sort, options: SORTS, variant: "compact", label: "Сортировка" })}</div>
     </div>
@@ -253,14 +292,24 @@ function catalogView() {
   document.body.className = "catalog-page";
   document.title = "Заявки на закупку · СОУС";
   const chips = activeChips();
-  const tabs = state.role === "employer" ? `<div class="tabs" role="tablist" aria-label="Заявки">
-    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "all"}" data-act="tab" data-tab="all">Все заявки</button>
-    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "mine"}" data-act="tab" data-tab="mine">Мои заявки<span class="count">${REQUESTS.filter(isMine).length}</span></button>
-  </div>` : "<span></span>";
+  const ddMarkup = sectionDropdown({
+    id: "procure-sec",
+    label: "Раздел закупок",
+    items: [
+      { label: "Поставщики и дистрибьюторы", href: pageHref("/suppliers"), active: false },
+      { label: "Коллективные закупки", href: pageHref("/suppliers?tab=purchases"), active: false },
+      { label: "Заявки на закупку", href: "#/", active: true, count: REQUESTS.length },
+    ],
+  });
+  const tabs = `<div class="tabs has-sec-dd" role="tablist" aria-label="Раздел закупок">
+    <a class="tab" href="${pageHref("/suppliers")}">Поставщики и дистрибьюторы</a>
+    <a class="tab" href="${pageHref("/suppliers?tab=purchases")}">Коллективные закупки</a>
+    <a class="tab" href="#/" aria-selected="true" role="tab">Заявки на закупку<span class="count">${REQUESTS.length}</span></a>
+  </div>${ddMarkup}`;
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">${tabs}${headAction()}</div>
       <h1>Заявки на закупку</h1>
-      <p class="lead">Опишите нужный товар и объём, а <a class="link accent" href="${pageHref("/suppliers")}">поставщики</a> предложат оптовую цену и сроки отгрузки</p>
+      <p class="lead">Опишите нужный товар и объём, а <a class="link accent" href="${pageHref("/suppliers")}">поставщики</a> предложат условия и цену. Нужна услуга для авто: <a class="link accent" href="${pageHref("/orders#/new")}">создать заявку на услугу</a></p>
       <div class="reference-tools">
         ${searchForm(chips.length)}
         <button class="btn" data-act="sheet">${icon("sliders")}Фильтры${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
@@ -272,13 +321,13 @@ function catalogView() {
 }
 
 /* =========================================================
-   Новая заявка на закупку (#/new)
+   Запросить товар (#/new)
    ========================================================= */
 function newView() {
   document.body.className = "detail-page";
-  document.title = "Новая заявка на закупку · СОУС";
-  if (!["guest", "employer"].includes(state.role)) {
-    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все заявки на закупку</a><div class="empty"><h3>Создание заявки доступно студиям и сервисам</h3><p>Поставщики могут предлагать цену по открытым заявкам</p><a class="btn primary" href="#/">К доске заявок</a></div></div>`;
+  document.title = "Запросить товар · СОУС";
+  if (!["guest", "client", "employer"].includes(state.role)) {
+    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все заявки на закупку</a><div class="empty"><h3>Запрос товара доступен автовладельцам и студиям</h3><p>Поставщики предлагают условия по открытым запросам или создают партии в коллективных закупках</p>${state.role === "supplier" ? `<a class="btn primary" href="${pageHref("/purchases/new")}">Предложить партию</a>` : `<a class="btn primary" href="#/">К заявкам на закупку</a>`}</div></div>`;
   }
   const guest = state.role === "guest";
   const d = state.draft;
@@ -286,8 +335,8 @@ function newView() {
     <div class="new-wrap">
       <a class="back" href="#/">${icon("back")}Все заявки на закупку</a>
       <section class="panel">
-        <h1 style="font:700 32px/1.12 var(--font-display);margin-bottom:6px">Новая заявка на закупку</h1>
-        <p class="lead" style="margin-bottom:20px">${guest ? "Заполните параметры без регистрации: вход потребуется при публикации" : "Поставщики увидят объём и предложат оптовую цену"}</p>
+        <h1 style="font:700 32px/1.12 var(--font-display);margin-bottom:6px">Запросить товар</h1>
+        <p class="lead" style="margin-bottom:20px">${guest ? "Заполните параметры товара без регистрации: вход потребуется при публикации" : "Поставщики увидят запрос и предложат условия поставки и цену"}</p>
         <form class="new-form" id="new-req-form" data-act-submit="new-req">
           <label class="field"><span>Товар или материал</span><input class="input" name="title" required placeholder="Например, Полировальная паста Heavy Cut H9.02" value="${esc(d.title)}" autofocus></label>
           <div class="grid2">
@@ -338,8 +387,8 @@ function detailView(id) {
     </section>`;
   } else if (state.role === "supplier" || state.role === "guest") {
     const actBtn = responded
-      ? `<span class="btn lg block done">${icon("check")}Предложение отправлено</span>`
-      : `<button class="btn primary lg block" data-act="respond" data-id="${r.id}">${icon("send")}Предложить цену</button>`;
+      ? `<span class="btn lg block done">${icon("check")}Условия предложены</span>`
+      : `<button class="btn primary lg block" data-act="respond" data-id="${r.id}">${icon("send")}Предложить условия</button>`;
     card = `<section class="panel action-card">
       <div class="money num">${r.qty} ${r.unit}<small>${targetStr}</small></div>
       ${actBtn}
@@ -347,7 +396,7 @@ function detailView(id) {
     </section>`;
     mbar = responded
       ? `<span class="btn done">${icon("check")}Отправлено</span>`
-      : `<button class="btn primary" data-act="respond" data-id="${r.id}">Предложить цену</button>`;
+      : `<button class="btn primary" data-act="respond" data-id="${r.id}">Предложить условия</button>`;
   } else {
     card = `<section class="panel action-card">
       <div class="money num">${r.qty} ${r.unit}<small>${targetStr}</small></div>
@@ -392,7 +441,7 @@ function detailView(id) {
       <aside class="aside">
         ${card}
         <section class="panel org-card">
-          <div class="d-org"><span class="tile">${initials(r.org)}</span><div><b>${esc(r.org)}</b><span>Студия, заказчик</span></div></div>
+          <div class="d-org"><span class="tile">${initials(r.org)}</span><div><b>${esc(r.org)}</b><span>${r.authorRole === "client" ? "Автовладелец, заказчик" : "Студия, заказчик"}</span></div></div>
           <div class="org-line"><span>Город</span><b>${esc(r.city)}</b></div>
           <div class="org-line"><span>Предложений</span><b class="num">${r.offers.length}</b></div>
         </section>
@@ -411,7 +460,7 @@ function detailView(id) {
    ========================================================= */
 function respondModal(id) {
   const r = REQUESTS.find((x) => x.id === id);
-  openModal(`${mHead("Предложить цену", `${r.title}, ${r.qty} ${r.unit}`)}
+  openModal(`${mHead("Предложить условия", `${r.title}, ${r.qty} ${r.unit}`)}
     <form class="m-body" id="mform">
       <div class="grid2">
         <label class="field"><span>Цена за ${r.unit}, ₽</span><input class="input num" name="price" inputmode="numeric" required value="${r.targetPrice ? r.targetPrice - 50 : 1800}" autofocus></label>
@@ -444,15 +493,17 @@ function resetFilters() {
 
 function publishDraftFromForm(form) {
   const fd = new FormData(form);
-  const id = "req-" + String(REQUESTS.length + 1).padStart(3, "0");
-  REQUESTS.unshift({
+  const id = "req-" + Date.now();
+  const orgName = state.role === "employer" ? MY_ORG : (ROLES[state.role]?.name || MY_ORG);
+  const item = {
     id,
     title: String(fd.get("title") || state.draft.title).trim(),
     cat: fd.get("cat") || state.draft.cat,
-    org: ROLES[state.role]?.name || MY_ORG,
+    org: orgName,
+    authorRole: state.role,
     city: fd.get("city") || state.draft.city,
     area: "",
-    qty: Number(fd.get("qty") || state.draft.qty) || 10,
+    qty: Number(fd.get("qty") || state.draft.qty) || 2,
     unit: fd.get("unit") || state.draft.unit,
     targetPrice: Number(String(fd.get("targetPrice") || state.draft.targetPrice).replace(/\D/g, "")) || null,
     deadline: fd.get("deadline") || state.draft.deadline,
@@ -461,10 +512,12 @@ function publishDraftFromForm(form) {
     status: "open",
     desc: String(fd.get("desc") || state.draft.desc).trim(),
     offers: []
-  });
-  state.draft = { title: "", cat: CATS[0], qty: "20", unit: "л", city: "Москва", targetPrice: "", deadline: "2026-12-15", desc: "" };
+  };
+  REQUESTS.unshift(item);
+  saveCustomRequest(item);
+  state.draft = { title: "", cat: CATS[0], qty: "2", unit: "шт.", city: "Москва", targetPrice: "", deadline: "2026-12-15", desc: "" };
   location.hash = `#/v/${id}`;
-  toast("Заявка опубликована", "Поставщики уже видят ваш запрос");
+  toast("Запрос опубликован", "Поставщики уже видят ваш запрос");
 }
 
 document.addEventListener("input", (e) => {
@@ -483,6 +536,10 @@ document.addEventListener("submit", (e) => {
   if (e.target.dataset.actSubmit === "search") $("#results")?.scrollIntoView({ behavior: "smooth", block: "start" });
   if (e.target.dataset.actSubmit === "new-req") {
     if (!e.target.reportValidity()) return;
+    const fd = new FormData(e.target);
+    ["title", "cat", "city", "qty", "unit", "targetPrice", "deadline", "desc"].forEach((k) => {
+      if (fd.has(k)) state.draft[k] = String(fd.get(k) || "");
+    });
     if (needAuth("create")) return;
     publishDraftFromForm(e.target);
   }
@@ -511,11 +568,11 @@ const PAGE = {
     if (key === "n-date") state.draft.deadline = value;
   },
   authText: {
-    respond: ["Войдите как поставщик", "После входа сможете отправить ценовое предложение по заявке"],
-    create: ["Войдите, чтобы опубликовать заявку", "Черновик сохранится, и сразу после входа заявка появится на доске"],
+    respond: ["Войдите как поставщик", "После входа сможете предложить условия и цену по запросу"],
+    create: ["Войдите, чтобы опубликовать запрос", "Параметры сохранятся, и сразу после входа запрос появится в списке"],
     msg: ["Войдите, чтобы написать заказчику", "Переписка сохранится в разделе «Сообщения»"],
   },
-  loginRole: (p) => p?.kind === "respond" ? "supplier" : "employer",
+  loginRole: (p) => p?.kind === "respond" ? "supplier" : "client",
   afterLogin(pending) {
     if (pending.kind === "respond") respondModal(pending.id);
     if (pending.kind === "create") {
@@ -525,10 +582,10 @@ const PAGE = {
     if (pending.kind === "msg") toast("Переписка в «Сообщениях»", "Перейдите в раздел «Сообщения» для диалога с заказчиком");
   },
   roleHints: {
-    guest: "просмотр и черновик заявки",
-    employer: "публикация заявок и выбор поставщика",
-    supplier: "отклики и цены на заявки",
-    client: "только просмотр",
+    guest: "просмотр и черновик запроса",
+    client: "запросы товаров и выбор поставщика",
+    employer: "запросы товаров для студии и выбор поставщика",
+    supplier: "предложения условий на запросы",
   },
   actions: {
     tab: (el) => { state.tab = el.dataset.tab; render(); },
@@ -557,34 +614,47 @@ const PAGE = {
       const fd = new FormData(f);
       const r = REQUESTS.find((x) => x.id === el.dataset.id);
       if (r) {
-        r.offers.unshift({
+        const offer = {
           id: "off-" + Date.now(),
           supplier: ROLES.supplier.name,
+          byDemoSupplier: true,
           verified: true,
-          rating: "9,8",
+          rating: "10",
           price: Number(String(fd.get("price")).replace(/\D/g, "")) || 1800,
           deliveryDays: Number(fd.get("days")) || 2,
           minQty: Number(fd.get("minQty")) || 1,
           msg: String(fd.get("msg")).trim(),
           chosen: false
-        });
+        };
+        r.offers.unshift(offer);
+        saveOfferForRequest(r.id, offer);
       }
       state.responded.add(el.dataset.id);
       closeModal();
       render();
-      toast("Предложение отправлено", "Заказчик увидит вашу цену в тендере");
+      toast("Условия предложены", "Автор запроса увидит ваше предложение");
     },
     choose: (el) => {
       const r = REQUESTS.find((x) => x.id === el.dataset.id);
       if (!r) return;
       r.offers.forEach((o) => { o.chosen = o.id === el.dataset.oid; });
+      try {
+        const chosenMap = JSON.parse(read("sous-supply-chosen", "{}") || "{}");
+        chosenMap[r.id] = el.dataset.oid;
+        write("sous-supply-chosen", JSON.stringify(chosenMap));
+      } catch {}
       render();
       toast("Поставщик выбран", "Контакты и адрес открыты в диалоге");
     },
     "close-req": (el) => {
-      REQUESTS = REQUESTS.filter((x) => x.id !== el.dataset.id);
+      const id = el.dataset.id;
+      REQUESTS = REQUESTS.filter((x) => x.id !== id);
+      try {
+        const deleted = JSON.parse(read("sous-supply-deleted", "[]") || "[]");
+        write("sous-supply-deleted", JSON.stringify([...(Array.isArray(deleted) ? deleted : []), id]));
+      } catch {}
       location.hash = "#/";
-      toast("Заявка снята с публикации", "");
+      toast("Запрос снят с публикации", "");
     },
     msg: (el) => {
       if (needAuth("msg", el.dataset.id)) return;

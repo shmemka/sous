@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612042234">
+<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
 <style>
 .when-line{display:flex;align-items:center;gap:12px;color:var(--text-2);font-size:15px;margin-top:12px}
 .when-line .icon{color:var(--text-3)}
@@ -24,8 +24,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612042234"></script>
-<script src="../shared/sous.js?v=202612042234"></script>
+<script src="../shared/pages.js?v=2026120500242"></script>
+<script src="../shared/sous.js?v=2026120500242"></script>
 <script>
 /* =========================================================
    Подработки и подмены: данные
@@ -197,7 +197,7 @@ function roleNote() {
   const notes = {
     client: `Здесь студии ищут мастеров на смену. Чтобы найти исполнителя для своего автомобиля, <a href="${pageHref("/orders")}">оставьте заявку автовладельца</a>`,
     supplier: `Здесь студии ищут мастеров на смену. Чтобы предложить товары студиям, откройте <a href="${pageHref("/supply-requests")}">заявки на закупку</a>`,
-    partner: `Здесь студии ищут мастеров на смену. Акции и кешбэк для клиентов настраиваются в <a href="${pageHref("/promos")}">разделе акций</a>`,
+    partner: `Здесь студии ищут мастеров на смену. Акции и кэшбэк для клиентов настраиваются в <a href="${pageHref("/promos")}">разделе акций</a>`,
   };
   if (state.role === "employer" && isGigs()) return `<div class="note">${icon("info")}<p>Нужен человек прямо сейчас? Во вкладке <a href="#/workers">Исполнители</a> мастера, которые свободны сегодня и на выходных</p></div>`;
   if (state.role === "worker" && !isGigs() && !state.ready) return `<div class="note">${icon("info")}<p>Вас нет в этом списке. Отметьте <a href="#" data-act="ready">«Готов к подработке»</a>, и студии смогут сами предложить вам смену</p></div>`;

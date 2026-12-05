@@ -9,27 +9,39 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612042234">
+<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
 <style>
 .head-row h1{margin:0}
-.presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
-.presets>span{font-size:13px;color:var(--text-3)}
-.preset-btn{height:34px;padding:0 12px;border-radius:8px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease)}
-.preset-btn:hover{background:var(--fill-2);color:var(--text)}
+.calc-acc{border:1px solid var(--line);border-radius:var(--r-control);background:var(--fill);overflow:hidden}
+.calc-acc[open]{background:var(--surface)}
+.calc-acc-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font-size:14px;font-weight:600;min-height:44px}
+.calc-acc-sum::-webkit-details-marker{display:none}
+.calc-acc-sum-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.calc-acc-body{padding:0 14px 14px;display:grid;gap:12px}
+.preset-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:rgba(255,95,0,.14);color:var(--primary);font-size:12px;font-weight:600}
+.preset-hint{font-size:12px;font-weight:400;color:var(--text-3)}
+.presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.preset-btn{min-height:40px;padding:0 14px;border-radius:8px;background:var(--fill-2);color:var(--text-2);font-size:13px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease),box-shadow .16s var(--ease)}
+.preset-btn:hover{background:var(--surface-2);color:var(--text)}
+.preset-btn[aria-pressed="true"]{background:rgba(255,95,0,.16);color:var(--primary);box-shadow:inset 0 0 0 1.5px var(--primary)}
 .calc-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
 .calc-main{display:grid;gap:16px;min-width:0}
-.body-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.body-card{display:grid;gap:4px;padding:10px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease),box-shadow .16s var(--ease)}
+.body-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.body-card{position:relative;display:grid;gap:4px;padding:10px;border-radius:12px;background:var(--fill);border:1.5px solid transparent;text-align:left;transition:background-color .16s var(--ease),border-color .16s var(--ease),box-shadow .16s var(--ease)}
 .body-card:hover{background:var(--fill-2)}
-.body-card[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);box-shadow:var(--accent-ring)}
-.body-img-wrap{display:grid;place-items:center;height:68px;margin-bottom:4px;border-radius:8px;overflow:hidden;background:var(--sunken)}
-.body-img-wrap img{width:100%;height:100%;object-fit:contain;padding:4px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3));transition:transform .16s var(--ease)}
-.body-card:hover .body-img-wrap img{transform:scale(1.03)}
-.body-card[aria-pressed="true"] .body-img-wrap{background:rgba(16,9,6,.55)}
-html[data-theme="light"] .body-img-wrap{background:#18100c}
-.body-card b{font-size:14px;font-weight:600}
+.body-card:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.body-card[aria-checked="true"]{background:rgba(255,95,0,.10);border-color:var(--primary);box-shadow:0 0 0 1px rgba(255,95,0,.22)}
+.body-check{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:999px;display:grid;place-items:center;background:var(--accent-fill);color:var(--on-primary);opacity:0;transform:scale(.8);transition:opacity .16s var(--ease),transform .16s var(--ease)}
+.body-card[aria-checked="true"] .body-check{opacity:1;transform:scale(1)}
+.body-img-wrap{display:grid;place-items:center;height:68px;margin-bottom:4px;border-radius:8px;overflow:hidden;background:transparent}
+.body-img-wrap img{width:100%;height:100%;object-fit:contain;padding:4px;opacity:.52;filter:grayscale(1) brightness(.95);transition:transform .16s var(--ease),opacity .16s var(--ease),filter .16s var(--ease)}
+html[data-theme="light"] .body-img-wrap{background:#1d1512}
+.body-card:hover .body-img-wrap img{opacity:.78;transform:scale(1.03)}
+.body-card[aria-checked="true"] .body-img-wrap img{opacity:1;filter:saturate(1.35) brightness(1.12) drop-shadow(0 0 12px rgba(255,112,51,.5));transform:scale(1.04)}
+.body-card b{font-size:14px;font-weight:600;color:var(--text)}
+.body-card[aria-checked="true"] b{color:var(--primary)}
 .body-card small{font-size:12px;color:var(--text-3)}
-.body-card[aria-pressed="true"] small{color:rgba(255,255,255,.82)}
+.body-card[aria-checked="true"] small{color:var(--text-2)}
 .zone-group{display:grid;gap:10px}
 .zone-group+.zone-group{margin-top:16px}
 .zone-group h3{font-size:13px;font-weight:600;color:var(--text-2)}
@@ -56,8 +68,10 @@ html[data-theme="light"] .body-img-wrap{background:#18100c}
 .eq-btn[aria-pressed="true"] small{color:rgba(255,255,255,.82)}
 .fleet-list{display:grid;gap:8px}
 .fleet-row{display:grid;grid-template-columns:minmax(0,1fr) 132px 132px;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--fill)}
+.fleet-row .num-step{width:100%;min-width:0}
 .fleet-row b{display:block;font-size:14px;font-weight:600}
 .fleet-row small{font-size:12px;color:var(--text-3)}
+.calc-aside-foot{padding-bottom:64px}
 .res-big{font:700 42px/1 var(--font-display);font-variant-numeric:tabular-nums}
 .res-rows{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
 .res-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px}
@@ -71,10 +85,17 @@ html[data-theme="light"] .body-img-wrap{background:#18100c}
 @media (max-width:640px){
   .body-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .zone-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .zone-btn{min-width:0;padding:10px}
   .eq-row{grid-template-columns:1fr}
   .prod-row{grid-template-columns:1fr}
-  .fleet-row{grid-template-columns:1fr 1fr}
+  .fleet-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .fleet-row>div:first-child{grid-column:1/-1}
+}
+@media (max-width:420px){
+  .fleet-row{gap:8px;padding:10px}
+  .fleet-row .num-step{min-height:38px}
+  .fleet-row .num-step button{width:32px;height:38px;flex:none}
+  .fleet-row .num-step input{min-width:0;width:100%;height:38px;padding:0 2px;font-size:13px}
 }
 </style>
 </head>
@@ -87,8 +108,8 @@ html[data-theme="light"] .body-img-wrap{background:#18100c}
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612042234"></script>
-<script src="../shared/sous.js?v=202612042234"></script>
+<script src="../shared/pages.js?v=2026120500242"></script>
+<script src="../shared/sous.js?v=2026120500242"></script>
 <script>
 /* =========================================================
    Калькулятор расхода автохимии (/calculator)
@@ -160,6 +181,9 @@ function loadSaved() {
 Object.assign(state, {
   mode: "single",
   body: "crossover",
+  activePreset: "wash",
+  presetsOpen: false,
+  normsOpen: false,
   zones: new Set(PRESETS.wash.zones),
   products: new Set(PRESETS.wash.products),
   rates: {},
@@ -241,8 +265,8 @@ function resultCardHtml() {
         <span><b>${esc(r.p.name)}</b><small>${r.ml} мл раствора${r.p.solution === "conc" ? `, ${r.ratio.join(":")}` : ""}</small></span>
         <strong class="num">${Math.round(r.concMl)} мл</strong>
       </div>`).join("")
-    : `<div class="res-row"><span><b>Готовый раствор</b><small>На весь период</small></span><strong class="num">${(res.totalMl / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} л</strong></div>
-       <div class="res-row"><span><b>${esc(res.p.name)}</b><small>${res.p.solution === "conc" ? `Пропорция 1:${state.ratioWater}` : "Готовый продукт"}</small></span><strong class="num">${(res.concMl / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} л</strong></div>
+    : `<div class="res-row"><span><b>Готовый раствор</b><small>На весь период</small></span><strong class="num">${(res.totalMl / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 2 })} л</strong></div>
+       <div class="res-row"><span><b>${esc(res.p.name)}</b><small>${res.p.solution === "conc" ? `Пропорция 1:${state.ratioWater}` : "Готовый продукт"}</small></span><strong class="num">${(res.concMl / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 2 })} л</strong></div>
        <div class="res-row"><span><b>Канистры по 5 л</b><small>С запасом на упаковку</small></span><strong class="num">${res.canisters} шт.</strong></div>`;
 
   return `<section class="panel action-card" id="calc-res">
@@ -252,7 +276,7 @@ function resultCardHtml() {
     </div>
     <p style="font-size:13px;color:var(--text-2)">${sub}</p>
     <div class="res-rows">${breakdown || `<span style="font-size:13px;color:var(--text-3)">Выберите хотя бы один продукт</span>`}</div>
-    <a class="btn primary lg block" href="${pageHref("/supply-requests/new")}">${icon("plus")}Заказать у поставщиков</a>
+    <a class="btn primary lg block" href="${pageHref("/supply-requests#/new")}">${icon("plus")}Заказать у поставщиков</a>
     <button class="btn block" data-act="save-open">${icon("bookmark")}Сохранить шаблон</button>
     <a class="btn ghost block" href="${pageHref("/suppliers")}">Перейти к поставщикам</a>
   </section>`;
@@ -261,19 +285,36 @@ function resultCardHtml() {
 const bodyImg = (b) => `<span class="body-img-wrap"><img src="../assets/car-bodies/${b.id}.png" alt="${esc(b.name)}" loading="lazy"></span>`;
 
 function singleForm() {
-  const bodies = BODY_TYPES.map((b) => `<button type="button" class="body-card" data-act="body" data-id="${b.id}" aria-pressed="${state.body === b.id}">
+  const bodies = BODY_TYPES.map((b) => `<button type="button" class="body-card" role="radio" data-act="body" data-id="${b.id}" aria-checked="${state.body === b.id}">
+    <span class="body-check" aria-hidden="true">${icon("check", "sm")}</span>
     ${bodyImg(b)}<b>${b.name}</b><small class="num">${b.area.toLocaleString("ru-RU")} м²</small>
   </button>`).join("");
+
+  const presetsHtml = `<details class="calc-acc" id="calc-presets"${state.presetsOpen ? " open" : ""}>
+    <summary class="calc-acc-sum">
+      <span class="calc-acc-sum-main"><span>Шаблоны мойки</span>${state.activePreset && PRESETS[state.activePreset] ? `<span class="preset-badge">Применён шаблон: ${esc(PRESETS[state.activePreset].name)}</span>` : `<span class="preset-hint">Быстрая настройка зон и составов</span>`}</span>
+      ${icon("down")}
+    </summary>
+    <div class="calc-acc-body">
+      <div class="presets">${Object.entries(PRESETS).map(([id, p]) => `<button type="button" class="preset-btn" data-act="preset" data-id="${id}" aria-pressed="${state.activePreset === id}">${esc(p.name)}</button>`).join("")}</div>
+    </div>
+  </details>`;
 
   const zoneGrp = (grp, title) => `<div class="zone-group"><h3>${title}</h3><div class="zone-grid">${ZONES.filter((z) => z[4] === grp).map(([id, name, area]) => `
     <button type="button" class="zone-btn" data-act="zone" data-id="${id}" aria-pressed="${state.zones.has(id)}"><span>${name}</span><small>${area}</small></button>`).join("")}</div></div>`;
 
   const prods = PRODUCTS.map((p) => {
     const on = state.products.has(p.id);
-    const rate = state.rates[p.id] ?? p.rate;
     return `<div class="prod-row ${on ? "is-on" : ""}">
       <label class="check" style="min-height:auto"><input type="checkbox" data-act="prod" value="${p.id}" ${on ? "checked" : ""}><span><b>${p.name}</b><br><small style="color:var(--text-3)">${p.sub}</small></span></label>
-      ${on ? `<div class="prod-rate"><span>${p.unitLabel}</span>${numPick({ name: `rate-${p.id}`, value: rate, min: 0, max: 500, label: `Норма ${p.name}` })}</div>` : ""}
+    </div>`;
+  }).join("");
+
+  const extraNorms = PRODUCTS.filter((p) => state.products.has(p.id)).map((p) => {
+    const rate = state.rates[p.id] ?? p.rate;
+    return `<div class="prod-row is-on">
+      <div><b>${p.name}</b><br><small style="color:var(--text-3)">${p.sub}</small></div>
+      <div class="prod-rate"><span>${p.unitLabel}</span>${numPick({ name: `rate-${p.id}`, value: rate, min: 0, max: 500, label: `Норма ${p.name}` })}</div>
     </div>`;
   }).join("");
 
@@ -281,14 +322,20 @@ function singleForm() {
     <b>${name}</b><small>Пропорция ${ratio}</small>
   </button>`).join("");
 
-  return `<section class="panel"><h2>1. Тип кузова</h2><div class="body-grid">${bodies}</div></section>
+  return `<section class="panel"><h2>1. Тип кузова</h2><div class="body-grid" role="radiogroup" aria-label="Тип кузова">${bodies}</div><div style="margin-top:14px">${presetsHtml}</div></section>
     <section class="panel"><h2>2. Зоны обработки</h2>${zoneGrp("ext", "Экстерьер")}${zoneGrp("int", "Интерьер")}</section>
-    <section class="panel"><h2>3. Продукты и нормы</h2><div class="prod-grid">${prods}</div></section>
-    <section class="panel"><h2>4. Оборудование и разведение</h2>
-      <div class="eq-row">${eq}</div>
-      <div class="grid2" style="margin-top:14px">
-        <div class="field"><span>Частей воды на 1 часть концентрата</span>${numPick({ name: "ratioWater", value: state.ratioWater, min: 1, max: 500, label: "Частей воды" })}</div>
-      </div>
+    <section class="panel"><h2>3. Продукты</h2><div class="prod-grid">${prods}</div>
+      <details class="calc-acc" id="calc-norms" style="margin-top:12px"${state.normsOpen ? " open" : ""}>
+        <summary class="calc-acc-sum">
+          <span class="calc-acc-sum-main"><span>Нормы расхода, оборудование и разведение</span><span class="preset-hint">1:${state.ratioWater}</span></span>
+          ${icon("down")}
+        </summary>
+        <div class="calc-acc-body">
+          ${extraNorms ? `<div class="prod-grid">${extraNorms}</div>` : `<p style="font-size:13px;color:var(--text-3)">Выберите продукты выше для настройки норм</p>`}
+          <div class="eq-row">${eq}</div>
+          <div class="field" style="max-width:260px"><span>Частей воды на 1 часть концентрата</span>${numPick({ name: "ratioWater", value: state.ratioWater, min: 1, max: 500, label: "Частей воды" })}</div>
+        </div>
+      </details>
     </section>`;
 }
 
@@ -323,12 +370,9 @@ function renderPage() {
   document.body.className = "catalog-page";
   document.title = "Калькулятор расхода · СОУС";
   const tabs = `<div class="tabs" role="tablist" aria-label="Режим расчёта">
-    <button type="button" class="tab" role="tab" aria-selected="${state.mode === "single"}" data-act="mode" data-mode="single">Один автомобиль</button>
-    <button type="button" class="tab" role="tab" aria-selected="${state.mode === "fleet"}" data-act="mode" data-mode="fleet">Парк или студия</button>
+    <button type="button" class="tab" role="tab" aria-selected="${state.mode === "single"}" data-act="mode" data-mode="single">Одна машина</button>
+    <button type="button" class="tab" role="tab" aria-selected="${state.mode === "fleet"}" data-act="mode" data-mode="fleet">Парк машин</button>
   </div>`;
-  const presets = state.mode === "single"
-    ? `<div class="presets"><span>Быстрый шаблон:</span>${Object.entries(PRESETS).map(([id, p]) => `<button type="button" class="preset-btn" data-act="preset" data-id="${id}">${p.name}</button>`).join("")}</div>`
-    : "";
 
   const res = state.mode === "single" ? calcSingle() : calcFleet();
   const mainVol = state.mode === "single" && !res.rows.some((r) => r.p.solution === "conc") ? res.totalMl : res.concMl;
@@ -337,16 +381,15 @@ function renderPage() {
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">${tabs}<button type="button" class="btn" data-act="reset-calc">Сбросить</button></div>
       <h1>Калькулятор расхода</h1>
-      <p class="lead">Расчёт объёма автохимии и стоимости на один автомобиль или поток студии</p>
-      ${presets}
+      <p class="lead">Расчёт объёма автохимии и ориентировочной стоимости на одну машину или парк</p>
     </div></section>
     <div class="wrap catalog">
       <div class="calc-grid">
         <div class="calc-main">${state.mode === "single" ? singleForm() : fleetForm()}</div>
-        <aside class="aside">${resultCardHtml()}${savedPanel()}</aside>
+        <aside class="aside calc-aside-foot">${resultCardHtml()}${savedPanel()}</aside>
       </div>
     </div>
-    <div class="mbar"><div class="money num">${numStr} ${unitStr}<small>${fmt(Math.round(res.cost))} ₽</small></div><a class="btn primary" href="${pageHref("/supply-requests/new")}">Заказать</a></div>`;
+    <div class="mbar"><div class="money num">${numStr} ${unitStr}<small>${fmt(Math.round(res.cost))} ₽</small></div><a class="btn primary" href="${pageHref("/supply-requests#/new")}">Заказать</a></div>`;
 }
 
 function updateResultOnly() {
@@ -370,6 +413,22 @@ document.addEventListener("input", (e) => {
   else if (n.startsWith("fd-")) { state.fleetDaily[n.slice(3)] = val; updateResultOnly(); }
   else if (n.startsWith("fr-")) { state.fleetRates[n.slice(3)] = val; updateResultOnly(); }
 });
+document.addEventListener("toggle", (e) => {
+  if (e.target.id === "calc-presets") state.presetsOpen = e.target.open;
+  if (e.target.id === "calc-norms") state.normsOpen = e.target.open;
+}, true);
+document.addEventListener("keydown", (e) => {
+  const card = e.target.closest('.body-card[role="radio"]');
+  if (!card || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+  const cards = [...document.querySelectorAll('.body-card[role="radio"]')];
+  const i = cards.indexOf(card);
+  if (i < 0) return;
+  e.preventDefault();
+  const next = cards[(i + (["ArrowRight", "ArrowDown"].includes(e.key) ? 1 : cards.length - 1)) % cards.length];
+  state.body = next.dataset.id;
+  render();
+  document.querySelector(`.body-card[data-id="${state.body}"]`)?.focus();
+});
 
 const PAGE = {
   section: "/calculator",
@@ -387,16 +446,19 @@ const PAGE = {
     zone: (el) => {
       const id = el.dataset.id;
       state.zones.has(id) ? state.zones.delete(id) : state.zones.add(id);
+      state.activePreset = null;
       render();
     },
     prod: (el) => {
       const id = el.value;
       state.products.has(id) ? state.products.delete(id) : state.products.add(id);
+      state.activePreset = null;
       render();
     },
     eq: (el) => {
       state.equipment = el.dataset.id;
       state.ratioWater = Number(el.dataset.ratio);
+      state.normsOpen = true;
       render();
     },
     period: (el) => { state.period = el.dataset.id; render(); },
@@ -406,11 +468,16 @@ const PAGE = {
       state.body = p.body;
       state.zones = new Set(p.zones);
       state.products = new Set(p.products);
+      state.activePreset = el.dataset.id;
+      state.presetsOpen = false;
       render();
-      toast("Шаблон применён", p.name);
+      toast("Применён шаблон", p.name);
     },
     "reset-calc": () => {
       state.body = "crossover";
+      state.activePreset = "wash";
+      state.presetsOpen = false;
+      state.normsOpen = false;
       state.zones = new Set(PRESETS.wash.zones);
       state.products = new Set(PRESETS.wash.products);
       state.rates = {};

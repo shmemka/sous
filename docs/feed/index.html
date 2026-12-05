@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612042234">
+<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
 <style>
 .head-row h1{margin:0}
 .feed-list{display:grid;gap:14px}
@@ -40,8 +40,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612042234"></script>
-<script src="../shared/sous.js?v=202612042234"></script>
+<script src="../shared/pages.js?v=2026120500242"></script>
+<script src="../shared/sous.js?v=2026120500242"></script>
 <script>
 /* =========================================================
    Лента и автоновости (/feed)
@@ -132,12 +132,19 @@ function renderPage() {
   document.body.className = "catalog-page";
   document.title = "Лента и автоновости · СОУС";
   const items = filtered();
-  const tabs = `<div class="tabs" role="tablist" aria-label="Лента">
+  const ddItems = [
+    { label: "Все посты", act: "tab", data: { tab: "all" }, active: state.tab === "all" },
+    { label: "Подписки", act: "tab", data: { tab: "subs" }, active: state.tab === "subs" },
+    { label: "Сохранённое", act: "tab", data: { tab: "saved" }, active: state.tab === "saved", count: state.saved.size },
+  ];
+  if (state.role !== "guest") ddItems.push({ label: "Мои", act: "tab", data: { tab: "mine" }, active: state.tab === "mine" });
+  const ddMarkup = sectionDropdown({ id: "feed-sec", label: "Лента", items: ddItems });
+  const tabs = `<div class="tabs has-sec-dd" role="tablist" aria-label="Лента">
     <button type="button" class="tab" role="tab" aria-selected="${state.tab === "all"}" data-act="tab" data-tab="all">Все посты</button>
     <button type="button" class="tab" role="tab" aria-selected="${state.tab === "subs"}" data-act="tab" data-tab="subs">Подписки</button>
     <button type="button" class="tab" role="tab" aria-selected="${state.tab === "saved"}" data-act="tab" data-tab="saved">Сохранённое<span class="count">${state.saved.size}</span></button>
     ${state.role !== "guest" ? `<button type="button" class="tab" role="tab" aria-selected="${state.tab === "mine"}" data-act="tab" data-tab="mine">Мои</button>` : ""}
-  </div>`;
+  </div>${ddMarkup}`;
 
   const list = items.length
     ? `<div class="feed-list">${items.map(postCard).join("")}</div>`
@@ -151,11 +158,20 @@ function renderPage() {
         <form class="search" role="search" data-act-submit="search">
           <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Поиск по ленте и авторам" autocomplete="off"></label>
           <div class="s-field s-city">${dd({ key: "topic", value: state.topic, options: TOPICS, variant: "bare", label: "Тема" })}</div>
+          <button type="button" class="btn s-filter-btn" data-act="sheet" aria-label="Темы и фильтры">${icon("sliders")}${state.topic !== "Все темы" ? `<span class="badge-n num">1</span>` : ""}</button>
           <button class="btn primary" type="submit">Найти</button>
         </form>
+        <button class="btn" data-act="sheet">${icon("sliders")}Темы${state.topic !== "Все темы" ? `<span class="badge-n num">1</span>` : ""}</button>
       </div>
     </div></section>
     <div class="wrap catalog">${list}</div>`;
+}
+
+function filtersSheet() {
+  openModal(`${mHead("Темы ленты")}<div class="m-body"><div class="sheet-filters" id="sheet">
+      <div class="field"><span>Тема</span>${dd({ key: "sheet-topic", value: state.topic, options: TOPICS, label: "Тема" })}</div>
+    </div></div>
+    <div class="m-foot"><button class="btn" data-act="reset">Сбросить</button><button class="btn primary" data-act="close" id="sheet-apply">Показать: ${filtered().length}</button></div>`);
 }
 
 function createModal() {
@@ -188,7 +204,7 @@ const PAGE = {
   currentPath: () => "/feed",
   render() { $("#app").innerHTML = renderPage(); },
   onDD(key, value) {
-    if (key === "topic") { state.topic = value; render(); }
+    if (key === "topic" || key === "sheet-topic") { state.topic = value; render(); }
   },
   authText: {
     create: ["Войдите, чтобы опубликовать пост", "Публикация появится в ленте от вашего имени"],
@@ -199,8 +215,9 @@ const PAGE = {
     if (pending.kind === "create") createModal();
   },
   actions: {
+    sheet: filtersSheet,
     tab: (el) => { state.tab = el.dataset.tab; render(); },
-    reset: () => { state.tab = "all"; state.topic = "Все темы"; state.q = ""; render(); },
+    reset: () => { state.tab = "all"; state.topic = "Все темы"; state.q = ""; render(); if (modalOpen()) filtersSheet(); },
     like: (el) => {
       const id = el.dataset.id;
       state.liked.has(id) ? state.liked.delete(id) : state.liked.add(id);

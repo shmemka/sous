@@ -10,29 +10,30 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="../shared/sous.css?v=202612042234">
+<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
 <style>
-.map-wrap{padding:20px 0 80px;display:grid;gap:16px}
-.map-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.map-cats{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.map-wrap{padding:20px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.map-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0;max-width:100%}
+.map-cats{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;max-width:100%}
+.map-cats .jelly-radio{max-width:100%;flex-wrap:wrap;overflow-x:visible;padding:4px 0}
 .map-cat{min-height:36px;padding:0 14px;border-radius:999px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease)}
 .map-cat:hover{background:var(--fill-2);color:var(--text)}
 .map-cat[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);box-shadow:var(--accent-ring),0 6px 20px rgba(235,76,18,.28)}
 .map-cat[aria-pressed="true"]:hover{background:var(--accent-fill-hover);color:var(--on-primary)}
-.map-view-sw{display:none}
-.map-shell{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:stretch}
-.map-list{background:var(--surface);border-radius:var(--r-panel);padding:10px;display:grid;gap:6px;align-content:start;max-height:600px;overflow:auto}
-.map-item{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:12px;text-align:left;transition:background-color .16s var(--ease)}
+.map-view-sw{display:inline-flex}
+.map-shell{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:stretch;min-width:0;max-width:100%}
+.map-list{background:var(--surface);border-radius:var(--r-panel);padding:10px;display:grid;gap:6px;align-content:start;max-height:600px;overflow:auto;min-width:0;max-width:100%}
+.map-item{width:100%;min-width:0;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:12px;text-align:left;transition:background-color .16s var(--ease)}
 .map-item:hover{background:var(--fill)}
 .map-item.is-active{background:var(--surface-2)}
 .map-item-body{min-width:0;display:grid;gap:3px}
 .map-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .map-item-top b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .map-item-sub{font-size:12px;color:var(--text-3)}
-.map-item-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text-2);margin-top:2px}
+.map-item-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text-2);margin-top:2px;flex-wrap:wrap}
 .map-open{color:var(--ok);font-weight:500}
 .map-open.closed{color:var(--text-3)}
-.map-canvas-box{position:relative;min-height:560px;border-radius:var(--r-panel);background:#120e0c;overflow:hidden}
+.map-canvas-box{position:relative;isolation:isolate;z-index:1;min-height:560px;min-width:0;max-width:100%;border-radius:var(--r-panel);background:#120e0c;overflow:hidden}
 #leafletMap{position:absolute;inset:0;z-index:1;background:#120e0c}
 #leafletMap .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) sepia(14%) saturate(85%)}
 .leaflet-control-attribution{background:rgba(12,9,8,.65)!important;color:var(--text-3)!important;font-size:10px!important;padding:2px 6px!important}
@@ -51,11 +52,12 @@
 .map-card-head h2{font-size:19px;font-weight:600;line-height:1.2}
 .map-card-acts{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:900px){
-  .map-view-sw{display:inline-flex}
+  .map-view-sw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
   .map-shell{grid-template-columns:1fr}
   .map-shell.mode-map .map-list{display:none}
   .map-shell.mode-list .map-canvas-box{display:none}
   .map-canvas-box{min-height:460px}
+  .map-card{left:10px;right:10px;bottom:14px;padding:14px}
 }
 </style>
 </head>
@@ -69,8 +71,8 @@
 <div id="proto-root"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../shared/pages.js?v=202612042234"></script>
-<script src="../shared/sous.js?v=202612042234"></script>
+<script src="../shared/pages.js?v=2026120500242"></script>
+<script src="../shared/sous.js?v=2026120500242"></script>
 <script>
 /* =========================================================
    Карта СОУС: реальная карта Leaflet без API-ключей
@@ -96,13 +98,28 @@ const MAP_PHONES = {
   "company-007": "+7 (812) 409-62-18",
 };
 
+function loadMapState() {
+  try {
+    const raw = sessionStorage.getItem("sous-map-state") || read("sous-map-state", "");
+    const o = JSON.parse(raw || "{}");
+    return o && typeof o === "object" ? o : {};
+  } catch { return {}; }
+}
+function saveMapState() {
+  const data = JSON.stringify({
+    q: state.q, city: state.city, cat: state.cat, verified: state.verified, selected: state.selected, view: state.view
+  });
+  try { sessionStorage.setItem("sous-map-state", data); } catch {}
+  write("sous-map-state", data);
+}
+const savedMapState = loadMapState();
 Object.assign(state, {
-  q: "",
-  city: "Все города",
-  cat: "all",
-  verified: false,
-  selected: "company-001",
-  view: "map",
+  q: savedMapState.q || "",
+  city: savedMapState.city || "Все города",
+  cat: savedMapState.cat || "all",
+  verified: Boolean(savedMapState.verified),
+  selected: savedMapState.selected || "company-001",
+  view: savedMapState.view || "map",
   phones: new Set(),
 });
 
@@ -169,6 +186,7 @@ function syncMap(fit = false) {
   const items = filtered();
   const cur = items.find((c) => c.id === state.selected) || items[0] || null;
   if (cur) state.selected = cur.id;
+  saveMapState();
 
   const listEl = $("#mapList");
   const cardEl = $("#mapCardSlot");
@@ -180,6 +198,16 @@ function syncMap(fit = false) {
     const word = plural(items.length, "точка", "точки", "точек");
     countEl.innerHTML = `<b class="num">${word.split(" ")[0]}</b> ${word.split(" ").slice(1).join(" ")}`;
   }
+  const sheetApply = $("#sheet-apply");
+  if (sheetApply) sheetApply.textContent = `Показать: ${items.length}`;
+  const chipsN = (state.city !== "Все города" ? 1 : 0) + (state.verified ? 1 : 0);
+  $$('[data-act="sheet"]').forEach((btn) => {
+    let b = $(".badge-n", btn);
+    if (chipsN) {
+      if (!b) { b = document.createElement("span"); b.className = "badge-n num"; btn.appendChild(b); }
+      b.textContent = String(chipsN);
+    } else if (b) { b.remove(); }
+  });
   if (shellEl) shellEl.className = `map-shell mode-${state.view}`;
   setJellyRadio("mapCats", state.cat, true);
   $$(".map-view-sw .tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === state.view)));
@@ -211,9 +239,18 @@ function syncMap(fit = false) {
   }
 }
 
+function filtersSheet() {
+  openModal(`${mHead("Фильтры")}<div class="m-body"><div class="sheet-filters" id="sheet">
+      <div class="field"><span>Город</span>${dd({ key: "sheet-city", value: state.city, options: CITIES, label: "Город" })}</div>
+      <label class="toggle-row"><span>Только проверенные компании</span><input class="switch" type="checkbox" data-act-change="verified" ${state.verified ? "checked" : ""}></label>
+    </div></div>
+    <div class="m-foot"><button class="btn" data-act="reset">Сбросить</button><button class="btn primary" data-act="close" id="sheet-apply">Показать: ${filtered().length}</button></div>`);
+}
+
 function mapView() {
   document.body.className = "catalog-page";
   document.title = "СОУС Карты · СОУС";
+  const chipsN = (state.city !== "Все города" ? 1 : 0) + (state.verified ? 1 : 0);
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">
         <div class="tabs map-view-sw" role="tablist" aria-label="Вид">
@@ -224,11 +261,15 @@ function mapView() {
       </div>
       <h1>СОУС Карты</h1>
       <p class="lead">Автомойки, детейлинг-центры и автосервисы на карте города</p>
-      <form class="search" role="search" data-act-submit="search">
-        <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Название, услуга или адрес" autocomplete="off"></label>
-        <div class="s-field s-city">${dd({ key: "search-city", name: "city", value: state.city, options: CITIES, variant: "bare", iconName: "pin", label: "Город" })}</div>
-        <button class="btn primary" type="submit">Найти</button>
-      </form>
+      <div class="reference-tools">
+        <form class="search" role="search" data-act-submit="search">
+          <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Название, услуга или адрес" autocomplete="off"></label>
+          <div class="s-field s-city">${dd({ key: "search-city", name: "city", value: state.city, options: CITIES, variant: "bare", iconName: "pin", label: "Город" })}</div>
+          <button type="button" class="btn s-filter-btn" data-act="sheet" aria-label="Фильтры">${icon("sliders")}${chipsN ? `<span class="badge-n num">${chipsN}</span>` : ""}</button>
+          <button class="btn primary" type="submit">Найти</button>
+        </form>
+        <button class="btn" data-act="sheet">${icon("sliders")}Фильтры${chipsN ? `<span class="badge-n num">${chipsN}</span>` : ""}</button>
+      </div>
     </div></section>
     <div class="wrap map-wrap">
       <div class="map-bar">
@@ -270,7 +311,12 @@ const PAGE = {
     syncMap(true);
   },
   onDD(key, v) {
-    if (key === "search-city") { state.city = v; syncMap(true); return true; }
+    if (key === "search-city" || key === "sheet-city") {
+      state.city = v;
+      $$('[data-dd="search-city"],[data-dd="sheet-city"]').forEach((el) => setDD(el, v));
+      syncMap(true);
+      return true;
+    }
     return false;
   },
   onJelly(id, v) {
@@ -281,6 +327,7 @@ const PAGE = {
   afterLogin(p) { if (p.kind === "phone" && p.id) { state.phones.add(p.id); syncMap(false); } },
   roleHints: { guest: "смотрит карту", client: "ищет сервис", worker: "смотрит студии", employer: "проверяет конкурентов", supplier: "ищет клиентов", partner: "ищет партнёров" },
   actions: {
+    sheet: filtersSheet,
     cat: (el) => { state.cat = el.dataset.cat; syncMap(true); },
     view: (el) => {
       state.view = el.dataset.v;
@@ -296,7 +343,7 @@ const PAGE = {
     "zoom-in": () => { lMap?.zoomIn(); },
     "zoom-out": () => { lMap?.zoomOut(); },
     "zoom-reset": () => { syncMap(true); },
-    reset: () => { state.q = ""; state.city = "Все города"; state.cat = "all"; state.verified = false; const q = $("#q"); if (q) q.value = ""; syncMap(true); },
+    reset: () => { state.q = ""; state.city = "Все города"; state.cat = "all"; state.verified = false; const q = $("#q"); if (q) q.value = ""; $$('[data-dd="search-city"],[data-dd="sheet-city"]').forEach((el) => setDD(el, "Все города")); syncMap(true); if (modalOpen()) filtersSheet(); },
     phone: (el, e, id) => { if (!needAuth("phone", id)) { state.phones.add(id); syncMap(false); } },
   },
 };

@@ -30,18 +30,20 @@ const ROLES = {
   partner:  { label: "Партнёр",      name: "Детейлинг Партнёр", initials: "ДП" },
 };
 
-/* Шапка: 5 разделов (Работа, Закупки, Автовладельцам, Инструменты, Сообщество) + СОУС Карты */
+/* Шапка: 5 групп (Работа, Автовладельцам, Закупки, Сервисы, Сообщество) + СОУС Карты */
 const NAV_ICONS = {
   "/vacancies": "briefcase",
   "/specialists": "users",
   "/gigs": "zap",
   "/supply-requests": "pages",
+  "/suppliers?tab=purchases": "users",
   "/purchases/new": "users",
   "/suppliers": "buildingBank",
   "/orders": "edit",
+  "/orders#/new": "edit",
   "/promos": "star",
   "/companies": "pin",
-  "/calculator": "sliders",
+  "/calculator": "apps",
   "/analytics": "info",
   "/feed": "pages",
   "/chats": "message",
@@ -58,16 +60,16 @@ const NAV = [
     ["/orders", "Заказы клиентов"],
   ]],
   ["Автовладельцам", [
-    ["/orders", "Создать заявку на услугу"],
-    ["/promos", "Акции и кешбэк"],
+    ["/orders#/new", "Создать заявку на услугу"],
+    ["/promos", "Акции и кэшбэк"],
     ["/companies", "Мойки, детейлинг, сервисы"],
   ]],
   ["Закупки", [
+    ["/suppliers", "Поставщики и дистрибьюторы"],
+    ["/suppliers?tab=purchases", "Коллективные закупки"],
     ["/supply-requests", "Заявки на закупку"],
-    ["/suppliers", "Поставщики и коллективные закупки"],
-    ["/purchases/new", "Создать закупку"],
   ]],
-  ["Инструменты", [
+  ["Сервисы", [
     ["/calculator", "Калькулятор расхода"],
     ["/analytics", "Аналитика для бизнеса"],
   ]],
@@ -168,6 +170,7 @@ const ICONS = {
   eye: '<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>', // eye
   eyeOff: '<path d="M10.585 10.587a2 2 0 0 0 2.829 2.828"/><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87"/><path d="M3 3l18 18"/>', // eye-off
   dots: '<path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>', // dots
+  apps: '<path d="M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M14 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/>', // layout-grid
 };
 /* Filled-варианты Tabler: в кнопках иконки всегда залитые (CSS в sous.css, «Иконки в кнопках»).
    Линейные знаки (x, plus, check, стрелки, меню) остаются линейными: их filled-версии те же линии, только тоньше. */
@@ -200,6 +203,7 @@ const ICONS_FILLED = {
   pages: '<path d="M11 2l3 .001v5.999a1 1 0 0 0 .883 .993l.117 .007h6v6a3 3 0 0 1 -3 3h-1v1a3 3 0 0 1 -3 3h-7a3 3 0 0 1 -3 -3v-10a3 3 0 0 1 3 -3h1v-1a3 3 0 0 1 3 -3m-3 6h-1a1 1 0 0 0 -1 1v10a1 1 0 0 0 1 1h7a1 1 0 0 0 1 -1v-1h-4a3 3 0 0 1 -3 -3zm12.415 -1h-4.415v-4.415z"/>', // files
   copy: '<path d="M18.333 6a3.667 3.667 0 0 1 3.667 3.667v8.666a3.667 3.667 0 0 1 -3.667 3.667h-8.666a3.667 3.667 0 0 1 -3.667 -3.667v-8.666a3.667 3.667 0 0 1 3.667 -3.667z"/><path d="M14 2c1.094 0 1.828 .533 2.374 1.514a1 1 0 1 1 -1.748 .972c-.221 -.398 -.342 -.486 -.626 -.486h-10c-.548 0 -1 .452 -1 1v9.998c0 .32 .154 .618 .407 .805l.1 .065a1 1 0 1 1 -.99 1.738a3 3 0 0 1 -1.517 -2.606v-10c0 -1.652 1.348 -3 3 -3z"/>', // copy
   dots: '<path d="M5 10a2 2 0 1 0 0 4a2 2 0 0 0 0 -4m7 0a2 2 0 1 0 0 4a2 2 0 0 0 0 -4m7 0a2 2 0 1 0 0 4a2 2 0 0 0 0 -4"/>', // dots
+  apps: '<path d="M9 3a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2z"/><path d="M19 3a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2z"/><path d="M9 13a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2z"/><path d="M19 13a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2z"/>', // layout-grid
 };
 /* cls "line" оставляет линейную иконку и в кнопке: для значков состояния, где заливка поменяет смысл */
 const icon = (n, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS_FILLED[n] && !/\bline\b/.test(cls) ? `<g class="i-o">${ICONS[n]}</g><g class="i-f">${ICONS_FILLED[n]}</g>` : ICONS[n] || ""}</svg>`;
@@ -231,10 +235,29 @@ function localHref(href) {
 /* адрес пункта меню: готовый экран из pages.js или подсказка «ещё в работе» */
 /* для экранов с параметром (/specialists/:id) последний сегмент ссылки заменяется на нужный id */
 function pageHref(path) {
-  const p = window.SOUS_FIND_PAGE(path);
-  if (!p || !p.href || !["done", "review"].includes(p.status)) return STAND + path;
-  const href = p.path.includes(":") ? p.href.replace(/[^/]+$/, path.split("?")[0].replace(/\/+$/, "").split("/").pop()) : p.href;
-  return localHref(href);
+  const [beforeHash, hashPart = ""] = String(path || "/").split("#");
+  const [cleanPath, queryPart = ""] = beforeHash.split("?");
+  const p = window.SOUS_FIND_PAGE(cleanPath);
+  if (!p || !p.href || !["done", "review"].includes(p.status)) return STAND + cleanPath;
+  const href = p.path.includes(":") ? p.href.replace(/[^/]+$/, cleanPath.replace(/\/+$/, "").split("/").pop()) : p.href;
+  const targetMatch = href.match(/^\.\.\/([^/]+)\/(#.*)$/);
+  const dir = targetMatch ? targetMatch[1] : href.replace(/^\.\.\//, "").split("/")[0];
+  const folder = window.parent !== window && typeof PAGE !== "undefined"
+    ? (PAGE.section || "").replace(/^\//, "")
+    : location.pathname.split("/").slice(-2, -1)[0];
+  const sameFolder = dir === folder;
+  const finalHash = hashPart ? (hashPart.startsWith("#") ? hashPart : "#" + hashPart) : (targetMatch ? targetMatch[2] : "#/");
+  if (window.parent !== window) {
+    const bundleHash = queryPart === "tab=purchases" && !hashPart ? "#/purchases" : finalHash;
+    return sameFolder ? bundleHash : `../${dir}/${bundleHash}`;
+  }
+  if (queryPart) {
+    const base = `../${dir}/`;
+    const fileBase = location.protocol === "file:" ? `${base}index.html` : base;
+    return `${fileBase}?${queryPart}${finalHash}`;
+  }
+  if (sameFolder) return finalHash;
+  return `../${dir}/${finalHash}`;
 }
 function soon(path) {
   const page = window.SOUS_FIND_PAGE(path);
@@ -296,7 +319,8 @@ function setDD(el, v) {
 function pickDD(v) {
   const { el } = ddOpen; const key = el.dataset.dd;
   closeDD(); $(".dd-btn", el).focus();
-  if (!PAGE.onDD?.(key, v, el)) setDD(el, v);
+  setDD(el, v);
+  PAGE.onDD?.(key, v, el);
 }
 
 /* ---------- Кастомный выбор даты: datePick({ key, name, value, min, max }) ----------
@@ -446,13 +470,27 @@ document.addEventListener("scroll", (e) => { if (ddOpen && !ddOpen.pop.contains(
 /* ---------- Шапка, мобильное меню, футер ---------- */
 const navPaths = (items) => Array.isArray(items) && items[0]?.group ? items.flatMap((g) => g.items) : items;
 const SOON_NAV = new Set(["/analytics", "/blacklist"]);
+const navBasePath = (path) => String(path || "").split("?")[0].split("#")[0];
+function navItemHere(path) {
+  if (typeof PAGE === "undefined") return false;
+  if (PAGE.section === "/orders") {
+    if (route() === "/new") return path === "/orders#/new";
+    return path === "/orders";
+  }
+  if (PAGE.section === "/suppliers") {
+    const isPur = (typeof state !== "undefined" && state.tab === "purchases") || location.search.includes("tab=purchases") || route() === "/purchases";
+    return isPur ? path === "/suppliers?tab=purchases" : path === "/suppliers";
+  }
+  if (PAGE.section === "/purchases") return path === "/suppliers?tab=purchases";
+  return navBasePath(path) === PAGE.section;
+}
 function navCurrent() {
   if (PAGE.section === "/resume") return 0;
   if (PAGE.section === "/purchases") return 2;
-  if (PAGE.section === "/orders") return state.role === "employer" || state.role === "worker" ? 0 : 1;
+  if (PAGE.section === "/orders") return (route() === "/new" || state.role === "client") ? 1 : 0;
   return NAV.findIndex(([, items]) => typeof items === "string"
     ? items === PAGE.section
-    : navPaths(items).some(([path]) => path === PAGE.section));
+    : navPaths(items).some(([path]) => navBasePath(path) === PAGE.section));
 }
 function renderHeader() {
   const r = state.role, user = ROLES[r], cur = navCurrent();
@@ -462,13 +500,16 @@ function renderHeader() {
     : `<a class="btn ghost icon-only hide-m" href="${pageHref("/messages")}" aria-label="Сообщения">${icon("message", "lg")}</a>
        <a class="btn ghost icon-only hide-m" href="${pageHref("/notifications")}" aria-label="Уведомления">${icon("bell", "lg")}</a>
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}" aria-label="Личный кабинет: ${esc(user.name)}">${user.initials}</a>`;
-  const menuHtml = (items) => `<div class="menu" role="menu">${items.map(([path, label]) => `<a role="menuitem" class="${path === PAGE.section ? "here" : ""}" href="${pageHref(path)}">${navIcon(path)}<b>${label}</b>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : ""}</a>`).join("")}</div>`;
+  const menuHtml = (items) => `<div class="menu" role="menu">${items.map(([path, label]) => {
+    const here = navItemHere(path);
+    return `<a role="menuitem" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} href="${pageHref(path)}">${navIcon(path)}<b>${label}</b>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : ""}</a>`;
+  }).join("")}</div>`;
   $("#top").innerHTML = `<div class="top-in">
     <a class="logo" href="${pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
     <nav class="nav" aria-label="Разделы">${NAV.map(([title, items], i) => typeof items === "string"
-      ? `<div class="nav-item"><a class="nav-btn ${i === cur ? "current" : ""}" href="${pageHref(items)}">${title}</a></div>`
+      ? `<div class="nav-item"><a class="nav-btn ${i === cur ? "current" : ""}"${i === cur ? ' aria-current="true"' : ""} href="${pageHref(items)}">${title}</a></div>`
       : `<div class="nav-item" data-nav="${i}">
-        <button class="nav-btn ${i === cur ? "current" : ""}" aria-expanded="false" data-act="nav" data-i="${i}">${title}${icon("down")}</button>
+        <button class="nav-btn ${i === cur ? "current" : ""}"${i === cur ? ' aria-current="true"' : ""} aria-expanded="false" data-act="nav" data-i="${i}">${title}${icon("down")}</button>
         ${menuHtml(items)}
       </div>`).join("")}
     </nav>
@@ -485,7 +526,7 @@ const TABBAR_META = [
   { short: "Работа", icon: "briefcase" },
   { short: "Услуги", icon: "edit" },
   { short: "Закупки", icon: "buildingBank" },
-  { short: "Сервисы", icon: "sliders" },
+  { short: "Сервисы", icon: "apps" },
   { short: "Общение", icon: "message" },
 ];
 function renderTabBar() {
@@ -502,13 +543,16 @@ function renderTabBar() {
   const sheetHtml = sec ? `<div class="tabbar-sheet-wrap" data-act="tabbar-close">
     <div class="tabbar-sheet" role="dialog" aria-label="${esc(sec[0])}" onclick="event.stopPropagation()">
       <div class="tabbar-sheet-head"><b>${esc(sec[0])}</b><button type="button" class="btn sm ghost icon-only" data-act="tabbar-close" aria-label="Закрыть">${icon("x")}</button></div>
-      <div class="tabbar-sheet-list">${navPaths(sec[1]).map(([path, label]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}" data-act="tabbar-go">${navIcon(path)}<span>${esc(label)}</span>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : icon("right")}</a>`).join("")}</div>
+      <div class="tabbar-sheet-list">${navPaths(sec[1]).map(([path, label]) => {
+        const here = navItemHere(path);
+        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} data-act="tabbar-go">${navIcon(path)}<span>${esc(label)}</span>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : icon("right")}</a>`;
+      }).join("")}</div>
     </div>
   </div>` : "";
   root.innerHTML = `${sheetHtml}<nav class="tabbar" aria-label="Нижняя навигация">${NAV.map(([title], i) => {
     const m = TABBAR_META[i] || { short: title, icon: "pages" };
     const active = openIdx >= 0 ? openIdx === i : cur === i;
-    return `<button type="button" class="tabbar-btn${active ? " is-active" : ""}" data-act="tabbar" data-i="${i}" aria-label="${esc(title)}" aria-expanded="${openIdx === i}">${icon(m.icon)}<span>${esc(m.short)}</span></button>`;
+    return `<button type="button" class="tabbar-btn${active ? " is-active" : ""}" data-act="tabbar" data-i="${i}" aria-label="${esc(title)}" aria-expanded="${openIdx === i}"${cur === i ? ' aria-current="true"' : ""}>${icon(m.icon)}<span>${esc(m.short)}</span></button>`;
   }).join("")}</nav>`;
 }
 function closeNav() { $$(".nav-item.open").forEach((n) => { n.classList.remove("open"); $("button", n).setAttribute("aria-expanded", "false"); }); }
@@ -519,37 +563,42 @@ function mobileMenu() {
   wrap.className = "drawer-wrap";
   wrap.dataset.act = "close-drawer";
   const r = state.role, cur = navCurrent();
-  const acc = (title, itemsHtml, open = false) => `<div class="m-acc${open ? " open" : ""}">
-    <button type="button" class="m-acc-btn" data-act="m-acc" aria-expanded="${open}"><span>${title}</span>${icon("down", "chev")}</button>
-    <div class="m-acc-body"${open ? "" : " inert"}><div class="m-acc-in">${itemsHtml}</div></div>
+  /* Все группы в общем меню всегда свёрнуты по умолчанию (включая «Работа»): раскрываются только по клику пользователя */
+  const acc = (title, itemsHtml, isCurrent = false, accIcon = "") => `<div class="m-acc">
+    <button type="button" class="m-acc-btn${isCurrent ? " is-current" : ""}" data-act="m-acc" aria-expanded="false"${isCurrent ? ' aria-current="true"' : ""}><span class="m-acc-title">${accIcon ? icon(accIcon) : ""}<span>${title}</span>${isCurrent ? '<span class="m-cur-dot" aria-hidden="true"></span><span class="sr-only"> (текущий раздел)</span>' : ""}</span>${icon("down", "chev")}</button>
+    <div class="m-acc-body" inert><div class="m-acc-in">${itemsHtml}</div></div>
   </div>`;
   const quickAll = [
-    ["/vacancies", "Создать вакансию", ["guest", "employer"], "#/new"],
-    ["/gigs", "Разместить подработку", ["guest", "employer"], "#/new"],
-    ["/resume/new", "Создать резюме", ["guest", "worker"], "#/new"],
-    ["/orders", "Создать заявку на услугу", ["guest", "client"], "#/new"],
-    ["/supply-requests", "Заявка на закупку", ["employer"], "#/new"],
-    ["/purchases/new", "Создать закупку", ["supplier", "employer"], "#/new"],
+    ["/vacancies#/new", "Создать вакансию", ["guest", "employer"]],
+    ["/gigs#/new", "Разместить подработку", ["guest", "employer"]],
+    ["/resume/new", "Создать резюме", ["guest", "worker"]],
+    ["/orders#/new", "Создать заявку на услугу", ["guest", "client"]],
+    ["/supply-requests#/new", "Запросить товар", ["guest", "client", "employer"]],
+    ["/purchases/new", "Предложить партию", ["supplier"]],
+    ["/promos#/new", "Создать акцию", ["employer", "partner"]],
   ];
   const quickLinks = quickAll.filter(([,, roles]) => roles.includes(r))
-    .map(([path, label, , hash]) => {
-      const base = pageHref(path);
-      const href = hash && base.includes("#/") ? base.replace(/#\/.*$/, hash) : base;
-      return `<a href="${href}">${label}${icon("plus")}</a>`;
-    }).join("");
+    .map(([path, label]) => `<a href="${pageHref(path)}" data-act="drawer-go">${label}${icon("plus")}</a>`).join("");
   const mItems = (items) => items[0]?.group
-    ? items.map((g) => `<span class="m-group">${g.group}</span>${g.items.map(([path, l]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}">${l}${icon("right")}</a>`).join("")}`).join("")
-    : items.map(([path, l]) => `<a href="${pageHref(path)}" class="${path === PAGE.section ? "here" : ""}">${l}${icon("right")}</a>`).join("");
+    ? items.map((g) => `<span class="m-group">${g.group}</span>${g.items.map(([path, l]) => {
+        const here = navItemHere(path);
+        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span>${l}</span>${icon("right")}</a>`;
+      }).join("")}`).join("")
+    : items.map(([path, l]) => {
+        const here = navItemHere(path);
+        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span>${l}</span>${icon("right")}</a>`;
+      }).join("");
+  const mapHere = PAGE.section === "/sous-map";
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
     <div class="drawer-head"><a class="logo" href="${pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
     <div class="drawer-body">
       ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}">Войти</a><a class="btn primary" href="${pageHref("/register")}">Регистрация</a></div>`
         : `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/messages")}">${icon("message")}Сообщения</a><a class="btn" href="${pageHref("/dashboard")}">Кабинет</a></div>`}
       ${NAV.map(([t, items], i) => typeof items === "string"
-        ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}" href="${pageHref(items)}"><span>${t}</span>${icon("right")}</a>`
-        : acc(t, mItems(items), cur >= 0 ? i === cur : i === 0)).join("")}
-      ${quickLinks ? acc("Быстрое размещение", quickLinks, false) : ""}
-      <a class="m-map-link${PAGE.section === "/sous-map" ? " here" : ""}" href="${pageHref("/sous-map")}"><span>СОУС Карты</span>${icon("pin")}</a>
+        ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}"${items === PAGE.section ? ' aria-current="page"' : ""} href="${pageHref(items)}" data-act="drawer-go"><span>${t}</span>${icon("right")}</a>`
+        : acc(t, mItems(items), i === cur, TABBAR_META[i]?.icon || "")).join("")}
+      ${quickLinks ? acc("Быстрое размещение", quickLinks, false, "plus") : ""}
+      <a class="m-map-link${mapHere ? " here" : ""}"${mapHere ? ' aria-current="page"' : ""} href="${pageHref("/sous-map")}" data-act="drawer-go"><span>СОУС Карты</span>${icon("pin")}</a>
     </div></aside>`;
   document.body.appendChild(wrap);
   document.body.classList.add("lock");
@@ -560,6 +609,41 @@ function closeDrawer() {
   document.body.classList.remove("lock");
   if (drawerPrevFocus && document.contains(drawerPrevFocus)) { drawerPrevFocus.focus({ preventScroll: true }); }
   drawerPrevFocus = null;
+}
+function sectionDropdown({ id = "sec-sw", label = "Раздел", items = [] } = {}) {
+  const norm = items.map((it) => ({
+    ...it,
+    text: it.title || it.label || "",
+    dataTab: it.dataTab ?? it.data?.tab,
+    dataId: it.dataId ?? it.data?.id,
+  }));
+  const cur = norm.find((it) => it.active) || norm[0];
+  if (!cur) return "";
+  return `<div class="sec-dd" data-sec-dd="${esc(id)}">
+    <button type="button" class="sec-dd-btn" data-act="sec-dd" aria-expanded="false" aria-controls="${esc(id)}-menu" aria-label="${esc(label)}: ${esc(cur.text)}">
+      <span class="sec-dd-main"><span class="sec-dd-kicker">${esc(label)}</span><span class="sec-dd-val">${esc(cur.text)}</span></span>
+      ${icon("down", "chev")}
+    </button>
+    <div class="sec-dd-list" id="${esc(id)}-menu" hidden>
+      ${norm.map((it) => {
+        const attrs = `${it.active ? ' aria-current="page"' : ""}${it.act ? ` data-act="${esc(it.act)}"` : ""}${it.dataTab != null ? ` data-tab="${esc(it.dataTab)}"` : ""}${it.dataId != null ? ` data-id="${esc(it.dataId)}"` : ""}`;
+        const end = `<span class="sec-dd-end">${it.count != null ? `<span class="sec-dd-count num">${esc(it.count)}</span>` : ""}${it.active ? icon("check") : ""}</span>`;
+        return it.href
+          ? `<a href="${esc(it.href)}" class="sec-dd-item${it.active ? " is-current" : ""}"${attrs}><span>${esc(it.text)}</span>${end}</a>`
+          : `<button type="button" class="sec-dd-item${it.active ? " is-current" : ""}"${attrs}><span>${esc(it.text)}</span>${end}</button>`;
+      }).join("")}
+    </div>
+  </div>`;
+}
+function closeSecDD(restoreFocus = false) {
+  $$(".sec-dd.open").forEach((box) => {
+    box.classList.remove("open");
+    const btn = $(".sec-dd-btn", box);
+    const list = $(".sec-dd-list", box);
+    btn?.setAttribute("aria-expanded", "false");
+    if (list) list.hidden = true;
+    if (restoreFocus) btn?.focus();
+  });
 }
 const NO_FOOTER = ["/dashboard", "/messages", "/notifications", "/login", "/register", "/payments", "/training/certificate"];
 function renderFooter() {
@@ -617,6 +701,7 @@ function trapModalTab(e) {
 }
 document.addEventListener("keydown", trapModalTab);
 
+function modalOpen() { return Boolean($("#modal-root")?.firstElementChild); }
 function openModal(html) {
   if (!modalPrevFocus || !$("#modal-root .modal")) modalPrevFocus = document.activeElement;
   ["#top", "#app", "#footer", "#proto-root"].forEach((s) => $(s)?.setAttribute("inert", ""));
@@ -1034,9 +1119,14 @@ function setJellyRadio(id, val, instant = false) {
 function rsKey(tabs, idx) {
   return tabs.getAttribute("aria-label") || `tabs-${idx}`;
 }
-function rsAnimateThumb(tabs, thumb, fromL, fromW, toL, toW) {
+function rsAnimateThumb(tabs, thumb, fromL, fromW, toL, toW, toT, toH) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   clearTimeout(thumb._rsTimer);
+  if (toT !== undefined) {
+    thumb.style.top = `${toT}px`;
+    thumb.style.height = `${toH}px`;
+    thumb.style.bottom = "auto";
+  }
   if (reduce) {
     thumb.style.transition = "none";
     thumb.style.left = `${toL}px`;
@@ -1064,6 +1154,7 @@ function initRubberSegments() {
   $$(".tabs").forEach((tabs, tIdx) => {
     const items = $$(".tab", tabs);
     if (items.length < 2) return;
+    if (getComputedStyle(tabs).display === "none") return;
     tabs.classList.add("is-rs");
     let thumb = $(".tabs-thumb", tabs);
     if (!thumb) {
@@ -1074,16 +1165,20 @@ function initRubberSegments() {
     }
     const key = rsKey(tabs, tIdx);
     const curIdx = Math.max(0, items.findIndex((b) => b.getAttribute("aria-selected") === "true"));
+    items.forEach((b, i) => { b.tabIndex = i === curIdx ? 0 : -1; });
     const curBtn = items[curIdx];
-    const toL = curBtn.offsetLeft, toW = curBtn.offsetWidth;
+    const toL = curBtn.offsetLeft, toW = curBtn.offsetWidth, toT = curBtn.offsetTop, toH = curBtn.offsetHeight;
     const prev = state._rsPrev[key];
     state._rsPrev[key] = { idx: curIdx, l: toL, w: toW };
-    if (prev && prev.idx !== curIdx && prev.w > 0) {
-      rsAnimateThumb(tabs, thumb, prev.l, prev.w, toL, toW);
-    } else {
+    if (prev && prev.idx !== curIdx && prev.w > 0 && toW > 0) {
+      rsAnimateThumb(tabs, thumb, prev.l, prev.w, toL, toW, toT, toH);
+    } else if (toW > 0) {
       thumb.style.transition = "none";
       thumb.style.left = `${toL}px`;
       thumb.style.width = `${toW}px`;
+      thumb.style.top = `${toT}px`;
+      thumb.style.height = `${toH}px`;
+      thumb.style.bottom = "auto";
       requestAnimationFrame(() => { thumb.style.transition = ""; });
     }
     if (tabs.dataset.rsBound) return;
@@ -1287,6 +1382,23 @@ function setRole(role) { state.role = role; write("sous-role", role); render(); 
 
 /* ---------- События ---------- */
 document.addEventListener("keydown", (e) => {
+  const tab = e.target.closest?.('[role="tablist"] [role="tab"]');
+  if (tab) {
+    const list = tab.closest('[role="tablist"]');
+    const tabs = $$('[role="tab"]', list).filter((t) => !t.disabled);
+    const idx = tabs.indexOf(tab);
+    let nextIdx = -1;
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+    else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = tabs.length - 1;
+    if (nextIdx >= 0 && tabs[nextIdx]) {
+      e.preventDefault();
+      tabs[nextIdx].focus();
+      tabs[nextIdx].click();
+      return;
+    }
+  }
   if (ddOpen?.dp) {
     if (dpKey(e)) return;
     if (e.key === "Escape") { const b = $(".dd-btn", ddOpen.el); closeDD(); b.focus(); return; }
@@ -1306,6 +1418,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (e.key === "Escape") {
+    if ($(".sec-dd.open")) { closeSecDD(true); return; }
     if (state.pagesOpen) { togglePages(); return; }
     if (typeof state.tabbarSheet === "number" && state.tabbarSheet >= 0) { state.tabbarSheet = -1; renderTabBar(); return; }
     closeModal(); closeDrawer(); closeNav();
@@ -1377,6 +1490,19 @@ const SHARED_ACTIONS = {
     applyJellyRadio(group, idx, false);
     PAGE.onJelly?.(id, val, idx);
   },
+  "sec-dd": (el) => {
+    const box = el.closest(".sec-dd");
+    if (!box) return;
+    const open = !box.classList.contains("open");
+    closeSecDD(false);
+    if (open) {
+      box.classList.add("open");
+      el.setAttribute("aria-expanded", "true");
+      const list = $(".sec-dd-list", box);
+      if (list) list.hidden = false;
+    }
+  },
+  "drawer-go": () => { closeDrawer(); },
   tabbar: (el) => {
     const i = Number(el.dataset.i);
     state.tabbarSheet = state.tabbarSheet === i ? -1 : i;
@@ -1512,6 +1638,7 @@ document.addEventListener("click", (e) => {
   if (link) { e.preventDefault(); closeDrawer(); closeNav(); soon(link.getAttribute("href").slice(2)); return; }
   const el = e.target.closest("[data-act]");
   if (!e.target.closest(".nav-item")) closeNav();
+  if (!e.target.closest(".sec-dd")) closeSecDD(false);
   if (ddOpen && !e.target.closest(".dd-pop") && !ddOpen.el.contains(e.target)) closeDD();
   if (!e.target.closest(".proto") && (state.protoOpen || state.pagesOpen)) { state.protoOpen = false; state.pagesOpen = false; renderProto(); }
   if (!el) return;
@@ -1531,8 +1658,18 @@ document.addEventListener("click", (e) => {
 
 window.addEventListener("hashchange", () => {
   if (location.hash.startsWith("#!")) return;
+  closeDrawer();
+  closeNav();
+  if (state.tabbarSheet >= 0) state.tabbarSheet = -1;
   PAGE.onRoute?.();
   closeModal(); render(); window.scrollTo(0, 0);
+});
+window.addEventListener("pageshow", () => {
+  closeDrawer();
+  closeNav();
+  if (state.tabbarSheet >= 0) state.tabbarSheet = -1;
+  PAGE.onRoute?.();
+  render();
 });
 
 /* ---------- Кастомная валидация форм (вместо системного «Fill out this field») ---------- */

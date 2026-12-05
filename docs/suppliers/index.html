@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Поставщики и закупки · СОУС</title>
+<title>Поставщики и дистрибьюторы · СОУС</title>
 <meta name="description" content="Каталог поставщиков автохимии, оборудования и расходников в СОУС: профили, прайсы и коллективные закупки">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612042234">
+<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -41,8 +41,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612042234"></script>
-<script src="../shared/sous.js?v=202612042234"></script>
+<script src="../shared/pages.js?v=2026120500242"></script>
+<script src="../shared/sous.js?v=2026120500242"></script>
 <script>
 /* =========================================================
    Поставщики и закупки: каталог (#/) и профиль поставщика (#/v/id)
@@ -53,7 +53,7 @@ const SORTS = [["rating", "Сначала с высоким рейтингом"]
 const SUPPLIERS = [
   {
     id: "sup-001", name: "Koch Chemie Россия", cat: "Автохимия", city: "Москва", verified: true,
-    discount: "до 30%", minOrder: 50000, rating: "9,8", reviews: 42, since: "марта 2026",
+    discount: "до 30%", minOrder: 50000, rating: "10", reviews: 42, since: "марта 2026",
     delivery: "Доставка по РФ и самовывоз", warehouse: "Волгоградский пр., 42", hours: "Пн–Пт, 9:00–18:00",
     tags: ["Шампуни", "Полироли", "Защитные составы"],
     desc: "Официальный дистрибьютор профессиональной автохимии для детейлинг-студий и автомоек. Предоставляем сертификаты, паспорта безопасности и технологические карты.",
@@ -70,7 +70,7 @@ const SUPPLIERS = [
   },
   {
     id: "sup-002", name: "Detail Equipment", cat: "Оборудование", city: "Санкт-Петербург", verified: true,
-    discount: "до 18%", minOrder: 30000, rating: "9,4", reviews: 28, since: "апреля 2026",
+    discount: "до 18%", minOrder: 30000, rating: "9", reviews: 28, since: "апреля 2026",
     delivery: "ТК по России за 2–5 дней", warehouse: "пр. Обуховской Обороны, 76", hours: "Пн–Сб, 10:00–19:00",
     tags: ["Полировальники", "Пылесосы", "Свет и лампы"],
     desc: "Оборудование для оснащения детейлинг-боксов под ключ: полировальные машинки, инспекционный свет, моющие пылесосы и сервис с подменным фондом.",
@@ -85,7 +85,7 @@ const SUPPLIERS = [
   },
   {
     id: "sup-003", name: "Microfiber Pro", cat: "Расходники", city: "Казань", verified: true,
-    discount: "до 22%", minOrder: 15000, rating: "9,1", reviews: 19, since: "мая 2026",
+    discount: "до 22%", minOrder: 15000, rating: "9", reviews: 19, since: "мая 2026",
     delivery: "Курьером и СДЭК", warehouse: "ул. Техническая, 21", hours: "Пн–Пт, 9:00–18:00",
     tags: ["Микрофибра", "Аппликаторы", "Кисти"],
     desc: "Собственное производство безворсовой микрофибры, аппликаторов для керамики и детейлинг-кистей. Цветовая маркировка под зоны кузова и салона.",
@@ -100,7 +100,7 @@ const SUPPLIERS = [
   },
   {
     id: "sup-004", name: "Shine Systems", cat: "Автохимия", city: "Екатеринбург", verified: true,
-    discount: "до 25%", minOrder: 25000, rating: "9,5", reviews: 24, since: "апреля 2026",
+    discount: "до 25%", minOrder: 25000, rating: "10", reviews: 24, since: "апреля 2026",
     delivery: "Склад в УрФО и доставка", warehouse: "ул. Бахчиванджи, 2", hours: "Пн–Пт, 9:00–18:00",
     tags: ["Очистители", "Антибитум", "Консерванты"],
     desc: "Отечественная профессиональная автохимия для потоковых автомоек и детейлинг-студий. Пробные наборы для тестирования на посте.",
@@ -115,7 +115,7 @@ const SUPPLIERS = [
   },
   {
     id: "sup-005", name: "PPF Pro Supply", cat: "Плёнки и PPF", city: "Москва", verified: false,
-    discount: "до 20%", minOrder: 40000, rating: "8,9", reviews: 11, since: "июня 2026",
+    discount: "до 20%", minOrder: 40000, rating: "9", reviews: 11, since: "июня 2026",
     delivery: "Самовывоз и курьер", warehouse: "ул. Складочная, 1", hours: "Пн–Сб, 10:00–19:00",
     tags: ["Полиуретан", "Винил", "Ракели и лекала"],
     desc: "Рулоны полиуретановой антигравийной плёнки и инструмент для оклейщиков. Отрезаем от 5 погонных метров.",
@@ -133,25 +133,33 @@ let PURCHASES = [
   {
     id: "pur-001", supplierId: "sup-001", supplier: "Koch Chemie Россия", cat: "Автохимия", city: "Москва",
     title: "Полировальная паста Heavy Cut H9.02, 20 л", unit: "л", price: 1850, retail: 2450,
-    total: 20, current: 14, minPart: 1, daysLeft: 4, studios: 8,
+    total: 20, current: 14, minPart: 1, daysLeft: 4, studios: 8, authorRole: "supplier", closed: false,
     desc: "Совместная закупка абразивной пасты. Доставка до студии в Москве включена, для регионов отправка СДЭК."
   },
   {
     id: "pur-002", supplierId: "sup-003", supplier: "Microfiber Pro", cat: "Расходники", city: "Казань",
     title: "Микрофибра 40×40 без края, 50 упаковок", unit: "уп.", price: 6200, retail: 6900,
-    total: 50, current: 32, minPart: 1, daysLeft: 7, studios: 11,
+    total: 50, current: 32, minPart: 1, daysLeft: 7, studios: 11, authorRole: "supplier", closed: false,
     desc: "Оптовая партия безворсовой фибры 380 г/м². Разные цвета под кузов, стёкла и салон."
   },
   {
     id: "pur-003", supplierId: "sup-002", supplier: "Detail Equipment", cat: "Оборудование", city: "Санкт-Петербург",
     title: "Инспекционный свет CRI 95+, партия 10 стоек", unit: "шт.", price: 16400, retail: 18900,
-    total: 10, current: 7, minPart: 1, daysLeft: 5, studios: 6,
+    total: 10, current: 7, minPart: 1, daysLeft: 5, studios: 6, authorRole: "supplier", closed: false,
     desc: "Консолидация заказа на стойки света с регулировкой цветовой температуры 2700–6500K."
+  },
+  {
+    id: "pur-emp-01", supplierId: "sup-001", supplier: "Shine&Go Детейлинг", cat: "Автохимия", city: "Москва",
+    title: "Консервант воска Wet Coat, 30 л", unit: "л", price: 1420, retail: 1890,
+    total: 30, current: 18, minPart: 2, daysLeft: 6, studios: 5, authorRole: "employer", closed: false,
+    desc: "Ранее созданная партия студии для совместной отгрузки со склада в Москве."
   }
 ];
 try {
   const customPurchases = JSON.parse(read("sous-custom-purchases", "[]") || "[]");
-  if (Array.isArray(customPurchases) && customPurchases.length) PURCHASES = [...customPurchases, ...PURCHASES];
+  if (Array.isArray(customPurchases) && customPurchases.length) {
+    PURCHASES = [...customPurchases.map((p) => ({ ...p, isCustom: true })), ...PURCHASES];
+  }
 } catch {}
 const SUPPLIER_PHONES = {
   "sup-001": "+7 (495) 510-24-80",
@@ -162,6 +170,8 @@ const SUPPLIER_PHONES = {
 };
 function loadSet(k) { try { const a = JSON.parse(read(k, "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); } }
 function saveSet(k, s) { write(k, JSON.stringify([...s])); }
+function loadMap(k) { try { const o = JSON.parse(read(k, "{}") || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch { return {}; } }
+function saveMap(k, o) { write(k, JSON.stringify(o)); }
 
 Object.assign(state, {
   tab: "suppliers",
@@ -169,10 +179,27 @@ Object.assign(state, {
   city: "Все города",
   sort: "rating",
   f: { cat: new Set(), verified: false },
+  joinedMap: loadMap("sous-sup-joined-map"),
   joined: loadSet("sous-sup-joined"),
+  closedPurchases: loadSet("sous-purchase-closed"),
   requestedPrice: loadSet("sous-sup-price"),
   fav: loadSet("sous-fav-suppliers"),
 });
+
+function getJoinedQty(id) {
+  const q = Number(state.joinedMap?.[id] || 0);
+  if (q > 0) return q;
+  return state.joined.has(id) ? 1 : 0;
+}
+function purchasedTotal(p) { return Math.min(p.total, (p.current || 0) + getJoinedQty(p.id)); }
+function purchasedStudios(p) { return (p.studios || 0) + (getJoinedQty(p.id) > 0 ? 1 : 0); }
+function purchaseRemaining(p) { return Math.max(0, p.total - purchasedTotal(p)); }
+function isClosedPurchase(p) { return Boolean(p.closed || state.closedPurchases.has(p.id) || purchaseRemaining(p) <= 0); }
+function isMyPurchase(p) {
+  if (state.role === "supplier") return (p.authorRole === "supplier" || !p.authorRole) && (p.supplierId === "sup-001" || p.isCustom);
+  if (state.role === "employer") return p.authorRole === "employer";
+  return false;
+}
 
 const mySup = (s) => state.role === "supplier" && s.id === "sup-001";
 const fmtMin = (n) => `от ${fmt(n)} ₽`;
@@ -216,18 +243,15 @@ function activeChips() {
 }
 
 function headAction() {
-  if (state.role === "supplier") {
-    return `<button class="btn primary" data-act="create-purchase">${icon("plus")}<span class="l-full">Создать закупку</span><span class="l-short">Закупка</span></button>`;
-  }
-  if (state.role === "employer" || state.role === "worker" || state.role === "partner" || state.role === "guest") {
-    return `<a class="btn" href="${pageHref("/supply-requests/new")}">${icon("plus")}<span class="l-full">Заявка на закупку</span><span class="l-short">Заявка</span></a>`;
+  if (state.tab === "purchases" && state.role === "supplier") {
+    return `<a class="btn primary" href="${pageHref("/purchases/new")}">${icon("plus")}<span class="l-full">Предложить партию</span><span class="l-short">Предложить</span></a>`;
   }
   return "";
 }
 
 function roleNote() {
   if (state.role === "client") {
-    return `<div class="note">${icon("info")}<p>Здесь студии и автосервисы закупают автохимию и оборудование оптом. Услуги и акции для вашего авто в разделе <a href="${pageHref("/orders")}">Заявки на услуги</a></p></div>`;
+    return `<div class="note">${icon("info")}<p>Здесь студии и сервисы закупают материалы оптом. Для разового запроса товара используйте <a href="${pageHref("/supply-requests#/new")}">Запросить товар</a>, а для записи на мойку или детейлинг создайте <a href="${pageHref("/orders#/new")}">Заявку на услугу</a>.</p></div>`;
   }
   return "";
 }
@@ -259,23 +283,38 @@ function supplierCard(s) {
 }
 
 function purchaseCard(p) {
-  const pct = Math.min(100, Math.round((p.current / p.total) * 100));
-  const joined = state.joined.has(p.id);
+  const cur = purchasedTotal(p);
+  const rem = purchaseRemaining(p);
+  const pct = Math.min(100, Math.round((cur / p.total) * 100));
+  const joinedQty = getJoinedQty(p.id);
+  const mine = isMyPurchase(p);
+  const closed = isClosedPurchase(p);
   const canJoin = state.role !== "client";
-  const act = canJoin
-    ? joined
-      ? `<span class="btn sm done">${icon("check")}Вы участвуете</span>`
-      : `<button class="btn sm" data-act="join-purchase" data-id="${p.id}">Участвовать</button>`
-    : "";
-  return `<article class="card">
+  let act = "";
+  if (mine) {
+    act = `<button class="btn sm" data-act="manage-purchase" data-id="${p.id}">Управление</button>`;
+  } else if (canJoin) {
+    if (joinedQty > 0) {
+      act = `<span class="btn sm done">${icon("check")}Вы участвуете (${joinedQty} ${p.unit})</span>`;
+    } else if (closed) {
+      act = `<span class="btn sm done">Сбор закрыт</span>`;
+    } else {
+      act = `<button class="btn sm primary" data-act="join-purchase" data-id="${p.id}">Присоединиться</button>`;
+    }
+  }
+  const statusBadge = closed
+    ? `<span class="chip" style="background:var(--surface-soft)">Сбор закрыт</span>`
+    : `<span class="chip">Осталось ${rem} ${p.unit}</span>`;
+  return `<article class="card ${mine ? "mine" : ""}">
     <div class="c-main">
+      ${mine ? `<span class="mine-tag">${icon("dot")}Ваша партия</span>` : ""}
       <h2 class="c-title"><a href="#/v/${p.supplierId}">${esc(p.title)}</a></h2>
-      <div class="c-org"><span>${esc(p.supplier)}</span>${verifiedMark()}</div>
-      <div class="meta"><span>${icon("pin")}${p.city}</span><span>${icon("users")}${p.studios} студий</span><span>${icon("clock")}Осталось ${plural(p.daysLeft, "день", "дня", "дней")}</span></div>
-      <p class="c-desc">${esc(p.desc)} Собрано ${p.current} из ${p.total} ${p.unit} (${pct}%).</p>
+      <div class="c-org"><span>${esc(p.supplier)}</span>${verifiedMark()}${statusBadge}</div>
+      <div class="meta"><span>${icon("pin")}${p.city}</span><span>${icon("users")}${purchasedStudios(p)} студий</span><span>${icon("clock")}${closed ? "Сбор завершён" : `Осталось ${plural(p.daysLeft, "день", "дня", "дней")}`}</span></div>
+      <p class="c-desc">${esc(p.desc)} Общий объём: ${p.total} ${p.unit}, собрано: ${cur} ${p.unit} (${pct}%), осталось: ${rem} ${p.unit}.${joinedQty > 0 ? ` Ваш заказ: ${joinedQty} ${p.unit}.` : ""}</p>
     </div>
     <div class="c-side">
-      <div class="money num">${fmt(p.price)} ₽<small>за ${p.unit} (в рознице ${fmt(p.retail)} ₽)</small></div>
+      <div class="money num">${fmt(p.price)} ₽<small>за ${p.unit} (розница ${fmt(p.retail)} ₽)</small></div>
       <div class="c-actions">${act}</div>
     </div>
   </article>`;
@@ -312,16 +351,27 @@ function resultsMarkup() {
 
 function catalogView() {
   document.body.className = "catalog-page";
-  document.title = "Поставщики и закупки · СОУС";
+  const isPur = state.tab === "purchases";
+  document.title = isPur ? "Коллективные закупки · СОУС" : "Поставщики и дистрибьюторы · СОУС";
   const chips = activeChips();
-  const tabs = `<div class="tabs" role="tablist" aria-label="Раздел закупок">
-    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "suppliers"}" data-act="tab" data-tab="suppliers">Поставщики<span class="count">${SUPPLIERS.length}</span></button>
-    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "purchases"}" data-act="tab" data-tab="purchases">Коллективные закупки<span class="count">${PURCHASES.length}</span></button>
-  </div>`;
+  const ddMarkup = sectionDropdown({
+    id: "procure-sec",
+    label: "Раздел закупок",
+    items: [
+      { label: "Поставщики и дистрибьюторы", act: "tab", data: { tab: "suppliers" }, active: !isPur, count: SUPPLIERS.length },
+      { label: "Коллективные закупки", act: "tab", data: { tab: "purchases" }, active: isPur, count: PURCHASES.length },
+      { label: "Заявки на закупку", href: pageHref("/supply-requests"), active: false },
+    ],
+  });
+  const tabs = `<div class="tabs has-sec-dd" role="tablist" aria-label="Раздел закупок">
+    <button type="button" class="tab" role="tab" aria-selected="${!isPur}" data-act="tab" data-tab="suppliers">Поставщики и дистрибьюторы<span class="count">${SUPPLIERS.length}</span></button>
+    <button type="button" class="tab" role="tab" aria-selected="${isPur}" data-act="tab" data-tab="purchases">Коллективные закупки<span class="count">${PURCHASES.length}</span></button>
+    <a class="tab" href="${pageHref("/supply-requests")}">Заявки на закупку</a>
+  </div>${ddMarkup}`;
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">${tabs}${headAction()}</div>
-      <h1>Поставщики и закупки</h1>
-      <p class="lead">Официальные дистрибьюторы автохимии, оборудования и плёнок. Нужен индивидуальный расчёт: <a class="link accent" href="${pageHref("/supply-requests")}">заявки на закупку</a></p>
+      <h1>${isPur ? "Коллективные закупки" : "Поставщики и дистрибьюторы"}</h1>
+      <p class="lead">${isPur ? "Оптовые партии от поставщиков и производителей. Студии и сервисы присоединяются к сбору, пока не выбран остаток." : "Официальные дистрибьюторы автохимии, оборудования и плёнок. Нужен индивидуальный запрос товара: "}<a class="link accent" href="${pageHref("/supply-requests")}">${isPur ? "Перейти к заявкам на закупку" : "заявки на закупку"}</a></p>
       <div class="reference-tools">
         ${searchForm(chips.length)}
         <button class="btn" data-act="sheet">${icon("sliders")}Фильтры${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
@@ -351,9 +401,9 @@ function detailView(id) {
     card = `<section class="panel action-card">
       <span class="mine-tag">${icon("dot")}Ваш профиль поставщика</span>
       <div class="money num">${s.discount}<small>максимальная скидка</small></div>
-      <button class="btn primary lg block" data-act="create-purchase">${icon("plus")}Создать закупку</button>
+      <a class="btn primary lg block" href="${pageHref("/purchases/new")}">${icon("plus")}Предложить партию</a>
     </section>`;
-    mbar = `<button class="btn primary" data-act="create-purchase">${icon("plus")}Создать закупку</button>`;
+    mbar = `<a class="btn primary" href="${pageHref("/purchases/new")}">${icon("plus")}Предложить партию</a>`;
   } else if (state.role === "client") {
     card = `<section class="panel action-card">
       <div class="money num">${fmtMin(s.minOrder)}<small>минимальный оптовый заказ</small></div>
@@ -375,13 +425,26 @@ function detailView(id) {
 
   const purchasesBlock = suPurchases.length ? `<section class="panel"><h2>Коллективные закупки</h2>
     <div class="purchases-list">${suPurchases.map((p) => {
-      const pct = Math.min(100, Math.round((p.current / p.total) * 100));
-      const joined = state.joined.has(p.id);
+      const cur = purchasedTotal(p);
+      const rem = purchaseRemaining(p);
+      const pct = Math.min(100, Math.round((cur / p.total) * 100));
+      const joinedQty = getJoinedQty(p.id);
+      const pmine = isMyPurchase(p);
+      const closed = isClosedPurchase(p);
+      const pAct = pmine
+        ? `<button class="btn sm" data-act="manage-purchase" data-id="${p.id}">Управление</button>`
+        : state.role === "client"
+          ? ""
+          : joinedQty > 0
+            ? `<span class="btn sm done">${icon("check")}Вы участвуете (${joinedQty} ${p.unit})</span>`
+            : closed
+              ? `<span class="btn sm done">Сбор закрыт</span>`
+              : `<button class="btn sm primary" data-act="join-purchase" data-id="${p.id}">Присоединиться</button>`;
       return `<div class="p-card">
-        <div class="p-head"><div><b>${esc(p.title)}</b><small>Собрано ${p.current} из ${p.total} ${p.unit} (${pct}%), ${p.studios} студий</small></div><strong class="num" style="font-size:18px;white-space:nowrap">${fmt(p.price)} ₽/${p.unit}</strong></div>
+        <div class="p-head"><div><b>${esc(p.title)}</b><small>Объём: ${p.total} ${p.unit}, собрано: ${cur} ${p.unit}, осталось: ${rem} ${p.unit} (${pct}%), ${purchasedStudios(p)} студий</small></div><strong class="num" style="font-size:18px;white-space:nowrap">${fmt(p.price)} ₽/${p.unit}</strong></div>
         <div class="meter"><i style="width:${pct}%"></i></div>
-        <div class="p-foot"><span>Минимум от участника: ${p.minPart} ${p.unit}, осталось ${plural(p.daysLeft, "день", "дня", "дней")}</span>
-          ${state.role === "client" ? "" : joined ? `<span class="btn sm done">${icon("check")}Вы участвуете</span>` : `<button class="btn sm primary" data-act="join-purchase" data-id="${p.id}">Участвовать</button>`}
+        <div class="p-foot"><span>${closed ? "Сбор закрыт" : `Минимум: ${p.minPart} ${p.unit}, осталось ${plural(p.daysLeft, "день", "дня", "дней")}`}</span>
+          ${pAct}
         </div>
       </div>`;
     }).join("")}</div></section>` : "";
@@ -460,15 +523,38 @@ function askPriceModal(id) {
 
 function joinPurchaseModal(id) {
   const p = PURCHASES.find((x) => x.id === id);
-  openModal(`${mHead("Участие в закупке", `${p.title} (${fmt(p.price)} ₽/${p.unit})`)}
+  if (!p) return;
+  const rem = purchaseRemaining(p);
+  if (getJoinedQty(id) > 0) { toast("Вы уже участвуете", `Забронировано ${getJoinedQty(id)} ${p.unit}`); return; }
+  if (isClosedPurchase(p)) { toast("Сбор закрыт", "Свободный остаток уже выбран"); return; }
+  const minQ = Math.min(p.minPart || 1, rem);
+  openModal(`${mHead("Присоединиться к закупке", `${p.title} (${fmt(p.price)} ₽/${p.unit})`)}
     <form class="m-body" id="mform">
+      <div class="note">${icon("info")}<p>Доступный остаток: <b>${rem} ${p.unit}</b> из ${p.total} ${p.unit}.</p></div>
       <div class="grid2">
-        <div class="field"><span>Объём (${p.unit})</span>${numPick({ name: "qty", value: p.minPart, min: p.minPart, label: `Объём (${p.unit})`, autofocus: true })}</div>
+        <div class="field"><span>Количество (${p.unit})</span>${numPick({ name: "qty", value: minQ, min: minQ, max: rem, label: `Количество (${p.unit})`, autofocus: true })}</div>
         <div class="field"><span>Город доставки</span>${dd({ key: "j-city", name: "city", value: p.city, options: CITIES.slice(1) })}</div>
       </div>
       <label class="field"><span>Комментарий поставщику</span><textarea class="textarea" name="msg" placeholder="Адрес студии или пожелания к отгрузке"></textarea></label>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="join-send" data-id="${id}">${icon("check")}Подтвердить участие</button></div>`);
+}
+
+function managePurchaseModal(id) {
+  const p = PURCHASES.find((x) => x.id === id);
+  if (!p) return;
+  const cur = purchasedTotal(p);
+  const rem = purchaseRemaining(p);
+  const closed = isClosedPurchase(p);
+  openModal(`${mHead("Управление партией", p.title)}
+    <div class="m-body">
+      <div class="note">${icon("info")}<p>Собрано <b>${cur} ${p.unit}</b> из ${p.total} ${p.unit}. Остаток: <b>${rem} ${p.unit}</b>. Участников: ${purchasedStudios(p)}.</p></div>
+      <p class="muted" style="font-size:14px">${closed ? "Сбор сейчас закрыт для новых заявок." : "При необходимости можно закрыть сбор досрочно."}</p>
+    </div>
+    <div class="m-foot">
+      <button class="btn" data-act="close">Закрыть окно</button>
+      <button class="btn primary" data-act="toggle-purchase-closed" data-id="${id}">${closed ? "Возобновить сбор" : "Закрыть сбор"}</button>
+    </div>`);
 }
 
 function createPurchaseModal() {
@@ -527,9 +613,9 @@ document.addEventListener("submit", (e) => {
 
 const PAGE = {
   section: "/suppliers",
-  currentPath: () => route().startsWith("/v/") ? "/suppliers/:id" : "/suppliers",
+  currentPath: () => route().startsWith("/v/") ? "/suppliers/:id" : (state.tab === "purchases" ? "/suppliers?tab=purchases" : "/suppliers"),
   onRoute() {
-    if (location.search.includes("tab=purchases") || location.hash.includes("tab=purchases")) state.tab = "purchases";
+    state.tab = (location.search.includes("tab=purchases") || route() === "/purchases" || location.hash.includes("tab=purchases")) ? "purchases" : "suppliers";
   },
   render() {
     const m = route().match(/^\/v\/([\w-]+)/);
@@ -560,7 +646,20 @@ const PAGE = {
     client: "только просмотр",
   },
   actions: {
-    tab: (el) => { state.tab = el.dataset.tab; render(); },
+    tab: (el) => {
+      state.tab = el.dataset.tab;
+      try {
+        if (location.protocol !== "file:") {
+          const url = new URL(location.href);
+          if (state.tab === "purchases") url.searchParams.set("tab", "purchases");
+          else url.searchParams.delete("tab");
+          history.replaceState(null, "", url.pathname + url.search + (location.hash || "#/"));
+        } else {
+          location.hash = state.tab === "purchases" ? "#/purchases" : "#/";
+        }
+      } catch {}
+      render();
+    },
     sheet: filtersSheet,
     reset: () => { resetFilters(); if (modalOpen()) filtersSheet(); },
     unchip: (el) => {
@@ -596,19 +695,44 @@ const PAGE = {
     },
     "join-purchase": (el) => {
       const id = el.dataset.id;
+      if (getJoinedQty(id) > 0) { toast("Вы уже участвуете", `Забронировано ${getJoinedQty(id)} ед.`); return; }
       if (needAuth("join", id)) return;
       joinPurchaseModal(id);
     },
     "join-send": (el) => {
+      const id = el.dataset.id;
+      const p = PURCHASES.find((x) => x.id === id);
+      if (!p) return;
+      if (getJoinedQty(id) > 0) { closeModal(); render(); toast("Вы уже участвуете", `Забронировано ${getJoinedQty(id)} ${p.unit}`); return; }
+      const rem = purchaseRemaining(p);
+      if (isClosedPurchase(p) || rem <= 0) { closeModal(); render(); toast("Сбор закрыт", "Свободный остаток уже выбран"); return; }
       const f = $("#mform"); if (f && !f.reportValidity()) return;
-      const qty = Number(f?.qty?.value) || 1;
-      const p = PURCHASES.find((x) => x.id === el.dataset.id);
-      if (p) { p.current = Math.min(p.total, p.current + qty); p.studios += 1; }
-      state.joined.add(el.dataset.id);
+      const rawQty = Number(f?.qty?.value) || p.minPart || 1;
+      const qty = Math.max(Math.min(p.minPart || 1, rem), Math.min(rem, rawQty));
+      state.joinedMap[id] = qty;
+      saveMap("sous-sup-joined-map", state.joinedMap);
+      state.joined.add(id);
       saveSet("sous-sup-joined", state.joined);
+      if (purchaseRemaining(p) <= 0) {
+        state.closedPurchases.add(id);
+        saveSet("sous-purchase-closed", state.closedPurchases);
+      }
       closeModal();
       render();
-      toast("Заявка добавлена в сбор", `Указан объём ${qty} ${p ? p.unit : "ед."}`);
+      toast("Участие подтверждено", `Выбрано ${qty} ${p.unit}, осталось ${purchaseRemaining(p)} ${p.unit}`);
+    },
+    "manage-purchase": (el) => managePurchaseModal(el.dataset.id),
+    "toggle-purchase-closed": (el) => {
+      const id = el.dataset.id;
+      const p = PURCHASES.find((x) => x.id === id);
+      if (!p) return;
+      const willClose = !isClosedPurchase(p);
+      if (willClose) state.closedPurchases.add(id);
+      else state.closedPurchases.delete(id);
+      saveSet("sous-purchase-closed", state.closedPurchases);
+      closeModal();
+      render();
+      toast(willClose ? "Сбор закрыт" : "Сбор возобновлён");
     },
     "create-purchase": () => {
       if (needAuth("create")) return;
@@ -623,8 +747,8 @@ const PAGE = {
         cat: fd.get("cat") || CATS[0], city: fd.get("city") || "Москва",
         title: String(fd.get("title")).trim(), unit: "л",
         price: Number(String(fd.get("price")).replace(/\D/g, "")) || 1850,
-        retail: 2450, total: Number(fd.get("total")) || 20, current: 1, minPart: 1,
-        daysLeft: 7, studios: 1, desc: String(fd.get("desc")).trim()
+        retail: 2450, total: Number(fd.get("total")) || 20, current: 0, minPart: 1,
+        daysLeft: 7, studios: 0, authorRole: state.role, closed: false, isCustom: true, desc: String(fd.get("desc")).trim()
       };
       PURCHASES.unshift(item);
       try {

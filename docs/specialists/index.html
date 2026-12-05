@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612042234">
+<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
 <style>
 .meta .on{color:var(--ok)}
 .action-card .status-line{font-size:13px}
@@ -23,8 +23,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612042234"></script>
-<script src="../shared/sous.js?v=202612042234"></script>
+<script src="../shared/pages.js?v=2026120500242"></script>
+<script src="../shared/sous.js?v=2026120500242"></script>
 <script>
 /* =========================================================
    Специалисты: данные
@@ -202,7 +202,7 @@ function roleNote() {
   const notes = {
     client: `Здесь студии ищут сотрудников. Чтобы найти мастера для своего автомобиля, <a href="${pageHref("/orders")}">оставьте заявку автовладельца</a>, исполнители откликнутся сами`,
     supplier: `Здесь студии ищут сотрудников. Чтобы предложить товары студиям, откройте <a href="${pageHref("/supply-requests")}">заявки на закупку</a>`,
-    partner: `Здесь студии ищут сотрудников. Акции и кешбэк для клиентов настраиваются в <a href="${pageHref("/promos")}">разделе акций</a>`,
+    partner: `Здесь студии ищут сотрудников. Акции и кэшбэк для клиентов настраиваются в <a href="${pageHref("/promos")}">разделе акций</a>`,
   };
   if (state.role === "worker" && !state.visible) return `<div class="note">${icon("info")}<p>Ваше резюме скрыто из поиска, работодатели его не видят. <a href="#/v/${ME}">Вернуть в поиск</a></p></div>`;
   return notes[state.role] ? `<div class="note">${icon("info")}<p>${notes[state.role]}</p></div>` : "";

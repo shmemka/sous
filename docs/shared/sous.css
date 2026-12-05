@@ -152,7 +152,7 @@ input[type="number"]{-moz-appearance:textfield}
 .dp-quick .btn{flex:1}
 
 /* ---------- Шапка: 5 групп с компактными дропдаунами ---------- */
-.top{position:sticky;top:0;z-index:50;background:var(--top-grad)}
+.top{position:sticky;top:0;z-index:50;min-height:64px;background:var(--top-grad)}
 .top-in{width:min(1240px,calc(100% - 64px));margin:0 auto;height:64px;display:flex;align-items:center;gap:24px}
 .logo{display:flex;align-items:center;gap:8px;font:700 22px/1 var(--font-display);color:#e51414;letter-spacing:.01em}
 .logo img{width:26px;height:26px}
@@ -198,6 +198,23 @@ input[type="number"]{-moz-appearance:textfield}
 .tab{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:9px;white-space:nowrap;color:var(--text-3);font-size:14px;font-weight:600;transition:color .16s var(--ease),background-color .16s var(--ease),transform .14s var(--ease)}
 .tab:hover{color:var(--text)}
 .tab[aria-selected="true"]{background:var(--seg-on);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+/* Мобильный раскрывающийся выбор раздела для 3+ длинных направлений */
+.sec-dd{display:none;position:relative;width:100%}
+.sec-dd-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:10px 14px;border-radius:var(--r-control);background:var(--fill);color:var(--text);text-align:left;transition:background-color .16s var(--ease),box-shadow .16s var(--ease)}
+.sec-dd-btn:hover{background:var(--fill-2)}
+.sec-dd-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.sec-dd-main{min-width:0;display:grid;gap:2px}
+.sec-dd-kicker{font-size:11px;font-weight:600;color:var(--text-3);line-height:1.2}
+.sec-dd-val{font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.sec-dd-btn .chev{width:18px;height:18px;flex:none;color:var(--text-3);transition:transform .18s var(--ease)}
+.sec-dd.open .sec-dd-btn .chev{transform:rotate(180deg);color:var(--primary)}
+.sec-dd-list{margin-top:6px;padding:4px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);display:grid;gap:2px}
+.sec-dd-item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-2);line-height:1.3;transition:background-color .12s var(--ease),color .12s var(--ease)}
+.sec-dd-item:hover{background:var(--fill-2);color:var(--text)}
+.sec-dd-item.is-current{background:var(--fill);color:var(--text);font-weight:600}
+.sec-dd-item.is-current .icon{color:var(--primary)}
+.sec-dd-end{display:inline-flex;align-items:center;gap:8px;flex:none}
+.sec-dd-count{font-size:12px;font-weight:500;color:var(--text-3)}
 .tabs.is-rs .tab[aria-selected="true"]{background:transparent;box-shadow:none;cursor:grab}
 .tabs.is-rs[data-held],.tabs.is-rs[data-held] .tab{cursor:grabbing}
 .tabs.is-rs .tab[data-pressed]{transform:scale(.96)}
@@ -633,13 +650,21 @@ a.pp-row:hover{background:var(--fill-2)}
 .drawer-auth{margin-bottom:12px}
 .m-acc{border-bottom:1px solid var(--line)}
 .m-acc-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 0;font:700 28px/1.1 var(--font-display);color:var(--text);text-align:left;transition:color .16s var(--ease)}
+.m-acc-title{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.m-acc-title .icon{width:20px;height:20px;color:var(--text-3)}
+.m-acc-btn.is-current{color:var(--primary)}
+.m-acc-btn.is-current .icon{color:var(--primary)}
+.m-cur-dot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex:none}
 .m-acc-btn .chev{width:18px;height:18px;color:var(--text-3);transition:transform .28s var(--ease),color .16s var(--ease)}
 .m-acc.open .m-acc-btn .chev{transform:rotate(180deg);color:var(--primary)}
 .m-acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s var(--ease)}
 .m-acc.open .m-acc-body{grid-template-rows:1fr}
 .m-acc-in{overflow:hidden;display:grid;gap:2px}
 .m-acc.open .m-acc-in{padding-bottom:12px}
-.m-acc-in a{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:0 2px;font-size:15px;font-weight:500;color:var(--text-2);transition:color .16s var(--ease)}
+.m-acc-in a{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 2px;font-size:15px;font-weight:500;color:var(--text-2);transition:color .16s var(--ease)}
+.m-acc-in a>span{flex:1;min-width:0}
+.m-acc-in a .icon:first-child{color:var(--text-3)}
+.m-acc-in a.here .icon:first-child{color:var(--primary)}
 .m-acc-in a:hover,.m-acc-in a.here{color:var(--primary)}
 .m-map-link{display:flex;align-items:center;justify-content:space-between;padding:14px 0;font:700 28px/1.1 var(--font-display);color:var(--text)}
 .m-acc-link{border-bottom:1px solid var(--line)}
@@ -685,6 +710,7 @@ a.pp-row:hover{background:var(--fill-2)}
 /* ---------- Телефон: первая вакансия на первом экране ---------- */
 @media (max-width:640px){
   .wrap{width:calc(100% - 32px)}
+  .top{min-height:56px}
   .top-in,.menu-in{width:calc(100% - 32px)}
   .top-in{height:56px;gap:12px}
   .logo{font-size:20px}.logo img{width:24px;height:24px}
@@ -735,12 +761,43 @@ a.pp-row:hover{background:var(--fill-2)}
   .m-foot .btn{flex:1}
   .grid2{grid-template-columns:1fr}
   .head-row{min-width:0}
-  /* вкладки и действие в одну строку: вкладки прокручиваются, у действия остаётся иконка (подпись в aria-label) */
-  .tabs,.head-row .tabs{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent 100%);padding-right:20px}
-  .tabs::-webkit-scrollbar,.head-row .tabs::-webkit-scrollbar{display:none}
-  .tab{gap:6px;padding:0 12px;font-size:13px}.tab small{font-size:12px}
-  .head-row:has(.tabs) .btn:has(.l-full),.head-row:has(.tabs) .btn:has(.l-short){flex:none;width:40px;padding:0;justify-content:center}
-  .head-row:has(.tabs) .btn .l-short,.head-row:has(.tabs) .btn .l-full{display:none}
+  /* Переключатель и основное действие в шапках каталогов: заголовок -> переключатель (вся ширина) -> кнопка (отдельной строкой) -> фильтры и результаты */
+  body.catalog-page section.head .head-in{gap:10px}
+  body.catalog-page section.head .head-in > .head-row{display:contents}
+  body.catalog-page section.head .head-in > .head-row > span:empty{display:none}
+  body.catalog-page section.head .head-in h1{order:1}
+  body.catalog-page section.head .head-in .tabs,
+  body.catalog-page section.head .head-in .sec-dd{order:2;width:100%}
+  body.catalog-page section.head .head-in .sec-dd{display:block}
+  body.catalog-page section.head .head-in .tabs.has-sec-dd{display:none}
+  body.catalog-page section.head .head-in .tabs:not(.has-sec-dd){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    width:100%;max-width:100%;overflow:visible;
+    -webkit-mask-image:none;mask-image:none;
+    padding:4px;gap:4px;
+  }
+  body.catalog-page section.head .head-in .tabs:not(.has-sec-dd) .tab{
+    height:auto;min-height:44px;padding:8px 10px;
+    white-space:normal;text-align:center;justify-content:center;
+    line-height:1.25;flex:none;font-size:13px;
+  }
+  body.catalog-page section.head .head-in > .head-row > .btn,
+  body.catalog-page section.head .head-in > .head-row > a.btn{
+    order:3;width:100%;min-height:44px;padding:10px 16px;
+    justify-content:center;white-space:normal;text-align:center;font-size:14px;
+  }
+  body.catalog-page section.head .head-in > .head-row > .btn .l-full,
+  body.catalog-page section.head .head-in > .head-row > a.btn .l-full{display:inline}
+  body.catalog-page section.head .head-in > .head-row > .btn .l-short,
+  body.catalog-page section.head .head-in > .head-row > a.btn .l-short{display:none}
+  body.catalog-page section.head .head-in > .lead,
+  body.catalog-page section.head .head-in > .presets,
+  body.catalog-page section.head .head-in > .reference-tools,
+  body.catalog-page section.head .head-in > .search,
+  body.catalog-page section.head .head-in > .calc-templates{order:4}
+  /* Вне шапок каталогов (формы, карточки, окна) вкладки остаются прокручиваемыми без навязывания сетки */
+  :not(section.head .head-in) > .tabs,.panel .tabs,.modal .tabs{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+  :not(section.head .head-in) > .tabs::-webkit-scrollbar,.panel .tabs::-webkit-scrollbar,.modal .tabs::-webkit-scrollbar{display:none}
   .d-person{gap:14px}.d-person .tile{width:52px;height:52px;font-size:18px}.d-person h1{font-size:clamp(22px,6.5vw,28px)}
   .timeline article{grid-template-columns:1fr;gap:4px}
   .gallery{grid-template-columns:1fr 1fr}
@@ -758,12 +815,13 @@ a.pp-row:hover{background:var(--fill-2)}
   .proto-panel{right:auto;left:0;width:calc(100vw - 32px)}
   .dl-panel{right:auto;left:0}
   .pages-panel{left:12px;right:12px;width:auto}
-  .detail-page .proto{--proto-bottom:108px}
+  .detail-page .proto,body:has(.mbar) .proto{--proto-bottom:108px}
 }
 @media (max-width:380px){
   .mbar{padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px}
   .mbar .money{font-size:20px}
   .mbar .btn{min-height:36px;padding:0 12px;font-size:13px}
+  .detail-page .proto,body:has(.mbar) .proto{--proto-bottom:116px}
 }
 
 /* ---------- Светлая тема (утверждённая для всего сайта) ---------- */
@@ -805,6 +863,8 @@ html[data-theme="light"]:not([data-vacancy-design]){
 :root:not([data-vacancy-design]) .top-actions .avatar,
 :root:not([data-vacancy-design]) .tabs,
 :root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn,
+:root:not([data-vacancy-design]) .sec-dd-btn,
+:root:not([data-vacancy-design]) .sec-dd-list,
 :root:not([data-vacancy-design]) .num-step,
 :root:not([data-vacancy-design]) .file-pick,
 :root:not([data-vacancy-design]) .chip,
@@ -826,6 +886,8 @@ html[data-theme="light"]:not([data-vacancy-design]){
 :root:not([data-vacancy-design]) .top-actions .avatar::before,
 :root:not([data-vacancy-design]) .tabs::before,
 :root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn::before,
+:root:not([data-vacancy-design]) .sec-dd-btn::before,
+:root:not([data-vacancy-design]) .sec-dd-list::before,
 :root:not([data-vacancy-design]) .num-step::before,
 :root:not([data-vacancy-design]) .file-pick::before,
 :root:not([data-vacancy-design]) .chip::before,
@@ -846,14 +908,15 @@ html[data-theme="light"]:not([data-vacancy-design]){
 :root:not([data-vacancy-design]) .top-actions .top-login:hover::before,
 :root:not([data-vacancy-design]) .top-actions .avatar:hover::before,
 :root:not([data-vacancy-design]) .dd:not(.bare):not(.compact) .dd-btn:hover::before,
+:root:not([data-vacancy-design]) .sec-dd-btn:hover::before,
 :root:not([data-vacancy-design]) .num-step:hover::before,
 :root:not([data-vacancy-design]) .file-pick:hover::before{
   background:linear-gradient(180deg,var(--edge-hover-top) 0%,var(--edge-hover-mid) 50%,transparent 100%);
 }
-html[data-theme="light"]:not([data-vacancy-design]) :is(.card,.panel,.empty,.note,.mini,.modal,.resp-row,.search,.btn:not(.primary):not(.ghost):not(.done):not(.fav),.top-actions .btn.icon-only,.top-actions .top-login,.top-actions .avatar,.tabs,.dd:not(.bare):not(.compact) .dd-btn,.num-step,.file-pick,.chip,.proto-btn,.proto-pages,.proto-dl)::before{
+html[data-theme="light"]:not([data-vacancy-design]) :is(.card,.panel,.empty,.note,.mini,.modal,.resp-row,.search,.btn:not(.primary):not(.ghost):not(.done):not(.fav),.top-actions .btn.icon-only,.top-actions .top-login,.top-actions .avatar,.tabs,.dd:not(.bare):not(.compact) .dd-btn,.sec-dd-btn,.sec-dd-list,.num-step,.file-pick,.chip,.proto-btn,.proto-pages,.proto-dl)::before{
   background:var(--edge-top);
 }
-html[data-theme="light"]:not([data-vacancy-design]) :is(.card,.mini,.btn:not(.primary):not(.ghost):not(.done):not(.fav),.top-actions .btn.icon-only,.top-actions .top-login,.top-actions .avatar,.dd:not(.bare):not(.compact) .dd-btn,.num-step,.file-pick):hover::before{
+html[data-theme="light"]:not([data-vacancy-design]) :is(.card,.mini,.btn:not(.primary):not(.ghost):not(.done):not(.fav),.top-actions .btn.icon-only,.top-actions .top-login,.top-actions .avatar,.dd:not(.bare):not(.compact) .dd-btn,.sec-dd-btn,.num-step,.file-pick):hover::before{
   background:var(--edge-hover-top);
 }
 html[data-theme="light"]:not([data-vacancy-design]) .field:not(.is-invalid) :is(.input:not(.s-field *),.textarea,.select),

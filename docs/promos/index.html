@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Кешбэк и акции · СОУС</title>
-<meta name="description" content="Кешбэк и акции партнёров СОУС: скидки по QR, растущий кешбэк, фильтры по услугам и активация">
+<title>Акции и кэшбэк · СОУС</title>
+<meta name="description" content="Акции и кэшбэк партнёров СОУС: скидки и подарки по QR-коду, возврат на карту по чеку или QR, фильтры по услугам">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612042234">
+<link rel="stylesheet" href="../shared/sous.css?v=2026120500242">
 <style>
 .qr-box{width:176px;height:176px;margin:4px auto 14px;padding:14px;border-radius:14px;background:#fff;display:grid;place-items:center}
 .qr-code{text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:700;letter-spacing:.08em;color:var(--text)}
@@ -37,34 +37,38 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612042234"></script>
-<script src="../shared/sous.js?v=202612042234"></script>
+<script src="../shared/pages.js?v=2026120500242"></script>
+<script src="../shared/sous.js?v=2026120500242"></script>
 <script>
 /* =========================================================
-   Кешбэк и акции: данные и состояние
+   Кэшбэк и акции: данные и состояние
    ========================================================= */
 const CATEGORIES = ["Химчистка", "Керамика", "Мойка", "Полировка", "Диагностика", "Кросс-промо"];
-const MECHANICS = [["qr", "Скидка по QR"], ["cashback", "Растущий кешбэк"]];
+const KINDS = [["promo", "Акция"], ["cashback", "Кэшбэк"]];
+const PROOFS = [["qr", "По QR-коду"], ["receipt", "По чеку"]];
 const PROMO_CITIES = ["Все города", "Вся Россия", ...CITIES.slice(1)];
 const MY_ORG = "Детейлинг Партнёр";
 
-let PROMOS = [
+const BASE_PROMOS = [
   {
     id: "promo-001",
-    title: "Кешбэк до 3 000 ₽ за химчистку салона",
+    title: "Кэшбэк до 3 000 ₽ за химчистку салона",
     org: "Детейлинг Партнёр",
     city: "Москва",
     verified: true,
     category: "Химчистка",
     kind: "cashback",
+    proof: "receipt",
     benefit: "до 3 000 ₽",
-    benefitSub: "кешбэк на карту",
+    benefitSub: "возврат по СБП",
+    purchaseRule: "за полную или частичную химчистку салона от 6 000 ₽",
+    payoutTerm: "после проверки чека партнёром",
     benefitVal: 3000,
-    until: "До 30 ноября",
+    until: "До 30 декабря",
     left: "Осталось 42 активации",
     code: "SOUS-CB-001",
-    desc: "Получите услугу у партнёра, загрузите чек и получите кешбэк после проверки. Сумма возврата растёт с каждой новой активацией в программе.",
-    terms: ["Действует на полную и частичную химчистку", "Чек нужно загрузить в течение 3 дней после визита", "Выплата по СБП после проверки чека"],
+    desc: "Пройдите химчистку у партнёра, загрузите чек в карточке программы и получите кэшбэк после проверки чека партнёром.",
+    terms: ["Действует на полную и частичную химчистку от 6 000 ₽", "Чек нужно загрузить в течение 3 дней после визита", "Статус проверки обновляется после подтверждения партнёром"],
     days: 0,
   },
   {
@@ -74,15 +78,18 @@ let PROMOS = [
     city: "Казань",
     verified: true,
     category: "Керамика",
-    kind: "qr",
+    kind: "promo",
+    proof: "qr",
     benefit: "−20%",
-    benefitSub: "скидка по QR",
+    benefitSub: "выгода на комплекс",
+    purchaseRule: "на восстановительную полировку и 2 слоя керамики",
+    payoutTerm: "применяется сразу по QR-коду до оплаты",
     benefitVal: 2000,
     until: "До 15 декабря",
     left: "Осталось 18 из 50",
     code: "SOUS-2026-8F42",
-    desc: "Скидка на комплекс восстановительной полировки и нанесения керамического покрытия кузова в два слоя.",
-    terms: ["Покажите QR администратору студии до оплаты", "Не суммируется с другими акциями студии", "Предварительная запись обязательна"],
+    desc: "Скидка 20% на комплекс восстановительной полировки и нанесения керамического покрытия кузова в два слоя.",
+    terms: ["Покажите QR-код администратору студии до оплаты", "Не суммируется с другими акциями студии", "Предварительная запись обязательна"],
     days: 1,
   },
   {
@@ -92,15 +99,18 @@ let PROMOS = [
     city: "Санкт-Петербург",
     verified: true,
     category: "Диагностика",
-    kind: "qr",
+    kind: "promo",
+    proof: "qr",
     benefit: "0 ₽",
-    benefitSub: "по записи",
+    benefitSub: "диагностика в подарок",
+    purchaseRule: "при предварительной записи в любой филиал",
+    payoutTerm: "сразу на приёмке по QR-коду",
     benefitVal: 500,
     until: "До 20 декабря",
     left: "Без ограничений",
     code: "SOUS-2026-3D19",
-    desc: "Оценка состояния лакокрасочного покрытия, поиск перекрашенных элементов и рекомендации по полировке или защите плёнкой.",
-    terms: ["Длительность осмотра около 20 минут", "Покажите QR мастеру при приёмке", "Действует во всех филиалах сети"],
+    desc: "Бесплатная оценка толщины и состояния ЛКП, поиск перекрашенных элементов и рекомендации по защите плёнкой.",
+    terms: ["Длительность осмотра около 20 минут", "Покажите QR-код мастеру при приёмке", "Действует во всех филиалах сети"],
     days: 2,
   },
   {
@@ -110,94 +120,156 @@ let PROMOS = [
     city: "Москва",
     verified: true,
     category: "Мойка",
-    kind: "qr",
+    kind: "promo",
+    proof: "qr",
     benefit: "−500 ₽",
-    benefitSub: "скидка по QR",
+    benefitSub: "экономия на мойке",
+    purchaseRule: "на двухфазную мойку кузова и дисков в будни",
+    payoutTerm: "скидка сразу при оплате",
     benefitVal: 500,
     until: "До 10 декабря",
     left: "Осталось 29 из 100",
     code: "SOUS-2026-7A04",
-    desc: "Бережная двухфазная мойка кузова, очистка дисков, сушка турбосушкой и уборка ковриков.",
+    desc: "Выгода 500 ₽ на бережную двухфазную мойку кузова, очистку дисков, сушку турбосушкой и уборку ковриков.",
     terms: ["Действует в будние дни с 10:00 до 17:00", "Один QR-код на один визит"],
     days: 3,
   },
   {
     id: "promo-005",
-    title: "Кофе и лаунж в подарок при полировке",
+    title: "Два кофе в подарок после двух моек",
     org: "CoffeeBox & Detail",
     city: "Вся Россия",
     verified: false,
     category: "Кросс-промо",
-    kind: "qr",
-    benefit: "Подарок",
-    benefitSub: "кросс-промо",
+    kind: "promo",
+    proof: "qr",
+    benefit: "2 кофе",
+    benefitSub: "подарок партнёра",
+    purchaseRule: "после двух фазных моек у партнёров сети",
+    payoutTerm: "выдаётся по QR-коду в соседней кофейне",
     benefitVal: 300,
     until: "До 31 декабря",
     left: "Осталось 64 активации",
     code: "SOUS-2026-9C11",
-    desc: "Пока автомобиль проходит полировку или оклейку, получите два авторских напитка в соседней кофейне-партнёре.",
-    terms: ["Покажите QR бариста после сдачи автомобиля в работу", "Действует у партнёров сети по всей России"],
+    desc: "Пока автомобиль в работе, получите два авторских напитка бесплатно в соседней кофейне-партнёре.",
+    terms: ["Покажите QR-код бариста после сдачи автомобиля в работу", "Действует у партнёров сети по всей России"],
     days: 4,
   },
   {
     id: "promo-006",
-    title: "Кешбэк 1 500 ₽ на полировку фар",
+    title: "Кэшбэк 1 500 ₽ за полировку фар",
     org: "Detail House",
     city: "Екатеринбург",
     verified: true,
     category: "Полировка",
     kind: "cashback",
+    proof: "receipt",
     benefit: "1 500 ₽",
-    benefitSub: "кешбэк по чеку",
+    benefitSub: "возврат по чеку",
+    purchaseRule: "за полировку передней оптики с бронеплёнкой",
+    payoutTerm: "на карту после проверки чека (до 24 часов)",
     benefitVal: 1500,
     until: "До 25 декабря",
     left: "Осталось 12 активаций",
     code: "SOUS-CB-006",
-    desc: "Восстановление прозрачности передней оптики с последующей защитой полиуретаном. Возврат части оплаты после загрузки чека.",
-    terms: ["Загрузите фото чека в карточке программы", "Выплата в течение 24 часов после подтверждения"],
+    desc: "Восстановление прозрачности передней оптики с защитой полиуретаном. Возврат 1 500 ₽ начисляется по чеку.",
+    terms: ["Загрузите фото или PDF чека в карточке этой программы", "Начисление после подтверждения чека партнёром"],
     days: 5,
+  },
+  {
+    id: "promo-007",
+    title: "Кэшбэк 500 ₽ за комплексную мойку по QR",
+    org: "Shine&Go",
+    city: "Москва",
+    verified: true,
+    category: "Мойка",
+    kind: "cashback",
+    proof: "qr",
+    benefit: "500 ₽",
+    benefitSub: "возврат по QR",
+    purchaseRule: "за комплексную мойку от 2 500 ₽",
+    payoutTerm: "фиксируется сразу после сканирования QR администратором",
+    benefitVal: 500,
+    until: "До 28 декабря",
+    left: "Осталось 30 активаций",
+    code: "SOUS-CB-707",
+    desc: "Покажите QR-код при оплате комплексной мойки, партнёр подтвердит визит на кассе для начисления кэшбэка.",
+    terms: ["Чек загружать не нужно, визит фиксируется по QR-коду", "Покажите QR администратору до закрытия заказа"],
+    days: 2,
   }
 ];
 
-function loadFav(k) { try { const a = JSON.parse(read(k, "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); } }
-function saveFav(k, s) { write(k, JSON.stringify([...s])); }
+function normalizePromo(p) {
+  const kind = p.kind === "cashback" ? "cashback" : "promo";
+  const proof = p.proof || (p.kind === "cashback" ? "receipt" : "qr");
+  return { ...p, kind, proof };
+}
+let PROMOS = BASE_PROMOS.map(normalizePromo);
+try {
+  const custom = JSON.parse(read("sous-custom-promos", "[]") || "[]");
+  if (Array.isArray(custom) && custom.length) PROMOS = [...custom.map(normalizePromo), ...PROMOS];
+} catch {}
+
+function loadSet(k, def = []) { try { const a = JSON.parse(read(k, JSON.stringify(def)) || "[]"); return new Set(Array.isArray(a) ? a : def); } catch { return new Set(def); } }
+function saveSet(k, s) { write(k, JSON.stringify([...s])); }
+function loadMap(k, def = {}) { try { const o = JSON.parse(read(k, JSON.stringify(def)) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : def; } catch { return def; } }
+function saveMap(k, o) { write(k, JSON.stringify(o)); }
+
+const DEFAULT_RECEIPTS = {
+  "promo-001": [
+    { date: "12.11.2026", org: "Детейлинг Партнёр", amount: 8500, cashback: 1250, status: "Проверен партнёром" },
+    { date: "02.11.2026", org: "Детейлинг Партнёр", amount: 6000, cashback: 900, status: "Ожидает оплаты" }
+  ]
+};
+const DEFAULT_SCAN_HISTORY = [
+  { time: "14:32", title: "Скидка 20% на керамику", note: "Shine&Go, Код подтверждён" },
+  { time: "12:16", title: "Бесплатная диагностика ЛКП толщиномером", note: "АвтоПрофи, Код подтверждён" }
+];
+
 Object.assign(state, {
   q: "",
   city: "Все города",
-  tab: "all",
+  tab: "promo",
   myTab: "active",
   scanMode: "manual",
   scanResult: null,
-  f: { category: new Set(), kind: new Set(), verified: false },
+  f: { category: new Set(), proof: new Set(), verified: false },
   sort: "new",
-  activated: new Set(["promo-002", "promo-003"]),
-  usedIds: new Set(["promo-001"]),
-  expiredIds: new Set(["promo-004"]),
+  activated: loadSet("sous-promo-activated", ["promo-002", "promo-003"]),
+  usedIds: loadSet("sous-promo-used", []),
+  expiredIds: loadSet("sous-promo-expired", ["promo-004"]),
   promoDraft: null,
-  fav: loadFav("sous-fav-promos"),
-  receipts: [
-    { date: "12.11.2026", org: "Детейлинг Партнёр", amount: 8500, status: "Одобрено" },
-    { date: "02.11.2026", org: "Детейлинг Партнёр", amount: 6000, status: "Выплачено" }
-  ],
-  scanHistory: [
-    { time: "14:32", title: "Скидка 20% на керамику", note: "Shine&Go" },
-    { time: "13:48", title: "Кешбэк до 3 000 ₽", note: "Детейлинг Партнёр" },
-    { time: "12:16", title: "Диагностика ЛКП", note: "АвтоПрофи" }
-  ],
+  fav: loadSet("sous-fav-promos", []),
+  receiptsById: loadMap("sous-cb-receipts", DEFAULT_RECEIPTS),
+  scanHistory: (() => {
+    try { const h = JSON.parse(read("sous-scan-history", "null") || "null"); return Array.isArray(h) ? h : DEFAULT_SCAN_HISTORY; } catch { return DEFAULT_SCAN_HISTORY; }
+  })(),
   payoutBank: "Сбербанк",
 });
 
-const isMine = (p) => (state.role === "partner" && p.org === MY_ORG) || (state.role === "employer" && p.org === ROLES.employer.name);
+function getReceipts(id) {
+  const list = state.receiptsById?.[id];
+  return Array.isArray(list) ? list : [];
+}
+function addReceipt(id, entry) {
+  const prev = getReceipts(id);
+  state.receiptsById[id] = [entry, ...prev];
+  saveMap("sous-cb-receipts", state.receiptsById);
+}
+function saveActivated() { saveSet("sous-promo-activated", state.activated); }
+
+const isMine = (p) => (state.role === "partner" && (p.org === MY_ORG || p.authorRole === "partner"))
+  || (state.role === "employer" && (p.org === ROLES.employer.name || p.authorRole === "employer"));
 
 function filtered() {
   const q = state.q.trim().toLowerCase();
-  const { category, kind, verified } = state.f;
+  const { category, proof, verified } = state.f;
   let items = PROMOS.filter((p) => {
-    if (state.tab !== "all" && p.kind !== state.tab) return false;
-    if (q && ![p.title, p.org, p.category, p.desc].join(" ").toLowerCase().includes(q)) return false;
+    if (p.kind !== state.tab) return false;
+    if (q && ![p.title, p.org, p.category, p.desc, p.purchaseRule || "", p.benefit].join(" ").toLowerCase().includes(q)) return false;
     if (state.city !== "Все города" && p.city !== state.city && p.city !== "Вся Россия") return false;
     if (category.size && !category.has(p.category)) return false;
-    if (kind.size && !kind.has(p.kind)) return false;
+    if (proof.size && !proof.has(p.proof)) return false;
     if (verified && !p.verified) return false;
     return true;
   });
@@ -210,92 +282,98 @@ function activeChips() {
   const chips = [];
   if (state.city !== "Все города") chips.push(["city", state.city, state.city]);
   state.f.category.forEach((v) => chips.push(["category", v, v]));
-  state.f.kind.forEach((v) => chips.push(["kind", v, MECHANICS.find(([k]) => k === v)[1]]));
+  state.f.proof.forEach((v) => chips.push(["proof", v, PROOFS.find(([k]) => k === v)?.[1] || v]));
   if (state.f.verified) chips.push(["verified", "1", "Проверенные партнёры"]);
   return chips;
 }
 
 function headAction() {
   if (state.role === "partner" || state.role === "employer") {
-    return `<button class="btn primary" data-act="create">${icon("plus")}<span class="l-full">Создать акцию</span><span class="l-short">Акция</span></button>`;
+    const isCb = state.tab === "cashback";
+    return `<button class="btn primary" data-act="create">${icon("plus")}<span class="l-full">${isCb ? "Создать кэшбэк" : "Создать акцию"}</span><span class="l-short">Создать</span></button>`;
   }
   if (state.role === "client" || state.role === "worker") {
     return `<a class="btn" href="${pageHref("/promos/my")}">${icon("zap")}<span class="l-full">Мои промокоды</span><span class="l-short">Промокоды</span></a>`;
   }
   if (state.role === "supplier") return "";
-  return `<button class="btn" data-act="create">${icon("plus")}<span class="l-full">Создать акцию</span><span class="l-short">Акция</span></button>`;
+  return `<button class="btn" data-act="create">${icon("plus")}<span class="l-full">Создать предложение</span><span class="l-short">Создать</span></button>`;
 }
 
 function roleNote() {
   if (state.role === "supplier") {
-    return `<div class="note">${icon("info")}<p>Здесь размещаются скидки и кешбэк для автовладельцев. Оптовые предложения для студий находятся в <a href="${pageHref("/suppliers")}">каталоге поставщиков</a></p></div>`;
+    return `<div class="note">${icon("info")}<p>Здесь размещаются акции и кэшбэк для автовладельцев. Оптовые предложения для студий находятся в <a href="${pageHref("/suppliers")}">Поставщиках и дистрибьюторах</a></p></div>`;
   }
   return "";
 }
 
 function filtersMarkup() {
-  const catCount = (v) => PROMOS.filter((p) => p.category === v).length;
-  const kindCount = (v) => PROMOS.filter((p) => p.kind === v).length;
+  const catCount = (v) => PROMOS.filter((p) => p.kind === state.tab && p.category === v).length;
+  const proofCount = (v) => PROMOS.filter((p) => p.kind === state.tab && p.proof === v).length;
   return `<fieldset class="fgroup" style="border:0;margin:0;padding:0"><legend class="sr-only">Услуга</legend><b>Услуга</b>
       ${CATEGORIES.filter((v) => catCount(v) || state.f.category.has(v)).map((v) => `<label class="check"><input type="checkbox" data-filter="category" value="${esc(v)}" ${state.f.category.has(v) ? "checked" : ""}><span>${v}</span><span class="c num">${catCount(v)}</span></label>`).join("")}
     </fieldset>
-    <fieldset class="fgroup" style="border:0;margin:0;padding:0"><legend class="sr-only">Механика</legend><b>Механика</b>
-      ${MECHANICS.map(([k, label]) => `<label class="check"><input type="checkbox" data-filter="kind" value="${k}" ${state.f.kind.has(k) ? "checked" : ""}><span>${label}</span><span class="c num">${kindCount(k)}</span></label>`).join("")}
+    <fieldset class="fgroup" style="border:0;margin:0;padding:0"><legend class="sr-only">Способ подтверждения</legend><b>Способ подтверждения</b>
+      ${PROOFS.map(([k, label]) => `<label class="check"><input type="checkbox" data-filter="proof" value="${k}" ${state.f.proof.has(k) ? "checked" : ""}><span>${label}</span><span class="c num">${proofCount(k)}</span></label>`).join("")}
     </fieldset>
     <label class="toggle-row"><span>Только проверенные партнёры</span><input class="switch" type="checkbox" data-filter="verified" ${state.f.verified ? "checked" : ""}></label>`;
 }
 
+function promoActionMarkup(p) {
+  const active = state.activated.has(p.id);
+  if (isMine(p)) {
+    return `<a class="btn sm" href="#/v/${p.id}">Условия и статистика</a>`;
+  }
+  if (p.proof === "qr") {
+    return active
+      ? `<button class="btn sm" data-act="qr" data-id="${p.id}">Показать QR-код</button>`
+      : `<button class="btn sm primary" data-act="activate" data-id="${p.id}">Получить QR-код</button>`;
+  }
+  return `<a class="btn sm primary" href="#/cashback/${p.id}">Загрузить чек</a>`;
+}
+
 function promoCard(p) {
   const mine = isMine(p);
-  const active = state.activated.has(p.id);
-  let action = "";
-  if (mine) {
-    action = `<a class="btn sm" href="#/v/${p.id}">Условия и статистика</a>`;
-  } else if (p.kind === "cashback") {
-    action = active
-      ? `<span class="btn sm done">${icon("check")}Вы участвуете</span>`
-      : `<button class="btn sm" data-act="activate" data-id="${p.id}">Участвовать</button>`;
-  } else {
-    action = active
-      ? `<button class="btn sm" data-act="qr" data-id="${p.id}">Показать QR</button>`
-      : `<button class="btn sm" data-act="activate" data-id="${p.id}">Получить QR</button>`;
-  }
   const fav = mine ? "" : `<button class="btn sm ghost icon-only fav" data-act="fav" data-id="${p.id}" aria-pressed="${state.fav.has(p.id)}" aria-label="В избранное">${icon("bookmark", "lg")}</button>`;
-  const mechLabel = p.kind === "cashback" ? "Растущий кешбэк" : "По QR";
+  const proofLabel = p.proof === "qr" ? "По QR-коду" : "По чеку";
+  const line = p.kind === "cashback"
+    ? `Возврат ${esc(p.benefit)}: ${esc(p.purchaseRule || p.desc)}. Срок начисления: ${esc(p.payoutTerm || p.until)}.`
+    : `${esc(p.purchaseRule || p.desc)}`;
+  const recsCount = getReceipts(p.id).length;
+  const subInfo = p.kind === "cashback" && p.proof === "receipt" && recsCount
+    ? `<span>Чеков по программе: ${recsCount}</span>`
+    : `<span>${esc(p.left)}</span>`;
   return `<article class="card ${mine ? "mine" : ""}">
     <div class="c-main">
-      ${mine ? `<span class="mine-tag">${icon("dot")}Ваша акция</span>` : ""}
+      ${mine ? `<span class="mine-tag">${icon("dot")}${p.kind === "cashback" ? "Ваш кэшбэк" : "Ваша акция"}</span>` : ""}
       <h2 class="c-title"><a href="#/v/${p.id}">${esc(p.title)}</a></h2>
       <div class="c-org">${esc(p.org)}${p.verified ? verifiedMark() : ""}</div>
-      <div class="meta"><span>${icon("pin")}${p.city}</span><span>${icon("clock")}${esc(p.until)}</span><span>${icon("zap")}${mechLabel}</span><span>${esc(p.left)}</span></div>
-      <p class="c-desc">${esc(p.desc)}</p>
+      <div class="meta"><span>${icon("pin")}${p.city}</span><span>${icon("clock")}${esc(p.until)}</span><span>${icon("zap")}${proofLabel}</span>${subInfo}</div>
+      <p class="c-desc">${line}</p>
     </div>
     <div class="c-side">
       <div class="money num">${esc(p.benefit)}<small>${esc(p.benefitSub)}</small></div>
-      <div class="c-actions">${fav}${action}</div>
+      <div class="c-actions">${fav}${promoActionMarkup(p)}</div>
     </div>
   </article>`;
 }
 
 function catalogView() {
   document.body.className = "catalog-page";
-  document.title = "Кешбэк и акции · СОУС";
+  document.title = "Акции и кэшбэк · СОУС";
   const items = filtered();
   const chips = activeChips();
-  const word = plural(items.length, "акция", "акции", "акций");
-  const tabs = `<div class="tabs" role="tablist" aria-label="Тип акций">
-    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "all"}" data-act="tab" data-tab="all">Все акции</button>
-    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "cashback"}" data-act="tab" data-tab="cashback">Кешбэк</button>
-    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "qr"}" data-act="tab" data-tab="qr">По QR</button>
+  const tabs = `<div class="tabs" role="tablist" aria-label="Раздел предложений">
+    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "promo"}" data-act="tab" data-tab="promo">Акции</button>
+    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "cashback"}" data-act="tab" data-tab="cashback">Кэшбэк</button>
   </div>`;
   const list = items.length
     ? `<div class="list">${items.map(promoCard).join("")}</div>`
-    : `<div class="empty">${icon("search", "lg")}<h3>Акций не нашлось</h3><p>Попробуйте другой город или сбросьте фильтры</p><button class="btn" data-act="reset">Сбросить фильтры</button></div>`;
+    : `<div class="empty">${icon("search", "lg")}<h3>Предложений не нашлось</h3><p>Попробуйте другой город или сбросьте фильтры</p><button class="btn" data-act="reset">Сбросить фильтры</button></div>`;
 
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">${tabs}${headAction()}</div>
-      <h1>Кешбэк и акции</h1>
-      <p class="lead">Скидки по QR-коду и растущий кешбэк от проверенных студий и партнёров</p>
+      <h1>Акции и кэшбэк</h1>
+      <p class="lead">${state.tab === "cashback" ? "Возврат части оплаты на карту после подтверждения визита по QR-коду или чеку" : "Прямые выгоды, скидки и подарки от проверенных студий и партнёров"}</p>
       <div class="reference-tools">
         <form class="search" role="search" data-act-submit="search">
           <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Услуга, акция или студия" autocomplete="off"></label>
@@ -327,30 +405,28 @@ function detailView(id) {
   document.title = `${p.title} · ${p.org} · СОУС`;
   const mine = isMine(p);
   const active = state.activated.has(p.id);
-  const mechLabel = p.kind === "cashback" ? "Растущий кешбэк" : "Скидка по QR";
+  const kindLabel = p.kind === "cashback" ? "Кэшбэк" : "Акция";
+  const proofLabel = p.proof === "qr" ? "По QR-коду" : "По чеку";
   const related = PROMOS.filter((x) => x.id !== p.id).slice(0, 3);
 
   let card, mbar = "";
   if (mine) {
     card = `<section class="panel action-card">
-      <span class="mine-tag">${icon("dot")}Ваша акция</span>
-      <div class="stat-row"><div><b class="num">${p.benefit}</b><span>выгода</span></div><div><b class="num">${p.city}</b><span>регион</span></div></div>
-      <button class="btn" data-act="unpublish" data-id="${p.id}">Снять акцию</button>
+      <span class="mine-tag">${icon("dot")}${p.kind === "cashback" ? "Ваш кэшбэк" : "Ваша акция"}</span>
+      <div class="stat-row"><div><b class="num">${esc(p.benefit)}</b><span>выгода</span></div><div><b class="num">${esc(p.city)}</b><span>регион</span></div></div>
+      ${p.proof === "qr" ? `<button class="btn block" data-act="qr" data-id="${p.id}">Показать QR-код</button>` : ""}
+      <button class="btn" data-act="unpublish" data-id="${p.id}">Снять публикацию</button>
     </section>`;
   } else {
     let mainBtn = "";
-    if (p.kind === "cashback") {
-      mainBtn = active
-        ? `<a class="btn primary lg block" href="${pageHref("/promos/cashback/promo-001")}">Загрузить чек</a>`
-        : `<button class="btn primary lg block" data-act="activate" data-id="${p.id}">Участвовать в кешбэке</button>`;
-      mbar = active
-        ? `<a class="btn primary" href="${pageHref("/promos/cashback/promo-001")}">Загрузить чек</a>`
-        : `<button class="btn primary" data-act="activate" data-id="${p.id}">Участвовать</button>`;
-    } else {
+    if (p.proof === "qr") {
       mainBtn = active
         ? `<button class="btn primary lg block" data-act="qr" data-id="${p.id}">Показать QR-код</button>`
         : `<button class="btn primary lg block" data-act="activate" data-id="${p.id}">Получить QR-код</button>`;
-      mbar = `<button class="btn primary" data-act="${active ? "qr" : "activate"}" data-id="${p.id}">${active ? "Показать QR" : "Получить QR"}</button>`;
+      mbar = `<button class="btn primary" data-act="${active ? "qr" : "activate"}" data-id="${p.id}">${active ? "Показать QR-код" : "Получить QR-код"}</button>`;
+    } else {
+      mainBtn = `<a class="btn primary lg block" href="#/cashback/${p.id}">Загрузить чек</a>`;
+      mbar = `<a class="btn primary" href="#/cashback/${p.id}">Загрузить чек</a>`;
     }
     card = `<section class="panel action-card">
       <div class="money num">${esc(p.benefit)}<small>${esc(p.benefitSub)}</small></div>
@@ -360,7 +436,7 @@ function detailView(id) {
   }
 
   return `<div class="wrap detail">
-    <a class="back" href="#/">${icon("back")}Все акции</a>
+    <a class="back" href="#/">${icon("back")}Все предложения</a>
     <div class="d-grid">
       <div class="d-main">
         <section class="panel d-head">
@@ -368,14 +444,14 @@ function detailView(id) {
           <div class="d-org"><div><b>${esc(p.org)}</b><span class="parts">${p.verified ? `<span class="verified">${icon("badge")}Партнёр проверен</span>` : ""}<span>${p.city}</span></span></div></div>
           <div class="facts">
             <div><b class="num">${esc(p.benefit)}</b><span>${esc(p.benefitSub)}</span></div>
+            <div><b>${kindLabel}</b><span>формат</span></div>
+            <div><b>${proofLabel}</b><span>подтверждение</span></div>
             <div><b>${esc(p.until)}</b><span>срок действия</span></div>
-            <div><b>${mechLabel}</b><span>механика</span></div>
-            <div><b>${esc(p.left)}</b><span>лимит</span></div>
           </div>
         </section>
-        <section class="panel"><h2>Описание акции</h2><p class="prose">${esc(p.desc)}</p></section>
+        <section class="panel"><h2>${p.kind === "cashback" ? "Как начисляется кэшбэк" : "Выгода и описание"}</h2><p class="prose">${esc(p.desc)}${p.purchaseRule ? ` Условие: ${esc(p.purchaseRule)}.` : ""}${p.payoutTerm ? ` Начисление или применение: ${esc(p.payoutTerm)}.` : ""}</p></section>
         <section class="panel"><h2>Условия и как воспользоваться</h2><ul class="bullets">${p.terms.map((t) => `<li>${icon("check")}<span>${esc(t)}</span></li>`).join("")}</ul></section>
-        <section class="panel"><h2>Где действует</h2><p class="place">${icon("pin", "lg")}<span>${esc(p.city)}. ${p.kind === "cashback" ? "После оказания услуги загрузите чек в программе кешбэка" : "Покажите QR-код сотруднику до оплаты услуги"}</span></p></section>
+        <section class="panel"><h2>Где действует</h2><p class="place">${icon("pin", "lg")}<span>${esc(p.city)}. ${p.proof === "receipt" ? `После оплаты загрузите чек в разделе программы <a class="link accent" href="#/cashback/${p.id}">«${esc(p.title)}»</a>` : "Покажите QR-код сотруднику до оплаты услуги"}</span></p></section>
         <button class="report" data-act="report">${icon("flag")}Пожаловаться на акцию</button>
       </div>
       <aside class="aside">
@@ -383,10 +459,10 @@ function detailView(id) {
         <section class="panel org-card">
           <div class="d-org"><span class="tile">${initials(p.org)}</span><div><b>${esc(p.org)}</b><span>${p.city}</span></div></div>
           <div class="org-line"><span>Рейтинг</span><b class="num">${p.verified ? "10/10" : "Пока нет отзывов"}</b></div>
-          <div class="org-line"><span>Активных акций</span><b class="num">${PROMOS.filter((x) => x.org === p.org).length}</b></div>
+          <div class="org-line"><span>Предложений партнёра</span><b class="num">${PROMOS.filter((x) => x.org === p.org).length}</b></div>
           <a class="btn block" href="${pageHref("/companies/company-001")}">Профиль партнёра</a>
         </section>
-        ${p.kind === "cashback" ? `<section class="panel"><h2>Растущий кешбэк</h2><p class="prose" style="font-size:13px;color:var(--text-2);margin-bottom:12px">Сумма возврата увеличивается с каждой новой активацией. Отслеживайте начисления в программе.</p><a class="btn block" href="${pageHref("/promos/cashback/promo-001")}">Страница программы</a></section>` : ""}
+        ${p.proof === "receipt" ? `<section class="panel"><h2>Загрузка чеков</h2><p class="prose" style="font-size:13px;color:var(--text-2);margin-bottom:12px">Чеки и статусы проверки привязаны именно к этой программе.</p><a class="btn block" href="#/cashback/${p.id}">Открыть страницу чеков</a></section>` : ""}
       </aside>
     </div>
     <section class="related">
@@ -401,14 +477,23 @@ function myPromosView() {
   document.body.className = "catalog-page";
   document.title = "Мои промокоды · СОУС";
   if (state.role === "guest") {
-    return `<section class="head"><div class="wrap head-in"><div class="head-row"><a class="back" href="#/">${icon("back")}Все акции</a></div><h1>Мои промокоды</h1><p class="lead">Войдите, чтобы открыть ваши активированные промокоды и кешбэк</p></div></section>
-      <div class="wrap detail"><div class="empty">${icon("user", "lg")}<h3>Войдите в аккаунт</h3><p>Ваши сохранённые QR-коды и накопленный кешбэк появятся здесь после входа</p><button class="btn primary" data-act="login-my">${icon("login")}Войти в демороли</button></div></div>`;
+    return `<section class="head"><div class="wrap head-in"><div class="head-row"><a class="back" href="#/">${icon("back")}Все предложения</a></div><h1>Мои промокоды</h1><p class="lead">Войдите, чтобы открыть ваши активированные QR-коды и программы кэшбэка</p></div></section>
+      <div class="wrap detail"><div class="empty">${icon("user", "lg")}<h3>Войдите в аккаунт</h3><p>Ваши сохранённые QR-коды и загруженные чеки появятся здесь после входа</p><button class="btn primary" data-act="login-my">${icon("login")}Войти в демороли</button></div></div>`;
   }
-  const tabs = `<div class="tabs" role="tablist" aria-label="Статус промокодов">
+  const ddMarkup = sectionDropdown({
+    id: "mypromo-sec",
+    label: "Статус промокодов",
+    items: [
+      { label: "Готовы", act: "mytab", data: { tab: "active" }, active: state.myTab === "active" },
+      { label: "Использованы", act: "mytab", data: { tab: "used" }, active: state.myTab === "used" },
+      { label: "Истекли", act: "mytab", data: { tab: "expired" }, active: state.myTab === "expired" },
+    ],
+  });
+  const tabs = `<div class="tabs has-sec-dd" role="tablist" aria-label="Статус промокодов">
     <button type="button" class="tab" role="tab" aria-selected="${state.myTab === "active"}" data-act="mytab" data-tab="active">Готовы</button>
     <button type="button" class="tab" role="tab" aria-selected="${state.myTab === "used"}" data-act="mytab" data-tab="used">Использованы</button>
     <button type="button" class="tab" role="tab" aria-selected="${state.myTab === "expired"}" data-act="mytab" data-tab="expired">Истекли</button>
-  </div>`;
+  </div>${ddMarkup}`;
   const listByTab = {
     active: PROMOS.filter((p) => (state.activated.has(p.id) || p.id === "promo-002") && !state.usedIds.has(p.id) && !state.expiredIds.has(p.id)),
     used: PROMOS.filter((p) => state.usedIds.has(p.id)),
@@ -416,14 +501,14 @@ function myPromosView() {
   };
   const items = listByTab[state.myTab] || [];
   const noteByTab = {
-    active: "Покажите QR сотруднику до оплаты",
-    used: "Применён 12 ноября 2026",
+    active: "Покажите QR-код сотруднику до оплаты или загрузите чек",
+    used: "Код или чек подтверждён партнёром",
     expired: "Срок действия истёк, можно перевыпустить",
   };
   return `<section class="head"><div class="wrap head-in">
-      <div class="head-row">${tabs}<a class="btn" href="#/">${icon("back")}Все акции</a></div>
+      <div class="head-row">${tabs}<a class="btn" href="#/">${icon("back")}Все предложения</a></div>
       <h1>Мои промокоды</h1>
-      <p class="lead">Активированные скидки по QR и программы кешбэка</p>
+      <p class="lead">Активированные QR-коды и программы кэшбэка</p>
     </div></section>
     <div class="wrap detail" style="padding-top:24px">
       ${items.length ? `<div class="list">${items.map((p) => `<article class="card">
@@ -436,13 +521,15 @@ function myPromosView() {
           <div class="money num">${esc(p.benefit)}<small>${esc(p.benefitSub)}</small></div>
           <div class="c-actions">
             ${state.myTab === "active"
-              ? `<button class="btn sm primary" data-act="qr" data-id="${p.id}">Показать QR</button>`
+              ? (p.proof === "receipt"
+                ? `<a class="btn sm primary" href="#/cashback/${p.id}">Загрузить чек</a>`
+                : `<button class="btn sm primary" data-act="qr" data-id="${p.id}">Показать QR-код</button>`)
               : state.myTab === "expired"
                 ? `<button class="btn sm" data-act="reissue" data-id="${p.id}">Перевыпустить</button>`
                 : `<a class="btn sm" href="#/v/${p.id}">Условия</a>`}
           </div>
         </div>
-      </article>`).join("")}</div>` : `<div class="empty">${icon("zap", "lg")}<h3>Пока пусто</h3><p>Выберите акцию в каталоге, чтобы получить QR-код</p><a class="btn primary" href="#/">К акциям</a></div>`}
+      </article>`).join("")}</div>` : `<div class="empty">${icon("zap", "lg")}<h3>Пока пусто</h3><p>Выберите акцию или кэшбэк в каталоге</p><a class="btn primary" href="#/">К предложениям</a></div>`}
     </div>`;
 }
 
@@ -467,7 +554,7 @@ function scanView() {
         <section class="panel">
           <div class="head-row" style="margin-bottom:14px"><h1 style="font-size:clamp(28px,4vw,38px)">Сканер промокодов</h1>${tabs}</div>
           ${state.scanMode === "manual" ? `<form class="m-body" style="padding:0" data-act-submit="scan-check">
-            <label class="field"><span>Код промокода клиента</span><input class="input" id="scanCode" required placeholder="Например, SOUS-2026-8F42" value="SOUS-2026-8F42"></label>
+            <label class="field"><span>Код промокода или кэшбэка клиента</span><input class="input" id="scanCode" required placeholder="Например, SOUS-2026-8F42" value="${esc(state.scanCodePrefill || "SOUS-2026-8F42")}"></label>
             <div><button class="btn primary" type="submit">${icon("search")}Проверить код</button></div>
           </form>` : `<div class="scan-box">
             ${icon("camera", "lg")}
@@ -498,34 +585,44 @@ function scanView() {
 
 function cashbackView(id) {
   document.body.className = "detail-page";
-  const p = PROMOS.find((x) => x.id === id) || PROMOS[0];
-  document.title = `${p.title} · Кешбэк · СОУС`;
-  if (state.role === "guest") {
-    return `<div class="wrap detail"><a class="back" href="#/v/${p.id}">${icon("back")}К акции</a><div class="empty">${icon("user", "lg")}<h3>Войдите, чтобы участвовать в кешбэке</h3><p>После входа сможете загружать чеки и отслеживать начисления по программе</p><button class="btn primary" data-act="login-cb" data-id="${p.id}">${icon("login")}Войти в демороли</button></div></div>`;
+  const p = PROMOS.find((x) => x.id === id);
+  if (!p) {
+    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все предложения</a><div class="empty"><h3>Программа не найдена</h3><p>Проверьте ссылку на программу кэшбэка</p><a class="btn primary" href="#/">К акциям и кэшбэку</a></div></div>`;
   }
+  document.title = `${p.title} · Кэшбэк · СОУС`;
+  if (state.role === "guest") {
+    return `<div class="wrap detail"><a class="back" href="#/v/${p.id}">${icon("back")}К предложению</a><div class="empty">${icon("user", "lg")}<h3>Войдите, чтобы участвовать в кэшбэке</h3><p>После входа сможете загружать чеки и отслеживать статусы по программе «${esc(p.title)}»</p><button class="btn primary" data-act="login-cb" data-id="${p.id}">${icon("login")}Войти в демороли</button></div></div>`;
+  }
+  const receipts = getReceipts(p.id);
+  const confirmedTotal = receipts
+    .filter((r) => r.status !== "На проверке")
+    .reduce((sum, r) => sum + (Number(r.cashback) || 0), 0);
+  const maxVal = Math.max(1, Number(p.benefitVal) || 3000);
+  const pct = Math.min(100, Math.round((confirmedTotal / maxVal) * 100));
   return `<div class="wrap detail">
-    <a class="back" href="#/v/${p.id}">${icon("back")}К акции</a>
+    <a class="back" href="#/v/${p.id}">${icon("back")}К предложению</a>
     <div class="d-grid">
       <div class="d-main">
         <section class="panel d-head">
           <h1>${esc(p.title)}</h1>
-          <div class="d-org"><div><b>${esc(p.org)}</b><span class="parts"><span class="verified">${icon("badge")}Партнёр проверен</span><span>${p.city}</span></span></div></div>
+          <div class="d-org"><div><b>${esc(p.org)}</b><span class="parts">${p.verified ? `<span class="verified">${icon("badge")}Партнёр проверен</span>` : ""}<span>${esc(p.city)}</span></span></div></div>
           <div style="margin-top:14px">
-            <div style="display:flex;justify-content:space-between;font-size:13px"><b>Накопленный кешбэк: 1 250 ₽</b><span style="color:var(--text-3)">максимум ${esc(p.benefit)}</span></div>
-            <div class="cb-bar"><span style="width:42%"></span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><b>Подтверждено кэшбэка по программе: ${fmt(confirmedTotal)} ₽</b><span style="color:var(--text-3)">лимит ${esc(p.benefit)}</span></div>
+            <div class="cb-bar"><span style="width:${pct}%"></span></div>
+            <p style="font-size:12px;color:var(--text-3);margin-top:6px">Новые чеки переходят в статус «На проверке» и не считаются подтверждённой выплатой до проверки партнёром.</p>
           </div>
         </section>
         <section class="panel">
-          <h2>Ваши чеки</h2>
+          <h2>Ваши чеки по программе (${receipts.length})</h2>
           <div style="margin-top:12px">
-            ${state.receipts.map((r) => `<div class="receipt-row">
-              <div><b>${fmt(r.amount)} ₽</b><div style="font-size:12px;color:var(--text-3)">${r.date}, ${esc(r.org)}</div></div>
+            ${receipts.length ? receipts.map((r) => `<div class="receipt-row">
+              <div><b>${fmt(r.amount)} ₽</b><div style="font-size:12px;color:var(--text-3)">${esc(r.date)}, ${esc(r.org)}</div></div>
               <span class="receipt-st ${r.status === "На проверке" ? "pending" : ""}">${esc(r.status)}</span>
-            </div>`).join("")}
+            </div>`).join("") : `<p class="muted" style="font-size:14px">По этой программе чеков пока нет. Загрузите первый чек справа.</p>`}
           </div>
         </section>
         <section class="panel">
-          <h2>Реквизиты для выплаты</h2>
+          <h2>Реквизиты для начисления</h2>
           <div class="grid2" style="margin-top:12px">
             <label class="field"><span>Телефон для СБП</span><input class="input" value="+7 (999) 521-22-51"></label>
             <div class="field"><span>Банк</span>${dd({ key: "payout-bank", value: state.payoutBank, options: ["Сбербанк", "Т-Банк", "ВТБ", "Альфа-Банк"] })}</div>
@@ -534,12 +631,12 @@ function cashbackView(id) {
       </div>
       <aside class="aside">
         <section class="panel">
-          <h2>Отправить новый чек</h2>
-          <form class="m-body" style="padding:12px 0 0" data-act-submit="receipt-send">
+          <h2>Загрузить чек</h2>
+          <form class="m-body" style="padding:12px 0 0" data-act-submit="receipt-send" data-id="${p.id}">
             <div class="field"><span>Дата услуги</span>${datePick({ key: "r-date", name: "date", value: isoDate(new Date()), min: "2026-11-01", label: "Дата услуги" })}</div>
             <label class="field"><span>Сумма чека, ₽</span><input class="input num" name="amount" inputmode="numeric" required placeholder="8 500"></label>
             <div class="field"><span>Фото или PDF чека</span>${filePick({ name: "receipt", accept: "image/*,.pdf", label: "Выбрать фото или PDF" })}</div>
-            <button class="btn primary block" type="submit">${icon("upload")}Отправить на проверку</button>
+            <button class="btn primary block" type="submit">${icon("upload")}Загрузить чек</button>
           </form>
         </section>
       </aside>
@@ -567,10 +664,10 @@ function detailsModal(id) {
   if (!p) return;
   const active = state.activated.has(p.id);
   const cta = isMine(p)
-    ? `<button class="btn" data-act="unpublish" data-id="${p.id}">Снять акцию</button>`
-    : p.kind === "cashback"
-      ? (active ? `<a class="btn primary" href="${pageHref("/promos/cashback/promo-001")}">Перейти к программе</a>` : `<button class="btn primary" data-act="activate" data-id="${p.id}">Участвовать</button>`)
-      : `<button class="btn primary" data-act="${active ? "qr" : "activate"}" data-id="${p.id}">${active ? "Показать QR" : "Получить QR"}</button>`;
+    ? `<button class="btn" data-act="unpublish" data-id="${p.id}">Снять публикацию</button>`
+    : p.proof === "receipt"
+      ? `<a class="btn primary" href="#/cashback/${p.id}" data-act="close">Загрузить чек</a>`
+      : `<button class="btn primary" data-act="${active ? "qr" : "activate"}" data-id="${p.id}">${active ? "Показать QR-код" : "Получить QR-код"}</button>`;
   openModal(`${mHead(p.title, `${esc(p.org)}, ${p.city}`)}
     <div class="m-body">
       <div class="promo-facts">
@@ -587,11 +684,11 @@ function detailsModal(id) {
 function qrModal(id) {
   const p = PROMOS.find((x) => x.id === id);
   if (!p) return;
-  openModal(`${mHead("Покажите QR сотруднику", `${esc(p.title)}, ${esc(p.org)}`)}
+  openModal(`${mHead("Покажите QR-код сотруднику", `${esc(p.title)}, ${esc(p.org)}`)}
     <div class="m-body">
       <div class="qr-box">${qrSvgMarkup(p.code)}</div>
       <div class="qr-code">${esc(p.code)}</div>
-      <p class="qr-sub">Действует до оплаты услуги. Не сканируйте код самостоятельно</p>
+      <p class="qr-sub">${p.kind === "cashback" ? "После сканирования партнёр подтвердит визит для начисления кэшбэка." : "Действует до оплаты услуги."} <a class="link accent" href="#/scan?code=${encodeURIComponent(p.code)}" data-act="close">Проверить в сканере партнёра</a></p>
     </div>
     <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref("/promos/my")}">Мои промокоды</a></div>`);
 }
@@ -599,24 +696,30 @@ function qrModal(id) {
 function createModal() {
   const guest = state.role === "guest";
   const d = state.promoDraft || {};
-  openModal(`${mHead("Новая акция", guest ? "Заполните форму: опубликовать можно после входа" : "Акция сразу появится в каталоге")}
+  const defaultKind = d.kind || state.tab || "promo";
+  openModal(`${mHead("Новое предложение", guest ? "Заполните форму: опубликовать можно после входа" : "Сразу появится в выбранном разделе")}
     <form class="m-body" id="mform">
-      <label class="field"><span>Название акции</span><input class="input" name="title" required value="${esc(d.title || "")}" placeholder="Например, скидка 20% на керамику" autofocus></label>
+      <label class="field"><span>Заголовок (выгода сразу в названии)</span><input class="input" name="title" required value="${esc(d.title || "")}" placeholder="Например, Скидка 20% на керамику или Кэшбэк 500 ₽" autofocus></label>
       <div class="grid2">
-        <div class="field"><span>Услуга</span>${dd({ key: "f-cat", name: "category", value: d.category || CATEGORIES[0], options: CATEGORIES })}</div>
-        <div class="field"><span>Механика</span>${dd({ key: "f-kind", name: "kind", value: d.kind || "qr", options: MECHANICS })}</div>
+        <div class="field"><span>Тип предложения</span>${dd({ key: "f-kind", name: "kind", value: defaultKind, options: KINDS })}</div>
+        <div class="field"><span>Подтверждение</span>${dd({ key: "f-proof", name: "proof", value: d.proof || (defaultKind === "cashback" ? "qr" : "qr"), options: PROOFS })}</div>
       </div>
       <div class="grid2">
-        <label class="field"><span>Размер выгоды</span><input class="input" name="benefit" required value="${esc(d.benefit || "")}" placeholder="−20% или 2 000 ₽"></label>
+        <div class="field"><span>Услуга</span>${dd({ key: "f-cat", name: "category", value: d.category || CATEGORIES[0], options: CATEGORIES })}</div>
+        <label class="field"><span>Размер выгоды / кэшбэка</span><input class="input" name="benefit" required value="${esc(d.benefit || "")}" placeholder="−20% или 500 ₽"></label>
+      </div>
+      <label class="field"><span>За какую покупку и в какие сроки действует</span><input class="input" name="purchaseRule" value="${esc(d.purchaseRule || "")}" placeholder="Например, за комплексную мойку от 2 500 ₽"></label>
+      <div class="grid2">
+        <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: d.city || "Москва", options: PROMO_CITIES.slice(1) })}</div>
         <div class="field"><span>Действует до</span>${datePick({ key: "f-until", name: "until", value: d.until || "2026-12-25", min: "2026-12-01", label: "Действует до" })}</div>
       </div>
       <div class="grid2">
-        <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: d.city || "Москва", options: PROMO_CITIES.slice(1) })}</div>
         <label class="field"><span>Лимит использований</span><input class="input num" name="limit" inputmode="numeric" placeholder="50" value="${esc(d.limit || "50")}"></label>
+        <label class="field"><span>Срок начисления / применения</span><input class="input" name="payoutTerm" value="${esc(d.payoutTerm || "")}" placeholder="Например, сразу на кассе или до 24 часов"></label>
       </div>
-      <label class="field"><span>Условия акции</span><textarea class="textarea" name="desc" required placeholder="На какие услуги распространяется и как воспользоваться">${esc(d.desc || "")}</textarea></label>
+      <label class="field"><span>Подробные условия</span><textarea class="textarea" name="desc" required placeholder="Уточните условия получения выгоды или кэшбэка">${esc(d.desc || "")}</textarea></label>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">${guest ? "Войти и продолжить" : "Опубликовать акцию"}</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">${guest ? "Войти и опубликовать" : "Опубликовать"}</button></div>`);
 }
 
 function filtersSheet() {
@@ -628,7 +731,7 @@ function filtersSheet() {
 }
 
 function resetFilters() {
-  state.f = { category: new Set(), kind: new Set(), verified: false };
+  state.f = { category: new Set(), proof: new Set(), verified: false };
   state.city = "Все города";
   state.q = "";
   const q = $("#q"); if (q) q.value = "";
@@ -651,17 +754,27 @@ document.addEventListener("submit", (e) => {
     $("#results")?.scrollIntoView({ behavior: "smooth", block: "start" });
   } else if (e.target.dataset.actSubmit === "scan-check") {
     const code = ($("#scanCode")?.value || "").trim().toUpperCase();
-    const found = PROMOS.find((p) => p.code === code);
+    const found = PROMOS.find((p) => p.code.toUpperCase() === code);
     state.scanResult = found
-      ? { ok: true, promo: found, text: `${found.title}, ${found.org} (${found.benefit})` }
-      : { ok: false, text: "Проверьте код или попросите клиента обновить QR" };
+      ? { ok: true, promo: found, text: `${found.title} (${found.kind === "cashback" ? "Кэшбэк" : "Акция"}), ${found.org} (${found.benefit})` }
+      : { ok: false, text: "Код не найден. Проверьте ввод или попросите клиента обновить QR-код" };
     render();
   } else if (e.target.dataset.actSubmit === "receipt-send") {
+    const id = e.target.dataset.id || "promo-001";
+    const p = PROMOS.find((x) => x.id === id);
     const d = Object.fromEntries(new FormData(e.target));
     const amount = Number(String(d.amount).replace(/\D/g, "")) || 8500;
-    state.receipts.unshift({ date: d.date || "28.11.2026", org: "Детейлинг Партнёр", amount, status: "На проверке" });
+    addReceipt(id, {
+      date: d.date || isoDate(new Date()),
+      org: p?.org || MY_ORG,
+      amount,
+      cashback: 0,
+      status: "На проверке",
+    });
+    state.activated.add(id);
+    saveActivated();
     render();
-    toast("Чек отправлен", "Начислим кешбэк после проверки");
+    toast("Чек загружен", "Статус: «На проверке». Начисление после подтверждения партнёром");
   }
 });
 
@@ -671,9 +784,20 @@ const PAGE = {
     const r = route();
     if (r === "/my") return "/promos/my";
     if (r === "/scan") return "/promos/scan";
+    if (r === "/new") return "/promos";
     if (r.startsWith("/cashback/")) return "/promos/cashback/:id";
     if (r.startsWith("/v/")) return "/promos/:id";
     return "/promos";
+  },
+  onRoute() {
+    const q = location.hash.split("?")[1] || "";
+    const params = new URLSearchParams(q);
+    if (route() === "/scan" && params.get("code")) {
+      state.scanCodePrefill = params.get("code");
+    }
+    if (route() === "/new") {
+      setTimeout(() => { if (!modalOpen()) createModal(); }, 30);
+    }
   },
   render() {
     const r = route();
@@ -694,11 +818,11 @@ const PAGE = {
   },
   authText(kind, id) {
     return {
-      activate: ["Войдите, чтобы активировать акцию", `Промокод «${esc(PROMOS.find((x) => x.id === id)?.title || "")}» сохранится в вашем разделе`],
+      activate: ["Войдите, чтобы получить QR-код", `Предложение «${esc(PROMOS.find((x) => x.id === id)?.title || "")}» сохранится в вашем разделе`],
       fav: ["Войдите, чтобы сохранить", "Закладка сохранится в вашем браузере"],
-      create: ["Войдите как партнёр", "Черновик акции сохранён, вернём вас сразу к публикации"],
-      login: ["Войдите в аккаунт", "Откроются ваши промокоды и кешбэк"],
-      scan: ["Войдите как партнёр", "Откроется сканер промокодов"],
+      create: ["Войдите как партнёр", "Черновик сохранён, вернём вас сразу к публикации"],
+      login: ["Войдите в аккаунт", "Откроются ваши промокоды и кэшбэк"],
+      scan: ["Войдите как партнёр", "Откроется сканер QR-кодов"],
     }[kind];
   },
   loginRole: (p) => (p.kind === "create" || p.kind === "scan") ? "partner" : "client",
@@ -706,18 +830,20 @@ const PAGE = {
     if (p.kind === "create") { setTimeout(createModal, 120); return; }
     if (p.kind === "activate" && p.id) {
       state.activated.add(p.id);
+      saveActivated();
       render();
       const promo = PROMOS.find((x) => x.id === p.id);
-      if (promo?.kind === "qr") setTimeout(() => qrModal(p.id), 200);
+      if (promo?.proof === "qr") setTimeout(() => qrModal(p.id), 200);
+      else location.hash = `#/cashback/${p.id}`;
     }
-    if (p.kind === "fav" && p.id) { state.fav.add(p.id); saveFav("sous-fav-promos", state.fav); render(); }
+    if (p.kind === "fav" && p.id) { state.fav.add(p.id); saveSet("sous-fav-promos", state.fav); render(); }
   },
   roleHints: {
     guest: "смотрит без входа",
-    client: "получает скидки",
-    worker: "получает скидки",
+    client: "получает акции и кэшбэк",
+    worker: "получает акции и кэшбэк",
     employer: "создаёт акции студии",
-    partner: "создаёт акции и кешбэк",
+    partner: "создаёт акции и кэшбэк",
     supplier: "не целевая роль",
   },
   actions: {
@@ -726,17 +852,25 @@ const PAGE = {
     mytab: (el) => { state.myTab = el.dataset.tab; render(); },
     scanmode: (el) => { state.scanMode = el.dataset.mode; state.scanResult = null; render(); },
     "scan-demo": () => {
-      const p = PROMOS[1];
-      state.scanResult = { ok: true, promo: p, text: `${p.title}, ${p.org} (${p.benefit})` };
+      const targetCode = state.scanCodePrefill;
+      const p = (targetCode && PROMOS.find((x) => x.code.toUpperCase() === targetCode.toUpperCase())) || PROMOS.find((x) => x.proof === "qr") || PROMOS[1];
+      state.scanResult = { ok: true, promo: p, text: `${p.title} (${p.kind === "cashback" ? "Кэшбэк" : "Акция"}), ${p.org} (${p.benefit})` };
       render();
     },
     "scan-apply": () => {
-      if (state.scanResult?.promo) {
-        state.scanHistory.unshift({ time: "Только что", title: state.scanResult.promo.title, note: state.scanResult.promo.org });
+      const pr = state.scanResult?.promo;
+      if (pr) {
+        const entry = {
+          time: "Только что",
+          title: pr.title,
+          note: `${pr.org}, ${pr.kind === "cashback" ? "Код подтверждён для кэшбэка" : "Код подтверждён"}`,
+        };
+        state.scanHistory.unshift(entry);
+        write("sous-scan-history", JSON.stringify(state.scanHistory.slice(0, 12)));
       }
       state.scanResult = null;
       render();
-      toast("Скидка применена", "Использование записано в историю");
+      toast("Код подтверждён", pr?.kind === "cashback" ? "Визит зафиксирован для начисления кэшбэка" : "Использование записано в историю");
     },
     "scan-reset": () => { state.scanResult = null; render(); },
     "login-my": () => needAuth("login"),
@@ -744,10 +878,12 @@ const PAGE = {
     "login-cb": (el, e, id) => needAuth("activate", id),
     reissue: (el, e, id) => {
       state.expiredIds.delete(id);
+      saveSet("sous-promo-expired", state.expiredIds);
       state.activated.add(id);
+      saveActivated();
       state.myTab = "active";
       render();
-      toast("Промокод перевыпущен", "Код готов к показу сотруднику");
+      toast("QR-код перевыпущен", "Код готов к показу сотруднику");
     },
     unchip: (el) => {
       const { k, v } = el.dataset;
@@ -762,11 +898,12 @@ const PAGE = {
     activate: (el, e, id) => {
       if (needAuth("activate", id)) return;
       state.activated.add(id);
+      saveActivated();
       render();
       const p = PROMOS.find((x) => x.id === id);
-      if (p?.kind === "cashback") {
+      if (p?.proof === "receipt") {
         closeModal();
-        toast("Вы участвуете в программе", "Загрузите чек после оказания услуги");
+        location.hash = `#/cashback/${id}`;
       } else {
         qrModal(id);
       }
@@ -774,7 +911,7 @@ const PAGE = {
     fav: (el, e, id) => {
       if (needAuth("fav", id)) return;
       state.fav.has(id) ? state.fav.delete(id) : state.fav.add(id);
-      saveFav("sous-fav-promos", state.fav);
+      saveSet("sous-fav-promos", state.fav);
       toast(state.fav.has(id) ? "Сохранено в избранное" : "Убрано из избранного", state.fav.has(id) ? "Закладка сохранена в этом браузере" : "");
       render();
     },
@@ -790,34 +927,52 @@ const PAGE = {
       }
       state.promoDraft = null;
       const limit = Number(String(d.limit).replace(/\D/g, "")) || 50;
-      PROMOS.unshift({
+      const kind = d.kind === "cashback" ? "cashback" : "promo";
+      const proof = d.proof === "receipt" ? "receipt" : "qr";
+      const codePrefix = kind === "cashback" ? "SOUS-CB-" : "SOUS-2026-";
+      const newPromo = {
         id: "promo-" + Date.now(),
-        title: d.title,
+        title: d.title.trim(),
         org: ROLES[state.role].name,
-        city: d.city,
+        authorRole: state.role,
+        city: d.city || "Москва",
         verified: true,
-        category: d.category,
-        kind: d.kind,
-        benefit: d.benefit,
-        benefitSub: d.kind === "cashback" ? "кешбэк на карту" : "скидка по QR",
-        benefitVal: 1000,
+        category: d.category || CATEGORIES[0],
+        kind,
+        proof,
+        benefit: d.benefit.trim(),
+        benefitSub: kind === "cashback" ? (proof === "qr" ? "возврат по QR" : "возврат по чеку") : "выгода по QR",
+        purchaseRule: String(d.purchaseRule || "").trim(),
+        payoutTerm: String(d.payoutTerm || "").trim() || (proof === "qr" ? "после сканирования QR-кода" : "после проверки чека"),
+        benefitVal: Number(String(d.benefit).replace(/\D/g, "")) || 1000,
         until: "До " + d.until,
         left: `Осталось ${limit} активаций`,
-        code: "SOUS-2026-" + Math.floor(1000 + Math.random() * 8999),
-        desc: d.desc,
-        terms: ["Покажите QR до оплаты услуги"],
+        code: codePrefix + Math.floor(1000 + Math.random() * 8999),
+        desc: d.desc.trim(),
+        terms: [proof === "qr" ? "Покажите QR-код сотруднику до оплаты услуги" : "Загрузите фото или PDF чека в карточке программы"],
         days: 0,
-      });
+      };
+      PROMOS.unshift(newPromo);
+      try {
+        const prev = JSON.parse(read("sous-custom-promos", "[]") || "[]");
+        write("sous-custom-promos", JSON.stringify([newPromo, ...(Array.isArray(prev) ? prev : [])]));
+      } catch {}
+      state.tab = kind;
       closeModal();
+      if (route() === "/new") location.hash = "#/";
       render();
-      toast("Акция опубликована", "Она уже видна в каталоге");
+      toast(kind === "cashback" ? "Кэшбэк опубликован" : "Акция опубликована", "Предложение уже видно в каталоге");
     },
     unpublish: (el, e, id) => {
       PROMOS = PROMOS.filter((x) => x.id !== id);
+      try {
+        const prev = JSON.parse(read("sous-custom-promos", "[]") || "[]");
+        write("sous-custom-promos", JSON.stringify((Array.isArray(prev) ? prev : []).filter((x) => x.id !== id)));
+      } catch {}
       closeModal();
       location.hash = "#/";
       render();
-      toast("Акция снята с публикации", "");
+      toast("Предложение снято с публикации", "");
     },
     report: () => openModal(`${mHead("Пожаловаться на акцию")}
       <form class="m-body" id="mform">
