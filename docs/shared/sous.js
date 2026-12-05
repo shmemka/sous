@@ -253,7 +253,8 @@ function localHref(href) {
 function siteRoot() { return PAGE.section === "/" ? "./" : "../"; }
 function logoMarkup() {
   const logo = window.parent !== window ? "../assets/logo.png" : `${siteRoot()}assets/logo.png`;
-  return `${PAGE.textLogo ? "" : `<img src="${logo}?v=2" alt="">`}<span>СОУС</span>`;
+  const src = logo.startsWith("data:") ? logo : `${logo}?v=2`;
+  return `${PAGE.textLogo ? "" : `<img src="${src}" alt="">`}<span>СОУС</span>`;
 }
 function pageHref(path) {
   const [beforeHash, hashPart = ""] = String(path || "/").split("#");
