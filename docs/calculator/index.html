@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
+<link rel="stylesheet" href="../shared/sous.css?v=202612051857">
 <style>
 .head-row h1{margin:0}
 .calc-acc{border:1px solid var(--line);border-radius:var(--r-control);background:var(--fill);overflow:hidden}
@@ -108,8 +108,8 @@ html[data-theme="light"] .body-img-wrap{background:#1d1512}
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050410"></script>
-<script src="../shared/sous.js?v=202612050410"></script>
+<script src="../shared/pages.js?v=202612051857"></script>
+<script src="../shared/sous.js?v=202612051857"></script>
 <script>
 /* =========================================================
    Калькулятор расхода автохимии (/calculator)
@@ -277,7 +277,7 @@ function resultCardHtml() {
     <p style="font-size:13px;color:var(--text-2)">${sub}</p>
     <div class="res-rows">${breakdown || `<span style="font-size:13px;color:var(--text-3)">Выберите хотя бы один продукт</span>`}</div>
     <a class="btn primary lg block" href="${pageHref("/supply-requests#/new")}">${icon("plus")}Заказать у поставщиков</a>
-    <button class="btn block" data-act="save-open">${icon("bookmark")}Сохранить шаблон</button>
+    <button class="btn block" data-act="save-open">${icon("bookmark")}Сохранить расчёт</button>
     <a class="btn ghost block" href="${pageHref("/suppliers")}">Перейти к поставщикам</a>
   </section>`;
 }
@@ -290,15 +290,7 @@ function singleForm() {
     ${bodyImg(b)}<b>${b.name}</b><small class="num">${b.area.toLocaleString("ru-RU")} м²</small>
   </button>`).join("");
 
-  const presetsHtml = `<details class="calc-acc" id="calc-presets"${state.presetsOpen ? " open" : ""}>
-    <summary class="calc-acc-sum">
-      <span class="calc-acc-sum-main"><span>Шаблоны мойки</span>${state.activePreset && PRESETS[state.activePreset] ? `<span class="preset-badge">Применён шаблон: ${esc(PRESETS[state.activePreset].name)}</span>` : `<span class="preset-hint">Быстрая настройка зон и составов</span>`}</span>
-      ${icon("down")}
-    </summary>
-    <div class="calc-acc-body">
-      <div class="presets">${Object.entries(PRESETS).map(([id, p]) => `<button type="button" class="preset-btn" data-act="preset" data-id="${id}" aria-pressed="${state.activePreset === id}">${esc(p.name)}</button>`).join("")}</div>
-    </div>
-  </details>`;
+  const presetsHtml = `<div class="org-line"><div><b>Программа мойки</b><div>${esc(PRESETS[state.activePreset]?.name || "Свой набор")}</div></div><button class="btn" data-act="choose-preset">Изменить</button></div>`;
 
   const zoneGrp = (grp, title) => `<div class="zone-group"><h3>${title}</h3><div class="zone-grid">${ZONES.filter((z) => z[4] === grp).map(([id, name, area]) => `
     <button type="button" class="zone-btn" data-act="zone" data-id="${id}" aria-pressed="${state.zones.has(id)}"><span>${name}</span><small>${area}</small></button>`).join("")}</div></div>`;
@@ -361,7 +353,7 @@ function fleetForm() {
 function savedPanel() {
   if (!state.saved.length) return "";
   return `<section class="panel org-card">
-    <b>Сохранённые шаблоны</b>
+    <b>Мои расчёты</b>
     <div class="saved-list">${state.saved.map((s, i) => `<button type="button" class="saved-item" data-act="apply-saved" data-idx="${i}"><span>${esc(s.name)}</span>${icon("right")}</button>`).join("")}</div>
   </section>`;
 }
@@ -462,13 +454,18 @@ const PAGE = {
       render();
     },
     period: (el) => { state.period = el.dataset.id; render(); },
-    preset: (el) => {
-      const p = PRESETS[el.dataset.id];
-      if (!p) return;
-      state.body = p.body;
+    "choose-preset": () => openModal(`${mHead("Программа мойки")}<form id="preset-form" class="m-body">
+      ${[["", { name: "Свой набор", products: [] }], ...Object.entries(PRESETS)].map(([id, preset]) =>
+        `<label class="check"><input type="radio" name="preset" value="${id}"${(state.activePreset || "") === id ? " checked" : ""}><span><b>${esc(preset.name)}</b><br><small>${esc(preset.products.map(key => PRODUCTS.find(p => p.id === key)?.sub).join(", ") || "Настройте зоны и средства вручную")}</small></span></label>`
+      ).join("")}</form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="preset">Применить</button></div>`),
+    preset: () => {
+      const id = new FormData($("#preset-form")).get("preset");
+      const p = PRESETS[id];
+      closeModal();
+      if (!p) { state.activePreset = null; render(); return; }
       state.zones = new Set(p.zones);
       state.products = new Set(p.products);
-      state.activePreset = el.dataset.id;
+      state.activePreset = id;
       state.presetsOpen = false;
       render();
       toast("Применён шаблон", p.name);
@@ -486,7 +483,7 @@ const PAGE = {
       render();
       toast("Расчёт сброшен", "");
     },
-    "save-open": () => openModal(`${mHead("Сохранить шаблон", "Будет доступен в правой колонке")}<form class="m-body" id="mform"><label class="field"><span>Название шаблона</span><input class="input" name="name" required placeholder="Например, Кроссовер, полная мойка" value="${BODY_TYPES.find((b) => b.id === state.body)?.name || "Расчёт"}, ${state.products.size} продуктов" autofocus></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-send">Сохранить</button></div>`),
+    "save-open": () => openModal(`${mHead("Сохранить расчёт")}<form class="m-body" id="mform"><label class="field"><span>Название шаблона</span><input class="input" name="name" required placeholder="Например, Кроссовер, полная мойка" value="${BODY_TYPES.find((b) => b.id === state.body)?.name || "Расчёт"}, ${state.products.size} продуктов" autofocus></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-send">Сохранить</button></div>`),
     "save-send": () => {
       const f = $("#mform"); if (!f.reportValidity()) return;
       const name = String(new FormData(f).get("name")).trim();

@@ -9,14 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
+<link rel="stylesheet" href="../shared/sous.css?v=202612051857">
 <style>
 .head-row h1{margin:0}
 .feed-list{display:grid;gap:14px}
 .post{display:grid;gap:12px}
 .post-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .post-author{display:flex;align-items:center;gap:12px;min-width:0}
-.post-author b{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600}
+.post-author .tile,.post-author .v-mark,.post-act .icon{flex:none}
+.post-author b{overflow-wrap:anywhere;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600}
 .post-author span{display:block;font-size:13px;color:var(--text-3)}
 .post h2{font-size:20px;font-weight:700;line-height:1.25}
 .post p{font-size:15px;color:var(--text-2);line-height:1.55}
@@ -40,8 +41,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050410"></script>
-<script src="../shared/sous.js?v=202612050410"></script>
+<script src="../shared/pages.js?v=202612051857"></script>
+<script src="../shared/sous.js?v=202612051857"></script>
 <script>
 /* =========================================================
    Лента и автоновости (/feed)
@@ -133,7 +134,7 @@ function postCard(p) {
         <button class="btn sm ghost icon-only" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="В закладки">${icon("bookmark", "lg")}</button>
       </div>
     </div>
-    <h2>${esc(p.title)}</h2>
+    ${p.title ? `<h2>${esc(p.title)}</h2>` : ""}
     <p>${esc(p.text)}</p>
     <div class="post-foot">
       <button type="button" class="post-act" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${icon("star")}Полезно<span class="num">${p.likes + (liked ? 1 : 0)}</span></button>
@@ -172,33 +173,28 @@ function renderPage() {
       <div class="reference-tools">
         <form class="search" role="search" data-act-submit="search">
           <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Поиск по ленте и авторам" autocomplete="off"></label>
-          <div class="s-field s-city">${dd({ key: "topic", value: state.topic, options: TOPICS, variant: "bare", label: "Тема" })}</div>
-          <button type="button" class="btn s-filter-btn" data-act="sheet" aria-label="Темы и фильтры">${icon("sliders")}${state.topic !== "Все темы" ? `<span class="badge-n num">1</span>` : ""}</button>
           <button class="btn primary" type="submit">Найти</button>
         </form>
-        <button class="btn" data-act="sheet">${icon("sliders")}Темы${state.topic !== "Все темы" ? `<span class="badge-n num">1</span>` : ""}</button>
+        ${dd({ key: "topic", value: state.topic, options: TOPICS, variant: "compact", label: "Тема" })}
       </div>
     </div></section>
     <div class="wrap catalog">${list}</div>`;
 }
 
-function filtersSheet() {
-  openModal(`${mHead("Темы ленты")}<div class="m-body"><div class="sheet-filters" id="sheet">
-      <div class="field"><span>Тема</span>${dd({ key: "sheet-topic", value: state.topic, options: TOPICS, label: "Тема" })}</div>
-    </div></div>
-    <div class="m-foot"><button class="btn" data-act="reset">Сбросить</button><button class="btn primary" data-act="close" id="sheet-apply">Показать: ${filtered().length}</button></div>`);
-}
-
 function createModal() {
-  openModal(`${mHead("Новая публикация", "Поделитесь опытом или новостью")}<form class="m-body" id="mform">
-      <label class="field"><span>Заголовок</span><input class="input" name="title" required placeholder="Короткая тема публикации" autofocus></label>
-      <div class="field"><span>Тема</span>${dd({ key: "m-topic", name: "topic", value: TOPICS[1], options: TOPICS.slice(1) })}</div>
-      <label class="field"><span>Текст</span><textarea class="textarea" name="text" required placeholder="Опишите кейс, технологию или новость"></textarea></label>
+  const author = ROLES[state.role];
+  const draft = state.feedDraft || {};
+  openModal(`${mHead("Новая публикация")}<form class="m-body" id="mform" data-feed-draft>
+      <div class="post-author"><span class="tile round">${esc(author.initials)}</span><b>${esc(author.name)}</b></div>
+      <label class="field"><span>О чём хотите рассказать?</span><textarea class="textarea" name="text" required rows="6">${esc(draft.text || "")}</textarea></label>
+      <label class="field"><span>Заголовок (необязательно)</span><input class="input" name="title" value="${esc(draft.title || "")}"></label>
+      <div class="field"><span>Тема</span>${dd({ key: "m-topic", name: "topic", value: draft.topic || TOPICS[1], options: TOPICS.slice(1) })}</div>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="publish">Опубликовать</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="discard-post">Удалить черновик</button><button class="btn primary" data-act="publish">Опубликовать</button></div>`);
 }
 
 document.addEventListener("input", (e) => {
+  if (e.target.closest("[data-feed-draft]")) state.feedDraft = Object.fromEntries(new FormData(e.target.form));
   if (e.target.id === "q") { state.q = e.target.value; render(); }
 });
 document.addEventListener("submit", (e) => {
@@ -224,7 +220,8 @@ const PAGE = {
     $("#app").innerHTML = renderPage();
   },
   onDD(key, value) {
-    if (key === "topic" || key === "sheet-topic") { state.topic = value; render(); }
+    if (key === "topic") { state.topic = value; render(); }
+    if (key === "m-topic") state.feedDraft = Object.fromEntries(new FormData($("[data-feed-draft]")));
   },
   authText: {
     create: ["Войдите, чтобы опубликовать пост", "Публикация появится в ленте от вашего имени"],
@@ -235,9 +232,8 @@ const PAGE = {
     if (pending.kind === "create") createModal();
   },
   actions: {
-    sheet: filtersSheet,
     tab: (el) => { state.tab = el.dataset.tab; render(); },
-    reset: () => { state.tab = "all"; state.topic = "Все темы"; state.q = ""; render(); if (modalOpen()) filtersSheet(); },
+    reset: () => { state.tab = "all"; state.topic = "Все темы"; state.q = ""; render(); },
     sub: (el) => {
       if (needAuth("comment")) return;
       const a = el.dataset.author;
@@ -268,9 +264,12 @@ const PAGE = {
       if (needAuth("create")) return;
       createModal();
     },
+    "discard-post": () => { state.feedDraft = null; closeModal(); },
     publish: () => {
       const f = $("#mform"); if (!f.reportValidity()) return;
       const fd = new FormData(f);
+      if (!String(fd.get("text")).trim()) { f.elements.text.focus(); return; }
+      state.feedDraft = null;
       const post = {
         id: "post-" + Date.now(),
         author: ROLES[state.role].name,

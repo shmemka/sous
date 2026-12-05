@@ -59,7 +59,7 @@ const NAV = [
     ["/orders", "Заказы клиентов"],
   ]],
   ["Автовладельцам", [
-    ["/orders#/new", "Создать заявку на услугу"],
+    ["/orders", "Заявки на услуги"],
     ["/promos", "Акции и кэшбэк"],
     ["/companies", "Мойки, детейлинг, сервисы"],
   ]],
@@ -95,6 +95,9 @@ const CITIES = ["Все города", "Москва", "Санкт-Петерб�
 function read(k, d) {
   try { return localStorage.getItem(k) || d; } catch {}
   try { return (window.parent.__SOUS_STORE__ && window.parent.__SOUS_STORE__[k]) || d; } catch { return d; }
+}
+function readJson(key, fallback) {
+  try { return JSON.parse(read(key, "")) ?? fallback; } catch { return fallback; }
 }
 function write(k, v) {
   try { localStorage.setItem(k, v); return; } catch {}
@@ -227,7 +230,7 @@ const VERIFIED = {
 };
 function verifiedMark(kind = "company") {
   const [title, text] = VERIFIED[kind];
-  return `<span class="v-mark" tabindex="0" aria-label="${title}. ${text}">${icon("badge", "lg")}<span class="tip" role="tooltip" aria-hidden="true"><b>${title}</b>${text}</span></span>`;
+  return `<span class="v-mark" tabindex="0" role="button" data-act="verification" data-kind="${kind}" aria-label="${title}. ${text}">${icon("badge", "lg")}<span class="tip" role="tooltip" aria-hidden="true"><b>${title}</b>${text}</span></span>`;
 }
 
 /* ---------- Ссылки на экраны ---------- */
@@ -501,13 +504,12 @@ window.addEventListener("resize", closeDD);
 document.addEventListener("scroll", (e) => { if (ddOpen && !ddOpen.pop.contains(e.target)) placeDD(); }, true);
 
 /* ---------- Шапка, мобильное меню, футер ---------- */
-const navPaths = (items) => Array.isArray(items) && items[0]?.group ? items.flatMap((g) => g.items) : items;
+const navPaths = (items) => (items[0]?.group ? items.flatMap((g) => g.items) : items).filter(([path]) => !pageHref(path).startsWith(STAND));
 const SOON_NAV = new Set();
 const navBasePath = (path) => String(path || "").split("?")[0].split("#")[0];
 function navItemHere(path) {
   if (typeof PAGE === "undefined") return false;
   if (PAGE.section === "/orders") {
-    if (route() === "/new") return path === "/orders#/new";
     return path === "/orders";
   }
   if (PAGE.section === "/suppliers") {
@@ -538,12 +540,12 @@ function renderHeader() {
     return `<a role="menuitem" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} href="${pageHref(path)}">${navIcon(path)}<b>${label}</b>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : ""}</a>`;
   }).join("")}</div>`;
   $("#top").innerHTML = `<div class="top-in">
-    <a class="logo" href="${pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
+    <a class="logo" href="${window.parent === window ? "../" : pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
     <nav class="nav" aria-label="Разделы">${NAV.map(([title, items], i) => typeof items === "string"
       ? `<div class="nav-item"><a class="nav-btn ${i === cur ? "current" : ""}"${i === cur ? ' aria-current="true"' : ""} href="${pageHref(items)}">${title}</a></div>`
       : `<div class="nav-item" data-nav="${i}">
         <button class="nav-btn ${i === cur ? "current" : ""}"${i === cur ? ' aria-current="true"' : ""} aria-expanded="false" data-act="nav" data-i="${i}">${title}${icon("down")}</button>
-        ${menuHtml(items)}
+        ${menuHtml(navPaths(items))}
       </div>`).join("")}
     </nav>
     <div class="top-actions">
@@ -553,43 +555,24 @@ function renderHeader() {
       <button class="btn icon-only burger" data-act="burger" aria-label="Меню">${icon("menu", "lg")}</button>
     </div>
   </div>`;
-  renderTabBar();
 }
-const TABBAR_META = [
-  { short: "Работа", icon: "briefcase" },
-  { short: "Услуги", icon: "edit" },
-  { short: "Закупки", icon: "buildingBank" },
-  { short: "Сервисы", icon: "apps" },
-  { short: "Общение", icon: "message" },
-];
-function renderTabBar() {
-  let root = $("#tabbar-root");
-  if (!root) {
-    root = document.createElement("div");
-    root.id = "tabbar-root";
-    document.body.appendChild(root);
-  }
-  if (PAGE.noTabbar || PAGE.section === "/login") { root.innerHTML = ""; return; }
-  const cur = navCurrent();
-  const openIdx = typeof state.tabbarSheet === "number" ? state.tabbarSheet : -1;
-  const sec = openIdx >= 0 ? NAV[openIdx] : null;
-  const sheetHtml = sec ? `<div class="tabbar-sheet-wrap" data-act="tabbar-close">
-    <div class="tabbar-sheet" role="dialog" aria-label="${esc(sec[0])}" onclick="event.stopPropagation()">
-      <div class="tabbar-sheet-head"><b>${esc(sec[0])}</b><button type="button" class="btn sm ghost icon-only" data-act="tabbar-close" aria-label="Закрыть">${icon("x")}</button></div>
-      <div class="tabbar-sheet-list">${navPaths(sec[1]).map(([path, label]) => {
-        const here = navItemHere(path);
-        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} data-act="tabbar-go">${navIcon(path)}<span>${esc(label)}</span>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : icon("right")}</a>`;
-      }).join("")}</div>
-    </div>
-  </div>` : "";
-  root.innerHTML = `${sheetHtml}<nav class="tabbar" aria-label="Нижняя навигация">${NAV.map(([title], i) => {
-    const m = TABBAR_META[i] || { short: title, icon: "pages" };
-    const active = openIdx >= 0 ? openIdx === i : cur === i;
-    return `<button type="button" class="tabbar-btn${active ? " is-active" : ""}" data-act="tabbar" data-i="${i}" aria-label="${esc(title)}" aria-expanded="${openIdx === i}"${cur === i ? ' aria-current="true"' : ""}>${icon(m.icon)}<span>${esc(m.short)}</span></button>`;
-  }).join("")}</nav>`;
-}
+const NAV_GROUP_ICONS = ["briefcase", "edit", "buildingBank", "pages", "message"];
 function closeNav() { $$(".nav-item.open").forEach((n) => { n.classList.remove("open"); $("button", n).setAttribute("aria-expanded", "false"); }); }
 let drawerPrevFocus = null;
+const CREATION_LINKS = [
+    ["/vacancies#/new", "Создать вакансию", ["guest", "employer"]],
+    ["/gigs#/new", "Разместить подработку", ["guest", "employer"]],
+    ["/resume/new", "Создать резюме", ["guest", "worker"]],
+    ["/orders#/new", "Создать заявку на услугу", ["guest", "client"]],
+    ["/supply-requests#/new", "Запросить товар", ["guest", "client", "employer"]],
+    ["/purchases/new", "Предложить партию", ["supplier"]],
+    ["/promos#/new", "Создать акцию", ["guest", "employer", "partner"]],
+];
+
+function canCreateAt(path) {
+  return CREATION_LINKS.some(([href, , roles]) => href === path && roles.includes(state.role));
+}
+
 function mobileMenu() {
   drawerPrevFocus = document.activeElement;
   const wrap = document.createElement("div");
@@ -601,16 +584,7 @@ function mobileMenu() {
     <button type="button" class="m-acc-btn${isCurrent ? " is-current" : ""}" data-act="m-acc" aria-expanded="false"${isCurrent ? ' aria-current="true"' : ""}><span class="m-acc-title">${accIcon ? icon(accIcon) : ""}<span>${title}</span>${isCurrent ? '<span class="m-cur-dot" aria-hidden="true"></span><span class="sr-only"> (текущий раздел)</span>' : ""}</span>${icon("down", "chev")}</button>
     <div class="m-acc-body" inert><div class="m-acc-in">${itemsHtml}</div></div>
   </div>`;
-  const quickAll = [
-    ["/vacancies#/new", "Создать вакансию", ["guest", "employer"]],
-    ["/gigs#/new", "Разместить подработку", ["guest", "employer"]],
-    ["/resume/new", "Создать резюме", ["guest", "worker"]],
-    ["/orders#/new", "Создать заявку на услугу", ["guest", "client"]],
-    ["/supply-requests#/new", "Запросить товар", ["guest", "client", "employer"]],
-    ["/purchases/new", "Предложить партию", ["supplier"]],
-    ["/promos#/new", "Создать акцию", ["employer", "partner"]],
-  ];
-  const quickLinks = quickAll.filter(([,, roles]) => roles.includes(r))
+  const quickLinks = CREATION_LINKS.filter(([path]) => canCreateAt(path) && !pageHref(path).startsWith(STAND))
     .map(([path, label]) => `<a href="${pageHref(path)}" data-act="drawer-go">${label}${icon("plus")}</a>`).join("");
   const mItems = (items) => items[0]?.group
     ? items.map((g) => `<span class="m-group">${g.group}</span>${g.items.map(([path, l]) => {
@@ -623,14 +597,15 @@ function mobileMenu() {
       }).join("");
   const mapHere = PAGE.section === "/sous-map";
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
-    <div class="drawer-head"><a class="logo" href="${pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
+    <div class="drawer-head"><a class="logo" href="${window.parent === window ? "../" : pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
     <div class="drawer-body">
       ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}">Войти</a><a class="btn primary" href="${pageHref("/register")}">Регистрация</a></div>`
-        : `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/messages")}">${icon("message")}Сообщения</a><a class="btn" href="${pageHref("/dashboard")}">Кабинет</a></div>`}
+        : `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/messages")}">${icon("message")}Сообщения</a><a class="btn" href="${pageHref("/dashboard")}">Кабинет</a><a class="btn" href="${pageHref("/notifications")}">Уведомления</a></div>`}
       ${NAV.map(([t, items], i) => typeof items === "string"
         ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}"${items === PAGE.section ? ' aria-current="page"' : ""} href="${pageHref(items)}" data-act="drawer-go"><span>${t}</span>${icon("right")}</a>`
-        : acc(t, mItems(items), i === cur, TABBAR_META[i]?.icon || "")).join("")}
+        : acc(t, mItems(navPaths(items)), i === cur, NAV_GROUP_ICONS[i])).join("")}
       ${quickLinks ? acc("Быстрое размещение", quickLinks, false, "plus") : ""}
+      <button type="button" class="m-map-link" data-act="drawer-roles"><span>Роль в прототипе</span>${icon("users")}</button>
       <a class="m-map-link${mapHere ? " here" : ""}"${mapHere ? ' aria-current="page"' : ""} href="${pageHref("/sous-map")}" data-act="drawer-go"><span>СОУС Карты</span>${icon("pin")}</a>
     </div></aside>`;
   document.body.appendChild(wrap);
@@ -691,7 +666,7 @@ function renderFooter() {
   f.hidden = false;
   f.innerHTML = `<div class="wrap"><div class="footer-grid">
     <div class="footer-brand">
-      <a class="logo" href="${pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
+      <a class="logo" href="${window.parent === window ? "../" : pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
       <p>Профессиональное сообщество детейлинга, автосервиса и автомойки</p>
       <div class="footer-contacts"><a class="num" href="${SOUS_CONTACTS.tel}">${SOUS_CONTACTS.phone}</a><a href="mailto:${SOUS_CONTACTS.email}">${SOUS_CONTACTS.email}</a></div>
       <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
@@ -1376,6 +1351,11 @@ function setRole(role) { state.role = role; write("sous-role", role); render(); 
 
 /* ---------- События ---------- */
 document.addEventListener("keydown", (e) => {
+  if (e.target.matches?.(".v-mark") && ["Enter", " "].includes(e.key)) {
+    e.preventDefault();
+    e.target.click();
+    return;
+  }
   const tab = e.target.closest?.('[role="tablist"] [role="tab"]');
   if (tab) {
     const list = tab.closest('[role="tablist"]');
@@ -1414,7 +1394,6 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if ($(".sec-dd.open")) { closeSecDD(true); return; }
     if (state.pagesOpen) { togglePages(); return; }
-    if (typeof state.tabbarSheet === "number" && state.tabbarSheet >= 0) { state.tabbarSheet = -1; renderTabBar(); return; }
     closeModal(); closeDrawer(); closeNav();
   }
 });
@@ -1496,14 +1475,16 @@ const SHARED_ACTIONS = {
       if (list) list.hidden = false;
     }
   },
-  "drawer-go": () => { closeDrawer(); },
-  tabbar: (el) => {
-    const i = Number(el.dataset.i);
-    state.tabbarSheet = state.tabbarSheet === i ? -1 : i;
-    renderTabBar();
+  verification: (el, event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const [title, detail] = VERIFIED[el.dataset.kind];
+    const card = el.closest(".c-card,.post,.d-head,.dash-head,.panel");
+    const name = card?.querySelector("h1,h2,h3,.post-author b")?.textContent.trim();
+    openModal(`${mHead(title)}<div class="m-body">${name ? `<strong>${esc(name)}</strong>` : ""}<p>${detail}</p></div><div class="m-foot"><button class="btn" data-act="close">Закрыть</button></div>`);
   },
-  "tabbar-close": () => { state.tabbarSheet = -1; renderTabBar(); },
-  "tabbar-go": () => { state.tabbarSheet = -1; renderTabBar(); },
+  "drawer-roles": () => { closeDrawer(); state.protoOpen = true; state.pagesOpen = false; state.dlOpen = false; renderProto(); },
+  "drawer-go": () => { closeDrawer(); },
   "m-acc": (el) => { const acc = el.closest(".m-acc"); const open = acc.classList.toggle("open"); el.setAttribute("aria-expanded", open); $(".m-acc-body", acc)?.toggleAttribute("inert", !open); },
   "close-drawer": closeDrawer,
   login: (el, e) => { e.preventDefault(); closeDrawer(); authModal("login"); },
@@ -1668,14 +1649,14 @@ window.addEventListener("hashchange", () => {
   if (location.hash.startsWith("#!")) return;
   closeDrawer();
   closeNav();
-  if (state.tabbarSheet >= 0) state.tabbarSheet = -1;
+  closeModal();
   PAGE.onRoute?.();
-  closeModal(); render(); window.scrollTo(0, 0);
+  render(); window.scrollTo(0, 0);
 });
-window.addEventListener("pageshow", () => {
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
   closeDrawer();
   closeNav();
-  if (state.tabbarSheet >= 0) state.tabbarSheet = -1;
   PAGE.onRoute?.();
   render();
 });
@@ -1754,4 +1735,28 @@ function start() {
   renderFooter();
   PAGE.onRoute?.();
   render();
+}
+
+if (window.visualViewport) {
+  const syncModalViewport = () => {
+    const viewport = window.visualViewport;
+    document.documentElement.style.setProperty("--modal-viewport", `${viewport.height}px`);
+    document.documentElement.style.setProperty("--modal-keyboard", `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`);
+  };
+  window.visualViewport.addEventListener("resize", syncModalViewport);
+  window.visualViewport.addEventListener("scroll", syncModalViewport);
+  syncModalViewport();
+}
+
+const DEMO_CONTACTS = [
+  { id: "mike", name: "Михаил Соколов", phone: "+7 900 000-01-01", role: "Специалист", href: "/specialists/worker-001" },
+  { id: "shine", name: "Shine&Go", role: "Работодатель", href: "/companies/company-001" },
+  { id: "ivan", name: "Иван Михайлов", phone: "+7 900 000-01-02", role: "Автовладелец", href: "/orders/order-001" },
+  { id: "koch", name: "Koch Chemie Россия", role: "Поставщик", href: "/suppliers/sup-001" }
+];
+function searchDemoContacts(query) {
+  const clean = query.trim().toLowerCase();
+  const phone = value => String(value || "").replace(/\D/g, "").replace(/^8(?=\d{10}$)/, "7");
+  return DEMO_CONTACTS.filter(contact => !clean || contact.name.toLowerCase().includes(clean)
+    || (/^[+\d ()-]+$/.test(clean) && phone(clean) && phone(contact.phone).includes(phone(clean))));
 }

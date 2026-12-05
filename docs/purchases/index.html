@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
+<link rel="stylesheet" href="../shared/sous.css?v=202612051857">
 <style>
 .pur-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 .pur-form{display:grid;gap:16px}
@@ -30,8 +30,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050410"></script>
-<script src="../shared/sous.js?v=202612050410"></script>
+<script src="../shared/pages.js?v=202612051857"></script>
+<script src="../shared/sous.js?v=202612051857"></script>
 <script>
 /* =========================================================
    Новая коллективная закупка (/purchases/new)
@@ -110,20 +110,11 @@ function renderPage() {
   }
 
   if (!canCreate) {
-    return `<div class="wrap detail">
-      <a class="back" href="${pageHref("/suppliers?tab=purchases")}">${icon("back")}Коллективные закупки</a>
-      <div class="empty">
-        ${icon("buildingBank", "lg")}
-        <h3>Публикация партии доступна поставщику</h3>
-        <p>${state.role === "employer"
-          ? "Ваши ранее созданные партии доступны для управления в разделе «Коллективные закупки», а потребность в товаре можно оформить через «Запросить товар»."
-          : "Войдите в роли поставщика или производителя, чтобы предложить оптовую партию, либо создайте запрос товара в разделе «Заявки на закупку»."}</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
-          <button type="button" class="btn primary" data-act="switch-supplier">Войти как поставщик</button>
-          <a class="btn" href="${pageHref("/supply-requests#/new")}">Запросить товар</a>
-        </div>
-      </div>
-    </div>`;
+    return `<div class="wrap detail"><section class="panel">
+      <h1>Коллективные закупки</h1>
+      <p>Посмотрите открытые партии и условия участия.</p>
+      <a class="btn primary" href="${pageHref("/suppliers?tab=purchases")}">Открыть коллективные закупки</a>
+    </section></div>`;
   }
 
   return `<div class="wrap detail">

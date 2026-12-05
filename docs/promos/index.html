@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
+<link rel="stylesheet" href="../shared/sous.css?v=202612051857">
 <style>
 .qr-box{width:176px;height:176px;margin:4px auto 14px;padding:14px;border-radius:14px;background:#fff;display:grid;place-items:center}
 .qr-code{text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:700;letter-spacing:.08em;color:var(--text)}
@@ -37,8 +37,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050410"></script>
-<script src="../shared/sous.js?v=202612050410"></script>
+<script src="../shared/pages.js?v=202612051857"></script>
+<script src="../shared/sous.js?v=202612051857"></script>
 <script>
 /* =========================================================
    Кэшбэк и акции: данные и состояние
@@ -594,6 +594,7 @@ function cashbackView(id) {
     return `<div class="wrap detail"><a class="back" href="#/v/${p.id}">${icon("back")}К предложению</a><div class="empty">${icon("user", "lg")}<h3>Войдите, чтобы участвовать в кэшбэке</h3><p>После входа сможете загружать чеки и отслеживать статусы по программе «${esc(p.title)}»</p><button class="btn primary" data-act="login-cb" data-id="${p.id}">${icon("login")}Войти в демороли</button></div></div>`;
   }
   const receipts = getReceipts(p.id);
+  const review = isMine(p);
   const confirmedTotal = receipts
     .filter((r) => r.status !== "На проверке")
     .reduce((sum, r) => sum + (Number(r.cashback) || 0), 0);
@@ -613,18 +614,19 @@ function cashbackView(id) {
           </div>
         </section>
         <section class="panel">
-          <h2>Ваши чеки по программе (${receipts.length})</h2>
+          <h2>${review ? "Чеки кэшбэка" : "Ваши чеки по программе"} (${receipts.length})</h2>
           <div style="margin-top:12px">
-            ${receipts.length ? receipts.map((r) => `<div class="receipt-row">
+            ${receipts.length ? receipts.map((r, i) => `<div class="receipt-row">
               <div><b>${fmt(r.amount)} ₽</b><div style="font-size:12px;color:var(--text-3)">${esc(r.date)}, ${esc(r.org)}</div></div>
               <span class="receipt-st ${r.status === "На проверке" ? "pending" : ""}">${esc(r.status)}</span>
+              ${review && r.status === "На проверке" ? `<button class="btn sm" data-act="approve-receipt" data-id="${p.id}" data-receipt="${i}">Подтвердить</button>` : ""}
             </div>`).join("") : `<p class="muted" style="font-size:14px">По этой программе чеков пока нет. Загрузите первый чек справа.</p>`}
           </div>
         </section>
         <section class="panel">
           <h2>Реквизиты для начисления</h2>
           <div class="grid2" style="margin-top:12px">
-            <label class="field"><span>Телефон для СБП</span><input class="input" value="+7 (999) 521-22-51"></label>
+            <label class="field"><span>Телефон для СБП</span><input class="input" placeholder="+7 (___) ___-__-__"></label>
             <div class="field"><span>Банк</span>${dd({ key: "payout-bank", value: state.payoutBank, options: ["Сбербанк", "Т-Банк", "ВТБ", "Альфа-Банк"] })}</div>
           </div>
         </section>
@@ -693,34 +695,80 @@ function qrModal(id) {
     <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref("/promos/my")}">Мои промокоды</a></div>`);
 }
 
+function offerFields(form) {
+  const values = Object.fromEntries(new FormData(form));
+  const benefit = Number(values.amount);
+  const visits = Number(values.visits);
+  const unit = values.mechanic === "percent" ? "%" : " ₽";
+  const gift = values.mechanic === "gift";
+  const description = gift
+    ? `${form.elements.gift.value.trim() || "Подарок"} после ${plural(visits || 1, "посещения", "посещений", "посещений")}`
+    : `${values.kind === "cashback" ? "Кэшбэк" : "Скидка"} ${benefit || "…"}${unit}`;
+  return { values, benefit, visits, unit, gift, description };
+}
+
+function syncOfferForm() {
+  const form = $("#offer-form");
+  if (!form) return;
+  const { values, gift, description } = offerFields(form);
+  const isCashback = values.kind === "cashback";
+  const show = (part, visible) => {
+    const group = form.querySelector(`[data-offer-part="${part}"]`);
+    group.hidden = !visible;
+    group.querySelectorAll("input,select,button").forEach(control => control.disabled = !visible);
+  };
+  show("gift", gift);
+  show("amount", !gift);
+  show("payout", isCashback);
+  show("limit", !form.elements.unlimited.checked);
+  const limit = form.elements.amount.closest(".num-step");
+  limit.dataset.max = values.mechanic === "percent" ? "100" : "999999";
+  $("#offer-preview").textContent = description;
+}
+
 function createModal() {
+  if (!canCreateAt("/promos#/new")) return;
   const guest = state.role === "guest";
   const d = state.promoDraft || {};
-  const defaultKind = d.kind || state.tab || "promo";
-  openModal(`${mHead("Новое предложение", guest ? "Заполните форму: опубликовать можно после входа" : "Сразу появится в выбранном разделе")}
-    <form class="m-body" id="mform">
-      <label class="field"><span>Заголовок (выгода сразу в названии)</span><input class="input" name="title" required value="${esc(d.title || "")}" placeholder="Например, Скидка 20% на керамику или Кэшбэк 500 ₽" autofocus></label>
-      <div class="grid2">
-        <div class="field"><span>Тип предложения</span>${dd({ key: "f-kind", name: "kind", value: defaultKind, options: KINDS })}</div>
-        <div class="field"><span>Подтверждение</span>${dd({ key: "f-proof", name: "proof", value: d.proof || (defaultKind === "cashback" ? "qr" : "qr"), options: PROOFS })}</div>
-      </div>
+  const kind = d.kind || (state.tab === "cashback" ? "cashback" : "promo");
+  const isCashback = kind === "cashback";
+  const today = new Date();
+  const day = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  openModal(`${mHead(isCashback ? "Создать кэшбэк" : "Создать акцию")}
+    <form class="m-body" id="offer-form">
+      <input type="hidden" name="kind" value="${kind}">
+      <label class="field"><span>Выгода</span><select class="input" name="mechanic">
+        <option value="percent"${d.mechanic === "percent" ? " selected" : ""}>${isCashback ? "Процент от покупки" : "Скидка в процентах"}</option>
+        <option value="fixed"${d.mechanic === "fixed" ? " selected" : ""}>${isCashback ? "Фиксированная сумма" : "Скидка в рублях"}</option>
+        ${!isCashback ? `<option value="gift"${d.mechanic === "gift" ? " selected" : ""}>Подарок</option>` : ""}
+      </select></label>
+      <div class="field" data-offer-part="amount"><span>Размер выгоды</span>${numPick({ name: "amount", value: d.amount || 10, max: 100, label: "Размер выгоды" })}</div>
+      <div class="grid2" data-offer-part="gift"><label class="field"><span>Подарок</span><input class="input" name="gift" required value="${esc(d.gift || "")}"></label>
+        <div class="field"><span>Количество посещений</span>${numPick({ name: "visits", value: d.visits || 1, max: 999, label: "Количество посещений" })}</div></div>
       <div class="grid2">
         <div class="field"><span>Услуга</span>${dd({ key: "f-cat", name: "category", value: d.category || CATEGORIES[0], options: CATEGORIES })}</div>
-        <label class="field"><span>Размер выгоды / кэшбэка</span><input class="input" name="benefit" required value="${esc(d.benefit || "")}" placeholder="−20% или 500 ₽"></label>
+        <div class="field"><span>Подтверждение</span>${dd({ key: "f-proof", name: "proof", value: d.proof || "qr", options: isCashback ? PROOFS : PROOFS.filter(([id]) => id === "qr") })}</div>
       </div>
-      <label class="field"><span>За какую покупку и в какие сроки действует</span><input class="input" name="purchaseRule" value="${esc(d.purchaseRule || "")}" placeholder="Например, за комплексную мойку от 2 500 ₽"></label>
       <div class="grid2">
         <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: d.city || "Москва", options: PROMO_CITIES.slice(1) })}</div>
-        <div class="field"><span>Действует до</span>${datePick({ key: "f-until", name: "until", value: d.until || "2026-12-25", min: "2026-12-01", label: "Действует до" })}</div>
+        <label class="field"><span>Действует до</span><input class="input" type="date" name="until" min="${day}" value="${esc(d.until || day)}" required></label>
       </div>
-      <div class="grid2">
-        <label class="field"><span>Лимит использований</span><input class="input num" name="limit" inputmode="numeric" placeholder="50" value="${esc(d.limit || "50")}"></label>
-        <label class="field"><span>Срок начисления / применения</span><input class="input" name="payoutTerm" value="${esc(d.payoutTerm || "")}" placeholder="Например, сразу на кассе или до 24 часов"></label>
+      <div class="grid2" data-offer-part="payout">
+        <div class="field"><span>Срок начисления</span>${numPick({ name: "payout", value: d.payout || 2, max: 365, label: "Срок начисления" })}</div>
+        <label class="field"><span>Единица срока</span><select class="input" name="payoutUnit"><option value="days"${d.payoutUnit !== "hours" ? " selected" : ""}>Дни</option><option value="hours"${d.payoutUnit === "hours" ? " selected" : ""}>Часы</option></select></label>
       </div>
-      <label class="field"><span>Подробные условия</span><textarea class="textarea" name="desc" required placeholder="Уточните условия получения выгоды или кэшбэка">${esc(d.desc || "")}</textarea></label>
+      <label class="check"><input type="checkbox" name="unlimited"${d.unlimited ? " checked" : ""}><span>Без лимита применений</span></label>
+      <div class="field" data-offer-part="limit"><span>Лимит применений</span>${numPick({ name: "limit", value: d.limit || 50, label: "Лимит применений" })}</div>
+      <label class="field"><span>Особые условия (необязательно)</span><textarea class="textarea" name="desc">${esc(d.desc || "")}</textarea></label>
+      <div class="panel"><b id="offer-preview" aria-live="polite"></b></div>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">${guest ? "Войти и опубликовать" : "Опубликовать"}</button></div>`);
+  syncOfferForm();
 }
+
+document.addEventListener("input", (event) => {
+  if (event.target.closest("#offer-form")) syncOfferForm();
+});
 
 function filtersSheet() {
   openModal(`${mHead("Фильтры")}<div class="m-body"><div class="sheet-filters" id="sheet">
@@ -796,7 +844,8 @@ const PAGE = {
       state.scanCodePrefill = params.get("code");
     }
     if (route() === "/new") {
-      setTimeout(() => { if (!modalOpen()) createModal(); }, 30);
+      if (canCreateAt("/promos#/new")) setTimeout(() => { if (!modalOpen() && route() === "/new") createModal(); }, 30);
+      else history.replaceState(null, "", "#/");
     }
   },
   render() {
@@ -915,24 +964,39 @@ const PAGE = {
       toast(state.fav.has(id) ? "Сохранено в избранное" : "Убрано из избранного", state.fav.has(id) ? "Закладка сохранена в этом браузере" : "");
       render();
     },
+    "approve-receipt": (el, event, id) => {
+      const offer = PROMOS.find(item => item.id === id);
+      if (!offer || !isMine(offer)) return;
+      const receipt = getReceipts(id)[Number(el.dataset.receipt)];
+      if (!receipt || receipt.status !== "На проверке") return;
+      receipt.status = "Проверен партнёром";
+      saveMap("sous-cb-receipts", state.receiptsById);
+      render();
+    },
     create: () => createModal(),
     "create-send": () => {
-      const f = $("#mform");
+      const f = $("#offer-form");
+      const { values: d, benefit, visits, unit, gift, description } = offerFields(f);
+      for (const input of f.querySelectorAll(".num-step input")) {
+        const { min, max } = input.parentElement.dataset;
+        const n = Number(input.value);
+        input.setCustomValidity(!input.disabled && (!Number.isInteger(n) || n < Number(min) || n > Number(max)) ? `Введите целое число от ${min} до ${max}` : "");
+      }
+      f.elements.gift.setCustomValidity(gift && !f.elements.gift.value.trim() ? "Укажите подарок" : "");
       if (!f.reportValidity()) return;
-      const d = Object.fromEntries(new FormData(f));
       if (state.role === "guest") {
         state.promoDraft = d;
         needAuth("create");
         return;
       }
       state.promoDraft = null;
-      const limit = Number(String(d.limit).replace(/\D/g, "")) || 50;
+      const limit = d.unlimited ? null : Number(d.limit);
       const kind = d.kind === "cashback" ? "cashback" : "promo";
       const proof = d.proof === "receipt" ? "receipt" : "qr";
       const codePrefix = kind === "cashback" ? "SOUS-CB-" : "SOUS-2026-";
       const newPromo = {
         id: "promo-" + Date.now(),
-        title: d.title.trim(),
+        title: `${description} · ${d.category}`,
         org: ROLES[state.role].name,
         authorRole: state.role,
         city: d.city || "Москва",
@@ -940,13 +1004,17 @@ const PAGE = {
         category: d.category || CATEGORIES[0],
         kind,
         proof,
-        benefit: d.benefit.trim(),
+        benefit: gift ? d.gift.trim() : `${kind === "promo" ? "−" : ""}${benefit}${unit}`,
+        benefitType: d.mechanic,
+        amount: gift ? null : benefit,
+        visits: gift ? visits : null,
+        limit,
         benefitSub: kind === "cashback" ? (proof === "qr" ? "возврат по QR" : "возврат по чеку") : "выгода по QR",
-        purchaseRule: String(d.purchaseRule || "").trim(),
-        payoutTerm: String(d.payoutTerm || "").trim() || (proof === "qr" ? "после сканирования QR-кода" : "после проверки чека"),
-        benefitVal: Number(String(d.benefit).replace(/\D/g, "")) || 1000,
+        purchaseRule: d.category,
+        payoutTerm: kind === "cashback" ? `До ${d.payout} ${d.payoutUnit === "hours" ? "ч" : "дн."}` : "Сразу при покупке",
+        benefitVal: gift ? 0 : benefit,
         until: "До " + d.until,
-        left: `Осталось ${limit} активаций`,
+        left: limit === null ? "Без лимита" : `Осталось ${limit} активаций`,
         code: codePrefix + Math.floor(1000 + Math.random() * 8999),
         desc: d.desc.trim(),
         terms: [proof === "qr" ? "Покажите QR-код сотруднику до оплаты услуги" : "Загрузите фото или PDF чека в карточке программы"],

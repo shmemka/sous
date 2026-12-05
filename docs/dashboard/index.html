@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
+<link rel="stylesheet" href="../shared/sous.css?v=202612051857">
 <style>
 .dash-wrap{padding:24px 0 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-width:0}
@@ -41,7 +41,7 @@
 .rail-plan-top h3{font-size:16px;font-weight:700}
 .rail-plan p{font-size:13px;color:var(--text-3);line-height:1.45}
 .att-list,.bill-rows,.blk-list{display:grid;gap:8px}
-.att-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease)}
+.att-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);text-align:left;transition:background-color .16s var(--ease)}
 .att-row>div{min-width:0}
 .kpi-row>div{min-width:0}
 .item-row>div{min-width:0}
@@ -70,8 +70,8 @@
 @media (max-width:960px){
   .dash-shell,.dash-shell.no-rail{grid-template-columns:minmax(0,1fr)}
   .dash-rail{grid-column:auto}
-  .dash-side{position:static;display:flex;flex-wrap:wrap;gap:6px;padding:8px;max-width:100%;min-width:0}
-  .dash-nav-btn{width:auto;white-space:nowrap;padding:8px 11px;font-size:13px}
+  .dash-side{position:static;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px;max-width:100%;min-width:0}
+  .dash-nav-btn{flex:none;width:auto;min-height:44px;white-space:nowrap;padding:8px 11px;font-size:13px}
 }
 @media (max-width:640px){
   .dash-wrap{padding:16px 0 64px;gap:16px}
@@ -89,8 +89,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050410"></script>
-<script src="../shared/sous.js?v=202612050410"></script>
+<script src="../shared/pages.js?v=202612051857"></script>
+<script src="../shared/sous.js?v=202612051857"></script>
 <script>
 /* =========================================================
    Личный кабинет (/dashboard, /dashboard/blocked, /dashboard/billing/history)
@@ -116,7 +116,7 @@ const ROLE_DATA = {
     ]
   },
   client: {
-    city: "Москва", publicHref: "/orders", primaryLabel: "Новая заявка", primaryHref: "/orders", itemsTab: "Мои заявки",
+    city: "Москва", publicHref: "/orders", primaryLabel: "Создать заявку на услугу", primaryHref: "/orders#/new", itemsTab: "Мои заявки",
     metrics: [["3", "активные заявки", "1 сегодня"], ["12", "предложений", "4 новых"], ["5", "в избранном", "2 студии"], ["1 250 ₽", "кэшбэк", "доступен к выплате"]],
     tasks: [["Выберите исполнителя", "По химчистке RAV4 получено 3 предложения", "items", "3"], ["Загрузите чек по акции", "Кэшбэк за визит в студию", "items", "1"]],
     items: [
@@ -134,7 +134,7 @@ const ROLE_DATA = {
     ]
   },
   partner: {
-    city: "Москва", publicHref: "/promos", primaryLabel: "Создать акцию", primaryHref: "/promos", itemsTab: "Мои акции",
+    city: "Москва", publicHref: "/promos", primaryLabel: "Создать акцию", primaryHref: "/promos#/new", itemsTab: "Мои акции",
     metrics: [["4", "акции", "1 скоро завершится"], ["142", "активации", "+24 за неделю"], ["38%", "конверсия", "+6% за месяц"], ["1 250 ₽", "средний кэшбэк", "по 86 чекам"]],
     tasks: [["Проверьте 3 новых чека", "Среднее время проверки 4 часа", "items", "3"], ["Сканер QR готов к работе", "Открывайте на точке при оплате", "items", "QR"]],
     items: [
@@ -243,8 +243,34 @@ function dashSidebar(d) {
 }
 
 function overviewTab(d) {
-  const tasks = `<section class="panel"><div class="panel-head" style="margin-bottom:10px"><h2>Требует внимания</h2></div>
-    <div class="att-list">${d.tasks.map(([t, s, tab, cnt]) => `<button type="button" class="att-row" data-act="tab" data-tab="${tab}">${icon("bell")}<div><b>${esc(t)}</b><small>${esc(s)}</small></div><span class="att-cnt num">${esc(cnt)}</span></button>`).join("")}</div>
+  const taskLinks = {
+    employer: ["/vacancies/vac-022", "/gigs/gig-016"],
+    worker: ["/messages", "/resume/resume-001/edit"],
+    client: ["/orders/order-001", "/promos/cashback/promo-001"],
+    supplier: [null, "/supply-requests/req-001"],
+    partner: ["/promos/cashback/promo-001"]
+  }[state.role] || [];
+  const actions = {
+    employer: ["Ответить на 7 откликов"],
+    worker: ["Ответить на приглашение Shine&Go"],
+    supplier: [null, "Ответить на заявки студий"]
+  }[state.role] || [];
+  const receipts = readJson("sous-cb-receipts", {})["promo-001"] || [];
+  const pendingReceipts = receipts.filter(item => item.status === "На проверке").length;
+  const completed = {
+    employer: [false, Boolean(readJson("sous-gig-state", {}).chosen?.["gig-016"])],
+    worker: [false, Boolean(readJson("sous-my-resume", {}).certs?.length)],
+    client: [Boolean(readJson("sous-order-chosen", {})["order-001"]), receipts.length > 2],
+    supplier: [false, Boolean(readJson("sous-supply-offers", {})["req-001"]?.length)],
+    partner: [pendingReceipts === 0]
+  }[state.role] || [];
+  if (state.role === "partner" && pendingReceipts) actions[0] = `Проверить ${plural(pendingReceipts, "чек", "чека", "чеков")}`;
+  const rows = d.tasks.map(([title, detail], i) => taskLinks[i] && !completed[i]
+    ? `<a class="att-row" href="${pageHref(taskLinks[i])}"><div><b>${esc(actions[i] || title)}</b><small>${esc(detail)}</small></div>${icon("right")}</a>`
+    : "").join("");
+  const tasks = `<section class="panel"><div class="panel-head"><h2>Требует внимания</h2></div>
+    <div class="att-list">${rows || "<p>Все задачи выполнены</p>"}</div>
+    ${state.role === "partner" ? `<a class="link" href="${pageHref("/promos/scan")}">Открыть сканер QR</a>` : ""}
   </section>`;
   const recent = `<section class="panel"><div class="panel-head" style="margin-bottom:10px"><h2>${esc(d.itemsTab)}</h2><button class="link" data-act="tab" data-tab="items" style="font-size:13px">Все</button></div>
     <div class="att-list">${d.items.slice(0, 3).map((x) => `<a class="item-row" href="${pageHref(x.href)}"><div><b>${esc(x.title)}</b><span>${esc(x.meta)}</span></div><strong class="num" style="white-space:nowrap">${esc(x.val)}</strong></a>`).join("")}</div>
@@ -304,7 +330,7 @@ function profileTab(d) {
         <label class="field"><span>Город</span><input class="input" name="city" required value="${esc(d.city)}"></label>
       </div>
       <div class="grid2">
-        <label class="field"><span>Телефон</span><input class="input num" name="phone" required value="+7 (999) 521-22-51"></label>
+        <label class="field"><span>Телефон</span><input class="input num" name="phone" required placeholder="+7 (___) ___-__-__"></label>
         <label class="field"><span>Email</span><input class="input" type="email" name="email" value="info@sous-auto.ru"></label>
       </div>
       <label class="field"><span>О профиле</span><textarea class="textarea" name="bio">Работаем по понятным стандартам качества и быстро отвечаем на обращения.</textarea></label>
@@ -492,6 +518,9 @@ const PAGE = {
     if (r === "/blocked") { $("#app").innerHTML = blockedView(); return; }
     if (r === "/billing/history") { $("#app").innerHTML = billingHistoryView(); return; }
     $("#app").innerHTML = dashboardView();
+    const active = $('.dash-side [aria-current="page"]');
+    const strip = active?.parentElement;
+    if (strip && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = active.offsetLeft - strip.offsetLeft - 8;
   },
   onDD(key, value) {
     if (key === "pay-status") { state.payStatusFilter = value; render(); }
