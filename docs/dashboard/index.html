@@ -21,7 +21,8 @@
 .dash-acts{display:flex;gap:8px;flex-wrap:wrap}
 .dash-shell{display:grid;grid-template-columns:196px minmax(0,1fr) 304px;gap:20px;align-items:start}
 .dash-shell.no-rail{grid-template-columns:196px minmax(0,1fr)}
-.dash-side{padding:8px;display:grid;gap:4px;align-self:start;margin-top:0}
+.dash-side{padding:8px;align-self:start;margin-top:0;min-width:0}
+.dash-nav{display:grid;gap:4px}
 .dash-nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--text-2);font-size:14px;font-weight:500;text-align:left;transition:background-color .16s var(--ease),color .16s var(--ease)}
 .dash-nav-btn:hover{background:var(--fill);color:var(--text)}
 .dash-nav-btn[aria-current="page"]{background:var(--seg-on);color:var(--text);font-weight:600}
@@ -70,7 +71,9 @@
 @media (max-width:960px){
   .dash-shell,.dash-shell.no-rail{grid-template-columns:minmax(0,1fr)}
   .dash-rail{grid-column:auto}
-  .dash-side{position:static;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px;max-width:100%;min-width:0}
+  .dash-side{padding:0;overflow:hidden}
+  .dash-nav{display:flex;gap:6px;padding:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-inline:contain}
+  .dash-nav::-webkit-scrollbar{display:none}
   .dash-nav-btn{flex:none;width:auto;min-height:44px;white-space:nowrap;padding:8px 11px;font-size:13px}
 }
 @media (max-width:640px){
@@ -237,9 +240,9 @@ function dashSidebar(d) {
     ...(isEmp ? [] : [["billing", "Подписка", "creditCard"]]),
     ["privacy", "Безопасность", "flag"]
   ];
-  return `<aside class="panel dash-side" aria-label="Разделы кабинета">
+  return `<div class="panel dash-side"><nav class="dash-nav" aria-label="Разделы кабинета">
     ${nav.map(([k, l, ico]) => `<button type="button" class="dash-nav-btn" data-act="tab" data-tab="${k}" aria-current="${state.tab === k ? "page" : "false"}">${icon(ico)}<span>${esc(l)}</span></button>`).join("")}
-  </aside>`;
+  </nav></div>`;
 }
 
 function overviewTab(d) {
@@ -517,10 +520,25 @@ const PAGE = {
     const r = route();
     if (r === "/blocked") { $("#app").innerHTML = blockedView(); return; }
     if (r === "/billing/history") { $("#app").innerHTML = billingHistoryView(); return; }
+    const previousStrip = $(".dash-nav");
+    const previousScroll = previousStrip?.scrollLeft || 0;
+    const previousTab = $('.dash-nav [aria-current="page"]')?.dataset.tab;
+    const focusedTab = document.activeElement?.closest(".dash-nav-btn")?.dataset.tab;
     $("#app").innerHTML = dashboardView();
-    const active = $('.dash-side [aria-current="page"]');
-    const strip = active?.parentElement;
-    if (strip && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = active.offsetLeft - strip.offsetLeft - 8;
+    const strip = $(".dash-nav");
+    if (!strip) return;
+    if (focusedTab) $$(".dash-nav-btn", strip).find(button => button.dataset.tab === focusedTab)?.focus({ preventScroll: true });
+    if (strip.scrollWidth <= strip.clientWidth) return;
+    strip.scrollLeft = previousScroll;
+    const active = $('[aria-current="page"]', strip);
+    if (!active || previousTab === state.tab) return;
+    const viewport = strip.getBoundingClientRect();
+    const button = active.getBoundingClientRect();
+    const padding = parseFloat(getComputedStyle(strip).paddingInlineStart);
+    const left = button.left - viewport.left - padding;
+    const right = button.right - viewport.right + padding;
+    if (left < 0) strip.scrollLeft += left;
+    else if (right > 0) strip.scrollLeft += right;
   },
   onDD(key, value) {
     if (key === "pay-status") { state.payStatusFilter = value; render(); }
