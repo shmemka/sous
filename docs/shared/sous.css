@@ -171,6 +171,8 @@ input[type="number"]{-moz-appearance:textfield}
 .menu a .icon{color:var(--text-3);transition:color .12s var(--ease)}
 .menu a:hover{background:var(--fill-2);color:var(--text)}
 .menu a:hover .icon{color:var(--text)}
+.nav-copy{display:grid;min-width:0;gap:2px}
+.nav-copy small{color:var(--text-3);font-size:12px;font-weight:400}
 .menu a b{font-size:14px;font-weight:500}
 .menu-soon{margin-left:auto;font-size:11px;font-weight:500;color:var(--text-3);padding:2px 6px;border-radius:6px;background:var(--fill)}
 .menu a.here{background:var(--fill)}
@@ -667,7 +669,7 @@ a.pp-row:hover{background:var(--fill-2)}
 .m-acc-in a:hover,.m-acc-in a.here{color:var(--primary)}
 .m-map-link{display:flex;align-items:center;justify-content:space-between;padding:14px 0;font:700 28px/1.1 var(--font-display);color:var(--text)}
 .m-acc-link{border-bottom:1px solid var(--line)}
-.m-map-link.here,.m-map-link:hover{color:var(--primary)}
+.m-map-link[aria-current="page"],.m-map-link.here,.m-map-link:hover{color:var(--primary)}
 
 .footer{margin-top:auto;padding:36px 0 44px;border-top:1px solid var(--line);background:var(--sunken);font-size:13px;color:var(--text-3)}
 .footer-grid{display:grid;grid-template-columns:minmax(240px,1.3fr) repeat(3,minmax(150px,1fr));gap:28px;align-items:start}

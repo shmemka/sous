@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Чёрные списки · СОУС</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../shared/sous.css?v=202612051952">
+</head>
+<body class="catalog-page">
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+<script src="../shared/pages.js?v=202612051952"></script>
+<script src="../shared/sous.js?v=202612051952"></script>
+<script>
+const PAGE = {
+  section: "/blacklist",
+  render() {
+    $("#app").innerHTML = `<section class="head"><div class="wrap head-in">
+      <h1>Чёрные списки</h1>
+      <p class="lead">Предупреждения сообщества о небезопасных сделках</p>
+    </div></section>
+    <div class="wrap catalog"><section class="empty">
+      ${icon("warning", "lg")}
+      <h2>Пока нет опубликованных предупреждений</h2>
+      <a class="btn" href="${pageHref("/contacts")}">Связаться с поддержкой</a>
+      ${state.role === "guest" ? "" : `<a class="link" href="${pageHref("/dashboard/blocked")}">Мои заблокированные контакты</a>`}
+    </section></div>`;
+  }
+};
+start();
+</script>
+</body>
+</html>

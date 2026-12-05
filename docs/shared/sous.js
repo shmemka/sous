@@ -30,7 +30,7 @@ const ROLES = {
   partner:  { label: "Партнёр",      name: "Детейлинг Партнёр", initials: "ДП" },
 };
 
-/* Шапка: 5 групп (Работа, Автовладельцам, Закупки, Сервисы, Сообщество) + СОУС Карты */
+/* Разделы общей навигации */
 const NAV_ICONS = {
   "/vacancies": "briefcase",
   "/specialists": "users",
@@ -47,14 +47,15 @@ const NAV_ICONS = {
   "/analytics": "info",
   "/feed": "pages",
   "/chats": "message",
+  "/blacklist": "warning",
   "/training": "award",
   "/events": "calendar",
 };
 const navIcon = (path) => NAV_ICONS[path] ? icon(NAV_ICONS[path]) : "";
 const NAV = [
-  ["Работа", [
-    ["/vacancies", "Вакансии"],
-    ["/specialists", "Специалисты"],
+  ["Вакансии и работа", [
+    ["/vacancies", "Вакансии и работа"],
+    ["/specialists", "Специалисты и резюме"],
     ["/gigs", "Подработки и подмены"],
     ["/orders", "Заказы клиентов"],
   ]],
@@ -63,20 +64,21 @@ const NAV = [
     ["/promos", "Акции и кэшбэк"],
     ["/companies", "Мойки, детейлинг, сервисы"],
   ]],
-  ["Закупки", [
+  ["Закупки и поставщики", [
+    ["/supply-requests", "Заявки на закупку", "Запросы покупателей"],
+    ["/suppliers?tab=purchases", "Коллективные закупки", "Партии от поставщиков"],
     ["/suppliers", "Поставщики и дистрибьюторы"],
-    ["/suppliers?tab=purchases", "Коллективные закупки"],
-    ["/supply-requests", "Заявки на закупку"],
   ]],
   ["Сервисы", [
-    ["/calculator", "Калькулятор расхода"],
+    ["/calculator", "Калькулятор расхода химии"],
     ["/analytics", "Аналитика для бизнеса"],
   ]],
   ["Сообщество", [
     ["/feed", "Лента новостей"],
-    ["/chats", "Чаты"],
+    ["/chats", "Чаты и общение"],
+    ["/blacklist", "Чёрные списки"],
     ["/training", "Учебный центр"],
-    ["/events", "Мероприятия"],
+    ["/events", "Мероприятия и события"],
   ]],
 ];
 
@@ -157,6 +159,7 @@ const ICONS = {
   login: '<path d="M9 8v-2a2 2 0 0 1 2 -2h7a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-2"/><path d="M3 12h13l-3 -3"/><path d="M13 15l3 -3"/>', // login-2
   dot: '<path fill="currentColor" stroke="none" d="M12 7a5 5 0 1 1 -4.995 5.217l-.005 -.217l.005 -.217a5 5 0 0 1 4.995 -4.783z"/>', // point (filled)
   info: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/>', // info-circle
+  warning: '<path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v4m0 4h.01"/>',
   flag: '<path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9"/><path d="M5 21v-7"/>', // flag
   send: '<path d="M12 5l0 14"/><path d="M18 11l-6 -6"/><path d="M6 11l6 -6"/>', // arrow-up (вместо самолётика)
   users: '<path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>', // users
@@ -197,6 +200,7 @@ const ICONS_FILLED = {
   message: '<path d="M18 3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-4.724l-4.762 2.857a1 1 0 0 1 -1.508 -.743l-.006 -.114v-2h-1a4 4 0 0 1 -3.995 -3.8l-.005 -.2v-8a4 4 0 0 1 4 -4zm-4 9h-6a1 1 0 0 0 0 2h6a1 1 0 0 0 0 -2m2 -4h-8a1 1 0 1 0 0 2h8a1 1 0 0 0 0 -2"/>', // message
   info: '<path d="M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 9h-1l-.117 .007a1 1 0 0 0 0 1.986l.117 .007v3l.007 .117a1 1 0 0 0 .876 .876l.117 .007h1l.117 -.007a1 1 0 0 0 .876 -.876l.007 -.117l-.007 -.117a1 1 0 0 0 -.764 -.857l-.112 -.02l-.117 -.006v-3l-.007 -.117a1 1 0 0 0 -.876 -.876l-.117 -.007zm.01 -3l-.127 .007a1 1 0 0 0 0 1.986l.117 .007l.127 -.007a1 1 0 0 0 0 -1.986l-.117 -.007z"/>', // info-circle
   users: '<path d="M9 3a4 4 0 1 0 0 8a4 4 0 0 0 0 -8z"/><path d="M3 20a6 6 0 0 1 12 0v1h-12v-1z"/><path d="M16 4.1a3.5 3.5 0 0 1 0 6.6a5.5 5.5 0 0 0 0 -6.6z"/><path d="M16.5 14.3a7.5 7.5 0 0 1 4.5 5.7v1h-4v-1a7.9 7.9 0 0 0 -1.5 -4.6z"/>', // users-filled
+  warning: '<path fill-rule="evenodd" d="M10.27 4.5a2 2 0 0 1 3.46 0l8 14A2 2 0 0 1 20 21H4a2 2 0 0 1-1.73-2.5l8-14ZM12 8a1 1 0 0 0-1 1v4a1 1 0 0 0 2 0V9a1 1 0 0 0-1-1Zm0 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/>',
   flag: '<path d="M4 5a1 1 0 0 1 .3 -.714a6 6 0 0 1 8.213 -.176l.351 .328a4 4 0 0 0 5.272 0l.249 -.227c.61 -.483 1.527 -.097 1.61 .676l.005 .113v9a1 1 0 0 1 -.3 .714a6 6 0 0 1 -8.213 .176l-.351 -.328a4 4 0 0 0 -5.136 -.114v6.552a1 1 0 0 1 -1.993 .117l-.007 -.117v-16z"/>', // flag
   edit: '<path d="M12.085 6.5l5.415 5.415l-8.793 8.792a1 1 0 0 1 -.707 .293h-4a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 .293 -.707zm5.406 -2.698a3.828 3.828 0 0 1 1.716 6.405l-.292 .293l-5.415 -5.415l.293 -.292a3.83 3.83 0 0 1 3.698 -.991"/>', // pencil
   zap: '<path d="M13 2l.018 .001l.016 .001l.083 .005l.011 .002h.011l.038 .009l.052 .008l.016 .006l.011 .001l.029 .011l.052 .014l.019 .009l.015 .004l.028 .014l.04 .017l.021 .012l.022 .01l.023 .015l.031 .017l.034 .024l.018 .011l.013 .012l.024 .017l.038 .034l.022 .017l.008 .01l.014 .012l.036 .041l.026 .027l.006 .009c.12 .147 .196 .322 .218 .513l.001 .012l.002 .041l.004 .064v6h5a1 1 0 0 1 .868 1.497l-.06 .091l-8 11c-.568 .783 -1.808 .38 -1.808 -.588v-6h-5a1 1 0 0 1 -.868 -1.497l.06 -.091l8 -11l.01 -.013l.018 -.024l.033 -.038l.018 -.022l.009 -.008l.013 -.014l.04 -.036l.028 -.026l.008 -.006a1 1 0 0 1 .402 -.199l.011 -.001l.027 -.005l.074 -.013l.011 -.001l.041 -.002z"/>', // bolt
@@ -236,6 +240,8 @@ function verifiedMark(kind = "company") {
 /* ---------- Ссылки на экраны ---------- */
 /* ссылка на экран в этой же папке превращается в якорь, чтобы не перезагружать страницу */
 function localHref(href) {
+  if (href === "../") return pageHref("/");
+  if (PAGE.section === "/" && window.parent === window) return href.replace(/^\.\.\//, "./");
   const m = href.match(/^\.\.\/([^/]+)\/(#.*)$/);
   const folder = window.parent !== window && typeof PAGE !== "undefined"
     ? (PAGE.section || "").replace(/^\//, "")
@@ -244,9 +250,15 @@ function localHref(href) {
 }
 /* адрес пункта меню: готовый экран из pages.js или подсказка «ещё в работе» */
 /* для экранов с параметром (/specialists/:id) последний сегмент ссылки заменяется на нужный id */
+function siteRoot() { return PAGE.section === "/" ? "./" : "../"; }
+function logoMarkup() {
+  const logo = window.parent !== window ? "../assets/logo.png" : `${siteRoot()}assets/logo.png`;
+  return `${PAGE.textLogo ? "" : `<img src="${logo}?v=2" alt="">`}<span>СОУС</span>`;
+}
 function pageHref(path) {
   const [beforeHash, hashPart = ""] = String(path || "/").split("#");
   const [cleanPath, queryPart = ""] = beforeHash.split("?");
+  if (cleanPath === "/") return window.parent !== window ? "../home/#/" : siteRoot();
   const p = window.SOUS_FIND_PAGE(cleanPath);
   if (!p || !p.href || !["done", "review"].includes(p.status)) return STAND + cleanPath;
   const href = p.path.includes(":") ? p.href.replace(/[^/]+$/, cleanPath.replace(/\/+$/, "").split("/").pop()) : p.href;
@@ -262,12 +274,12 @@ function pageHref(path) {
     return sameFolder ? bundleHash : `../${dir}/${bundleHash}`;
   }
   if (queryPart) {
-    const base = `../${dir}/`;
+    const base = `${siteRoot()}${dir}/`;
     const fileBase = location.protocol === "file:" ? `${base}index.html` : base;
     return `${fileBase}?${queryPart}${finalHash}`;
   }
   if (sameFolder) return finalHash;
-  return `../${dir}/${finalHash}`;
+  return `${siteRoot()}${dir}/${finalHash}`;
 }
 function soon(path) {
   const page = window.SOUS_FIND_PAGE(path);
@@ -535,12 +547,12 @@ function renderHeader() {
     : `<a class="btn ghost icon-only hide-m" href="${pageHref("/messages")}" aria-label="Сообщения">${icon("message", "lg")}</a>
        <a class="btn ghost icon-only hide-m" href="${pageHref("/notifications")}" aria-label="Уведомления">${icon("bell", "lg")}</a>
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}" aria-label="Личный кабинет: ${esc(user.name)}">${user.initials}</a>`;
-  const menuHtml = (items) => `<div class="menu" role="menu">${items.map(([path, label]) => {
+  const menuHtml = (items) => `<div class="menu" role="menu">${items.map(([path, label, description]) => {
     const here = navItemHere(path);
-    return `<a role="menuitem" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} href="${pageHref(path)}">${navIcon(path)}<b>${label}</b>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : ""}</a>`;
+    return `<a role="menuitem" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} href="${pageHref(path)}">${navIcon(path)}<span class="nav-copy"><b>${label}</b>${description ? `<small>${description}</small>` : ""}</span>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : ""}</a>`;
   }).join("")}</div>`;
   $("#top").innerHTML = `<div class="top-in">
-    <a class="logo" href="${window.parent === window ? "../" : pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
+    <a class="logo" href="${pageHref("/")}">${logoMarkup()}</a>
     <nav class="nav" aria-label="Разделы">${NAV.map(([title, items], i) => typeof items === "string"
       ? `<div class="nav-item"><a class="nav-btn ${i === cur ? "current" : ""}"${i === cur ? ' aria-current="true"' : ""} href="${pageHref(items)}">${title}</a></div>`
       : `<div class="nav-item" data-nav="${i}">
@@ -586,19 +598,15 @@ function mobileMenu() {
   </div>`;
   const quickLinks = CREATION_LINKS.filter(([path]) => canCreateAt(path) && !pageHref(path).startsWith(STAND))
     .map(([path, label]) => `<a href="${pageHref(path)}" data-act="drawer-go">${label}${icon("plus")}</a>`).join("");
-  const mItems = (items) => items[0]?.group
-    ? items.map((g) => `<span class="m-group">${g.group}</span>${g.items.map(([path, l]) => {
-        const here = navItemHere(path);
-        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span>${l}</span>${icon("right")}</a>`;
-      }).join("")}`).join("")
-    : items.map(([path, l]) => {
-        const here = navItemHere(path);
-        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span>${l}</span>${icon("right")}</a>`;
-      }).join("");
+  const mItems = items => items.map(([path, label, description]) => {
+    const here = navItemHere(path);
+    return `<a href="${pageHref(path)}" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span class="nav-copy">${label}${description ? `<small>${description}</small>` : ""}</span>${icon("right")}</a>`;
+  }).join("");
   const mapHere = PAGE.section === "/sous-map";
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
-    <div class="drawer-head"><a class="logo" href="${window.parent === window ? "../" : pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
+    <div class="drawer-head"><a class="logo" href="${pageHref("/")}">${logoMarkup()}</a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
     <div class="drawer-body">
+      <a class="m-map-link" href="${pageHref("/")}"${PAGE.section === "/" ? ' aria-current="page"' : ""} data-act="drawer-go">Главная${icon("right")}</a>
       ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}">Войти</a><a class="btn primary" href="${pageHref("/register")}">Регистрация</a></div>`
         : `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/messages")}">${icon("message")}Сообщения</a><a class="btn" href="${pageHref("/dashboard")}">Кабинет</a><a class="btn" href="${pageHref("/notifications")}">Уведомления</a></div>`}
       ${NAV.map(([t, items], i) => typeof items === "string"
@@ -666,17 +674,17 @@ function renderFooter() {
   f.hidden = false;
   f.innerHTML = `<div class="wrap"><div class="footer-grid">
     <div class="footer-brand">
-      <a class="logo" href="${window.parent === window ? "../" : pageHref("/vacancies")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
+      <a class="logo" href="${pageHref("/")}">${logoMarkup()}</a>
       <p>Профессиональное сообщество детейлинга, автосервиса и автомойки</p>
       <div class="footer-contacts"><a class="num" href="${SOUS_CONTACTS.tel}">${SOUS_CONTACTS.phone}</a><a href="mailto:${SOUS_CONTACTS.email}">${SOUS_CONTACTS.email}</a></div>
       <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
     </div>
     <nav class="footer-col" aria-label="Профессионалам">
       <b>Профессионалам</b>
-      <a href="${pageHref("/vacancies")}">Вакансии</a>
-      <a href="${pageHref("/specialists")}">Сотрудники и резюме</a>
-      <a href="${pageHref("/supply-requests")}">Закупки</a>
-      <a href="${pageHref("/calculator")}">Калькулятор расхода</a>
+      <a href="${pageHref("/vacancies")}">Вакансии и работа</a>
+      <a href="${pageHref("/specialists")}">Специалисты и резюме</a>
+      <a href="${pageHref("/supply-requests")}">Закупки и поставщики</a>
+      <a href="${pageHref("/calculator")}">Калькулятор расхода химии</a>
     </nav>
     <nav class="footer-col" aria-label="Автовладельцам и сообщество">
       <b>Сервисы и сообщество</b>
@@ -967,7 +975,7 @@ function dlPanel() {
   return `<section class="dl-panel" role="dialog" aria-label="Скачать HTML">
     <div class="dl-head"><h3>Скачать HTML</h3><button class="btn sm icon-only" data-act="dl-menu" aria-label="Закрыть">${icon("x")}</button></div>
     ${isBundled ? `<button type="button" class="dl-item dl-main" data-act="dl-self"><span><b>Весь проект одним файлом</b><small>sous-all.html</small></span>${icon("download")}</button>`
-      : `<button type="button" class="dl-item dl-main" data-act="dl-live"><span><b>Весь проект одним файлом</b><small>Соберётся из текущей версии сайта</small></span>${icon("download")}</button>`}
+      : `<button type="button" class="dl-item dl-main" data-act="dl-live"><span><b>Весь проект одним файлом</b><small>Начинается с главной страницы</small></span>${icon("download")}</button>`}
     <button type="button" class="dl-item" data-act="dl-page"><span><b>Активная страница</b><small>${esc(pageTitle)}${isBundled ? "" : ", из текущей версии"}</small></span>${icon("download")}</button>
   </section>`;
 }
@@ -1409,21 +1417,21 @@ const safeScriptTag = (code) => "<" + "script>\n" + code.replace(/<\/script>/gi,
 async function buildLiveBundle(dirs) {
   const getText = (u) => fetch(u, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(u); return r.text(); });
   const [sharedCss, pagesJs, sousJs, designsCss, logoBlob, ...rawPages] = await Promise.all([
-    getText("../shared/sous.css"),
-    getText("../shared/pages.js"),
-    getText("../shared/sous.js"),
+    getText(siteRoot() + "shared/sous.css"),
+    getText(siteRoot() + "shared/pages.js"),
+    getText(siteRoot() + "shared/sous.js"),
     dirs.includes("vacancies") ? getText("../vacancies/designs.css") : Promise.resolve(""),
-    fetch("../assets/logo.png", { cache: "no-store" }).then((r) => r.blob()),
-    ...dirs.map((d) => getText(`../${d}/index.html`)),
+    fetch(siteRoot() + "assets/logo.png", { cache: "no-store" }).then((r) => r.blob()),
+    ...dirs.map((d) => getText(d === "home" ? `${siteRoot()}index.html` : `${siteRoot()}${d}/index.html`)),
   ]);
   const logoUri = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(logoBlob); });
   const bundled = {};
   dirs.forEach((d, i) => {
     bundled[d] = rawPages[i]
-      .replace(/<link\s+rel="stylesheet"\s+href="\.\.\/shared\/sous\.css(?:\?v=[^"]*)?"\s*>/, () => `<style>\n${sharedCss}\n</style>`)
+      .replace(/<link\s+rel="stylesheet"\s+href="(?:\.\.\/)?shared\/sous\.css(?:\?v=[^"]*)?"\s*>/, () => `<style>\n${sharedCss}\n</style>`)
       .replace(/<link\s+rel="stylesheet"\s+href="designs\.css(?:\?v=[^"]*)?"\s*>/, () => `<style>\n${designsCss}\n</style>`)
-      .replace(/<script\s+src="\.\.\/shared\/pages\.js(?:\?v=[^"]*)?"\s*><\/script>/, () => safeScriptTag(pagesJs))
-      .replace(/<script\s+src="\.\.\/shared\/sous\.js(?:\?v=[^"]*)?"\s*><\/script>/, () => safeScriptTag(sousJs))
+      .replace(/<script\s+src="(?:\.\.\/)?shared\/pages\.js(?:\?v=[^"]*)?"\s*><\/script>/, () => safeScriptTag(pagesJs))
+      .replace(/<script\s+src="(?:\.\.\/)?shared\/sous\.js(?:\?v=[^"]*)?"\s*><\/script>/, () => safeScriptTag(sousJs))
       .replaceAll("../assets/logo.png", logoUri);
   });
   return bundled;
@@ -1522,7 +1530,7 @@ const SHARED_ACTIONS = {
     downloadHtmlFile("sous-all.html", "<!doctype html>\n" + window.parent.document.documentElement.outerHTML);
   },
   "dl-page": async (el) => {
-    const dir = PAGE.section.replace(/^\//, "");
+    const dir = PAGE.section === "/" ? "home" : PAGE.section.replace(/^\//, "");
     const currentHash = window.__SOUS_HASH__ || location.hash || "#/";
     const hashScript = "<" + "script>window.__SOUS_HASH__=" + JSON.stringify(currentHash) + ";try{location.hash=" + JSON.stringify(currentHash) + ";}catch(e){}</" + "script>";
     if (window.parent !== window) {
@@ -1556,36 +1564,11 @@ const SHARED_ACTIONS = {
       if (sub) sub.textContent = prevSub;
     }
   },
-  "dl-live": async (el) => {
-    if (location.protocol === "file:") {
-      const a = document.createElement("a");
-      a.href = "../export/sous-all.html";
-      a.download = "sous-all.html";
-      a.click();
-      return;
-    }
-    el.disabled = true;
-    const sub = el.querySelector("small");
-    if (sub) sub.textContent = "Собираю актуальные страницы...";
-    try {
-      const dirs = ["companies", "gigs", "login", "notifications", "orders", "promos", "resume", "sous-map", "specialists", "vacancies"];
-      const bundled = await buildLiveBundle(dirs);
-      const bridge = "<" + "script>\n(function(){if(window.parent===window)return;document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';if(h.startsWith('#/')){e.preventDefault();e.stopPropagation();window.__SOUS_HASH__=h;try{location.hash=h;}catch{}if(typeof PAGE!=='undefined'){PAGE.onRoute&&PAGE.onRoute();if(typeof closeModal==='function')closeModal();if(typeof render==='function')render();window.scrollTo(0,0);}return;}var m=h.match(/^\\.\\.\\/([a-z0-9-]+)\\/(?:#(.*))?$/i);if(m){e.preventDefault();e.stopPropagation();window.parent.postMessage({type:'sous-nav',page:m[1],hash:m[2]?'#'+m[2]:'#/'},'*');}},true);})();\n</" + "script>";
-      dirs.forEach((d) => { bundled[d] = bundled[d].replace(/<\/body>/i, bridge + "\n<" + "/body>"); });
-      const allHtml = `<!doctype html>\n<html lang="ru" data-theme="dark">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<title>СОУС · Единый прототип</title>\n<style>html,body{margin:0;padding:0;height:100%;background:#080402;overflow:hidden}#frame{display:block;width:100%;height:100%;border:0}</style>\n</head>\n<body>\n<iframe id="frame" title="Прототип СОУС"></iframe>\n${safeScriptTag(`const PAGES=${JSON.stringify(bundled)};const frame=document.getElementById("frame");function openPage(n,h){const k=PAGES[n]?n:"vacancies";const t=h||"#/";const inj="<"+"script>window.__SOUS_HASH__="+JSON.stringify(t)+";try{location.hash="+JSON.stringify(t)+";}catch(e){}<\\/"+"script>";frame.srcdoc=PAGES[k].replace("<head>","<head>"+inj);}window.addEventListener("message",(e)=>{if(e.data&&e.data.type==="sous-nav")openPage(e.data.page,e.data.hash||"#/");});openPage("vacancies","#/");`)}\n<` + `/body>\n<` + `/html>\n`;
-      downloadHtmlFile("sous-all.html", allHtml);
-      state.dlOpen = false;
-      renderProto();
-      toast("Файл скачан", "Собран из самой актуальной версии сайта");
-    } catch {
-      const a = document.createElement("a");
-      a.href = "../export/sous-all.html";
-      a.download = "sous-all.html";
-      a.click();
-    } finally {
-      el.disabled = false;
-      if (sub) sub.textContent = "Соберётся из текущей версии сайта";
-    }
+  "dl-live": () => {
+    const link = document.createElement("a");
+    link.href = `${siteRoot()}export/sous-all.html`;
+    link.download = "sous-all.html";
+    link.click();
   },
   pages: togglePages,
   "pp-tab": (el) => {

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612051857">
+<link rel="stylesheet" href="../shared/sous.css?v=202612051952">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -41,8 +41,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612051857"></script>
-<script src="../shared/sous.js?v=202612051857"></script>
+<script src="../shared/pages.js?v=202612051952"></script>
+<script src="../shared/sous.js?v=202612051952"></script>
 <script>
 /* =========================================================
    Поставщики и закупки: каталог (#/) и профиль поставщика (#/v/id)
@@ -358,20 +358,20 @@ function catalogView() {
     id: "procure-sec",
     label: "Раздел закупок",
     items: [
-      { label: "Поставщики и дистрибьюторы", act: "tab", data: { tab: "suppliers" }, active: !isPur, count: SUPPLIERS.length },
-      { label: "Коллективные закупки", act: "tab", data: { tab: "purchases" }, active: isPur, count: PURCHASES.length },
       { label: "Заявки на закупку", href: pageHref("/supply-requests"), active: false },
+      { label: "Коллективные закупки", act: "tab", data: { tab: "purchases" }, active: isPur, count: PURCHASES.length },
+      { label: "Поставщики и дистрибьюторы", act: "tab", data: { tab: "suppliers" }, active: !isPur, count: SUPPLIERS.length },
     ],
   });
   const tabs = `<div class="tabs has-sec-dd" role="tablist" aria-label="Раздел закупок">
-    <button type="button" class="tab" role="tab" aria-selected="${!isPur}" data-act="tab" data-tab="suppliers">Поставщики и дистрибьюторы<span class="count">${SUPPLIERS.length}</span></button>
-    <button type="button" class="tab" role="tab" aria-selected="${isPur}" data-act="tab" data-tab="purchases">Коллективные закупки<span class="count">${PURCHASES.length}</span></button>
     <a class="tab" href="${pageHref("/supply-requests")}">Заявки на закупку</a>
+    <button type="button" class="tab" role="tab" aria-selected="${isPur}" data-act="tab" data-tab="purchases">Коллективные закупки<span class="count">${PURCHASES.length}</span></button>
+    <button type="button" class="tab" role="tab" aria-selected="${!isPur}" data-act="tab" data-tab="suppliers">Поставщики и дистрибьюторы<span class="count">${SUPPLIERS.length}</span></button>
   </div>${ddMarkup}`;
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">${tabs}${headAction()}</div>
       <h1>${isPur ? "Коллективные закупки" : "Поставщики и дистрибьюторы"}</h1>
-      <p class="lead">${isPur ? "Оптовые партии от поставщиков и производителей. Студии и сервисы присоединяются к сбору, пока не выбран остаток." : "Официальные дистрибьюторы автохимии, оборудования и плёнок. Нужен индивидуальный запрос товара: "}<a class="link accent" href="${pageHref("/supply-requests")}">${isPur ? "Перейти к заявкам на закупку" : "заявки на закупку"}</a></p>
+      <p class="lead">${isPur ? "Партии от поставщиков" : "Каталог поставщиков автохимии, оборудования и плёнок"}</p>
       <div class="reference-tools">
         ${searchForm(chips.length)}
         <button class="btn" data-act="sheet">${icon("sliders")}Фильтры${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>

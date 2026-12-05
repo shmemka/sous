@@ -28,7 +28,7 @@ function inlinePage(pageDir, html) {
 
   // Inline shared CSS
   out = out.replace(
-    /<link\s+rel="stylesheet"\s+href="\.\.\/shared\/sous\.css(?:\?v=[^"]*)?"\s*>/,
+    /<link\s+rel="stylesheet"\s+href="(?:\.\.\/)?shared\/sous\.css(?:\?v=[^"]*)?"\s*>/,
     () => `<style>\n${sharedCss}\n</style>`
   );
 
@@ -45,11 +45,11 @@ function inlinePage(pageDir, html) {
   // Inline shared JS (escape </script> safely)
   const safeScript = (code) => `<script>\n${code.replace(/<\/script>/gi, "<\\/script>")}\n</script>`;
   out = out.replace(
-    /<script\s+src="\.\.\/shared\/pages\.js(?:\?v=[^"]*)?"\s*><\/script>/,
+    /<script\s+src="(?:\.\.\/)?shared\/pages\.js(?:\?v=[^"]*)?"\s*><\/script>/,
     () => safeScript(pagesJs)
   );
   out = out.replace(
-    /<script\s+src="\.\.\/shared\/sous\.js(?:\?v=[^"]*)?"\s*><\/script>/,
+    /<script\s+src="(?:\.\.\/)?shared\/sous\.js(?:\?v=[^"]*)?"\s*><\/script>/,
     () => safeScript(sousJs)
   );
 
@@ -72,8 +72,8 @@ const pageDirs = fs
 
 const bundledPages = {};
 
-for (const dir of pageDirs) {
-  const raw = fs.readFileSync(path.join(DOCS, dir, "index.html"), "utf8");
+for (const dir of ["home", ...pageDirs]) {
+  const raw = fs.readFileSync(path.join(DOCS, dir === "home" ? "" : dir, "index.html"), "utf8");
   const standalone = inlinePage(dir, raw);
 
   // Inject parent-navigation bridge for sous-all.html
@@ -84,6 +84,7 @@ for (const dir of pageDirs) {
     var a = e.target.closest("a[href]");
     if (!a) return;
     var href = a.getAttribute("href") || "";
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank") return;
     if (href.startsWith("#/")) {
       e.preventDefault();
       e.stopPropagation();
@@ -97,7 +98,8 @@ for (const dir of pageDirs) {
       }
       return;
     }
-    var m = href.match(/^\\.\\.\\/([a-z0-9-]+)\\/(?:#(.*))?$/i);
+    if (href === "./") href = "../home/#/";
+    var m = href.match(/^(?:\\.\\.\\/)?([a-z0-9-]+)\\/(?:#(.*))?$/i);
     if (m) {
       e.preventDefault();
       e.stopPropagation();
@@ -127,23 +129,23 @@ const PAGES = ${JSON.stringify(bundledPages).replace(/<\/script>/gi, "<\\/script
 const frame = document.getElementById("frame");
 
 function openPage(name, hash) {
-  const key = PAGES[name] ? name : "vacancies";
+  const key = Object.hasOwn(PAGES, name) ? name : "home";
   const targetHash = hash || "#/";
   const inject = '<script>window.__SOUS_HASH__=' + JSON.stringify(targetHash) + ';try{location.hash=' + JSON.stringify(targetHash) + ';}catch(e){}<\\/script>';
   frame.srcdoc = PAGES[key].replace("<head>", "<head>" + inject);
 }
 
 window.addEventListener("message", (e) => {
-  if (e.data && e.data.type === "sous-nav") {
+  if (e.source === frame.contentWindow && e.data && e.data.type === "sous-nav") {
     openPage(e.data.page, e.data.hash || "#/");
   }
 });
 
-openPage("vacancies", "#/");
+openPage("home", "#/");
 </script>
 </body>
 </html>
 `;
 
 fs.writeFileSync(path.join(OUT, "sous-all.html"), allHtml, "utf8");
-console.log(`Exported ${pageDirs.length} pages into docs/export/sous-all.html`);
+console.log(`Exported ${pageDirs.length + 1} pages into docs/export/sous-all.html`);

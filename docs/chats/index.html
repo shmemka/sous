@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Тематические чаты · СОУС</title>
+<title>Чаты и общение · СОУС</title>
 <meta name="description" content="Профессиональные тематические каналы и чаты автоиндустрии в СОУС">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612051857">
+<link rel="stylesheet" href="../shared/sous.css?v=202612051952">
 <style>
 .chat-wrap{padding:20px 0 48px}
 .chat-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;min-height:600px}
@@ -66,8 +66,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612051857"></script>
-<script src="../shared/sous.js?v=202612051857"></script>
+<script src="../shared/pages.js?v=202612051952"></script>
+<script src="../shared/sous.js?v=202612051952"></script>
 <script>
 /* =========================================================
    Тематические чаты (/chats)
@@ -120,7 +120,7 @@ Object.assign(state, {
 
 function renderPage() {
   document.body.className = "catalog-page";
-  document.title = "Тематические чаты · СОУС";
+  document.title = "Чаты и общение · СОУС";
 
   const q = state.q.trim().toLowerCase();
   const list = CHANNELS.filter((c) => !q || c.name.toLowerCase().includes(q)).sort((a,b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
@@ -157,7 +157,7 @@ function renderPage() {
   return `<div class="wrap chat-wrap">
     <div class="chat-shell ${state.mobileThread ? "is-thread" : ""}">
       <aside class="chat-side">
-        <div class="chat-side-head"><h1>Чаты</h1><button class="btn sm" data-act="new-ch">${icon("plus")}Канал</button></div>
+        <div class="chat-side-head"><h1>Чаты и общение</h1><button class="btn sm" data-act="new-ch">${icon("plus")}Канал</button></div>
         <input class="input" id="cq" type="search" value="${esc(state.q)}" placeholder="Поиск канала">
         <div class="chat-items">${itemsHtml}</div>
       </aside>
