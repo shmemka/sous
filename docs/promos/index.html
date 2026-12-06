@@ -25,9 +25,13 @@
 .receipt-row+.receipt-row{margin-top:8px}
 .receipt-st{font-size:12px;font-weight:500;color:var(--ok)}
 .receipt-st.pending{color:var(--text-2)}
-.promo-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:4px;border-radius:10px;background:var(--fill)}
-.promo-seg button{min-height:36px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--text-2);transition:background-color .16s var(--ease),color .16s var(--ease)}
-.promo-seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--text);box-shadow:var(--shadow)}
+.promo-seg{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:4px;border-radius:10px;background:var(--fill)}
+.promo-seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:8px;background:var(--surface-2);box-shadow:var(--shadow);transform:translateX(calc(var(--seg-i,0) * 100%));transition:transform .24s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.promo-seg button{position:relative;z-index:1;min-height:36px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--text-2);background:transparent;transition:color .18s var(--ease)}
+.promo-seg button[aria-pressed="true"]{color:var(--text)}
+.promo-collapse{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .24s cubic-bezier(.22,1,.36,1),opacity .18s var(--ease)}
+.promo-collapse>div{overflow:hidden;min-height:0}
+.promo-collapse.is-hidden{grid-template-rows:0fr;opacity:0;pointer-events:none;margin-top:-14px}
 .promo-preview{display:grid;gap:8px;padding:14px;border-radius:var(--r-card);background:var(--surface-2);border:1px solid var(--line)}
 .promo-preview-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3)}
 .promo-preview-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -826,6 +830,87 @@ function updatePreview() {
   if (el) el.outerHTML = previewHtml(getPromoDraft());
 }
 
+function promoValSlotHtml(d) {
+  const isCb = d.kind === "cashback";
+  const isGift = !isCb && d.mech === "gift";
+  if (isGift) {
+    return `<div class="grid2">
+      <label class="field"><span>Подарок</span><input class="input" name="giftName" required value="${esc(d.giftName || "")}" placeholder="Например, Кофе"></label>
+      <div class="field"><span>Необходимо посещений</span>${numPick({ name: "visits", value: d.visits || 1, min: 1, max: 50, label: "Посещений" })}</div>
+    </div>`;
+  }
+  return `<div class="grid2">
+    <div class="field"><span>Единица</span>
+      <div class="promo-seg" id="pm-unit-seg" style="--seg-i:${d.unit === "rub" ? 1 : 0}" role="group" aria-label="Единица выгоды">
+        <button type="button" data-act="p-unit" data-v="pct" aria-pressed="${d.unit === "pct"}">Процент (%)</button>
+        <button type="button" data-act="p-unit" data-v="rub" aria-pressed="${d.unit === "rub"}">Сумма (₽)</button>
+      </div>
+    </div>
+    <div class="field"><span id="pm-amt-lbl">${isCb ? "Размер кэшбэка" : "Размер скидки"} (${d.unit === "pct" ? "%" : "₽"})</span>${numPick({ name: "amount", value: d.amount ?? 0, min: 0, max: d.unit === "pct" ? 100 : 500000, step: d.unit === "pct" ? 5 : 100, label: isCb ? "Размер кэшбэка" : "Размер скидки" })}</div>
+  </div>`;
+}
+
+function syncPromoModal(rebuildVal = false) {
+  const form = $("#mform");
+  if (!form || !$("#pm-kind-seg")) { createModal(); return; }
+  const d = getPromoDraft();
+  const isCb = d.kind === "cashback";
+  const isGift = !isCb && d.mech === "gift";
+  const h2 = $(".modal .m-head h2");
+  if (h2) h2.textContent = isCb ? "Создать кэшбэк" : "Создать акцию";
+
+  const kindSeg = $("#pm-kind-seg");
+  if (kindSeg) {
+    kindSeg.style.setProperty("--seg-i", isCb ? "1" : "0");
+    $$("button", kindSeg).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === d.kind)));
+  }
+  const mechSeg = $("#pm-mech-seg");
+  if (mechSeg) {
+    mechSeg.style.setProperty("--seg-i", isGift ? "1" : "0");
+    $$("button", mechSeg).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === d.mech)));
+  }
+  $("#pm-mech-row")?.classList.toggle("is-hidden", isCb);
+  $("#pm-payout-row")?.classList.toggle("is-hidden", !isCb);
+  $("#pm-limit-row")?.classList.toggle("is-hidden", Boolean(d.unlimited));
+
+  const proofEl = $('[data-dd="f-proof"]', form);
+  if (proofEl && proofEl.dataset.value !== d.proof) setDD(proofEl, d.proof);
+
+  const valSlot = $("#pm-val-slot");
+  if (valSlot) {
+    if (rebuildVal || Boolean($('input[name="giftName"]', valSlot)) !== isGift) {
+      valSlot.innerHTML = promoValSlotHtml(d);
+    } else if (!isGift) {
+      const unitSeg = $("#pm-unit-seg");
+      if (unitSeg) {
+        unitSeg.style.setProperty("--seg-i", d.unit === "rub" ? "1" : "0");
+        $$("button", unitSeg).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === d.unit)));
+      }
+      const lbl = $("#pm-amt-lbl");
+      if (lbl) lbl.textContent = `${isCb ? "Размер кэшбэка" : "Размер скидки"} (${d.unit === "pct" ? "%" : "₽"})`;
+      const amtStep = $('input[name="amount"]', valSlot)?.closest(".num-step");
+      if (amtStep) {
+        amtStep.dataset.max = d.unit === "pct" ? "100" : "500000";
+        amtStep.dataset.step = d.unit === "pct" ? "5" : "100";
+        const inp = $('input[name="amount"]', amtStep);
+        if (inp) inp.value = String(d.amount ?? 0);
+      }
+    }
+  }
+  const untilEl = $('[data-dp="f-until"]', form);
+  if (untilEl) {
+    const todayIso = isoDate(new Date());
+    const fromMin = d.fromDate && d.fromDate < todayIso ? d.fromDate : (d.fromDate || todayIso);
+    untilEl.dataset.min = fromMin;
+    if (untilEl.dataset.value !== d.untilDate) {
+      untilEl.dataset.value = d.untilDate;
+      const hi = $("input", untilEl); if (hi) hi.value = d.untilDate;
+      const vl = $(".dd-val", untilEl); if (vl) vl.textContent = dateLabel(d.untilDate);
+    }
+  }
+  updatePreview();
+}
+
 function createModal() {
   const guest = state.role === "guest";
   const d = getPromoDraft();
@@ -838,29 +923,20 @@ function createModal() {
   openModal(`${mHead(modalTitle, guest ? "Заполните параметры: опубликовать можно после входа" : "Параметры сохраняются раздельно и видны в превью")}
     <form class="m-body" id="mform" novalidate>
       <div class="field"><span>Тип предложения</span>
-        <div class="promo-seg" role="group" aria-label="Тип предложения">
+        <div class="promo-seg" id="pm-kind-seg" style="--seg-i:${isCb ? 1 : 0}" role="group" aria-label="Тип предложения">
           <button type="button" data-act="p-kind" data-v="promo" aria-pressed="${!isCb}">Акция</button>
           <button type="button" data-act="p-kind" data-v="cashback" aria-pressed="${isCb}">Кэшбэк</button>
         </div>
       </div>
-      ${!isCb ? `<div class="field"><span>Механика акции</span>
-        <div class="promo-seg" role="group" aria-label="Механика акции">
-          <button type="button" data-act="p-mech" data-v="discount" aria-pressed="${!isGift}">Скидка</button>
-          <button type="button" data-act="p-mech" data-v="gift" aria-pressed="${isGift}">Подарок</button>
-        </div>
-      </div>` : ""}
-      ${isGift ? `<div class="grid2">
-        <label class="field"><span>Подарок</span><input class="input" name="giftName" required value="${esc(d.giftName || "")}" placeholder="Например, Кофе" autofocus></label>
-        <div class="field"><span>Необходимо посещений</span>${numPick({ name: "visits", value: d.visits || 1, min: 1, max: 50, label: "Посещений" })}</div>
-      </div>` : `<div class="grid2">
-        <div class="field"><span>Единица</span>
-          <div class="promo-seg" role="group" aria-label="Единица выгоды">
-            <button type="button" data-act="p-unit" data-v="pct" aria-pressed="${d.unit === "pct"}">Процент (%)</button>
-            <button type="button" data-act="p-unit" data-v="rub" aria-pressed="${d.unit === "rub"}">Сумма (₽)</button>
+      <div class="promo-collapse${isCb ? " is-hidden" : ""}" id="pm-mech-row"><div>
+        <div class="field"><span>Механика акции</span>
+          <div class="promo-seg" id="pm-mech-seg" style="--seg-i:${isGift ? 1 : 0}" role="group" aria-label="Механика акции">
+            <button type="button" data-act="p-mech" data-v="discount" aria-pressed="${!isGift}">Скидка</button>
+            <button type="button" data-act="p-mech" data-v="gift" aria-pressed="${isGift}">Подарок</button>
           </div>
         </div>
-        <div class="field"><span>${isCb ? "Размер кэшбэка" : "Размер скидки"} (${d.unit === "pct" ? "%" : "₽"})</span>${numPick({ name: "amount", value: d.amount ?? 0, min: 0, max: d.unit === "pct" ? 100 : 500000, step: d.unit === "pct" ? 5 : 100, label: isCb ? "Размер кэшбэка" : "Размер скидки" })}</div>
-      </div>`}
+      </div></div>
+      <div id="pm-val-slot">${promoValSlotHtml(d)}</div>
       <div class="grid2">
         <div class="field"><span>Услуга</span>${dd({ key: "f-cat", name: "category", value: d.category || CATEGORIES[0], options: CATEGORIES })}</div>
         <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: d.city || "Москва", options: PROMO_CITIES.slice(1) })}</div>
@@ -870,14 +946,18 @@ function createModal() {
         <div class="field"><span>Действует с</span>${datePick({ key: "f-from", name: "fromDate", value: d.fromDate || todayIso, min: todayIso, label: "Дата начала" })}</div>
         <div class="field"><span>Действует до</span>${datePick({ key: "f-until", name: "untilDate", value: d.untilDate || fromMin, min: fromMin, label: "Дата окончания" })}</div>
       </div>
-      ${isCb ? `<div class="grid2">
-        <div class="field"><span>Срок начисления кэшбэка</span>${numPick({ name: "payoutNum", value: d.payoutNum || 2, min: 1, max: 365, label: "Срок начисления" })}</div>
-        <div class="field"><span>Единица срока</span>${dd({ key: "f-payout-unit", name: "payoutUnit", value: d.payoutUnit || "days", options: [["hours", "часов"], ["days", "дней"]] })}</div>
-      </div>` : ""}
+      <div class="promo-collapse${isCb ? "" : " is-hidden"}" id="pm-payout-row"><div>
+        <div class="grid2">
+          <div class="field"><span>Срок начисления кэшбэка</span>${numPick({ name: "payoutNum", value: d.payoutNum || 2, min: 1, max: 365, label: "Срок начисления" })}</div>
+          <div class="field"><span>Единица срока</span>${dd({ key: "f-payout-unit", name: "payoutUnit", value: d.payoutUnit || "days", options: [["hours", "часов"], ["days", "дней"]] })}</div>
+        </div>
+      </div></div>
       <div class="field">
         <label class="toggle-row"><span>Без лимита применений</span><input class="switch" type="checkbox" name="unlimited" data-promo-toggle="unlimited" ${d.unlimited ? "checked" : ""}></label>
       </div>
-      ${d.unlimited ? "" : `<div class="field" style="max-width:240px"><span>Лимит применений</span>${numPick({ name: "limitNum", value: d.limitNum || 50, min: 1, max: 100000, step: 10, label: "Лимит применений" })}</div>`}
+      <div class="promo-collapse${d.unlimited ? " is-hidden" : ""}" id="pm-limit-row"><div>
+        <div class="field" style="max-width:240px"><span>Лимит применений</span>${numPick({ name: "limitNum", value: d.limitNum || 50, min: 1, max: 100000, step: 10, label: "Лимит применений" })}</div>
+      </div></div>
       <label class="field"><span>Особые условия (необязательно)</span><textarea class="textarea" name="conditions" rows="2" placeholder="Например, по предварительной записи в будни">${esc(d.conditions || "")}</textarea></label>
       ${previewHtml(d)}
     </form>
@@ -917,7 +997,7 @@ document.addEventListener("input", (e) => {
 document.addEventListener("change", (e) => {
   if (e.target.dataset.promoToggle === "unlimited") {
     getPromoDraft().unlimited = e.target.checked;
-    createModal();
+    syncPromoModal(false);
     return;
   }
   const k = e.target.dataset.filter;
@@ -1003,7 +1083,7 @@ const PAGE = {
     if (key === "f-from") {
       d.fromDate = v;
       if (!d.untilDate || d.untilDate < v) d.untilDate = v;
-      createModal();
+      syncPromoModal(false);
       return true;
     }
     if (key === "f-until") { d.untilDate = v; updatePreview(); return true; }
@@ -1115,19 +1195,23 @@ const PAGE = {
       d.kind = k;
       if (k === "cashback" && d.unit === "pct" && d.amount > 100) d.amount = 10;
       if (k === "cashback") d.proof = "receipt";
-      createModal();
+      syncPromoModal(false);
     },
     "p-mech": (el) => {
       const d = getPromoDraft();
-      d.mech = el.dataset.v === "gift" ? "gift" : "discount";
-      createModal();
+      const m = el.dataset.v === "gift" ? "gift" : "discount";
+      if (d.mech === m) return;
+      d.mech = m;
+      syncPromoModal(true);
     },
     "p-unit": (el) => {
       const d = getPromoDraft();
-      d.unit = el.dataset.v === "rub" ? "rub" : "pct";
+      const u = el.dataset.v === "rub" ? "rub" : "pct";
+      if (d.unit === u) return;
+      d.unit = u;
       if (d.unit === "pct" && d.amount > 100) d.amount = 20;
       if (d.unit === "rub" && d.amount <= 20) d.amount = 500;
-      createModal();
+      syncPromoModal(false);
     },
     create: () => {
       state.promoDraft = defaultPromoDraft(state.tab);
