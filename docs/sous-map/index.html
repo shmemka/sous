@@ -22,7 +22,8 @@
 .map-cat[aria-pressed="true"]:hover{background:var(--accent-fill-hover);color:var(--on-primary)}
 .map-view-sw{display:inline-flex}
 .map-shell{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:stretch;min-width:0;max-width:100%}
-.map-list{background:var(--surface);border-radius:var(--r-panel);padding:8px;display:grid;gap:4px;align-content:start;max-height:600px;overflow:auto;min-width:0;max-width:100%}
+.map-list{background:var(--surface);border-radius:var(--r-panel);padding:8px;display:grid;gap:4px;align-content:start;max-height:600px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;min-width:0;max-width:100%}
+.map-list::-webkit-scrollbar{display:none}
 .map-item{width:100%;min-width:0;display:grid;gap:4px;padding:11px 14px;border-radius:10px;text-align:left;cursor:pointer;transition:background-color .14s var(--ease)}
 .map-item:hover{background:var(--fill)}
 .map-item.is-active{background:linear-gradient(135deg,rgba(255,108,42,.20) 0%,rgba(255,108,42,.06) 65%,var(--surface-2) 100%);box-shadow:inset 0 0 0 1px rgba(255,112,51,.24)}
