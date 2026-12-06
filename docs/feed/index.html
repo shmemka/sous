@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612061715">
+<link rel="stylesheet" href="../shared/sous.css?v=202612061742">
 <style>
 .head-row h1{margin:0}
 .feed-list{display:grid;gap:14px}
@@ -30,8 +30,8 @@
 .post-comments{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
 .c-item{padding:10px 12px;border-radius:10px;background:var(--fill);font-size:13px}
 .c-item b{font-weight:600;margin-right:6px}
-.c-form{display:flex;gap:8px;margin-top:4px}
-.c-form .input{min-height:38px}
+.c-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:4px;min-width:0}
+.c-form .input{width:100%;min-width:0;min-height:38px}
 .feed-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%}
 @media (max-width:640px){
   .feed-search .s-field{grid-column:1}
@@ -39,8 +39,9 @@
 }
 .feed-ed-author{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--fill)}
 .feed-ed-author .tile{flex:0 0 auto;width:40px;height:40px;font-size:14px}
+.feed-ed-author>div{min-width:0}
 .feed-ed-author b{display:block;font-size:14px;font-weight:600}
-.feed-ed-author span{display:block;font-size:12px;color:var(--text-3)}
+.feed-ed-author>div>span{display:block;font-size:12px;color:var(--text-3)}
 .feed-ed-confirm{display:grid;gap:10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
 .feed-ed-confirm p{font-size:13px;color:var(--text-2)}
 .feed-ed-confirm>div{display:flex;gap:8px;flex-wrap:wrap}
@@ -55,8 +56,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612061715"></script>
-<script src="../shared/sous.js?v=202612061715"></script>
+<script src="../shared/pages.js?v=202612061742"></script>
+<script src="../shared/sous.js?v=202612061742"></script>
 <script>
 /* =========================================================
    Лента и автоновости (/feed)

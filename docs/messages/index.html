@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612061715">
+<link rel="stylesheet" href="../shared/sous.css?v=202612061742">
 <style>
 .msg-wrap{padding:16px 0 28px}
 .msg-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;height:calc(100dvh - 116px);min-height:460px;max-height:780px}
@@ -106,8 +106,8 @@ html[data-theme="light"] .msg-search .input:hover,html[data-theme="light"] .msg-
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612061715"></script>
-<script src="../shared/sous.js?v=202612061715"></script>
+<script src="../shared/pages.js?v=202612061742"></script>
+<script src="../shared/sous.js?v=202612061742"></script>
 <script>
 /* =========================================================
    Личные сообщения (/messages)
@@ -160,10 +160,6 @@ function saveDialogs() {
   write("sous-msg-dialogs", JSON.stringify(DIALOGS));
   write("sous-msg-threads", JSON.stringify(THREADS));
 }
-function loadPinnedSet() {
-  try { const a = JSON.parse(read("sous-msg-pinned", "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); }
-}
-function savePinnedSet() { write("sous-msg-pinned", JSON.stringify([...state.pinned])); }
 
 Object.assign(state, {
   active: DIALOGS[1]?.id || DIALOGS[0]?.id || "company-001",
@@ -172,7 +168,6 @@ Object.assign(state, {
   peerOnline: null,
   editingId: null,
   pendingDialog: null,
-  pinned: loadPinnedSet(),
   sideScroll: 0,
   dlgPickerQ: "",
 });
@@ -366,24 +361,6 @@ function openMobileMsgMenu(bubble, m) {
   if (m.mine) wrap.style.right = `${Math.max(16, window.innerWidth - rect.right)}px`;
   else wrap.style.left = `${Math.max(16, rect.left)}px`;
   wrap.querySelector(".bubble").style.width = `${Math.min(rect.width, window.innerWidth - 32)}px`;
-}
-
-function openDlgMenu(btn, id) {
-  closeMsgMenu();
-  const isPin = state.pinned.has(id);
-  const pop = document.createElement("div");
-  pop.className = "dd-pop msg-pop";
-  pop.setAttribute("role", "menu");
-  pop.innerHTML = `<button type="button" class="dd-opt" data-act="pin-dlg" data-id="${id}"><span>${isPin ? "Открепить" : "Закрепить чат"}</span>${icon(isPin ? "x" : "check")}</button>
-    <button type="button" class="dd-opt" data-act="open-dlg" data-id="${id}"><span>Открыть диалог</span>${icon("right")}</button>`;
-  document.body.appendChild(pop);
-  const r = btn.getBoundingClientRect();
-  const pw = pop.offsetWidth || 180;
-  const ph = pop.offsetHeight || 96;
-  const left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.right - pw));
-  const top = r.bottom + ph + 12 > window.innerHeight ? Math.max(8, r.top - ph - 6) : r.bottom + 6;
-  pop.style.left = `${left}px`;
-  pop.style.top = `${top}px`;
 }
 
 function findMsg(mid) {

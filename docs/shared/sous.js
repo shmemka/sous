@@ -284,7 +284,8 @@ function localHref(href) {
 function siteRoot() { return PAGE.section === "/" ? "./" : "../"; }
 function pageHref(path) {
   const [beforeHash, hashPart = ""] = String(path || "/").split("#");
-  const [cleanPath, queryPart = ""] = beforeHash.split("?");
+  const [rawPath, queryPart = ""] = beforeHash.split("?");
+  const cleanPath = rawPath.replace(/\/+$/, "") || "/";
   if (cleanPath === "/") return window.parent !== window ? "../home/#/" : siteRoot();
   const p = window.SOUS_FIND_PAGE(cleanPath);
   if (!p || !p.href || !["done", "review"].includes(p.status)) return STAND + cleanPath;
