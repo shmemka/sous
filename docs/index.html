@@ -4,84 +4,124 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>СОУС · платформа автоиндустрии</title>
-<meta name="description" content="Платформа СОУС для студий, мастеров, автовладельцев и поставщиков: сервисы на карте, вакансии и смены, прямые заявки, закупки и калькулятор расхода.">
+<meta name="description" content="Платформа СОУС для автовладельцев, студий, мастеров и поставщиков: сервисы на карте, вакансии и смены, мультиаккаунт, закупки и калькулятор расхода химии.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/sous.css?v=20261206v27">
+<link rel="stylesheet" href="shared/sous.css?v=20261206v28">
 <style>
 .lp-wrap{width:min(1160px,calc(100% - 64px));margin:0 auto}
 
 /* Шапка */
 .lp-top{position:sticky;top:0;z-index:30;background:rgba(11,6,4,.84);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,224,204,.08)}
-html[data-theme="light"] .lp-top{background:rgba(255,255,255,.88);border-bottom-color:var(--line)}
+html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-color:var(--line)}
 .lp-top-in{width:min(1160px,calc(100% - 64px));margin:0 auto;height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .lp-nav{display:flex;align-items:center;gap:4px}
 .lp-nav a{padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-2);transition:color .15s var(--ease),background-color .15s var(--ease)}
 .lp-nav a:hover{color:var(--text);background:var(--fill)}
 .lp-top-acts{display:flex;align-items:center;gap:8px}
 
-/* Первый экран с редакционной фотографией */
-.lp-hero{position:relative;overflow:clip;background:#0b0604;color:#fff;padding:clamp(64px,8vw,112px) 0 0}
+/* Первый экран с редакционным фото кузова */
+.lp-hero{position:relative;overflow:clip;background:#0b0604;color:#fff;padding:clamp(64px,8vw,108px) 0 clamp(56px,6vw,84px)}
 .lp-hero-media{position:absolute;inset:0;pointer-events:none;user-select:none}
-.lp-hero-media img{position:absolute;top:0;right:0;width:min(1280px,100%);height:100%;object-fit:cover;object-position:78% 36%;display:block}
-.lp-hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0604 0%,#0b0604 34%,rgba(11,6,4,.72) 52%,rgba(11,6,4,.16) 76%,rgba(11,6,4,.04) 100%),linear-gradient(180deg,rgba(11,6,4,.35) 0%,rgba(11,6,4,0) 24%,rgba(11,6,4,.2) 66%,#0b0604 100%)}
-.lp-hero-copy{position:relative;z-index:2;max-width:560px;padding-bottom:clamp(48px,6vw,72px)}
-.lp-eyebrow{font-size:14px;font-weight:500;color:rgba(217,207,200,.72);margin-bottom:16px}
+.lp-hero-media img{position:absolute;top:0;right:0;width:min(1280px,100%);height:100%;object-fit:cover;object-position:80% 34%;display:block}
+.lp-hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0604 0%,#0b0604 34%,rgba(11,6,4,.72) 52%,rgba(11,6,4,.16) 76%,rgba(11,6,4,.04) 100%),linear-gradient(180deg,rgba(11,6,4,.32) 0%,rgba(11,6,4,0) 24%,rgba(11,6,4,.18) 68%,#0b0604 100%)}
+.lp-hero-copy{position:relative;z-index:2;max-width:560px}
+.lp-eyebrow{font-size:14px;font-weight:500;color:rgba(217,207,200,.74);margin-bottom:16px}
 .lp-hero h1{font:500 clamp(2.4rem,1.5rem + 2.8vw,3.75rem)/1.06 var(--font-display);letter-spacing:-.03em;color:#fff}
-.lp-lead{margin-top:20px;font-size:17px;line-height:1.55;color:rgba(217,207,200,.84);max-width:460px}
+.lp-lead{margin-top:20px;font-size:17px;line-height:1.55;color:rgba(217,207,200,.84);max-width:480px}
 .lp-hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:32px}
 .lp-hero-sec{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:500;color:#fff;background:rgba(255,224,204,.08);border:1px solid rgba(255,224,204,.16);transition:background-color .15s var(--ease),border-color .15s var(--ease)}
 .lp-hero-sec:hover{background:rgba(255,224,204,.14);border-color:rgba(255,224,204,.28)}
 
-/* Живой срез продукта, поднимающийся из нижней части героя */
-.lp-preview-wrap{position:relative;z-index:2;padding-bottom:clamp(56px,6vw,84px)}
-.lp-preview{border-radius:16px;background:rgba(22,13,9,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,224,204,.11);overflow:hidden}
-.lp-preview-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid rgba(255,224,204,.08);flex-wrap:wrap}
-.lp-preview-tabs{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-.lp-ptab{height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500;color:rgba(217,207,200,.68);background:transparent;transition:color .14s var(--ease),background-color .14s var(--ease)}
-.lp-ptab:hover{color:#fff}
-.lp-ptab[aria-selected="true"]{color:#fff;background:rgba(255,224,204,.11)}
-.lp-preview-all{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:rgba(217,207,200,.78);padding:4px 8px;border-radius:6px;transition:color .14s var(--ease)}
-.lp-preview-all:hover{color:#ff7033}
-.lp-preview-rows{display:grid}
-.lp-prow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.7fr) auto;align-items:center;gap:16px;padding:15px 20px;border-bottom:1px solid rgba(255,224,204,.06);color:#fff;transition:background-color .14s var(--ease)}
-.lp-prow:last-child{border-bottom:0}
-.lp-prow:hover{background:rgba(255,224,204,.045)}
-.lp-prow-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lp-prow-sub{font-size:13px;color:rgba(217,207,200,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lp-prow-meta{font-size:13px;color:rgba(217,207,200,.72);white-space:nowrap}
-.lp-prow-val{font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:#fff}
-.lp-prow-val.is-ok{color:#42c97a}
-.lp-prow-val.is-accent{color:#ff7033}
+/* Быстрый поиск по платформе внизу первого экрана */
+.lp-finder{position:relative;z-index:2;margin-top:clamp(44px,5vw,64px);max-width:740px;padding:12px;border-radius:16px;background:rgba(22,13,9,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,224,204,.12);display:grid;gap:10px}
+.lp-finder-modes{display:flex;flex-wrap:wrap;gap:4px}
+.lp-fmode{height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500;color:rgba(217,207,200,.72);background:transparent;transition:color .14s var(--ease),background-color .14s var(--ease)}
+.lp-fmode:hover{color:#fff}
+.lp-fmode[aria-pressed="true"]{color:#fff;background:rgba(255,224,204,.12)}
+.lp-finder-bar{display:flex;align-items:center;gap:8px}
+.lp-finder-inp{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:10px;background:rgba(255,224,204,.06);border:1px solid rgba(255,224,204,.1);color:#fff;font-size:14.5px;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
+.lp-finder-inp::placeholder{color:rgba(217,207,200,.48)}
+.lp-finder-inp:focus{outline:none;border-color:#ff7033;background:rgba(255,224,204,.09)}
+.lp-finder-go{height:44px;padding:0 20px;border-radius:10px;background:var(--accent-fill);box-shadow:var(--accent-ring);color:#fff;font-size:14px;font-weight:600;white-space:nowrap;transition:background .15s var(--ease)}
+.lp-finder-go:hover{background:var(--accent-fill-hover)}
 
-/* 4 роли в линию с тонкими разделителями */
-.lp-roles{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.lp-roles-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.lp-role{display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:36px 28px;border-right:1px solid var(--line);transition:background-color .16s var(--ease)}
-.lp-role:first-child{padding-left:0}
-.lp-role:last-child{border-right:0;padding-right:0}
-.lp-role:hover{background:var(--fill)}
-.lp-role-num{display:block;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-3);margin-bottom:20px}
-.lp-role h2{font:500 18px/1.25 var(--font-display);letter-spacing:-.01em;color:var(--text)}
-.lp-role p{margin-top:8px;font-size:14px;line-height:1.5;color:var(--text-2)}
-.lp-role-go{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--text-2);transition:color .14s var(--ease)}
-.lp-role:hover .lp-role-go{color:var(--primary)}
-
-/* Редакционный список разделов без фейковых карточек */
+/* Секции */
 .lp-sec{padding:clamp(64px,7vw,96px) 0}
-.lp-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
-.lp-sec-head h2{font:500 clamp(24px,1.25rem + 1.2vw,32px)/1.12 var(--font-display);letter-spacing:-.025em}
-.lp-sec-head span{font-size:14px;color:var(--text-3)}
-.lp-idx{border-top:1px solid var(--line)}
-.lp-idx-row{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr) 24px;align-items:center;gap:16px 24px;padding:20px 0;border-bottom:1px solid var(--line);transition:border-color .15s var(--ease)}
-.lp-idx-row:hover{border-bottom-color:var(--line-2)}
-.lp-idx-title{font:500 16px/1.3 var(--font-display);color:var(--text);transition:color .15s var(--ease)}
-.lp-idx-row:hover .lp-idx-title{color:var(--primary)}
-.lp-idx-desc{font-size:14px;line-height:1.45;color:var(--text-2)}
-.lp-idx-arr{font-size:15px;color:var(--text-3);text-align:right;transition:transform .15s var(--ease),color .15s var(--ease)}
-.lp-idx-row:hover .lp-idx-arr{transform:translateX(3px);color:var(--primary)}
+.lp-sec-top{border-top:1px solid var(--line)}
+.lp-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:32px}
+.lp-sec-head h2{font:500 clamp(26px,1.35rem + 1.3vw,36px)/1.12 var(--font-display);letter-spacing:-.025em;max-width:560px}
+.lp-sec-head p{font-size:15px;line-height:1.5;color:var(--text-2);max-width:420px}
+
+/* Интерактивный выбор роли + живой инструмент справа */
+.lp-stage{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:24px;align-items:stretch}
+.lp-role-list{display:grid;gap:8px;align-content:start}
+.lp-role-btn{position:relative;display:grid;gap:4px;padding:18px 20px;border-radius:14px;text-align:left;background:transparent;border:1px solid transparent;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.lp-role-btn:hover{background:var(--fill)}
+.lp-role-btn[aria-selected="true"]{background:var(--surface);border-color:var(--line-2)}
+.lp-role-btn[aria-selected="true"]::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:0 3px 3px 0;background:var(--primary)}
+.lp-role-btn b{font:600 16px/1.25 var(--font-display);color:var(--text)}
+.lp-role-btn span{font-size:13.5px;line-height:1.45;color:var(--text-2)}
+
+/* Интерактивный мини-инструмент роли */
+.lp-widget{padding:28px;border-radius:18px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:360px}
+.lp-w-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.lp-w-kicker{font-size:12px;font-weight:500;color:var(--primary);margin-bottom:6px;display:block}
+.lp-w-head h3{font:600 21px/1.2 var(--font-display);letter-spacing:-.015em}
+.lp-w-body{display:grid;gap:18px}
+.lp-w-pills{display:flex;flex-wrap:wrap;gap:6px}
+.lp-wpill{height:34px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:500;color:var(--text-2);background:var(--fill);border:1px solid transparent;transition:all .14s var(--ease)}
+.lp-wpill:hover{color:var(--text);background:var(--fill-2)}
+.lp-wpill[aria-pressed="true"]{color:var(--text);background:var(--surface-2);border-color:var(--line-2)}
+.lp-w-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lp-w-metric{padding:16px;border-radius:12px;background:var(--sunken);border:1px solid var(--line);display:grid;gap:4px}
+.lp-w-metric span{font-size:12.5px;color:var(--text-3)}
+.lp-w-metric b{font:600 22px/1.15 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
+.lp-w-metric b.is-accent{color:var(--primary)}
+.lp-w-metric b.is-ok{color:var(--ok)}
+.lp-w-bar-wrap{display:grid;gap:8px;padding:16px;border-radius:12px;background:var(--sunken);border:1px solid var(--line)}
+.lp-w-bar-top{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.lp-w-bar-top b{font-weight:600;font-variant-numeric:tabular-nums}
+.lp-w-bar-top span{color:var(--text-3)}
+.lp-w-bar{height:8px;border-radius:999px;background:var(--fill-2);overflow:hidden}
+.lp-w-bar>i{display:block;height:100%;border-radius:inherit;background:var(--accent-fill);transition:width .24s var(--ease)}
+.lp-w-slider{display:grid;gap:8px}
+.lp-w-slider-top{display:flex;justify-content:space-between;font-size:13px;color:var(--text-2)}
+.lp-w-slider-top b{color:var(--text);font-variant-numeric:tabular-nums}
+.lp-w-slider input[type="range"]{width:100%;accent-color:var(--primary);cursor:pointer}
+.lp-w-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--line)}
+.lp-w-acts{display:flex;flex-wrap:wrap;gap:8px}
+
+/* 3 карточки смыслов с реальными мини-модулями (в духе Vizcom) */
+.lp-pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lp-pillar{padding:24px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.lp-pillar-ui{padding:16px;border-radius:12px;background:var(--sunken);border:1px solid var(--line);display:grid;gap:10px}
+.lp-pillar h3{font:600 18px/1.25 var(--font-display);letter-spacing:-.01em}
+.lp-pillar p{margin-top:8px;font-size:14px;line-height:1.5;color:var(--text-2)}
+.lp-pillar-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:13.5px;font-weight:500;color:var(--primary)}
+.lp-pillar-link:hover{text-decoration:underline}
+
+/* Интерактивные права мультиаккаунта внутри 1-й карточки */
+.lp-perm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--text-2)}
+.lp-perm-row b{font-weight:500;color:var(--text)}
+.lp-switch{position:relative;width:36px;height:20px;border-radius:999px;background:var(--fill-2);border:1px solid var(--line);transition:background-color .16s var(--ease),border-color .16s var(--ease);flex:none}
+.lp-switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--text-2);transition:transform .16s var(--ease),background-color .16s var(--ease)}
+.lp-switch[aria-checked="true"]{background:var(--primary);border-color:var(--primary)}
+.lp-switch[aria-checked="true"]::after{transform:translateX(16px);background:#fff}
+
+/* Карточка проверки внутри 2-й карточки */
+.lp-v-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lp-v-name{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--text)}
+.lp-v-ok{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--ok)}
+.lp-v-meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-3);padding-top:8px;border-top:1px solid var(--line)}
+.lp-v-meta b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* Быстрые переходы сообщества внутри 3-й карточки */
+.lp-comm-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--text);transition:border-color .14s var(--ease)}
+.lp-comm-item:hover{border-color:var(--line-2)}
+.lp-comm-item span{font-size:12px;color:var(--text-3)}
 
 /* Финальный блок */
 .lp-end{padding:clamp(56px,6vw,84px) 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
@@ -91,31 +131,18 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.88);border-bottom-
 
 @media (max-width:960px){
   .lp-nav{display:none}
-  .lp-hero-media img{object-position:70% 30%;opacity:.62}
-  .lp-prow{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
-  .lp-prow-sub{grid-column:1 / 2;grid-row:2}
-  .lp-prow-meta{display:none}
-  .lp-prow-val{grid-column:2 / 3;grid-row:1 / 3}
-  .lp-roles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .lp-role{padding:28px 20px;border-right:0;border-bottom:1px solid var(--line)}
-  .lp-role:first-child{padding-left:0}
-  .lp-role:nth-child(odd){border-right:1px solid var(--line);padding-left:0}
-  .lp-role:nth-child(even){padding-right:0}
-  .lp-role:nth-last-child(-n+2){border-bottom:0}
-  .lp-idx-row{grid-template-columns:minmax(0,1fr) 20px;gap:4px 12px}
-  .lp-idx-desc{grid-column:1 / 2}
-  .lp-idx-arr{grid-column:2 / 3;grid-row:1 / 3}
+  .lp-hero-media img{object-position:72% 30%;opacity:.62}
+  .lp-stage{grid-template-columns:minmax(0,1fr)}
+  .lp-pillars{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
   .lp-wrap,.lp-top-in{width:calc(100% - 32px)}
   .lp-top-in{height:56px}
-  .lp-hero{padding-top:44px}
+  .lp-hero{padding:44px 0 48px}
   .lp-hero-cta .btn,.lp-hero-cta .lp-hero-sec,.lp-end-acts .btn{flex:1 1 auto}
-  .lp-prow{padding:14px 16px}
-  .lp-roles-grid{grid-template-columns:minmax(0,1fr)}
-  .lp-role,.lp-role:nth-child(odd),.lp-role:nth-child(even),.lp-role:first-child,.lp-role:last-child{padding:24px 0;border-right:0;border-bottom:1px solid var(--line)}
-  .lp-role:last-child{border-bottom:0}
-  .lp-role:nth-last-child(2){border-bottom:1px solid var(--line)}
+  .lp-finder-bar{flex-direction:column;align-items:stretch}
+  .lp-widget{padding:20px;min-height:0}
+  .lp-w-metrics{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
@@ -124,7 +151,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.88);border-bottom-
 
 <header class="lp-top">
   <div class="lp-top-in">
-    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v27" alt=""><span>СОУС</span></a>
+    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v28" alt=""><span>СОУС</span></a>
     <nav class="lp-nav" aria-label="Разделы платформы">
       <a href="sous-map/">Карты</a>
       <a href="vacancies/">Вакансии</a>
@@ -142,125 +169,129 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.88);border-bottom-
 <main id="app" tabindex="-1">
   <section class="lp-hero">
     <div class="lp-hero-media" aria-hidden="true">
-      <img src="assets/hero-studio.jpg?v=20261206v27" width="1408" height="768" fetchpriority="high" alt="Свет на кузове автомобиля после керамического покрытия в тёмной детейлинг-студии">
+      <img src="assets/hero-studio.jpg?v=20261206v28" width="1408" height="768" fetchpriority="high" alt="Свет на кузове автомобиля после керамического покрытия в тёмной детейлинг-студии">
     </div>
 
     <div class="lp-wrap">
       <div class="lp-hero-copy">
         <p class="lp-eyebrow">Детейлинг, автомойки и автосервис</p>
-        <h1>Платформа для студий, мастеров и автовладельцев</h1>
-        <p class="lp-lead">Проверенные сервисы на карте, работа и смены, прямые заявки и оптовые закупки в одной среде.</p>
+        <h1>Одна платформа для всей индустрии автоуслуг</h1>
+        <p class="lp-lead">Проверенные студии на карте, мастера, прямые заказы, оптовые закупки и кэшбэк без посредников и лишних комиссий.</p>
         <div class="lp-hero-cta">
           <a class="btn lg primary" id="hero-auth-btn" href="login/">Войти в СОУС</a>
-          <a class="lp-hero-sec" href="sous-map/">Открыть карту</a>
+          <a class="lp-hero-sec" href="register/">Создать аккаунт</a>
         </div>
       </div>
 
-      <div class="lp-preview-wrap">
-        <div class="lp-preview">
-          <div class="lp-preview-head">
-            <div class="lp-preview-tabs" role="tablist" aria-label="Превью разделов">
-              <button type="button" class="lp-ptab" role="tab" aria-selected="true" data-ptab="map">СОУС Карты</button>
-              <button type="button" class="lp-ptab" role="tab" aria-selected="false" data-ptab="jobs">Вакансии и смены</button>
-              <button type="button" class="lp-ptab" role="tab" aria-selected="false" data-ptab="supply">Коллективные закупки</button>
-            </div>
-            <a class="lp-preview-all" id="lp-preview-all" href="sous-map/">Все студии <span aria-hidden="true">→</span></a>
-          </div>
-          <div class="lp-preview-rows" id="lp-preview-rows"></div>
+      <form class="lp-finder" id="lp-finder" autocomplete="off">
+        <div class="lp-finder-modes" role="group" aria-label="Что ищете">
+          <button type="button" class="lp-fmode" aria-pressed="true" data-fmode="map">Найти студию</button>
+          <button type="button" class="lp-fmode" aria-pressed="false" data-fmode="jobs">Найти работу</button>
+          <button type="button" class="lp-fmode" aria-pressed="false" data-fmode="gigs">Взять смену</button>
+          <button type="button" class="lp-fmode" aria-pressed="false" data-fmode="supply">Закупить химию</button>
         </div>
-      </div>
+        <div class="lp-finder-bar">
+          <input class="lp-finder-inp" id="lp-finder-inp" type="search" placeholder="Город, услуга или название студии, например Казань или PPF" aria-label="Поиск по платформе">
+          <button type="submit" class="lp-finder-go">Найти</button>
+        </div>
+      </form>
     </div>
   </section>
 
-  <section class="lp-roles" aria-label="Для кого платформа">
-    <div class="lp-wrap">
-      <div class="lp-roles-grid">
-        <a class="lp-role" href="sous-map/">
-          <div>
-            <span class="lp-role-num">01</span>
-            <h2>Автовладельцу</h2>
-            <p>Студии на карте, заявки на услуги и кэшбэк по чекам.</p>
-          </div>
-          <span class="lp-role-go">Найти сервис <span aria-hidden="true">→</span></span>
-        </a>
-
-        <a class="lp-role" href="specialists/">
-          <div>
-            <span class="lp-role-num">02</span>
-            <h2>Руководителю</h2>
-            <p>Подбор мастеров, калькулятор химии и аналитика спроса.</p>
-          </div>
-          <span class="lp-role-go">Найти сотрудника <span aria-hidden="true">→</span></span>
-        </a>
-
-        <a class="lp-role" href="vacancies/">
-          <div>
-            <span class="lp-role-num">03</span>
-            <h2>Специалисту</h2>
-            <p>Вакансии с открытой ставкой и разовые смены на подмену.</p>
-          </div>
-          <span class="lp-role-go">Смотреть вакансии <span aria-hidden="true">→</span></span>
-        </a>
-
-        <a class="lp-role" href="supply-requests/">
-          <div>
-            <span class="lp-role-num">04</span>
-            <h2>Поставщику</h2>
-            <p>Прямые заявки студий и сбор коллективных партий.</p>
-          </div>
-          <span class="lp-role-go">Заявки на закупку <span aria-hidden="true">→</span></span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="lp-sec" aria-labelledby="lp-idx-h">
+  <section class="lp-sec" aria-labelledby="lp-roles-h">
     <div class="lp-wrap">
       <div class="lp-sec-head">
-        <h2 id="lp-idx-h">Разделы платформы</h2>
-        <span>Все каталоги открыты до входа</span>
+        <h2 id="lp-roles-h">Попробуйте инструмент под вашу роль</h2>
+        <p>Выберите сценарий слева, чтобы сразу проверить, как СОУС работает для вашей задачи.</p>
       </div>
-      <div class="lp-idx">
-        <a class="lp-idx-row" href="sous-map/">
-          <span class="lp-idx-title">СОУС Карты</span>
-          <span class="lp-idx-desc">Автомойки, детейлинг и сервисы с рейтингом и часами работы</span>
-          <span class="lp-idx-arr" aria-hidden="true">→</span>
-        </a>
-        <a class="lp-idx-row" href="vacancies/">
-          <span class="lp-idx-title">Вакансии и подработки</span>
-          <span class="lp-idx-desc">Постоянная работа в студиях и смены с оплатой в конце дня</span>
-          <span class="lp-idx-arr" aria-hidden="true">→</span>
-        </a>
-        <a class="lp-idx-row" href="orders/">
-          <span class="lp-idx-title">Заявки на услуги</span>
-          <span class="lp-idx-desc">Опишите задачу и сравните предложения студий города</span>
-          <span class="lp-idx-arr" aria-hidden="true">→</span>
-        </a>
-        <a class="lp-idx-row" href="suppliers/">
-          <span class="lp-idx-title">Закупки и поставщики</span>
-          <span class="lp-idx-desc">Дистрибьюторы, прайсы, тендеры и совместные оптовые партии</span>
-          <span class="lp-idx-arr" aria-hidden="true">→</span>
-        </a>
-        <a class="lp-idx-row" href="promos/">
-          <span class="lp-idx-title">Акции и кэшбэк</span>
-          <span class="lp-idx-desc">Скидки по QR-коду на точке и возврат части оплаты по чеку</span>
-          <span class="lp-idx-arr" aria-hidden="true">→</span>
-        </a>
-        <a class="lp-idx-row" href="calculator/">
-          <span class="lp-idx-title">Калькулятор расхода химии</span>
-          <span class="lp-idx-desc">Себестоимость составов на один автомобиль и на месяц работы</span>
-          <span class="lp-idx-arr" aria-hidden="true">→</span>
-        </a>
-        <a class="lp-idx-row" href="specialists/">
-          <span class="lp-idx-title">Специалисты и резюме</span>
-          <span class="lp-idx-desc">База мастеров с опытом, специализацией и сертификатами</span>
-          <span class="lp-idx-arr" aria-hidden="true">→</span>
-        </a>
-        <a class="lp-idx-row" href="training/">
-          <span class="lp-idx-title">Учебный центр и сообщество</span>
-          <span class="lp-idx-desc">Курсы с сертификацией, аналитика районов, мероприятия и чаты</span>
-          <span class="lp-idx-arr" aria-hidden="true">→</span>
-        </a>
+
+      <div class="lp-stage">
+        <div class="lp-role-list" role="tablist" aria-label="Роли на платформе">
+          <button type="button" class="lp-role-btn" role="tab" aria-selected="true" data-role="client">
+            <b>Автовладелец</b>
+            <span>Проверенные студии на карте, заявки на услуги и кэшбэк по чекам или QR-коду</span>
+          </button>
+          <button type="button" class="lp-role-btn" role="tab" aria-selected="false" data-role="employer">
+            <b>Руководитель студии</b>
+            <span>Подбор мастеров, расчёт расхода автохимии, продвижение и делегирование в мультиаккаунте</span>
+          </button>
+          <button type="button" class="lp-role-btn" role="tab" aria-selected="false" data-role="worker">
+            <b>Специалист и мастер</b>
+            <span>Работа в штат с открытой вилкой, подработки с оплатой в конце смены и заказы</span>
+          </button>
+          <button type="button" class="lp-role-btn" role="tab" aria-selected="false" data-role="supplier">
+            <b>Поставщик и партнёр</b>
+            <span>Прямые заявки студий, сбор коллективных партий и программы лояльности</span>
+          </button>
+        </div>
+
+        <div class="lp-widget" id="lp-widget" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-sec lp-sec-top" aria-labelledby="lp-pillars-h">
+    <div class="lp-wrap">
+      <div class="lp-sec-head">
+        <h2 id="lp-pillars-h">Почему студии и мастера переходят в СОУС</h2>
+        <p>Один кабинет вместо разрозненных чатов, таблиц учёта и досок объявлений.</p>
+      </div>
+
+      <div class="lp-pillars">
+        <article class="lp-pillar">
+          <div class="lp-pillar-ui" aria-label="Пример настройки прав сотрудника">
+            <div class="lp-perm-row">
+              <b>Ответы на заявки клиентов</b>
+              <button type="button" class="lp-switch" role="switch" aria-checked="true" aria-label="Ответы на заявки клиентов"></button>
+            </div>
+            <div class="lp-perm-row">
+              <b>Сканер QR-кодов на кассе</b>
+              <button type="button" class="lp-switch" role="switch" aria-checked="true" aria-label="Сканер QR-кодов на кассе"></button>
+            </div>
+            <div class="lp-perm-row">
+              <b>Участие в оптовых закупках</b>
+              <button type="button" class="lp-switch" role="switch" aria-checked="false" aria-label="Участие в оптовых закупках"></button>
+            </div>
+          </div>
+          <div>
+            <h3>Мультиаккаунт для команды</h3>
+            <p>Делегируйте администратору заявки, сканер промокодов и закупки без передачи основного доступа к бизнесу.</p>
+            <a class="lp-pillar-link" href="dashboard/">Открыть кабинет →</a>
+          </div>
+        </article>
+
+        <article class="lp-pillar">
+          <div class="lp-pillar-ui">
+            <div class="lp-v-row">
+              <span class="lp-v-name">Shine&amp;Go</span>
+              <span class="lp-v-ok">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px"><path d="M12 3l2.2 1.7 2.8-.2.9 2.6 2.3 1.5-.9 2.6.9 2.6-2.3 1.5-.9 2.6-2.8-.2L12 21l-2.2-1.7-2.8.2-.9-2.6-2.3-1.5.9-2.6-.9-2.6 2.3-1.5.9-2.6 2.8.2z" fill="currentColor" stroke="none"/><path d="M9 12l2 2 4-4" stroke="#0b0604" stroke-width="2.2" fill="none"/></svg>
+                Проверена
+              </span>
+            </div>
+            <div class="lp-v-meta"><span>Документы ЕГРЮЛ</span><b>Подтверждены</b></div>
+            <div class="lp-v-meta"><span>Рейтинг по отзывам</span><b>10/10</b></div>
+            <div class="lp-v-meta"><span>Сертификат УЦ СОУС</span><b>#0482</b></div>
+          </div>
+          <div>
+            <h3>Проверка и сертификация</h3>
+            <p>Сверяем компании с ЕГРЮЛ, подтверждаем дипломы Учебного центра и показываем рейтинг по реальным визитам.</p>
+            <a class="lp-pillar-link" href="companies/">Каталог компаний →</a>
+          </div>
+        </article>
+
+        <article class="lp-pillar">
+          <div class="lp-pillar-ui">
+            <a class="lp-comm-item" href="chats/"><b>Профессиональные чаты</b><span>624 участника</span></a>
+            <a class="lp-comm-item" href="training/"><b>Учебный центр</b><span>6 курсов</span></a>
+            <a class="lp-comm-item" href="events/"><b>Встречи и мероприятия</b><span>Календарь</span></a>
+          </div>
+          <div>
+            <h3>Сообщество и обучение</h3>
+            <p>Обсуждение составов и сложных кейсов в чатах, дайджест новостей, отраслевые встречи и курсы повышения квалификации.</p>
+            <a class="lp-pillar-link" href="feed/">Читать ленту →</a>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -269,11 +300,11 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.88);border-bottom-
     <div class="lp-end">
       <div>
         <h2>Начните работу в СОУС</h2>
-        <p>Вход по телефону открывает отклики, заявки, кабинет и переписку.</p>
+        <p>Вход по телефону открывает отклики, заявки, мультиаккаунт и переписку.</p>
       </div>
       <div class="lp-end-acts">
-        <a class="btn lg primary" id="end-auth-btn" href="login/">Войти</a>
-        <a class="btn lg" href="register/">Создать аккаунт</a>
+        <a class="btn lg primary" id="end-auth-btn" href="login/">Войти в СОУС</a>
+        <a class="btn lg" href="sous-map/">Посмотреть карту</a>
       </div>
     </div>
   </section>
@@ -283,7 +314,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.88);border-bottom-
   <div class="lp-wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v27" alt=""><span>СОУС</span></a>
+        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v28" alt=""><span>СОУС</span></a>
         <p>Профессиональная платформа детейлинга, автосервиса и автомойки</p>
         <div class="footer-contacts"><a class="num" href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
         <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
@@ -313,69 +344,226 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.88);border-bottom-
 </footer>
 
 <script>
-const PREVIEW_DATA = {
-  map: {
-    allLabel: "Все студии",
-    allHref: "sous-map/",
-    rows: [
-      { name: "Shine&Go", sub: "Казань, ул. Пушкина, 24", meta: "Детейлинг", val: "10/10", cls: "is-ok", href: "sous-map/" },
-      { name: "CleanLab", sub: "Москва, Комсомольский пр., 15", meta: "Автомойка", val: "9/10", cls: "is-ok", href: "sous-map/" },
-      { name: "Wrap Lab", sub: "Санкт-Петербург, Средний пр. В.О., 88", meta: "Оклейка PPF", val: "10/10", cls: "", href: "sous-map/" },
-      { name: "АвтоПрофи", sub: "Москва, Каширское ш., 61", meta: "Автосервис", val: "9/10", cls: "is-ok", href: "sous-map/" }
-    ]
-  },
-  jobs: {
-    allLabel: "Все вакансии",
-    allHref: "vacancies/",
-    rows: [
-      { name: "Мастер по PPF и полировке", sub: "Shine&Go, Казань", meta: "Полный день", val: "90 000–125 000 ₽", cls: "", href: "vacancies/#/v/vac-022" },
-      { name: "Мойщик-детейлер на смену", sub: "CleanLab, Москва", meta: "Смена 12 ч", val: "6 500 ₽", cls: "is-accent", href: "gigs/" },
-      { name: "Администратор студии", sub: "Detail House, Екатеринбург", meta: "График 2/2", val: "75 000 ₽", cls: "", href: "vacancies/" },
-      { name: "Полировщик на подмену", sub: "Wrap Lab, Санкт-Петербург", meta: "Выходные", val: "7 200 ₽", cls: "is-accent", href: "gigs/" }
-    ]
-  },
-  supply: {
-    allLabel: "Все закупки",
-    allHref: "suppliers/?tab=purchases",
-    rows: [
-      { name: "Koch Chemie Pol Star, 5 л", sub: "Koch Chemie Россия", meta: "Осталось 14 из 40", val: "−24%", cls: "is-accent", href: "suppliers/?tab=purchases" },
-      { name: "Микрофибра 500 GSM, 50 шт.", sub: "Detail Supply", meta: "Осталось 8 из 30", val: "−31%", cls: "is-accent", href: "suppliers/?tab=purchases" },
-      { name: "Полиуретановая плёнка, 15 м", sub: "ProFilm Opt", meta: "Осталось 5 из 20", val: "−18%", cls: "is-accent", href: "suppliers/?tab=purchases" },
-      { name: "Керамика 9H Pro, комплект", sub: "Gyeon Partner", meta: "Осталось 11 из 25", val: "−22%", cls: "is-accent", href: "suppliers/?tab=purchases" }
-    ]
-  }
+const fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+/* Быстрый поиск в первом экране */
+const FINDER_MODES = {
+  map: { href: "sous-map/", placeholder: "Город, услуга или название студии, например Казань или PPF" },
+  jobs: { href: "vacancies/", placeholder: "Должность или город, например полировщик или Москва" },
+  gigs: { href: "gigs/", placeholder: "Смена на подмену, например мойщик на выходные" },
+  supply: { href: "suppliers/", placeholder: "Бренд или материал, например Koch Chemie или микрофибра" }
+};
+let finderMode = "map";
+
+document.getElementById("lp-finder")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = document.getElementById("lp-finder-inp")?.value.trim() || "";
+  const base = FINDER_MODES[finderMode]?.href || "sous-map/";
+  location.href = q ? `${base}?q=${encodeURIComponent(q)}` : base;
+});
+
+/* Интерактивные мини-инструменты по ролям */
+const wState = {
+  role: "client",
+  clientSvc: "dry",
+  empCars: 20,
+  empSvc: "wash",
+  workMode: "shifts",
+  workShifts: 12,
+  supQty: 26
 };
 
-function renderPreview(key) {
-  const data = PREVIEW_DATA[key] || PREVIEW_DATA.map;
-  const rowsHost = document.getElementById("lp-preview-rows");
-  const allLink = document.getElementById("lp-preview-all");
-  if (allLink) {
-    allLink.href = data.allHref;
-    allLink.innerHTML = `${data.allLabel} <span aria-hidden="true">→</span>`;
+const CLIENT_SVCS = {
+  dry: { label: "Химчистка", avg: 9500, cb: 1900, studios: 14 },
+  ceramic: { label: "Керамика", avg: 24000, cb: 3000, studios: 9 },
+  polish: { label: "Полировка", avg: 16000, cb: 2400, studios: 12 },
+  wash: { label: "Детейлинг-мойка", avg: 3200, cb: 480, studios: 21 }
+};
+
+const EMP_SVCS = {
+  wash: { label: "Двухфазная мойка", perCar: 145 },
+  dry: { label: "Химчистка салона", perCar: 420 },
+  polish: { label: "Полировка кузова", perCar: 680 }
+};
+
+function renderWidget() {
+  const host = document.getElementById("lp-widget");
+  if (!host) return;
+
+  if (wState.role === "client") {
+    const s = CLIENT_SVCS[wState.clientSvc] || CLIENT_SVCS.dry;
+    host.innerHTML = `
+      <div class="lp-w-head">
+        <div>
+          <span class="lp-w-kicker">Подбор услуги и кэшбэка</span>
+          <h3>Посчитайте выгоду перед записью</h3>
+        </div>
+      </div>
+      <div class="lp-w-body">
+        <div class="lp-w-pills" role="group" aria-label="Услуга">
+          ${Object.entries(CLIENT_SVCS).map(([k, v]) => `<button type="button" class="lp-wpill" aria-pressed="${wState.clientSvc === k}" data-w-client="${k}">${v.label}</button>`).join("")}
+        </div>
+        <div class="lp-w-metrics">
+          <div class="lp-w-metric"><span>Средний чек в проверенных студиях</span><b>${fmt(s.avg)} ₽</b></div>
+          <div class="lp-w-metric"><span>Кэшбэк по чеку или QR-коду</span><b class="is-ok">до ${fmt(s.cb)} ₽</b></div>
+        </div>
+        <div class="lp-w-bar-wrap">
+          <div class="lp-w-bar-top"><b>${s.studios} проверенных студий</b><span>открыты к заявкам сегодня</span></div>
+        </div>
+      </div>
+      <div class="lp-w-foot">
+        <div class="lp-w-acts">
+          <a class="btn primary" href="sous-map/">Показать на карте</a>
+          <a class="btn" href="orders/#/new">Оставить заявку</a>
+        </div>
+        <a class="lp-pillar-link" style="margin:0" href="promos/">Все акции →</a>
+      </div>`;
+    return;
   }
-  if (!rowsHost) return;
-  rowsHost.innerHTML = data.rows.map((r) => `
-    <a class="lp-prow" href="${r.href}">
-      <span class="lp-prow-name">${r.name}</span>
-      <span class="lp-prow-sub">${r.sub}</span>
-      <span class="lp-prow-meta">${r.meta}</span>
-      <span class="lp-prow-val ${r.cls}">${r.val}</span>
-    </a>
-  `).join("");
+
+  if (wState.role === "employer") {
+    const s = EMP_SVCS[wState.empSvc] || EMP_SVCS.wash;
+    const month = s.perCar * wState.empCars * 30;
+    const save = Math.round(month * 0.24);
+    host.innerHTML = `
+      <div class="lp-w-head">
+        <div>
+          <span class="lp-w-kicker">Мини-калькулятор автохимии</span>
+          <h3>Оцените расход и экономию на опте</h3>
+        </div>
+      </div>
+      <div class="lp-w-body">
+        <div class="lp-w-pills" role="group" aria-label="Направление">
+          ${Object.entries(EMP_SVCS).map(([k, v]) => `<button type="button" class="lp-wpill" aria-pressed="${wState.empSvc === k}" data-w-emp="${k}">${v.label}</button>`).join("")}
+        </div>
+        <div class="lp-w-slider">
+          <div class="lp-w-slider-top"><span>Поток машин в день</span><b>${wState.empCars} авто</b></div>
+          <input type="range" min="5" max="60" step="5" value="${wState.empCars}" id="lp-emp-range" aria-label="Количество машин в день">
+        </div>
+        <div class="lp-w-metrics">
+          <div class="lp-w-metric"><span>Расход химии в месяц</span><b>${fmt(month)} ₽</b></div>
+          <div class="lp-w-metric"><span>Экономия в коллективных закупках</span><b class="is-accent">−${fmt(save)} ₽/мес</b></div>
+        </div>
+      </div>
+      <div class="lp-w-foot">
+        <div class="lp-w-acts">
+          <a class="btn primary" href="calculator/">Полный калькулятор</a>
+          <a class="btn" href="specialists/">Найти мастеров</a>
+        </div>
+        <a class="lp-pillar-link" style="margin:0" href="analytics/">Геоаналитика →</a>
+      </div>`;
+    return;
+  }
+
+  if (wState.role === "worker") {
+    const isShifts = wState.workMode === "shifts";
+    const rate = isShifts ? 6500 : 108000;
+    const total = isShifts ? rate * wState.workShifts : rate;
+    host.innerHTML = `
+      <div class="lp-w-head">
+        <div>
+          <span class="lp-w-kicker">Расчёт дохода мастера</span>
+          <h3>Сравните подработки и работу в штат</h3>
+        </div>
+      </div>
+      <div class="lp-w-body">
+        <div class="lp-w-pills" role="group" aria-label="Формат работы">
+          <button type="button" class="lp-wpill" aria-pressed="${isShifts}" data-w-work="shifts">Смены на подмену</button>
+          <button type="button" class="lp-wpill" aria-pressed="${!isShifts}" data-w-work="staff">Работа в штат</button>
+        </div>
+        ${isShifts ? `<div class="lp-w-slider">
+          <div class="lp-w-slider-top"><span>Смен в месяц</span><b>${wState.workShifts} смен</b></div>
+          <input type="range" min="4" max="22" step="1" value="${wState.workShifts}" id="lp-work-range" aria-label="Количество смен в месяц">
+        </div>` : `<div class="lp-w-bar-wrap"><div class="lp-w-bar-top"><b>Вилка по рынку в СОУС</b><span>90 000 – 135 000 ₽ на руки</span></div></div>`}
+        <div class="lp-w-metrics">
+          <div class="lp-w-metric"><span>${isShifts ? "Оплата за смену" : "Средний оклад и процент"}</span><b>${fmt(rate)} ₽</b></div>
+          <div class="lp-w-metric"><span>Ориентир за месяц</span><b class="is-ok">${fmt(total)} ₽</b></div>
+        </div>
+      </div>
+      <div class="lp-w-foot">
+        <div class="lp-w-acts">
+          <a class="btn primary" href="${isShifts ? "gigs/" : "vacancies/"}">${isShifts ? "Найти смену" : "Смотреть вакансии"}</a>
+          <a class="btn" href="resume/#/new">Создать резюме</a>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const maxLot = 40;
+  const pct = Math.min(100, Math.round((wState.supQty / maxLot) * 100));
+  const left = Math.max(0, maxLot - wState.supQty);
+  host.innerHTML = `
+    <div class="lp-w-head">
+      <div>
+        <span class="lp-w-kicker">Механика коллективной партии</span>
+        <h3>Koch Chemie Pol Star, 5 л</h3>
+      </div>
+    </div>
+    <div class="lp-w-body">
+      <div class="lp-w-bar-wrap">
+        <div class="lp-w-bar-top"><b>Собрано ${wState.supQty} из ${maxLot} канистр</b><span>${left ? `осталось ${left}` : "партия собрана"}</span></div>
+        <div class="lp-w-bar"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="lp-w-metrics">
+        <div class="lp-w-metric"><span>Выгода к рознице</span><b class="is-accent">−24%</b></div>
+        <div class="lp-w-metric"><span>Заявок от студий за неделю</span><b>18 тендеров</b></div>
+      </div>
+      <div class="lp-w-pills">
+        <button type="button" class="lp-wpill" data-w-lot="4">+ Добавить 4 канистры в сбор</button>
+        ${wState.supQty > 26 ? `<button type="button" class="lp-wpill" data-w-lot="reset">Сбросить</button>` : ""}
+      </div>
+    </div>
+    <div class="lp-w-foot">
+      <div class="lp-w-acts">
+        <a class="btn primary" href="supply-requests/">Заявки на закупку</a>
+        <a class="btn" href="purchases/#/new">Предложить партию</a>
+      </div>
+    </div>`;
 }
 
 document.addEventListener("click", (e) => {
-  const ptab = e.target.closest("[data-ptab]");
-  if (ptab) {
-    document.querySelectorAll("[data-ptab]").forEach((b) => b.setAttribute("aria-selected", String(b === ptab)));
-    renderPreview(ptab.dataset.ptab);
+  const fmode = e.target.closest("[data-fmode]");
+  if (fmode) {
+    finderMode = fmode.dataset.fmode;
+    document.querySelectorAll("[data-fmode]").forEach((b) => b.setAttribute("aria-pressed", String(b === fmode)));
+    const inp = document.getElementById("lp-finder-inp");
+    if (inp) inp.placeholder = FINDER_MODES[finderMode]?.placeholder || "";
+    return;
+  }
+  const roleBtn = e.target.closest("[data-role]");
+  if (roleBtn) {
+    wState.role = roleBtn.dataset.role;
+    document.querySelectorAll("[data-role]").forEach((b) => b.setAttribute("aria-selected", String(b === roleBtn)));
+    renderWidget();
+    return;
+  }
+  const cBtn = e.target.closest("[data-w-client]");
+  if (cBtn) { wState.clientSvc = cBtn.dataset.wClient; renderWidget(); return; }
+  const eBtn = e.target.closest("[data-w-emp]");
+  if (eBtn) { wState.empSvc = eBtn.dataset.wEmp; renderWidget(); return; }
+  const wBtn = e.target.closest("[data-w-work]");
+  if (wBtn) { wState.workMode = wBtn.dataset.wWork; renderWidget(); return; }
+  const lotBtn = e.target.closest("[data-w-lot]");
+  if (lotBtn) {
+    wState.supQty = lotBtn.dataset.wLot === "reset" ? 26 : Math.min(40, wState.supQty + Number(lotBtn.dataset.wLot));
+    renderWidget();
+    return;
+  }
+  const sw = e.target.closest(".lp-switch");
+  if (sw) {
+    sw.setAttribute("aria-checked", String(sw.getAttribute("aria-checked") !== "true"));
+    return;
   }
   if (e.target.closest("#lp-theme-btn")) {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("sous-design-theme", next); } catch {}
   }
+});
+
+document.addEventListener("input", (e) => {
+  if (e.target.id === "lp-emp-range") { wState.empCars = Number(e.target.value); renderWidget(); }
+  if (e.target.id === "lp-work-range") { wState.workShifts = Number(e.target.value); renderWidget(); }
 });
 
 try {
@@ -390,7 +578,7 @@ try {
   }
 } catch {}
 
-renderPreview("map");
+renderWidget();
 </script>
 </body>
 </html>
