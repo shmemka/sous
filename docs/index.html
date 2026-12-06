@@ -4,88 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>СОУС · платформа автоиндустрии</title>
-<meta name="description" content="Платформа СОУС для автовладельцев, мастеров, студий и поставщиков: студии на карте, вакансии и смены, прямые заявки, закупки и калькулятор расхода.">
+<meta name="description" content="Платформа СОУС для студий, мастеров, автовладельцев и поставщиков: сервисы на карте, вакансии и смены, прямые заявки, закупки и калькулятор расхода.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/sous.css?v=20261206v26">
+<link rel="stylesheet" href="shared/sous.css?v=20261206v27">
 <style>
 .lp-wrap{width:min(1160px,calc(100% - 64px));margin:0 auto}
 
 /* Шапка */
-.lp-top{position:sticky;top:0;z-index:30;background:var(--top-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.lp-top{position:sticky;top:0;z-index:30;background:rgba(11,6,4,.84);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,224,204,.08)}
+html[data-theme="light"] .lp-top{background:rgba(255,255,255,.88);border-bottom-color:var(--line)}
 .lp-top-in{width:min(1160px,calc(100% - 64px));margin:0 auto;height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.lp-nav{display:flex;align-items:center;gap:2px}
-.lp-nav a{padding:7px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-2);transition:color .15s var(--ease),background-color .15s var(--ease)}
+.lp-nav{display:flex;align-items:center;gap:4px}
+.lp-nav a{padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-2);transition:color .15s var(--ease),background-color .15s var(--ease)}
 .lp-nav a:hover{color:var(--text);background:var(--fill)}
 .lp-top-acts{display:flex;align-items:center;gap:8px}
 
-/* Первый экран */
-.lp-hero{padding:clamp(72px,9vw,124px) 0 clamp(56px,7vw,88px)}
-.lp-eyebrow{font-size:13px;font-weight:500;color:var(--text-3);letter-spacing:.01em;margin-bottom:18px}
-.lp-hero h1{font:600 clamp(2.35rem,1.45rem + 3vw,3.9rem)/1.05 var(--font-display);letter-spacing:-.03em;max-width:740px;color:var(--text)}
-.lp-lead{margin-top:20px;font-size:clamp(16px,1rem + .25vw,18px);line-height:1.55;color:var(--text-2);max-width:520px}
-.lp-hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:32px}
+/* Первый экран с редакционной фотографией */
+.lp-hero{position:relative;overflow:clip;background:#0b0604;color:#fff;padding:clamp(64px,8vw,112px) 0 0}
+.lp-hero-media{position:absolute;inset:0;pointer-events:none;user-select:none}
+.lp-hero-media img{position:absolute;top:0;right:0;width:min(1280px,100%);height:100%;object-fit:cover;object-position:78% 36%;display:block}
+.lp-hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0604 0%,#0b0604 34%,rgba(11,6,4,.72) 52%,rgba(11,6,4,.16) 76%,rgba(11,6,4,.04) 100%),linear-gradient(180deg,rgba(11,6,4,.35) 0%,rgba(11,6,4,0) 24%,rgba(11,6,4,.2) 66%,#0b0604 100%)}
+.lp-hero-copy{position:relative;z-index:2;max-width:560px;padding-bottom:clamp(48px,6vw,72px)}
+.lp-eyebrow{font-size:14px;font-weight:500;color:rgba(217,207,200,.72);margin-bottom:16px}
+.lp-hero h1{font:500 clamp(2.4rem,1.5rem + 2.8vw,3.75rem)/1.06 var(--font-display);letter-spacing:-.03em;color:#fff}
+.lp-lead{margin-top:20px;font-size:17px;line-height:1.55;color:rgba(217,207,200,.84);max-width:460px}
+.lp-hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:32px}
+.lp-hero-sec{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:500;color:#fff;background:rgba(255,224,204,.08);border:1px solid rgba(255,224,204,.16);transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.lp-hero-sec:hover{background:rgba(255,224,204,.14);border-color:rgba(255,224,204,.28)}
+
+/* Живой срез продукта, поднимающийся из нижней части героя */
+.lp-preview-wrap{position:relative;z-index:2;padding-bottom:clamp(56px,6vw,84px)}
+.lp-preview{border-radius:16px;background:rgba(22,13,9,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,224,204,.11);overflow:hidden}
+.lp-preview-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid rgba(255,224,204,.08);flex-wrap:wrap}
+.lp-preview-tabs{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.lp-ptab{height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500;color:rgba(217,207,200,.68);background:transparent;transition:color .14s var(--ease),background-color .14s var(--ease)}
+.lp-ptab:hover{color:#fff}
+.lp-ptab[aria-selected="true"]{color:#fff;background:rgba(255,224,204,.11)}
+.lp-preview-all{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:rgba(217,207,200,.78);padding:4px 8px;border-radius:6px;transition:color .14s var(--ease)}
+.lp-preview-all:hover{color:#ff7033}
+.lp-preview-rows{display:grid}
+.lp-prow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.7fr) auto;align-items:center;gap:16px;padding:15px 20px;border-bottom:1px solid rgba(255,224,204,.06);color:#fff;transition:background-color .14s var(--ease)}
+.lp-prow:last-child{border-bottom:0}
+.lp-prow:hover{background:rgba(255,224,204,.045)}
+.lp-prow-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-prow-sub{font-size:13px;color:rgba(217,207,200,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-prow-meta{font-size:13px;color:rgba(217,207,200,.72);white-space:nowrap}
+.lp-prow-val{font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:#fff}
+.lp-prow-val.is-ok{color:#42c97a}
+.lp-prow-val.is-accent{color:#ff7033}
 
 /* 4 роли в линию с тонкими разделителями */
 .lp-roles{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .lp-roles-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.lp-role{display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:32px 28px 34px;border-right:1px solid var(--line);transition:background-color .16s var(--ease)}
+.lp-role{display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:36px 28px;border-right:1px solid var(--line);transition:background-color .16s var(--ease)}
 .lp-role:first-child{padding-left:0}
 .lp-role:last-child{border-right:0;padding-right:0}
-.lp-role:hover{background:linear-gradient(180deg,var(--fill) 0%,transparent 100%)}
-.lp-role-num{font:500 12px/1 var(--font-sans);color:var(--text-3);font-variant-numeric:tabular-nums;margin-bottom:18px;display:block}
-.lp-role h2{font:600 18px/1.25 var(--font-display);letter-spacing:-.01em;color:var(--text)}
+.lp-role:hover{background:var(--fill)}
+.lp-role-num{display:block;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-3);margin-bottom:20px}
+.lp-role h2{font:500 18px/1.25 var(--font-display);letter-spacing:-.01em;color:var(--text)}
 .lp-role p{margin-top:8px;font-size:14px;line-height:1.5;color:var(--text-2)}
-.lp-role-go{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--text-2);transition:color .15s var(--ease),gap .15s var(--ease)}
-.lp-role:hover .lp-role-go{color:var(--primary);gap:9px}
+.lp-role-go{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--text-2);transition:color .14s var(--ease)}
+.lp-role:hover .lp-role-go{color:var(--primary)}
 
-/* Сетка разделов 3x2 */
+/* Редакционный список разделов без фейковых карточек */
 .lp-sec{padding:clamp(64px,7vw,96px) 0}
-.lp-sec-title{font:600 clamp(24px,1.25rem + 1.2vw,32px)/1.12 var(--font-display);letter-spacing:-.025em;margin-bottom:28px}
-.lp-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.lp-tool{display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:24px;border-radius:14px;background:var(--surface);border:1px solid var(--line);transition:border-color .16s var(--ease),background-color .16s var(--ease)}
-.lp-tool:hover{border-color:var(--line-2);background:var(--surface-hover)}
-.lp-tool-viz{height:56px;display:flex;align-items:center}
-.lp-tool-viz svg{width:100%;height:56px;display:block}
-.lp-tool h3{font:600 16px/1.25 var(--font-display);color:var(--text)}
-.lp-tool p{margin-top:6px;font-size:13.5px;line-height:1.45;color:var(--text-3)}
-
-/* Вторичные разделы одной строкой */
-.lp-more{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-top:28px;padding-top:24px;border-top:1px solid var(--line);font-size:13.5px}
-.lp-more-lbl{color:var(--text-3);font-weight:500}
-.lp-more a{color:var(--text-2);transition:color .15s var(--ease)}
-.lp-more a:hover{color:var(--primary)}
+.lp-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.lp-sec-head h2{font:500 clamp(24px,1.25rem + 1.2vw,32px)/1.12 var(--font-display);letter-spacing:-.025em}
+.lp-sec-head span{font-size:14px;color:var(--text-3)}
+.lp-idx{border-top:1px solid var(--line)}
+.lp-idx-row{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr) 24px;align-items:center;gap:16px 24px;padding:20px 0;border-bottom:1px solid var(--line);transition:border-color .15s var(--ease)}
+.lp-idx-row:hover{border-bottom-color:var(--line-2)}
+.lp-idx-title{font:500 16px/1.3 var(--font-display);color:var(--text);transition:color .15s var(--ease)}
+.lp-idx-row:hover .lp-idx-title{color:var(--primary)}
+.lp-idx-desc{font-size:14px;line-height:1.45;color:var(--text-2)}
+.lp-idx-arr{font-size:15px;color:var(--text-3);text-align:right;transition:transform .15s var(--ease),color .15s var(--ease)}
+.lp-idx-row:hover .lp-idx-arr{transform:translateX(3px);color:var(--primary)}
 
 /* Финальный блок */
-.lp-end{padding:clamp(48px,6vw,72px) 0 clamp(64px,7vw,92px);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.lp-end h2{font:600 clamp(22px,1.1rem + 1vw,28px)/1.15 var(--font-display);letter-spacing:-.02em}
-.lp-end p{margin-top:6px;font-size:14.5px;color:var(--text-2)}
-.lp-end-acts{display:flex;flex-wrap:wrap;gap:10px}
+.lp-end{padding:clamp(56px,6vw,84px) 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.lp-end h2{font:500 clamp(22px,1.1rem + 1vw,30px)/1.15 var(--font-display);letter-spacing:-.02em}
+.lp-end p{margin-top:8px;font-size:15px;color:var(--text-2)}
+.lp-end-acts{display:flex;flex-wrap:wrap;gap:12px}
 
 @media (max-width:960px){
   .lp-nav{display:none}
+  .lp-hero-media img{object-position:70% 30%;opacity:.62}
+  .lp-prow{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+  .lp-prow-sub{grid-column:1 / 2;grid-row:2}
+  .lp-prow-meta{display:none}
+  .lp-prow-val{grid-column:2 / 3;grid-row:1 / 3}
   .lp-roles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .lp-role{padding:26px 20px;border-right:0;border-bottom:1px solid var(--line)}
-  .lp-role:first-child{padding-left:20px}
-  .lp-role:last-child{padding-right:20px;border-bottom:0}
+  .lp-role{padding:28px 20px;border-right:0;border-bottom:1px solid var(--line)}
+  .lp-role:first-child{padding-left:0}
   .lp-role:nth-child(odd){border-right:1px solid var(--line);padding-left:0}
   .lp-role:nth-child(even){padding-right:0}
-  .lp-role:nth-last-child(2){border-bottom:0}
-  .lp-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lp-role:nth-last-child(-n+2){border-bottom:0}
+  .lp-idx-row{grid-template-columns:minmax(0,1fr) 20px;gap:4px 12px}
+  .lp-idx-desc{grid-column:1 / 2}
+  .lp-idx-arr{grid-column:2 / 3;grid-row:1 / 3}
 }
 @media (max-width:640px){
   .lp-wrap,.lp-top-in{width:calc(100% - 32px)}
   .lp-top-in{height:56px}
-  .lp-hero{padding:44px 0 40px}
-  .lp-hero-cta .btn,.lp-end-acts .btn{flex:1 1 auto}
+  .lp-hero{padding-top:44px}
+  .lp-hero-cta .btn,.lp-hero-cta .lp-hero-sec,.lp-end-acts .btn{flex:1 1 auto}
+  .lp-prow{padding:14px 16px}
   .lp-roles-grid{grid-template-columns:minmax(0,1fr)}
-  .lp-role,.lp-role:nth-child(odd),.lp-role:nth-child(even),.lp-role:first-child,.lp-role:last-child{padding:22px 0;border-right:0;border-bottom:1px solid var(--line)}
+  .lp-role,.lp-role:nth-child(odd),.lp-role:nth-child(even),.lp-role:first-child,.lp-role:last-child{padding:24px 0;border-right:0;border-bottom:1px solid var(--line)}
   .lp-role:last-child{border-bottom:0}
   .lp-role:nth-last-child(2){border-bottom:1px solid var(--line)}
-  .lp-tools{grid-template-columns:minmax(0,1fr)}
-  .lp-tool{padding:20px}
 }
 </style>
 </head>
@@ -94,9 +124,9 @@
 
 <header class="lp-top">
   <div class="lp-top-in">
-    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v26" alt=""><span>СОУС</span></a>
+    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v27" alt=""><span>СОУС</span></a>
     <nav class="lp-nav" aria-label="Разделы платформы">
-      <a href="sous-map/">СОУС Карты</a>
+      <a href="sous-map/">Карты</a>
       <a href="vacancies/">Вакансии</a>
       <a href="suppliers/">Закупки</a>
       <a href="calculator/">Калькулятор</a>
@@ -111,13 +141,33 @@
 
 <main id="app" tabindex="-1">
   <section class="lp-hero">
+    <div class="lp-hero-media" aria-hidden="true">
+      <img src="assets/hero-studio.jpg?v=20261206v27" width="1408" height="768" fetchpriority="high" alt="Свет на кузове автомобиля после керамического покрытия в тёмной детейлинг-студии">
+    </div>
+
     <div class="lp-wrap">
-      <p class="lp-eyebrow">Детейлинг, автомойки и автосервис</p>
-      <h1>Платформа для автоуслуг, мастеров и поставщиков</h1>
-      <p class="lp-lead">Проверенные студии на карте, вакансии и смены, прямые заявки и оптовые закупки в одной среде.</p>
-      <div class="lp-hero-cta">
-        <a class="btn lg primary" href="sous-map/">Открыть СОУС Карты</a>
-        <a class="btn lg" href="vacancies/">Смотреть вакансии</a>
+      <div class="lp-hero-copy">
+        <p class="lp-eyebrow">Детейлинг, автомойки и автосервис</p>
+        <h1>Платформа для студий, мастеров и автовладельцев</h1>
+        <p class="lp-lead">Проверенные сервисы на карте, работа и смены, прямые заявки и оптовые закупки в одной среде.</p>
+        <div class="lp-hero-cta">
+          <a class="btn lg primary" id="hero-auth-btn" href="login/">Войти в СОУС</a>
+          <a class="lp-hero-sec" href="sous-map/">Открыть карту</a>
+        </div>
+      </div>
+
+      <div class="lp-preview-wrap">
+        <div class="lp-preview">
+          <div class="lp-preview-head">
+            <div class="lp-preview-tabs" role="tablist" aria-label="Превью разделов">
+              <button type="button" class="lp-ptab" role="tab" aria-selected="true" data-ptab="map">СОУС Карты</button>
+              <button type="button" class="lp-ptab" role="tab" aria-selected="false" data-ptab="jobs">Вакансии и смены</button>
+              <button type="button" class="lp-ptab" role="tab" aria-selected="false" data-ptab="supply">Коллективные закупки</button>
+            </div>
+            <a class="lp-preview-all" id="lp-preview-all" href="sous-map/">Все студии <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="lp-preview-rows" id="lp-preview-rows"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -164,131 +214,66 @@
     </div>
   </section>
 
-  <section class="lp-sec" aria-labelledby="lp-tools-h">
+  <section class="lp-sec" aria-labelledby="lp-idx-h">
     <div class="lp-wrap">
-      <h2 class="lp-sec-title" id="lp-tools-h">Разделы платформы</h2>
-      <div class="lp-tools">
-        <a class="lp-tool" href="sous-map/">
-          <div class="lp-tool-viz" aria-hidden="true">
-            <svg viewBox="0 0 240 56" fill="none">
-              <path d="M8 42 L68 18 L134 38 L194 12 L232 28" stroke="var(--line-2)" stroke-width="1.25"/>
-              <path d="M36 52 L98 8" stroke="var(--line)" stroke-width="1"/>
-              <circle cx="134" cy="38" r="3.5" fill="var(--text-3)"/>
-              <circle cx="194" cy="12" r="3.5" fill="var(--text-3)"/>
-              <circle cx="68" cy="18" r="10" fill="var(--primary)" fill-opacity=".16"/>
-              <circle cx="68" cy="18" r="4" fill="var(--primary)"/>
-            </svg>
-          </div>
-          <div>
-            <h3>СОУС Карты</h3>
-            <p>Автомойки, детейлинг и сервисы с рейтингом и статусом работы</p>
-          </div>
+      <div class="lp-sec-head">
+        <h2 id="lp-idx-h">Разделы платформы</h2>
+        <span>Все каталоги открыты до входа</span>
+      </div>
+      <div class="lp-idx">
+        <a class="lp-idx-row" href="sous-map/">
+          <span class="lp-idx-title">СОУС Карты</span>
+          <span class="lp-idx-desc">Автомойки, детейлинг и сервисы с рейтингом и часами работы</span>
+          <span class="lp-idx-arr" aria-hidden="true">→</span>
         </a>
-
-        <a class="lp-tool" href="vacancies/">
-          <div class="lp-tool-viz" aria-hidden="true">
-            <svg viewBox="0 0 240 56" fill="none">
-              <rect x="2" y="10" width="150" height="14" rx="4" stroke="var(--line-2)" stroke-width="1.2"/>
-              <rect x="2" y="32" width="112" height="14" rx="4" stroke="var(--line)" stroke-width="1.2"/>
-              <rect x="166" y="10" width="54" height="14" rx="4" fill="var(--primary)" fill-opacity=".22" stroke="var(--primary)" stroke-width="1"/>
-              <rect x="128" y="32" width="46" height="14" rx="4" stroke="var(--line)" stroke-width="1.2"/>
-            </svg>
-          </div>
-          <div>
-            <h3>Вакансии и смены</h3>
-            <p>Работа в штат и подработки с понятной оплатой</p>
-          </div>
+        <a class="lp-idx-row" href="vacancies/">
+          <span class="lp-idx-title">Вакансии и подработки</span>
+          <span class="lp-idx-desc">Постоянная работа в студиях и смены с оплатой в конце дня</span>
+          <span class="lp-idx-arr" aria-hidden="true">→</span>
         </a>
-
-        <a class="lp-tool" href="orders/">
-          <div class="lp-tool-viz" aria-hidden="true">
-            <svg viewBox="0 0 240 56" fill="none">
-              <rect x="2" y="12" width="64" height="32" rx="6" stroke="var(--line-2)" stroke-width="1.2"/>
-              <path d="M74 28 H108" stroke="var(--line-2)" stroke-width="1.2" stroke-dasharray="3 3"/>
-              <rect x="116" y="12" width="104" height="32" rx="6" stroke="var(--primary)" stroke-opacity=".55" stroke-width="1.2"/>
-              <circle cx="132" cy="28" r="4" fill="var(--primary)"/>
-              <path d="M144 25 H204 M144 32 H184" stroke="var(--line-2)" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div>
-            <h3>Заявки на услуги</h3>
-            <p>Опишите задачу и сравните предложения студий города</p>
-          </div>
+        <a class="lp-idx-row" href="orders/">
+          <span class="lp-idx-title">Заявки на услуги</span>
+          <span class="lp-idx-desc">Опишите задачу и сравните предложения студий города</span>
+          <span class="lp-idx-arr" aria-hidden="true">→</span>
         </a>
-
-        <a class="lp-tool" href="suppliers/">
-          <div class="lp-tool-viz" aria-hidden="true">
-            <svg viewBox="0 0 240 56" fill="none">
-              <rect x="2" y="14" width="46" height="28" rx="5" stroke="var(--line-2)" stroke-width="1.2"/>
-              <rect x="58" y="14" width="46" height="28" rx="5" stroke="var(--line-2)" stroke-width="1.2"/>
-              <rect x="114" y="14" width="46" height="28" rx="5" stroke="var(--primary)" stroke-opacity=".6" fill="var(--primary)" fill-opacity=".12" stroke-width="1.2"/>
-              <rect x="170" y="14" width="46" height="28" rx="5" stroke="var(--line)" stroke-width="1.2"/>
-            </svg>
-          </div>
-          <div>
-            <h3>Закупки и поставщики</h3>
-            <p>Дистрибьюторы, оптовые партии и тендеры на материалы</p>
-          </div>
+        <a class="lp-idx-row" href="suppliers/">
+          <span class="lp-idx-title">Закупки и поставщики</span>
+          <span class="lp-idx-desc">Дистрибьюторы, прайсы, тендеры и совместные оптовые партии</span>
+          <span class="lp-idx-arr" aria-hidden="true">→</span>
         </a>
-
-        <a class="lp-tool" href="promos/">
-          <div class="lp-tool-viz" aria-hidden="true">
-            <svg viewBox="0 0 240 56" fill="none">
-              <rect x="2" y="10" width="36" height="36" rx="6" stroke="var(--line-2)" stroke-width="1.2"/>
-              <rect x="10" y="18" width="8" height="8" rx="1.5" fill="var(--primary)"/>
-              <rect x="22" y="18" width="8" height="8" rx="1.5" fill="var(--line-2)"/>
-              <rect x="10" y="30" width="8" height="8" rx="1.5" fill="var(--line-2)"/>
-              <rect x="22" y="30" width="8" height="8" rx="1.5" fill="var(--text-3)"/>
-              <path d="M52 24 H176 M52 34 H134" stroke="var(--line-2)" stroke-width="1.6" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div>
-            <h3>Акции и кэшбэк</h3>
-            <p>Скидки по QR-коду и возврат части оплаты по чеку</p>
-          </div>
+        <a class="lp-idx-row" href="promos/">
+          <span class="lp-idx-title">Акции и кэшбэк</span>
+          <span class="lp-idx-desc">Скидки по QR-коду на точке и возврат части оплаты по чеку</span>
+          <span class="lp-idx-arr" aria-hidden="true">→</span>
         </a>
-
-        <a class="lp-tool" href="calculator/">
-          <div class="lp-tool-viz" aria-hidden="true">
-            <svg viewBox="0 0 240 56" fill="none">
-              <path d="M4 46 H224" stroke="var(--line)" stroke-width="1"/>
-              <rect x="12" y="28" width="22" height="18" rx="3" fill="var(--fill-2)"/>
-              <rect x="46" y="20" width="22" height="26" rx="3" fill="var(--fill-2)"/>
-              <rect x="80" y="10" width="22" height="36" rx="3" fill="var(--primary)" fill-opacity=".8"/>
-              <rect x="114" y="24" width="22" height="22" rx="3" fill="var(--fill-2)"/>
-              <rect x="148" y="16" width="22" height="30" rx="3" fill="var(--fill-2)"/>
-            </svg>
-          </div>
-          <div>
-            <h3>Калькулятор химии</h3>
-            <p>Себестоимость состава на один автомобиль и на месяц</p>
-          </div>
+        <a class="lp-idx-row" href="calculator/">
+          <span class="lp-idx-title">Калькулятор расхода химии</span>
+          <span class="lp-idx-desc">Себестоимость составов на один автомобиль и на месяц работы</span>
+          <span class="lp-idx-arr" aria-hidden="true">→</span>
+        </a>
+        <a class="lp-idx-row" href="specialists/">
+          <span class="lp-idx-title">Специалисты и резюме</span>
+          <span class="lp-idx-desc">База мастеров с опытом, специализацией и сертификатами</span>
+          <span class="lp-idx-arr" aria-hidden="true">→</span>
+        </a>
+        <a class="lp-idx-row" href="training/">
+          <span class="lp-idx-title">Учебный центр и сообщество</span>
+          <span class="lp-idx-desc">Курсы с сертификацией, аналитика районов, мероприятия и чаты</span>
+          <span class="lp-idx-arr" aria-hidden="true">→</span>
         </a>
       </div>
-
-      <nav class="lp-more" aria-label="Дополнительные разделы">
-        <span class="lp-more-lbl">Ещё на платформе</span>
-        <a href="gigs/">Подработки</a>
-        <a href="specialists/">Специалисты</a>
-        <a href="companies/">Компании</a>
-        <a href="analytics/">Аналитика</a>
-        <a href="training/">Учебный центр</a>
-        <a href="events/">Мероприятия</a>
-        <a href="feed/">Лента</a>
-        <a href="chats/">Чаты</a>
-      </nav>
     </div>
   </section>
 
   <section class="lp-wrap">
     <div class="lp-end">
       <div>
-        <h2>Все разделы открыты сразу</h2>
-        <p>Вход по телефону нужен только при отправке заявки или отклика.</p>
+        <h2>Начните работу в СОУС</h2>
+        <p>Вход по телефону открывает отклики, заявки, кабинет и переписку.</p>
       </div>
       <div class="lp-end-acts">
-        <a class="btn primary" href="sous-map/">Открыть карту</a>
-        <a class="btn" id="end-auth-btn" href="login/">Войти</a>
+        <a class="btn lg primary" id="end-auth-btn" href="login/">Войти</a>
+        <a class="btn lg" href="register/">Создать аккаунт</a>
       </div>
     </div>
   </section>
@@ -298,7 +283,7 @@
   <div class="lp-wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v26" alt=""><span>СОУС</span></a>
+        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v27" alt=""><span>СОУС</span></a>
         <p>Профессиональная платформа детейлинга, автосервиса и автомойки</p>
         <div class="footer-contacts"><a class="num" href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
         <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
@@ -328,7 +313,64 @@
 </footer>
 
 <script>
+const PREVIEW_DATA = {
+  map: {
+    allLabel: "Все студии",
+    allHref: "sous-map/",
+    rows: [
+      { name: "Shine&Go", sub: "Казань, ул. Пушкина, 24", meta: "Детейлинг", val: "10/10", cls: "is-ok", href: "sous-map/" },
+      { name: "CleanLab", sub: "Москва, Комсомольский пр., 15", meta: "Автомойка", val: "9/10", cls: "is-ok", href: "sous-map/" },
+      { name: "Wrap Lab", sub: "Санкт-Петербург, Средний пр. В.О., 88", meta: "Оклейка PPF", val: "10/10", cls: "", href: "sous-map/" },
+      { name: "АвтоПрофи", sub: "Москва, Каширское ш., 61", meta: "Автосервис", val: "9/10", cls: "is-ok", href: "sous-map/" }
+    ]
+  },
+  jobs: {
+    allLabel: "Все вакансии",
+    allHref: "vacancies/",
+    rows: [
+      { name: "Мастер по PPF и полировке", sub: "Shine&Go, Казань", meta: "Полный день", val: "90 000–125 000 ₽", cls: "", href: "vacancies/#/v/vac-022" },
+      { name: "Мойщик-детейлер на смену", sub: "CleanLab, Москва", meta: "Смена 12 ч", val: "6 500 ₽", cls: "is-accent", href: "gigs/" },
+      { name: "Администратор студии", sub: "Detail House, Екатеринбург", meta: "График 2/2", val: "75 000 ₽", cls: "", href: "vacancies/" },
+      { name: "Полировщик на подмену", sub: "Wrap Lab, Санкт-Петербург", meta: "Выходные", val: "7 200 ₽", cls: "is-accent", href: "gigs/" }
+    ]
+  },
+  supply: {
+    allLabel: "Все закупки",
+    allHref: "suppliers/?tab=purchases",
+    rows: [
+      { name: "Koch Chemie Pol Star, 5 л", sub: "Koch Chemie Россия", meta: "Осталось 14 из 40", val: "−24%", cls: "is-accent", href: "suppliers/?tab=purchases" },
+      { name: "Микрофибра 500 GSM, 50 шт.", sub: "Detail Supply", meta: "Осталось 8 из 30", val: "−31%", cls: "is-accent", href: "suppliers/?tab=purchases" },
+      { name: "Полиуретановая плёнка, 15 м", sub: "ProFilm Opt", meta: "Осталось 5 из 20", val: "−18%", cls: "is-accent", href: "suppliers/?tab=purchases" },
+      { name: "Керамика 9H Pro, комплект", sub: "Gyeon Partner", meta: "Осталось 11 из 25", val: "−22%", cls: "is-accent", href: "suppliers/?tab=purchases" }
+    ]
+  }
+};
+
+function renderPreview(key) {
+  const data = PREVIEW_DATA[key] || PREVIEW_DATA.map;
+  const rowsHost = document.getElementById("lp-preview-rows");
+  const allLink = document.getElementById("lp-preview-all");
+  if (allLink) {
+    allLink.href = data.allHref;
+    allLink.innerHTML = `${data.allLabel} <span aria-hidden="true">→</span>`;
+  }
+  if (!rowsHost) return;
+  rowsHost.innerHTML = data.rows.map((r) => `
+    <a class="lp-prow" href="${r.href}">
+      <span class="lp-prow-name">${r.name}</span>
+      <span class="lp-prow-sub">${r.sub}</span>
+      <span class="lp-prow-meta">${r.meta}</span>
+      <span class="lp-prow-val ${r.cls}">${r.val}</span>
+    </a>
+  `).join("");
+}
+
 document.addEventListener("click", (e) => {
+  const ptab = e.target.closest("[data-ptab]");
+  if (ptab) {
+    document.querySelectorAll("[data-ptab]").forEach((b) => b.setAttribute("aria-selected", String(b === ptab)));
+    renderPreview(ptab.dataset.ptab);
+  }
   if (e.target.closest("#lp-theme-btn")) {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
@@ -341,12 +383,14 @@ try {
   document.documentElement.dataset.theme = theme;
   const role = localStorage.getItem("sous-role") || "guest";
   if (role !== "guest") {
-    for (const id of ["home-auth-btn", "end-auth-btn"]) {
+    for (const [id, label] of [["home-auth-btn", "Кабинет"], ["hero-auth-btn", "Перейти в кабинет"], ["end-auth-btn", "Перейти в кабинет"]]) {
       const btn = document.getElementById(id);
-      if (btn) { btn.textContent = "Кабинет"; btn.href = "dashboard/"; }
+      if (btn) { btn.textContent = label; btn.href = "dashboard/"; }
     }
   }
 } catch {}
+
+renderPreview("map");
 </script>
 </body>
 </html>
