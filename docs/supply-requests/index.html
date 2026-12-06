@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261206v23">
+<link rel="stylesheet" href="../shared/sous.css?v=20261206v24">
 <style>
 .head-row h1{margin:0}
 .offer-list{display:grid;gap:10px;margin-top:14px}
@@ -39,8 +39,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261206v23"></script>
-<script src="../shared/sous.js?v=20261206v23"></script>
+<script src="../shared/pages.js?v=20261206v24"></script>
+<script src="../shared/sous.js?v=20261206v24"></script>
 <script>
 /* =========================================================
    Заявки на закупку: доска (#/), создание (#/new) и тендер (#/v/id)
@@ -292,23 +292,8 @@ function catalogView() {
   document.body.className = "catalog-page";
   document.title = "Заявки на закупку · СОУС";
   const chips = activeChips();
-  const ddMarkup = sectionDropdown({
-    id: "procure-sec",
-    label: "Раздел закупок",
-    items: [
-      { label: "Поставщики и дистрибьюторы", href: pageHref("/suppliers"), active: false },
-      { label: "Коллективные закупки", href: pageHref("/suppliers?tab=purchases"), active: false },
-      { label: "Заявки на закупку", href: "#/", active: true, count: REQUESTS.length },
-    ],
-  });
-  const tabs = `<div class="tabs has-sec-dd" role="tablist" aria-label="Раздел закупок">
-    <a class="tab" href="${pageHref("/suppliers")}">Поставщики и дистрибьюторы</a>
-    <a class="tab" href="${pageHref("/suppliers?tab=purchases")}">Коллективные закупки</a>
-    <a class="tab" href="#/" aria-selected="true" role="tab">Заявки на закупку<span class="count">${REQUESTS.length}</span></a>
-  </div>${ddMarkup}`;
   return `<section class="head"><div class="wrap head-in">
-      <div class="head-row">${tabs}${headAction()}</div>
-      <h1>Заявки на закупку</h1>
+      <div class="head-row"><h1>Заявки на закупку</h1>${headAction()}</div>
       <p class="lead">Опишите нужный товар и объём, а <a class="link accent" href="${pageHref("/suppliers")}">поставщики</a> предложат условия и цену. Нужна услуга для авто: <a class="link accent" href="${pageHref("/orders#/new")}">создать заявку на услугу</a></p>
       <div class="reference-tools">
         ${searchForm(chips.length)}
