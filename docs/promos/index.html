@@ -32,6 +32,11 @@
 .promo-collapse{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .24s cubic-bezier(.22,1,.36,1),opacity .18s var(--ease)}
 .promo-collapse>div{overflow:hidden;min-height:0}
 .promo-collapse.is-hidden{grid-template-rows:0fr;opacity:0;pointer-events:none;margin-top:-14px}
+.pm-lbl-row{display:inline-flex;align-items:center;gap:6px}
+.pm-help{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--fill-2);color:var(--text-2);font-size:11px;font-weight:700;line-height:1;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.pm-help:hover,.pm-help[aria-expanded="true"]{background:var(--primary);color:var(--on-primary)}
+.pm-help-box{padding:10px 12px;border-radius:10px;background:var(--fill);font-size:12px;line-height:1.45;color:var(--text-2);display:grid;gap:6px;margin-top:6px}
+.pm-help-box b{color:var(--text)}
 .promo-preview{display:grid;gap:8px;padding:14px;border-radius:var(--r-card);background:var(--surface-2);border:1px solid var(--line)}
 .promo-preview-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3)}
 .promo-preview-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -719,6 +724,8 @@ function defaultPromoDraft(kindOverride) {
     giftName: "",
     visits: 1,
     category: CATEGORIES[0],
+    customCategory: "",
+    proofHelpOpen: false,
     city: "Москва",
     proof: k === "cashback" ? "receipt" : "qr",
     fromDate: isoDate(today),
@@ -768,7 +775,9 @@ function buildPromoSpec(d) {
   const amount = Number(d.amount) || 0;
   const visits = Math.max(1, Number(d.visits) || 1);
   const gift = String(d.giftName || "").trim();
-  const cat = d.category || CATEGORIES[0];
+  const cat = d.category === "__custom__"
+    ? (String(d.customCategory || "").trim() || "Услуга")
+    : (d.category || CATEGORIES[0]);
   const city = d.city || "Москва";
   const proof = d.proof === "receipt" ? "receipt" : "qr";
   const payoutNum = Math.max(1, Number(d.payoutNum) || 1);
@@ -870,6 +879,10 @@ function syncPromoModal(rebuildVal = false) {
     $$("button", mechSeg).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === d.mech)));
   }
   $("#pm-mech-row")?.classList.toggle("is-hidden", isCb);
+  $("#pm-custom-cat-row")?.classList.toggle("is-hidden", d.category !== "__custom__");
+  $("#pm-proof-help-row")?.classList.toggle("is-hidden", !d.proofHelpOpen);
+  const helpBtn = $('[data-act="p-proof-help"]', form);
+  if (helpBtn) helpBtn.setAttribute("aria-expanded", String(Boolean(d.proofHelpOpen)));
   $("#pm-payout-row")?.classList.toggle("is-hidden", !isCb);
   $("#pm-limit-row")?.classList.toggle("is-hidden", Boolean(d.unlimited));
 
@@ -938,10 +951,22 @@ function createModal() {
       </div></div>
       <div id="pm-val-slot">${promoValSlotHtml(d)}</div>
       <div class="grid2">
-        <div class="field"><span>Услуга</span>${dd({ key: "f-cat", name: "category", value: d.category || CATEGORIES[0], options: CATEGORIES })}</div>
+        <div class="field"><span>Услуга</span>${dd({ key: "f-cat", name: "category", value: d.category || CATEGORIES[0], options: [...CATEGORIES, ["__custom__", "Своя услуга..."]] })}</div>
         <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: d.city || "Москва", options: PROMO_CITIES.slice(1) })}</div>
       </div>
-      <div class="field"><span>Способ подтверждения</span>${dd({ key: "f-proof", name: "proof", value: d.proof || "qr", options: PROOFS })}</div>
+      <div class="promo-collapse${d.category === "__custom__" ? "" : " is-hidden"}" id="pm-custom-cat-row"><div>
+        <label class="field"><span>Своя услуга</span><input class="input" name="customCategory" value="${esc(d.customCategory || "")}" placeholder="Например, Оклейка плёнкой или Шумоизоляция"></label>
+      </div></div>
+      <div class="field">
+        <span class="pm-lbl-row">Способ подтверждения<button type="button" class="pm-help" data-act="p-proof-help" aria-label="Что такое способ подтверждения?" aria-expanded="${Boolean(d.proofHelpOpen)}">?</button></span>
+        ${dd({ key: "f-proof", name: "proof", value: d.proof || "qr", options: PROOFS })}
+        <div class="promo-collapse${d.proofHelpOpen ? "" : " is-hidden"}" id="pm-proof-help-row"><div>
+          <div class="pm-help-box">
+            <div><b>По QR-коду:</b> клиент показывает QR-код сотруднику до оплаты, вы сканируете его в «Сканере промокодов».</div>
+            <div><b>По чеку:</b> клиент загружает фото или PDF чека после визита, а вы подтверждаете его в кабинете.</div>
+          </div>
+        </div></div>
+      </div>
       <div class="grid2">
         <div class="field"><span>Действует с</span>${datePick({ key: "f-from", name: "fromDate", value: d.fromDate || todayIso, min: todayIso, label: "Дата начала" })}</div>
         <div class="field"><span>Действует до</span>${datePick({ key: "f-until", name: "untilDate", value: d.untilDate || fromMin, min: fromMin, label: "Дата окончания" })}</div>
@@ -987,6 +1012,7 @@ document.addEventListener("input", (e) => {
   const d = getPromoDraft();
   const n = e.target.name;
   if (n === "giftName") d.giftName = e.target.value;
+  else if (n === "customCategory") d.customCategory = e.target.value;
   else if (n === "conditions") d.conditions = e.target.value;
   else if (n === "amount") d.amount = e.target.value === "" ? 0 : Math.max(0, Number(String(e.target.value).replace(/[^\d]/g, "")) || 0);
   else if (n === "visits") d.visits = Math.max(1, Number(String(e.target.value).replace(/[^\d]/g, "")) || 1);
@@ -1076,7 +1102,12 @@ const PAGE = {
     if (key === "sort") { state.sort = v; render(); return true; }
     if (key === "payout-bank") { state.payoutBank = v; return true; }
     const d = getPromoDraft();
-    if (key === "f-cat") { d.category = v; updatePreview(); return true; }
+    if (key === "f-cat") {
+      d.category = v;
+      syncPromoModal(false);
+      if (v === "__custom__") setTimeout(() => $('#mform input[name="customCategory"]')?.focus(), 60);
+      return true;
+    }
     if (key === "f-city") { d.city = v; updatePreview(); return true; }
     if (key === "f-proof") { d.proof = v; updatePreview(); return true; }
     if (key === "f-payout-unit") { d.payoutUnit = v; updatePreview(); return true; }
@@ -1204,6 +1235,11 @@ const PAGE = {
       d.mech = m;
       syncPromoModal(true);
     },
+    "p-proof-help": () => {
+      const d = getPromoDraft();
+      d.proofHelpOpen = !d.proofHelpOpen;
+      syncPromoModal(false);
+    },
     "p-unit": (el) => {
       const d = getPromoDraft();
       const u = el.dataset.v === "rub" ? "rub" : "pct";
@@ -1237,9 +1273,15 @@ const PAGE = {
       if (limInp) d.limitNum = Number(String(limInp.value).replace(/[^\d]/g, "")) || 0;
       const condInp = f.querySelector('textarea[name="conditions"]');
       if (condInp) d.conditions = condInp.value.trim();
+      const customCatInp = f.querySelector('input[name="customCategory"]');
+      if (customCatInp) d.customCategory = customCatInp.value.trim();
 
       const isCb = d.kind === "cashback";
       const isGift = !isCb && d.mech === "gift";
+      if (d.category === "__custom__" && !d.customCategory) {
+        showVal(customCatInp, "Укажите название услуги");
+        return;
+      }
       if (isGift) {
         if (!d.giftName) { showVal(giftInp, "Укажите название подарка"); return; }
         if (d.visits < 1) { showVal(visitsInp, "Минимум 1 посещение"); return; }
