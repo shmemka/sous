@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Чаты и общение · СОУС</title>
+<title>Тематические чаты · СОУС</title>
 <meta name="description" content="Профессиональные тематические каналы и чаты автоиндустрии в СОУС">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612051954">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
 <style>
 .chat-wrap{padding:20px 0 48px}
 .chat-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;min-height:600px}
@@ -50,11 +50,6 @@
   .chat-shell:not(.is-thread) .chat-main{display:none}
   .chat-back{display:inline-flex}
 }
-.chat-controls{display:flex;flex-wrap:wrap;gap:6px;padding:4px 12px}
-.chat-main{grid-template-rows:auto auto auto minmax(0,1fr) auto}
-.chat-main:not(:has(.chat-pin)){grid-template-rows:auto auto minmax(0,1fr) auto}
-.chat-pin span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-@media(max-width:860px){.chat-shell{height:calc(var(--modal-viewport,100dvh) - 84px);min-height:0}.chat-side{min-height:0}.chat-items{overflow:auto}}
 </style>
 </head>
 <body>
@@ -66,8 +61,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612051954"></script>
-<script src="../shared/sous.js?v=202612052013"></script>
+<script src="../shared/pages.js?v=202612050410"></script>
+<script src="../shared/sous.js?v=202612050410"></script>
 <script>
 /* =========================================================
    Тематические чаты (/chats)
@@ -99,17 +94,6 @@ const MESSAGES = {
   ]
 };
 
-try {
-  const saved = JSON.parse(read("sous-channel-demo", "null"));
-  if (saved) {
-    CHANNELS.splice(0, CHANNELS.length, ...saved.channels);
-    Object.assign(MESSAGES, saved.messages);
-  }
-} catch {}
-function saveChannels() {
-  write("sous-channel-demo", JSON.stringify({ channels: CHANNELS, messages: MESSAGES }));
-}
-
 Object.assign(state, {
   active: "detailing",
   q: "",
@@ -120,36 +104,31 @@ Object.assign(state, {
 
 function renderPage() {
   document.body.className = "catalog-page";
-  document.title = "Чаты и общение · СОУС";
-
+  document.title = "Тематические чаты · СОУС";
+  state.requestedAccess = read(`sous-chats-req-${state.role}`, "") === "1";
   const q = state.q.trim().toLowerCase();
-  const list = CHANNELS.filter((c) => !q || c.name.toLowerCase().includes(q)).sort((a,b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+  const list = CHANNELS.filter((c) => !q || c.name.toLowerCase().includes(q));
   const cur = list.find((c) => c.id === state.active) || CHANNELS.find((c) => c.id === state.active) || CHANNELS[0];
   const msgs = MESSAGES[cur.id] || [];
-  const owner = cur.owner === state.role || (!cur.owner && state.role === "employer");
-  const joined = (cur.joined || []).includes(state.role);
-  const invited = (cur.invites || []).includes(({worker:"mike",employer:"shine",client:"ivan",supplier:"koch"})[state.role]);
-  const locked = cur.locked && !owner && !joined;
-  state.requestedAccess = read(`sous-chats-req-${state.role}-${cur.id}`, "") === "1";
-  const pinnedMsg = msgs.find(m => m.id === cur.pinnedMessage);
+  const locked = cur.locked && state.role !== "employer";
 
   const itemsHtml = list.length
     ? list.map((c) => `<button type="button" class="chat-item" data-act="open-ch" data-id="${c.id}" aria-current="${c.id === cur.id ? "page" : "false"}">
         <span class="tile">${esc(c.init)}</span>
-        <span class="chat-item-body"><b>${esc(c.name)}</b><p>${c.locked ? "Закрытый канал, " : "Открытый канал, "}${c.pinned ? "Закреплён · " : ""}${esc(c.last)}</p></span>
+        <span class="chat-item-body"><b>${esc(c.name)}</b><p>${c.locked ? "Закрытый канал, " : "Открытый канал, "}${esc(c.last)}</p></span>
         ${c.unread ? `<span class="chat-unread num">${c.unread}</span>` : ""}
       </button>`).join("")
     : `<div class="empty" style="padding:24px 12px"><h3>Каналы не найдены</h3><button class="btn sm" data-act="reset-q">Показать все</button></div>`;
 
-  const msgsHtml = msgs.map((m, i) => `<article class="msg ${m.mine ? "mine" : ""}" id="channel-message-${i}">
+  const msgsHtml = msgs.map((m) => `<article class="msg ${m.mine ? "mine" : ""}">
     ${!m.mine ? `<div class="msg-top"><b>${esc(m.who)}</b><span>${esc(m.role)}</span></div>` : ""}
     <p>${esc(m.text)}</p>
-    <time>${esc(m.time)}</time>${owner && !locked ? `<button class="link" data-act="pin-message" data-id="${i}">${cur.pinnedMessage === (m.id || `demo-${i}`) ? "Снять закреп" : "Закрепить сообщение"}</button>` : ""}
+    <time>${esc(m.time)}</time>
   </article>`).join("");
 
-  const compose = locked && invited ? `<div class="chat-locked"><button class="btn primary" data-act="join-ch">Принять приглашение</button></div>` : locked
+  const compose = locked
     ? `<div class="chat-locked"><span>${state.requestedAccess ? "Заявка на рассмотрении. Модератор проверит профиль компании" : "Закрытый канал для руководителей студий и сервисов"}</span>${state.role === "guest" ? `<button class="btn sm primary" data-act="req-access">Войти и запросить доступ</button>` : `<button class="btn sm ${state.requestedAccess ? "done" : "primary"}" data-act="req-access"${state.requestedAccess ? " disabled" : ""}>${state.requestedAccess ? "Заявка на рассмотрении" : "Запросить доступ"}</button>`}</div>`
-    : !owner && !joined ? `<div class="chat-locked"><button class="btn primary" data-act="join-ch">Вступить</button></div>` : `<form class="chat-compose" data-act-submit="send">
+    : `<form class="chat-compose" data-act-submit="send">
         <input class="input" id="c-msg" name="text" required placeholder="Сообщение в канал" value="${esc(state.draftMsg || "")}" autocomplete="off">
         <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("arrowUp")}</button>
       </form>`;
@@ -157,7 +136,7 @@ function renderPage() {
   return `<div class="wrap chat-wrap">
     <div class="chat-shell ${state.mobileThread ? "is-thread" : ""}">
       <aside class="chat-side">
-        <div class="chat-side-head"><h1>Чаты и общение</h1><button class="btn sm" data-act="new-ch">${icon("plus")}Канал</button></div>
+        <div class="chat-side-head"><h1>Чаты</h1><button class="btn sm" data-act="new-ch">${icon("plus")}Канал</button></div>
         <input class="input" id="cq" type="search" value="${esc(state.q)}" placeholder="Поиск канала">
         <div class="chat-items">${itemsHtml}</div>
       </aside>
@@ -170,9 +149,8 @@ function renderPage() {
           </div>
           <a class="btn sm ghost" href="${pageHref("/messages")}">${icon("message")}Личные</a>
         </header>
-        <div class="chat-controls"><button class="btn sm" data-act="channel-info">О канале</button><button class="btn sm" data-act="pin-channel">${cur.pinned ? "Открепить чат" : "Закрепить чат"}</button>${joined && !owner ? '<button class="btn sm" data-act="leave-ch">Выйти</button>' : ""}</div>
-        ${pinnedMsg && !locked ? `<button class="chat-pin" data-act="jump-pin">${icon("pin")}<span><b>${esc(pinnedMsg.who)}</b> ${esc(pinnedMsg.text)}</span></button>` : ""}
-        <div class="chat-feed">${locked ? "" : msgsHtml}</div>
+        <div class="chat-pin">${icon("info")}<span><b>Закреплено:</b> ${esc(cur.pin)}</span></div>
+        <div class="chat-feed">${msgsHtml}</div>
         ${compose}
       </section>
     </div>
@@ -185,32 +163,14 @@ function postChannelMsg(text) {
   MESSAGES[cur.id] = MESSAGES[cur.id] || [];
   MESSAGES[cur.id].push({ who: ROLES[state.role].name, role: ROLES[state.role].label, text, time: "Сейчас", mine: true });
   cur.last = text;
-  saveChannels();
   state.draftMsg = "";
   render();
 }
 function openNewChModal() {
-  state.channelInvites = new Set();
-  openModal(`${mHead("Новый канал")}<form class="m-body" id="mform">
-    <label class="field"><span>Название канала</span><input class="input" name="name" required></label>
-    <label class="field"><span>Тема</span><textarea class="textarea" name="description" required></textarea></label>
-    <label class="field"><span>Доступ</span><select class="input" name="access"><option value="open">Открытый</option><option value="invite">По приглашению</option></select></label>
-    <label class="field"><span>Пригласить участников (необязательно)</span><input id="invite-query" class="input" type="search" placeholder="Имя, компания или телефон"></label>
-    <div id="invite-results"></div>
-  </form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="ch-save">Создать канал</button></div>`);
-  showInviteResults("");
-}
-function showInviteResults(query) {
-  const contacts = searchDemoContacts(query);
-  $("#invite-results").innerHTML = contacts.map(c => `<label class="check"><input type="checkbox" data-invite="${c.id}"${state.channelInvites.has(c.id) ? " checked" : ""}> ${esc(c.name)}</label>`).join("") || "<p>Никого не нашли</p>";
+  openModal(`${mHead("Новый канал", "Для обсуждения профильной темы")}<form class="m-body" id="mform"><label class="field"><span>Название канала</span><input class="input" name="name" required placeholder="Например, Полировка и свет" autofocus></label><label class="field"><span>Описание</span><input class="input" name="pin" required placeholder="О чём общаемся в канале"></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="ch-save">Создать</button></div>`);
 }
 
 document.addEventListener("input", (e) => {
-  if (e.target.id === "invite-query") showInviteResults(e.target.value);
-  if (e.target.dataset.invite) {
-    const id = e.target.dataset.invite;
-    if (e.target.checked) state.channelInvites.add(id); else state.channelInvites.delete(id);
-  }
   if (e.target.id === "cq") { state.q = e.target.value; render(); }
   if (e.target.id === "c-msg") { state.draftMsg = e.target.value; }
 });
@@ -250,7 +210,7 @@ const PAGE = {
     "req-access": () => {
       if (needAuth("req-access")) return;
       state.requestedAccess = true;
-      write(`sous-chats-req-${state.role}-${state.active}`, "1");
+      write(`sous-chats-req-${state.role}`, "1");
       render();
       toast("Заявка на рассмотрении", "Доступ откроется после проверки");
     },
@@ -258,53 +218,17 @@ const PAGE = {
       if (needAuth("create")) return;
       openNewChModal();
     },
-    "channel-info": () => {
-      const c = CHANNELS.find(item => item.id === state.active);
-      const names = DEMO_CONTACTS.filter(item => c.invites?.includes(item.id)).map(item => item.name);
-      openModal(`${mHead(esc(c.name))}<div class="m-body"><p>${esc(c.description || c.pin || "")}</p><p>${c.locked ? "По приглашению" : "Открытый канал"}</p><p>${esc(c.members)} участников</p>${names.length ? `<p>Приглашены: ${esc(names.join(", "))}</p>` : ""}</div>`);
-    },
-    "join-ch": () => {
-      if (state.role === "guest") { authModal("login"); return; }
-      const c = CHANNELS.find(item => item.id === state.active);
-      c.joined = [...new Set([...(c.joined || []), state.role])];
-      c.members = String((Number(c.members.replace(/\s/g, "")) || 0) + 1);
-      saveChannels(); render();
-    },
-    "leave-ch": () => {
-      const c = CHANNELS.find(item => item.id === state.active);
-      c.joined = c.joined.filter(role => role !== state.role);
-      c.members = String(Math.max(0, (Number(c.members.replace(/\s/g, "")) || 0) - 1));
-      saveChannels(); render();
-    },
-    "pin-channel": () => {
-      const c = CHANNELS.find(item => item.id === state.active);
-      c.pinned = !c.pinned; saveChannels(); render();
-    },
-    "pin-message": (el) => {
-      const c = CHANNELS.find(item => item.id === state.active);
-      const m = MESSAGES[c.id]?.[Number(el.dataset.id)];
-      if (!m) return;
-      m.id ||= `demo-${el.dataset.id}`;
-      c.pinnedMessage = c.pinnedMessage === m.id ? null : m.id;
-      saveChannels(); render();
-    },
-    "jump-pin": () => {
-      const c = CHANNELS.find(item => item.id === state.active);
-      const index = MESSAGES[c.id]?.findIndex(m => m.id === c.pinnedMessage);
-      $(`#channel-message-${index}`)?.scrollIntoView({ block: "nearest" });
-    },
     "ch-save": () => {
       const f = $("#mform"); if (!f.reportValidity()) return;
       const fd = new FormData(f);
       const name = String(fd.get("name")).trim();
       const id = "ch-" + Date.now();
-      CHANNELS.unshift({ id, name, init: initials(name), members: "1", online: "1", unread: 0, locked: fd.get("access") === "invite", description: String(fd.get("description")).trim(), owner: state.role, invites: [...state.channelInvites], last: "Канал создан" });
+      CHANNELS.unshift({ id, name, init: initials(name), members: "1", online: "1", unread: 0, locked: false, pin: String(fd.get("pin")).trim(), last: "Канал создан" });
       MESSAGES[id] = [{ who: "СОУС", role: "Система", text: `Добро пожаловать в канал «${name}».`, time: "Сейчас", mine: false }];
       state.active = id;
       state.mobileThread = true;
       closeModal();
       render();
-      saveChannels();
       toast("Канал создан", name);
     }
   }

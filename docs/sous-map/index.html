@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="../shared/sous.css?v=202612051954">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
 <style>
 .map-wrap{padding:20px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
 .map-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0;max-width:100%}
@@ -59,19 +59,6 @@
   .map-canvas-box{min-height:460px}
   .map-card{left:10px;right:10px;bottom:14px;padding:14px}
 }
-.map-shell.mode-list #map-unavailable,.map-shell:has(#map-unavailable:not([hidden])) .map-canvas-box{display:none}
-.map-item .v-mark{flex:none}
-.map-heading,.map-mode{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-.map-mode .tabs{flex:1}
-.map-mode .tab{flex:1;justify-content:center}
-.map-search .s-field{flex:1;min-width:0}
-.map-wrap{padding-top:8px}
-@media(max-width:640px){
- .map-heading{flex-wrap:wrap}
- .map-heading h1{margin:0}
- .map-search{display:flex;flex-wrap:nowrap}
- .map-mode .tab,.map-mode>.btn{min-height:44px}
-}
 </style>
 </head>
 <body>
@@ -84,8 +71,8 @@
 <div id="proto-root"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../shared/pages.js?v=202612051954"></script>
-<script src="../shared/sous.js?v=202612052013"></script>
+<script src="../shared/pages.js?v=202612050410"></script>
+<script src="../shared/sous.js?v=202612050410"></script>
 <script>
 /* =========================================================
    Карта СОУС: реальная карта Leaflet без API-ключей
@@ -135,7 +122,7 @@ Object.assign(state, {
   city: savedMapState.city || "Все города",
   cat: savedMapState.cat || "all",
   verified: Boolean(savedMapState.verified),
-  selected: savedMapState.selected || null,
+  selected: savedMapState.selected || "company-001",
   view: savedMapState.view || "map",
   phones: new Set(),
 });
@@ -178,7 +165,7 @@ function cardHtml(cur) {
         <h2>${esc(cur.name)}</h2>
         <div class="meta"><span>${icon("pin")}${esc(cur.city)}, ${esc(cur.address)}</span><span>${icon("clock")}${esc(cur.hours)}</span></div>
       </div>
-      <button class="btn sm icon-only" data-act="close-map-card" aria-label="Закрыть карточку">${icon("x")}</button>
+      ${cur.directory ? `<span style="font-size:12px;color:var(--text-3)">Открытый реестр</span>` : `<b class="num" style="font-size:20px">${cur.rating}/10</b>`}
     </div>
     <div class="map-card-acts">
       <a class="btn sm primary" href="${mapCompanyHref(cur)}">Профиль компании</a>
@@ -189,7 +176,7 @@ function cardHtml(cur) {
 
 function initLeaflet() {
   const box = $("#leafletMap");
-  if (!box || typeof L === "undefined") { $("#map-unavailable").hidden = false; return; }
+  if (!box || typeof L === "undefined") return;
   if (lMap) { lMap.remove(); lMap = null; }
   lMap = L.map(box, { zoomControl: false, attributionControl: true }).setView([56.8, 44.0], 5);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -201,7 +188,7 @@ function initLeaflet() {
 
 function syncMap(fit = false) {
   const items = filtered();
-  const cur = items.find((c) => c.id === state.selected) || null;
+  const cur = items.find((c) => c.id === state.selected) || items[0] || null;
   if (cur) state.selected = cur.id;
   saveMapState();
 
@@ -217,7 +204,7 @@ function syncMap(fit = false) {
   }
   const sheetApply = $("#sheet-apply");
   if (sheetApply) sheetApply.textContent = `Показать: ${items.length}`;
-  const chipsN = Number(state.cat !== "all") + Number(state.verified);
+  const chipsN = (state.city !== "Все города" ? 1 : 0) + (state.verified ? 1 : 0);
   $$('[data-act="sheet"]').forEach((btn) => {
     let b = $(".badge-n", btn);
     if (chipsN) {
@@ -264,7 +251,6 @@ function syncMap(fit = false) {
 function filtersSheet() {
   openModal(`${mHead("Фильтры")}<div class="m-body"><div class="sheet-filters" id="sheet">
       <div class="field"><span>Город</span>${dd({ key: "sheet-city", value: state.city, options: CITIES, label: "Город" })}</div>
-      <div class="field"><span>Услуга</span>${dd({ key: "map-category", value: state.cat, options: CATS })}</div>
       <label class="toggle-row"><span>Только проверенные компании</span><input class="switch" type="checkbox" data-act-change="verified" ${state.verified ? "checked" : ""}></label>
     </div></div>
     <div class="m-foot"><button class="btn" data-act="reset">Сбросить</button><button class="btn primary" data-act="close" id="sheet-apply">Показать: ${filtered().length}</button></div>`);
@@ -273,25 +259,37 @@ function filtersSheet() {
 function mapView() {
   document.body.className = "catalog-page";
   document.title = "СОУС Карты · СОУС";
-  return `<section class="head"><div class="wrap head-in map-head">
-      <div class="map-heading"><h1>СОУС Карты</h1>${dd({ key: "search-city", value: state.city, options: CITIES, variant: "compact", label: "Город" })}</div>
-      <form class="search map-search" role="search" data-act-submit="search">
-        <label class="s-field"><span class="sr-only">Поиск</span>${icon("search")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Название, услуга или адрес" autocomplete="off"></label>
-        <button class="btn" type="submit">Найти</button>
-      </form>
-      <div class="map-mode">
+  const chipsN = (state.city !== "Все города" ? 1 : 0) + (state.verified ? 1 : 0);
+  return `<section class="head"><div class="wrap head-in">
+      <div class="head-row">
         <div class="tabs map-view-sw" role="tablist" aria-label="Вид">
           <button type="button" class="tab" role="tab" aria-selected="${state.view === "map"}" data-act="view" data-v="map">Карта</button>
           <button type="button" class="tab" role="tab" aria-selected="${state.view === "list"}" data-act="view" data-v="list">Список</button>
         </div>
-        <button type="button" class="btn" data-act="sheet" aria-label="Фильтры">${icon("sliders")}</button>
+        <a class="btn" href="${pageHref("/companies")}">Каталог компаний</a>
+      </div>
+      <h1>СОУС Карты</h1>
+      <p class="lead">Автомойки, детейлинг-центры и автосервисы на карте города</p>
+      <div class="reference-tools">
+        <form class="search" role="search" data-act-submit="search">
+          <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Название, услуга или адрес" autocomplete="off"></label>
+          <div class="s-field s-city">${dd({ key: "search-city", name: "city", value: state.city, options: CITIES, variant: "bare", iconName: "pin", label: "Город" })}</div>
+          <button type="button" class="btn s-filter-btn" data-act="sheet" aria-label="Фильтры">${icon("sliders")}${chipsN ? `<span class="badge-n num">${chipsN}</span>` : ""}</button>
+          <button class="btn primary" type="submit">Найти</button>
+        </form>
+        <button class="btn" data-act="sheet">${icon("sliders")}Фильтры${chipsN ? `<span class="badge-n num">${chipsN}</span>` : ""}</button>
       </div>
     </div></section>
     <div class="wrap map-wrap">
-      <p class="sr-only" aria-live="polite" id="mapCount"></p>
+      <div class="map-bar">
+        <div class="map-cats">
+          ${jellyRadio({ id: "mapCats", value: state.cat, items: CATS.map(([value, label]) => ({ value, label })), ariaLabel: "Категория" })}
+          <label class="toggle-row" style="margin-left:8px"><span>Только проверенные</span><input class="switch" type="checkbox" data-act-change="verified" ${state.verified ? "checked" : ""}></label>
+        </div>
+        <p class="count" id="mapCount"></p>
+      </div>
       <div class="map-shell mode-${state.view}" id="mapShell">
         <aside class="map-list" id="mapList" aria-label="Компании на карте"></aside>
-        <p id="map-unavailable" class="note" hidden>Карта недоступна. Выберите «Список», чтобы посмотреть компании.</p>
         <section class="map-canvas-box" aria-label="Интерактивная карта">
           <div id="leafletMap"></div>
           <div class="map-tools">
@@ -322,7 +320,6 @@ const PAGE = {
     syncMap(true);
   },
   onDD(key, v) {
-    if (key === "map-category") { state.cat = v; syncMap(true); return true; }
     if (key === "search-city" || key === "sheet-city") {
       state.city = v;
       $$('[data-dd="search-city"],[data-dd="sheet-city"]').forEach((el) => setDD(el, v));
@@ -346,15 +343,8 @@ const PAGE = {
       syncMap(false);
       if (state.view === "map" && lMap) setTimeout(() => lMap.invalidateSize(), 50);
     },
-    "close-map-card": () => { state.selected = null; syncMap(false); },
     pick: (el) => {
       state.selected = el.dataset.id;
-      if (state.view === "list") {
-        const company = MAP_POINTS.find(item => item.id === state.selected);
-        saveMapState();
-        if (company) location.href = mapCompanyHref(company);
-        return;
-      }
       syncMap(false);
       const c = MAP_POINTS.find((x) => x.id === state.selected);
       if (c && lMap) try { lMap.setView([c.lat, c.lng], Math.max(lMap.getZoom(), 12), { animate: false }); } catch {}

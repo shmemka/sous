@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612051954">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
 <style>
 #app{min-width:0;width:100%;overflow-x:clip}
 .an-wrap{padding:24px 0 72px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
@@ -71,16 +71,6 @@
   .an-kpis,.an-calc-grid,.guide-nav{grid-template-columns:minmax(0,1fr)}
   .an-table th,.an-table td{font-size:13px}
 }
-.an-context{width:fit-content;max-width:100%;height:auto;white-space:normal;text-align:left}
-.an-total{display:block;font-size:clamp(28px,6vw,48px);margin:8px 0}
-.an-trend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
-.an-trend>div{display:grid;gap:6px;min-width:0}
-.an-trend-bar{height:8px;background:var(--fill);border-radius:8px}
-.an-trend-bar::before{content:"";display:block;width:var(--volume);height:100%;background:var(--primary);border-radius:inherit}
-.an-comparison .an-row{width:100%;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;border-bottom:1px solid var(--line)}
-.an-comparison [aria-pressed="true"]{color:var(--primary)}
-.an-details>summary{cursor:pointer;padding:12px 0;font-weight:600}
-@media(max-width:640px){.an-wrap{padding-top:12px}.an-comparison .an-row span{font-size:12px}}
 </style>
 </head>
 <body>
@@ -92,8 +82,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612051954"></script>
-<script src="../shared/sous.js?v=202612052013"></script>
+<script src="../shared/pages.js?v=202612050410"></script>
+<script src="../shared/sous.js?v=202612050410"></script>
 <script>
 const AN_CITIES = CITIES.slice(1);
 const PERIODS = ["Месяц", "Квартал"];
@@ -197,40 +187,49 @@ function renderOverview() {
   document.title = "Аналитика · СОУС";
   const cur = currentDistrictInfo();
   const calc = calcProfit();
-  const scale = cityScale();
-  const period = periodScale();
-  const periods = PERIODS.slice().reverse();
-  const history = periods.map(label => {
-    const rawOrders = cur.orders / period;
-    const months = label === "Квартал" ? 2.7 : 1;
-    return { label, value: Math.round(rawOrders * months) };
-  });
-  const max = Math.max(1, ...history.map(item => item.value));
+  const roleHint = (state.role === "client" || state.role === "worker")
+    ? `<div class="note">${icon("info")}<span>Раздел помогает студиям и поставщикам оценивать спрос по районам. Вы можете изучать демонстрационные цифры рынка.</span></div>`
+    : `<div class="note">${icon("info")}<span><b>Демонстрационные данные рынка СОУС.</b> Индекс 100 показывает максимальный спрос среди районов города; например, «+18%» к предыдущему периоду значит рост числа заявок на услугу. <a href="#/guide">Как читать метрики</a></span></div>`;
 
   return `<section class="head"><div class="wrap head-in">
-      <h1>Аналитика рынка</h1>
-      <button class="btn an-context" data-act="market-filters">${icon("pin")}<span>${esc(state.city)}, ${esc(cur.name)} · ${esc(state.period)}</span>${icon("down")}</button>
-    </div></section>
-    <div class="wrap an-wrap">
-      <section class="panel an-demand">
-        <h2>Заявки на услуги</h2>
-        ${cur.noData ? "<p>Нет наблюдений по выбранному району</p>" : `<strong class="an-total num">${fmt(cur.orders)}</strong>
-          <div class="an-trend" aria-label="Заявки за разные периоды">
-            ${history.map(item => `<div><b class="num">${fmt(item.value)}</b><span class="an-trend-bar" style="--volume:${item.value / max * 100}%"></span><small>${esc(item.label)}</small></div>`).join("")}
-          </div>`}
-        <small>Демонстрационные данные СОУС</small>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><h2>Сравнение районов</h2><a class="link" href="#/guide">Как читать показатели</a></div>
-        <div class="an-comparison">
-          ${DISTRICTS.map(d => `<button type="button" class="an-row" data-act="pick-district" data-district="${esc(d.name)}" aria-pressed="${d.name === state.district}">
-            <b>${esc(d.name)}</b><span>${d.noData ? "Нет данных" : `${fmt(Math.round(d.orders * scale * period))} заявок · ${fmt(Math.max(1, Math.round(d.competitors * scale)))} сервисов`}</span>${icon("right")}
-          </button>`).join("")}
+      <div class="head-row">
+        <h1>Аналитика</h1>
+        <div class="an-acts">
+          <a class="btn sm" href="#/guide">${icon("info")}Инструкция</a>
+          <button type="button" class="btn sm" data-act="open-chat">${icon("message")}AI-аналитик</button>
+          <button type="button" class="btn sm primary" data-act="open-report">${icon("zap")}Отчёт AI</button>
         </div>
-      </section>
-      <div class="an-acts"><button class="btn primary" data-act="open-report">Посмотреть отчёт</button><button class="btn" data-act="open-chat">Помощник</button></div>
+      </div>
+      <p class="lead">Спрос, цены и конкуренты: ${esc(state.city)}, ${esc(cur.name)} (${esc(state.period)})</p>
+    </div></section>
 
-      <details class="an-details"><summary>Сезонность и ниши</summary>
+    <div class="wrap an-wrap">
+      ${roleHint}
+      <div class="an-tools">
+        <div class="an-filters">
+          ${dd({ key: "city", value: state.city, options: AN_CITIES, iconName: "pin", label: "Город" })}
+          ${dd({ key: "district", value: state.district, options: ["Все районы", ...DISTRICTS.map((d) => d.name)], label: "Район" })}
+          ${dd({ key: "period", value: state.period, options: PERIODS, iconName: "calendar", label: "Период" })}
+          <button type="button" class="btn icon-only" data-act="refresh" aria-label="Обновить данные">${icon("clock")}</button>
+        </div>
+        <div class="meta">
+          ${cur.noData
+            ? `<span>Нет данных по выбранному району</span>`
+            : `<span>${fmt(cur.orders)} заявок</span><span>${fmt(cur.competitors)} конкурентов</span><span>${fmt(cur.vacancies)} вакансии</span>`}
+        </div>
+      </div>
+
+      <div class="an-kpis">
+        ${DISTRICTS.map((d) => {
+          const active = state.district === d.name;
+          return `<button type="button" class="an-kpi${active ? " is-on" : ""}${d.score === 100 ? " is-hot" : ""}" data-act="pick-district" data-district="${d.name}">
+            <div class="an-kpi-top"><span class="an-kpi-name">${d.name}</span><b class="an-kpi-val num">${d.noData ? "н/д" : d.score}</b></div>
+            <span class="an-kpi-sub">${d.label}</span>
+            <div class="an-bar"><i style="width:${d.noData ? 0 : d.score}%"></i></div>
+          </button>`;
+        }).join("")}
+      </div>
+
       <div class="an-grid2">
         <section class="panel">
           <div class="panel-head"><h2>Сезонность услуг</h2></div>
@@ -255,15 +254,13 @@ function renderOverview() {
         </section>
       </div>
 
-      </details>
-      <details class="an-details"><summary>Показатели студии и расчёт точки</summary>
       <div class="an-grid2">
-        ${state.role === "employer" ? `<section class="panel">
+        <section class="panel">
           <div class="panel-head"><h2>Мои позиции</h2><span class="st-muted" style="font-size:12px">${esc(cur.name)}</span></div>
           <div class="org-line"><span>Место в районе</span><b class="num">${esc(cur.rank)}</b></div>
           <div class="org-line"><span>Средний чек</span><b class="num">${cur.noData ? "Нет данных" : `${fmt(cur.check)} ₽, ${cur.diff}`}</b></div>
           <div class="org-line"><span>Зарплаты</span><b>${esc(cur.salary)}</b></div>
-        </section>` : ""}
+        </section>
 
         <section class="panel">
           <div class="panel-head"><h2>Калькулятор точки</h2></div>
@@ -277,7 +274,6 @@ function renderOverview() {
           </div>
         </section>
       </div>
-      </details>
     </div>`;
 }
 
@@ -390,11 +386,6 @@ const PAGE = {
     client: "ознакомительный просмотр"
   },
   actions: {
-    "market-filters": () => openModal(`${mHead("Территория и период")}<div class="m-body">
-      <div class="field"><span>Город</span>${dd({ key: "city", value: state.city, options: AN_CITIES, label: "Город" })}</div>
-      <div class="field"><span>Район</span>${dd({ key: "district", value: state.district, options: ["Все районы", ...DISTRICTS.map(d => d.name)], label: "Район" })}</div>
-      <div class="field"><span>Период</span>${dd({ key: "period", value: state.period, options: PERIODS, label: "Период" })}</div>
-    </div><div class="m-foot"><button class="btn primary" data-act="close">Готово</button></div>`),
     "pick-district": (el) => {
       state.district = state.district === el.dataset.district ? "Все районы" : el.dataset.district;
       render();

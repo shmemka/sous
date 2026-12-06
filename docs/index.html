@@ -4,13 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>СОУС · платформа автоиндустрии</title>
-<meta name="description" content="Платформа СОУС для автовладельцев, мастеров, студий, поставщиков и партнёров: поиск сервисов, работа и подработки, коллективные закупки и калькулятор расхода химии.">
+<meta name="description" content="Платформа СОУС для автовладельцев, мастеров, студий, поставщиков и партнёров: поиск сервисов, работа и подработки, коллективные закупки и калькулятор расхода.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/sous.css?v=202612051954">
+<link rel="stylesheet" href="shared/sous.css?v=202612050415">
 <style>
+.lp-top{position:sticky;top:0;z-index:30;background:var(--top-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.lp-top-in{width:min(1240px,calc(100% - 64px));margin:0 auto;height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.lp-nav{display:flex;align-items:center;gap:4px}
+.lp-nav a{padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-2);transition:background-color .16s var(--ease),color .16s var(--ease)}
+.lp-nav a:hover{background:var(--fill);color:var(--text)}
+.lp-top-acts{display:flex;align-items:center;gap:8px}
+
 .lp-hero{position:relative;padding:48px 0 40px;overflow:clip}
 .lp-hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:36px;align-items:center}
 .lp-hero-grid>*{min-width:0}
@@ -94,11 +101,13 @@ html[data-theme="light"] .lp-stage{background:linear-gradient(155deg,rgba(232,78
 .lp-cta-acts{display:flex;flex-wrap:wrap;gap:10px}
 
 @media (max-width:960px){
+  .lp-nav{display:none}
   .lp-hero-grid,.lp-spotlight{grid-template-columns:minmax(0,1fr)}
   .lp-span-3,.lp-span-2{grid-column:span 3}
   .lp-steps{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
+  .lp-top-in{width:calc(100% - 32px);height:56px}
   .lp-hero{padding:24px 0 28px}
   .lp-trust{grid-template-columns:minmax(0,1fr);gap:10px}
   .lp-stage{padding:14px}
@@ -116,7 +125,23 @@ html[data-theme="light"] .lp-stage{background:linear-gradient(155deg,rgba(232,78
 </head>
 <body class="catalog-page">
 <a class="sr-only" href="#app">Перейти к содержимому</a>
-<header class="top" id="top"></header>
+<header class="lp-top">
+  <div class="lp-top-in">
+    <a class="logo" href="vacancies/"><img src="assets/logo.png?v=202612050415" alt=""><span>СОУС</span></a>
+    <nav class="lp-nav" aria-label="Разделы платформы">
+      <a href="sous-map/">СОУС Карты</a>
+      <a href="vacancies/">Вакансии</a>
+      <a href="specialists/">Специалисты</a>
+      <a href="suppliers/">Закупки</a>
+      <a href="calculator/">Калькулятор</a>
+    </nav>
+    <div class="lp-top-acts">
+      <button type="button" class="btn sm ghost icon-only" id="lp-theme-btn" aria-label="Сменить тему" title="Сменить тему"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008"/></svg></button>
+      <a class="btn sm ghost" href="sous-map/">Карта</a>
+      <a class="btn sm primary" id="home-auth-btn" href="login/">Войти</a>
+    </div>
+  </div>
+</header>
 
 <main id="app" tabindex="-1">
   <section class="lp-hero">
@@ -253,10 +278,10 @@ html[data-theme="light"] .lp-stage{background:linear-gradient(155deg,rgba(232,78
           <div class="lp-bento-top">
             <span class="lp-bento-badge">Сервисы и рост</span>
             <h3>Расчёты, обучение и форумы</h3>
-            <p>Калькулятор расхода химии, геоаналитика спроса, учебный центр и календарь встреч.</p>
+            <p>Калькулятор расхода автохимии, геоаналитика спроса, учебный центр и календарь встреч.</p>
           </div>
           <div class="lp-chip-links">
-            <a class="lp-chip-link" href="calculator/">Калькулятор расхода химии →</a>
+            <a class="lp-chip-link" href="calculator/">Калькулятор расхода →</a>
             <a class="lp-chip-link" href="analytics/">Аналитика →</a>
             <a class="lp-chip-link" href="training/">Учебный центр →</a>
             <a class="lp-chip-link" href="events/">Мероприятия →</a>
@@ -307,16 +332,16 @@ html[data-theme="light"] .lp-stage{background:linear-gradient(155deg,rgba(232,78
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo" href="./" aria-label="Главная">СОУС</a>
+        <a class="logo" href="index.html"><img src="assets/logo.png?v=202612050415" alt=""><span>СОУС</span></a>
         <p>Профессиональное сообщество детейлинга, автосервиса и автомойки</p>
         <div class="footer-contacts"><a class="num" href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
         <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
       </div>
       <nav class="footer-col" aria-label="Разделы">
         <b>Разделы</b>
-        <a href="vacancies/">Вакансии и работа</a>
-        <a href="specialists/">Специалисты и резюме</a>
-        <a href="suppliers/">Поставщики и дистрибьюторы</a>
+        <a href="vacancies/">Вакансии</a>
+        <a href="specialists/">Специалисты</a>
+        <a href="suppliers/">Поставщики</a>
         <a href="sous-map/">СОУС Карты</a>
       </nav>
       <nav class="footer-col" aria-label="Автовладельцам">
@@ -336,11 +361,6 @@ html[data-theme="light"] .lp-stage{background:linear-gradient(155deg,rgba(232,78
   </div>
 </footer>
 
-<div id="modal-root"></div>
-<div id="toast-root" class="toasts" aria-live="polite"></div>
-<div id="proto-root"></div>
-<script src="shared/pages.js?v=202612051954"></script>
-<script src="shared/sous.js?v=202612052013"></script>
 <script>
 const ROLE_SPOTLIGHTS = {
   client: {
@@ -380,14 +400,14 @@ const ROLE_SPOTLIGHTS = {
     desc: "Закрывайте нехватку мастеров, считайте себестоимость автохимии на пост и планируйте закупки.",
     points: [
       "База проверенных мастеров и фильтр по сертификатам",
-      "Калькулятор расхода химии на 1 авто или весь автопарк",
+      "Калькулятор расхода на 1 авто или весь автопарк",
       "Геоаналитика спроса, средних чеков и свободных ниш"
     ],
     primary: { label: "Найти сотрудника", href: "specialists/" },
     secondary: { label: "Разместить вакансию", href: "vacancies/#/new" },
     links: [
       ["Каталог специалистов", "Приглашения на вакансии и смены", "specialists/"],
-      ["Калькулятор расхода химии", "Смета химии, розница и экономия в месяц", "calculator/"],
+      ["Калькулятор расхода", "Смета химии, розница и экономия в месяц", "calculator/"],
       ["Аналитика по районам", "Индексы спроса, чеки и AI-разбор", "analytics/"]
     ]
   },
@@ -451,20 +471,29 @@ document.addEventListener("click", (e) => {
     document.querySelectorAll("[data-role-tab]").forEach((b) => b.setAttribute("aria-selected", String(b === tab)));
     renderSpotlight(tab.dataset.roleTab);
   }
+  if (e.target.closest("#lp-theme-btn")) {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("sous-design-theme", next); } catch {}
+  }
 });
 
-const PAGE = {
-  section: "/",
-  render() {
-    const role = ROLE_SPOTLIGHTS[state.role] ? state.role : "client";
-    if (document.querySelector("#lp-spotlight:empty")) {
-      renderSpotlight(role);
-      document.querySelectorAll("[data-role-tab]").forEach(tab =>
-        tab.setAttribute("aria-selected", String(tab.dataset.roleTab === role)));
-    }
+try {
+  const theme = localStorage.getItem("sous-design-theme") || "dark";
+  document.documentElement.dataset.theme = theme;
+  const role = localStorage.getItem("sous-role") || "guest";
+  const btn = document.getElementById("home-auth-btn");
+  if (btn && role !== "guest") {
+    btn.textContent = "Кабинет";
+    btn.href = "dashboard/";
   }
-};
-start();
+  renderSpotlight(ROLE_SPOTLIGHTS[role] ? role : "client");
+  if (ROLE_SPOTLIGHTS[role]) {
+    document.querySelectorAll("[data-role-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.roleTab === role)));
+  }
+} catch {
+  renderSpotlight("client");
+}
 </script>
 </body>
 </html>

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=Geologica:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Onest:wght@500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Tektur:wght@600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612051954">
+<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
 <link rel="stylesheet" href="designs.css?v=202612050410">
 </head>
 <body>
@@ -21,8 +21,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612051954"></script>
-<script src="../shared/sous.js?v=202612052013"></script>
+<script src="../shared/pages.js?v=202612050410"></script>
+<script src="../shared/sous.js?v=202612050410"></script>
 <script>
 /* =========================================================
    Вакансии и резюме: данные
@@ -322,13 +322,13 @@ function catalogFilters() {
 
 function catalogView() {
   document.body.className = "catalog-page";
-  document.title = "Вакансии и работа · СОУС";
+  document.title = "Вакансии · СОУС";
   const design = vacancyDesign();
   const lead = design && design !== "sous-fresh"
     ? `<p class="lead">Работа в автомойках, детейлинг-студиях и автосервисах</p>`
     : `<p class="lead">Постоянная работа в автомойках, детейлинг-студиях и автосервисах. Разовые смены ищите в разделе <a class="link accent" href="${pageHref("/gigs")}">Подработки</a></p>`;
   const isOrigRef = design === "original-html" || design === "proto-ref";
-  const heading = `<div class="head-row">${design === "proto-ref" ? `<div><div class="proto-eyebrow">Работа</div><h1>Вакансии и работа</h1></div>` : `<h1>Вакансии и работа</h1>`}${isOrigRef ? "" : headAction()}</div>`;
+  const heading = `<div class="head-row">${design === "proto-ref" ? `<div><div class="proto-eyebrow">Работа</div><h1>Вакансии и резюме</h1></div>` : `<h1>${isOrigRef ? "Вакансии и резюме" : "Вакансии"}</h1>`}${isOrigRef ? "" : headAction()}</div>`;
   const results = `<section id="results" aria-live="polite">${resultsMarkup()}</section>`;
   const hasSidebar = design === "sous-fresh" || design === "sprint" || design === "crimson";
   const hasTopTools = !design || isOrigRef || design.startsWith("sous-v") || design === "redline" || design === "ember" || design === "editorial" || design === "pillbox" || design === "bento";
@@ -562,10 +562,7 @@ const PAGE = {
       root.dataset.theme = read("sous-design-theme", "dark");
     }
     if (!route().startsWith("/v/")) state.vacancyCatalogHref = design ? `#/?design=${design}` : "#/";
-    if (route() === "/new") {
-      if (canCreateAt("/vacancies#/new")) setTimeout(() => { if (!modalOpen() && route() === "/new") createModal(); }, 50);
-      else history.replaceState(null, "", "#/");
-    }
+    if (route() === "/new" && ["guest", "employer"].includes(state.role)) setTimeout(() => createModal(), 50);
   },
   onDD(key, v) {
     if (key === "search-city" || key === "sheet-city") state.city = v;
