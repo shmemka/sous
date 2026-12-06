@@ -55,11 +55,9 @@
 .map-card-head h2{font-size:19px;font-weight:600;line-height:1.2}
 .map-card-acts{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:900px){
-  .map-view-sw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
   .map-shell{grid-template-columns:minmax(0,1fr)}
-  .map-shell.mode-map .map-list{display:none}
-  .map-shell.mode-list .map-canvas-box{display:none}
-  .map-canvas-box{min-height:460px}
+  .map-canvas-box{order:-1;min-height:420px}
+  .map-list{max-height:360px}
   .map-card{left:10px;right:10px;bottom:14px;padding:14px}
 }
 </style>
@@ -267,13 +265,9 @@ function mapView() {
   const chipsN = (state.city !== "Все города" ? 1 : 0) + (state.verified ? 1 : 0);
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">
-        <div class="tabs map-view-sw" role="tablist" aria-label="Вид">
-          <button type="button" class="tab" role="tab" aria-selected="${state.view === "map"}" data-act="view" data-v="map">Карта</button>
-          <button type="button" class="tab" role="tab" aria-selected="${state.view === "list"}" data-act="view" data-v="list">Список</button>
-        </div>
+        <h1>СОУС Карты</h1>
         <a class="btn" href="${pageHref("/companies")}">Каталог компаний</a>
       </div>
-      <h1>СОУС Карты</h1>
       <p class="lead">Автомойки, детейлинг-центры и автосервисы на карте города</p>
       <div class="reference-tools">
         <form class="search" role="search" data-act-submit="search">
