@@ -21,10 +21,10 @@
 .chat-search-clear{position:absolute;right:6px;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--text-3)}
 .chat-search-clear:hover{background:var(--fill-2);color:var(--text)}
 .chat-items{display:grid;gap:4px;align-content:start;overflow-y:auto;min-height:0}
-.chat-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;border-radius:10px;transition:background-color .16s var(--ease)}
+.chat-item{display:block;border-radius:10px;transition:background-color .16s var(--ease)}
 .chat-item:hover{background:var(--fill)}
 .chat-item.is-active{background:var(--surface-2)}
-.chat-item-open{width:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 8px 10px 12px;text-align:left}
+.chat-item-open{width:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;text-align:left}
 .chat-item-open .tile,.chat-head-l .tile{width:42px;height:42px;font-size:15px;border-radius:10px}
 .chat-item-body{min-width:0}
 .chat-item-body b{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -140,35 +140,9 @@ Object.assign(state, {
 const isOwner = (c) => state.role !== "guest" && (c.ownerRole === state.role || c.owner === ROLES[state.role]?.name);
 const isMember = (c) => !c.locked ? c.joined !== false : (isOwner(c) || c.roster?.includes(ROLES[state.role]?.name) || state.role === "employer");
 
-function sortedChannels() {
-  const pinned = [], rest = [];
-  CHANNELS.forEach((c) => (state.pinnedCh.has(c.id) ? pinned : rest).push(c));
-  return [...pinned, ...rest];
-}
-
 function scrollChatBottom() {
   const feed = $(".chat-feed");
   if (feed) feed.scrollTop = feed.scrollHeight;
-}
-
-function closeChPop() { $(".ch-pop")?.remove(); }
-
-function openChRowMenu(btn, id) {
-  closeChPop();
-  const isPin = state.pinnedCh.has(id);
-  const pop = document.createElement("div");
-  pop.className = "dd-pop ch-pop";
-  pop.setAttribute("role", "menu");
-  pop.innerHTML = `<button type="button" class="dd-opt" data-act="pin-ch" data-id="${id}"><span>${isPin ? "Открепить" : "Закрепить чат"}</span>${icon(isPin ? "x" : "check")}</button>
-    <button type="button" class="dd-opt" data-act="open-ch" data-id="${id}"><span>Открыть канал</span>${icon("right")}</button>`;
-  document.body.appendChild(pop);
-  const r = btn.getBoundingClientRect();
-  const pw = pop.offsetWidth || 180;
-  const ph = pop.offsetHeight || 96;
-  const left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.right - pw));
-  const top = r.bottom + ph + 12 > window.innerHeight ? Math.max(8, r.top - ph - 6) : r.bottom + 6;
-  pop.style.left = `${left}px`;
-  pop.style.top = `${top}px`;
 }
 
 function renderPage() {
@@ -176,7 +150,7 @@ function renderPage() {
   document.title = "Чаты и общение · СОУС";
   state.requestedAccess = read(`sous-chats-req-${state.role}`, "") === "1";
   const q = state.q.trim().toLowerCase();
-  const list = sortedChannels().filter((c) => !q || c.name.toLowerCase().includes(q) || (c.topic || "").toLowerCase().includes(q));
+  const list = CHANNELS.filter((c) => !q || c.name.toLowerCase().includes(q) || (c.topic || "").toLowerCase().includes(q));
   const cur = CHANNELS.find((c) => c.id === state.active) || CHANNELS[0];
   const msgs = MESSAGES[cur.id] || [];
   const canPost = isMember(cur);
@@ -184,17 +158,13 @@ function renderPage() {
   const pinnedMsg = cur.pinnedMsgId ? msgs.find((m) => m.id === cur.pinnedMsgId) : null;
 
   const itemsHtml = list.length
-    ? list.map((c) => {
-        const isPin = state.pinnedCh.has(c.id);
-        return `<div class="chat-item ${c.id === cur.id ? "is-active" : ""}">
-          <button type="button" class="chat-item-open" data-act="open-ch" data-id="${c.id}" aria-current="${c.id === cur.id ? "page" : "false"}">
-            <span class="tile">${esc(c.init)}</span>
-            <span class="chat-item-body"><b>${esc(c.name)}${isPin ? `<span class="chat-pin-tag" title="Закреплён" aria-label="Закреплён">${icon("dot")}</span>` : ""}</b><p>${c.locked ? "По приглашению" : "Открытый"}, ${esc(c.last)}</p></span>
-            ${c.unread ? `<span class="chat-unread num">${c.unread}</span>` : ""}
-          </button>
-          <button type="button" class="btn sm ghost icon-only chat-item-act" data-act="ch-menu" data-id="${c.id}" aria-label="Меню канала ${esc(c.name)}">${icon("dots")}</button>
-        </div>`;
-      }).join("")
+    ? list.map((c) => `<div class="chat-item ${c.id === cur.id ? "is-active" : ""}">
+        <button type="button" class="chat-item-open" data-act="open-ch" data-id="${c.id}" aria-current="${c.id === cur.id ? "page" : "false"}">
+          <span class="tile">${esc(c.init)}</span>
+          <span class="chat-item-body"><b>${esc(c.name)}</b><p>${c.locked ? "По приглашению" : "Открытый"}, ${esc(c.last)}</p></span>
+          ${c.unread ? `<span class="chat-unread num">${c.unread}</span>` : ""}
+        </button>
+      </div>`).join("")
     : `<div class="empty" style="padding:24px 12px"><h3>Каналы не найдены</h3><button type="button" class="btn sm" data-act="reset-q">Показать все</button></div>`;
 
   const msgsHtml = msgs.map((m) => `<article class="msg ${m.mine ? "mine" : ""}" data-cmid="${m.id}">
@@ -318,9 +288,6 @@ function openChInfoModal() {
     </div>`);
 }
 
-document.addEventListener("click", (e) => {
-  if (!e.target.closest('.ch-pop, [data-act="ch-menu"]')) closeChPop();
-});
 document.addEventListener("input", (e) => {
   if (e.target.id === "cq") {
     const pos = e.target.selectionStart;
@@ -385,17 +352,7 @@ const PAGE = {
     if (p.kind === "create") setTimeout(openNewChModal, 150);
   },
   actions: {
-    "ch-menu": (el) => openChRowMenu(el, el.dataset.id),
-    "pin-ch": (el) => {
-      const id = el.dataset.id;
-      closeChPop();
-      state.pinnedCh.has(id) ? state.pinnedCh.delete(id) : state.pinnedCh.add(id);
-      savePinnedChSet();
-      render();
-      toast(state.pinnedCh.has(id) ? "Чат закреплён" : "Чат откреплён", "");
-    },
     "open-ch": (el) => {
-      closeChPop();
       state.active = el.dataset.id;
       const c = CHANNELS.find((x) => x.id === state.active);
       if (c) c.unread = 0;

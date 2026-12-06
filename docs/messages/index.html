@@ -27,10 +27,10 @@
 html[data-theme="light"] .msg-search .input,html[data-theme="light"] .msg-compose .input{background:var(--fill);border-color:var(--line)}
 html[data-theme="light"] .msg-search .input:hover,html[data-theme="light"] .msg-compose .input:hover{background:var(--fill-2);border-color:var(--line-2)}
 .msg-items{display:grid;gap:4px;align-content:start;overflow-y:auto;min-height:0}
-.msg-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;border-radius:10px;transition:background-color .16s var(--ease)}
+.msg-item{display:block;border-radius:10px;transition:background-color .16s var(--ease)}
 .msg-item:hover{background:var(--fill)}
 .msg-item.is-active{background:var(--surface-2)}
-.msg-item-open{width:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 8px 10px 12px;text-align:left}
+.msg-item-open{width:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;text-align:left}
 .msg-item-open .tile,.msg-head-l .tile{width:42px;height:42px;font-size:15px;border-radius:10px}
 .msg-item-body{min-width:0}
 .msg-item-body b{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -223,12 +223,6 @@ function scrollFeedBottom() {
   if (feed) feed.scrollTop = feed.scrollHeight;
 }
 
-function sortedDialogs() {
-  const pinned = [], rest = [];
-  DIALOGS.forEach((d) => (state.pinned.has(d.id) ? pinned : rest).push(d));
-  return [...pinned, ...rest];
-}
-
 function renderPage() {
   document.body.className = "catalog-page";
   document.title = "Личные сообщения · СОУС";
@@ -245,20 +239,18 @@ function renderPage() {
   }
 
   const q = state.q.trim().toLowerCase();
-  const list = sortedDialogs().filter((d) => !q || d.name.toLowerCase().includes(q) || (d.role || "").toLowerCase().includes(q));
+  const list = DIALOGS.filter((d) => !q || d.name.toLowerCase().includes(q) || (d.role || "").toLowerCase().includes(q));
   const cur = currentDialog();
   const msgs = (cur && THREADS[cur.id]) || [];
 
   const itemsHtml = list.length ? list.map((d) => {
-    const isPin = state.pinned.has(d.id);
     const isActive = cur && d.id === cur.id;
     return `<div class="msg-item ${isActive ? "is-active" : ""}">
       <button type="button" class="msg-item-open" data-act="open-dlg" data-id="${d.id}" aria-current="${isActive ? "page" : "false"}">
         <span class="tile round">${esc(d.init)}</span>
-        <span class="msg-item-body"><b>${esc(d.name)}${d.verified ? verifiedMark() : ""}${isPin ? `<span class="msg-pin-tag" title="Закреплён" aria-label="Закреплён">${icon("dot")}</span>` : ""}</b><p>${esc(d.last || d.topic || d.role)}</p></span>
+        <span class="msg-item-body"><b>${esc(d.name)}${d.verified ? verifiedMark() : ""}</b><p>${esc(d.last || d.topic || d.role)}</p></span>
         ${d.unread ? `<span class="msg-unread num">${d.unread}</span>` : ""}
       </button>
-      <button type="button" class="btn sm ghost icon-only msg-item-act" data-act="dlg-menu" data-id="${d.id}" aria-label="Действия с чатом ${esc(d.name)}">${icon("dots")}</button>
     </div>`;
   }).join("") : `<div class="empty" style="padding:24px 12px"><h3>Диалоги не найдены</h3><button type="button" class="btn sm" data-act="clear-search">Показать все</button></div>`;
 
@@ -420,7 +412,7 @@ document.addEventListener("touchmove", (e) => {
 }, { passive: true });
 ["touchend", "touchcancel"].forEach((ev) => document.addEventListener(ev, () => { clearTimeout(holdTimer); holdTimer = null; }));
 document.addEventListener("click", (e) => {
-  if (!e.target.closest('.msg-pop, .msg-more, .msg-ctx, [data-act="dlg-menu"]')) closeMsgMenu();
+  if (!e.target.closest('.msg-pop, .msg-more, .msg-ctx')) closeMsgMenu();
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMsgMenu(); });
 
@@ -516,15 +508,6 @@ const PAGE = {
       render();
       const box = $("#msgItems");
       if (box) box.scrollTop = state.sideScroll || 0;
-    },
-    "dlg-menu": (el) => openDlgMenu(el, el.dataset.id),
-    "pin-dlg": (el) => {
-      const id = el.dataset.id;
-      closeMsgMenu();
-      state.pinned.has(id) ? state.pinned.delete(id) : state.pinned.add(id);
-      savePinnedSet();
-      render();
-      toast(state.pinned.has(id) ? "Чат закреплён" : "Чат откреплён", "");
     },
     "open-dlg": (el) => {
       closeMsgMenu();
