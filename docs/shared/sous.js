@@ -1442,6 +1442,10 @@ document.addEventListener("keydown", (e) => {
     if (state.pagesOpen) { togglePages(); return; }
     closeModal(); closeDrawer(); closeNav();
   }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.('[role="button"][data-act]')) {
+    e.preventDefault();
+    e.target.click();
+  }
 });
 
 function downloadHtmlFile(filename, html) {

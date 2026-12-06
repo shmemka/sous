@@ -30,7 +30,7 @@ html[data-theme="light"] .msg-search .input:hover,html[data-theme="light"] .msg-
 .msg-item{display:block;border-radius:10px;transition:background-color .16s var(--ease)}
 .msg-item:hover{background:var(--fill)}
 .msg-item.is-active{background:var(--surface-2)}
-.msg-item-open{width:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;text-align:left}
+.msg-item-open{width:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;text-align:left;cursor:pointer}
 .msg-item-open .tile,.msg-head-l .tile{width:42px;height:42px;font-size:15px;border-radius:10px}
 .msg-item-body{min-width:0}
 .msg-item-body b{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -246,11 +246,11 @@ function renderPage() {
   const itemsHtml = list.length ? list.map((d) => {
     const isActive = cur && d.id === cur.id;
     return `<div class="msg-item ${isActive ? "is-active" : ""}">
-      <button type="button" class="msg-item-open" data-act="open-dlg" data-id="${d.id}" aria-current="${isActive ? "page" : "false"}">
+      <div class="msg-item-open" role="button" tabindex="0" data-act="open-dlg" data-id="${d.id}" aria-current="${isActive ? "page" : "false"}">
         <span class="tile round">${esc(d.init)}</span>
         <span class="msg-item-body"><b>${esc(d.name)}${d.verified ? verifiedMark() : ""}</b><p>${esc(d.last || d.topic || d.role)}</p></span>
         ${d.unread ? `<span class="msg-unread num">${d.unread}</span>` : ""}
-      </button>
+      </div>
     </div>`;
   }).join("") : `<div class="empty" style="padding:24px 12px"><h3>Диалоги не найдены</h3><button type="button" class="btn sm" data-act="clear-search">Показать все</button></div>`;
 

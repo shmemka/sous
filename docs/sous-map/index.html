@@ -24,7 +24,7 @@
 .map-view-sw{display:inline-flex}
 .map-shell{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:stretch;min-width:0;max-width:100%}
 .map-list{background:var(--surface);border-radius:var(--r-panel);padding:10px;display:grid;gap:6px;align-content:start;max-height:600px;overflow:auto;min-width:0;max-width:100%}
-.map-item{width:100%;min-width:0;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:12px;text-align:left;transition:background-color .16s var(--ease)}
+.map-item{width:100%;min-width:0;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border-radius:12px;text-align:left;cursor:pointer;transition:background-color .16s var(--ease)}
 .map-item:hover{background:var(--fill)}
 .map-item.is-active{background:var(--surface-2)}
 .map-item-body{min-width:0;display:grid;gap:3px}
@@ -171,14 +171,14 @@ function mapCompanyHref(c) {
 }
 
 function listHtml(items, cur) {
-  return items.length ? items.map((c) => `<button type="button" class="map-item ${cur?.id === c.id ? "is-active" : ""}" data-act="pick" data-id="${c.id}">
+  return items.length ? items.map((c) => `<div class="map-item ${cur?.id === c.id ? "is-active" : ""}" role="button" tabindex="0" data-act="pick" data-id="${c.id}">
     <span class="tile">${initials(c.name)}</span>
     <span class="map-item-body">
       <span class="map-item-top"><b>${esc(c.name)}</b>${c.verified ? verifiedMark() : ""}</span>
       <span class="map-item-sub">${esc(c.city)}, ${esc(c.address)}</span>
       <span class="map-item-meta">${c.directory ? `<span>Открытый реестр</span>` : `<b class="num">${c.rating}/10</b>`}<span>${esc(c.catLabel)}</span><span class="map-open ${c.open ? "" : "closed"}">${c.open ? "Открыто" : "Закрыто"}</span>${hasGeo(c) ? "" : `<span style="color:var(--text-3)">Без координат</span>`}</span>
     </span>
-  </button>`).join("") : `<div class="empty" style="padding:32px 16px"><h3>Ничего не найдено</h3><p>Попробуйте изменить запрос или сбросить фильтры</p><button class="btn sm" data-act="reset">Сбросить фильтры</button></div>`;
+  </div>`).join("") : `<div class="empty" style="padding:32px 16px"><h3>Ничего не найдено</h3><p>Попробуйте изменить запрос или сбросить фильтры</p><button class="btn sm" data-act="reset">Сбросить фильтры</button></div>`;
 }
 
 function cardHtml(cur) {
