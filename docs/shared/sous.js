@@ -127,7 +127,22 @@ function searchDemoContacts(query) {
   });
 }
 
-const CITIES = ["Все города", "Москва", "Санкт-Петербург", "Казань", "Екатеринбург"];
+const CITIES = [
+  "Все города",
+  "Москва", "Санкт-Петербург", "Казань", "Екатеринбург",
+  "Новосибирск", "Нижний Новгород", "Челябинск", "Красноярск", "Самара",
+  "Уфа", "Ростов-на-Дону", "Омск", "Краснодар", "Воронеж", "Пермь",
+  "Волгоград", "Саратов", "Тюмень", "Тольятти", "Барнаул", "Ижевск",
+  "Махачкала", "Хабаровск", "Ульяновск", "Иркутск", "Владивосток",
+  "Ярославль", "Ставрополь", "Севастополь", "Набережные Челны", "Томск",
+  "Балашиха", "Кемерово", "Оренбург", "Новокузнецк", "Рязань",
+  "Астрахань", "Пенза", "Киров", "Липецк", "Чебоксары", "Калининград",
+  "Тула", "Сочи", "Курск", "Улан-Удэ", "Тверь", "Магнитогорск", "Сургут",
+  "Брянск", "Иваново", "Якутск", "Владимир", "Белгород", "Нижний Тагил",
+  "Калуга", "Чита", "Грозный", "Волжский", "Смоленск", "Мурманск",
+  "Архангельск", "Череповец", "Саранск", "Вологда", "Орёл", "Тамбов",
+  "Петрозаводск", "Нижневартовск", "Новороссийск"
+];
 
 /* ---------- Состояние (страница дополняет его через Object.assign) ---------- */
 function read(k, d) {
@@ -330,17 +345,41 @@ function dd({ key, name = key, value, options, variant = "", iconName = "", labe
   </div>`;
 }
 let ddOpen = null;
+function ddOptsHtml(opts, selectedVal) {
+  if (!opts.length) return `<div class="dd-empty">Ничего не найдено</div>`;
+  return opts.map(([v, l, sub, ico]) => `<button type="button" class="dd-opt" role="option" data-act="dd-opt" data-v="${esc(v)}" aria-selected="${v === selectedVal}"><span class="dd-opt-l">${ico ? ddOptIcon(ico) : ""}<span>${esc(l)}${sub ? `<small>${esc(sub)}</small>` : ""}</span></span>${icon("check")}</button>`).join("");
+}
 function openDD(el) {
   closeDD();
   const btn = $(".dd-btn", el), opts = DD[el.dataset.dd];
+  const searchable = opts.length >= 10;
   const pop = document.createElement("div");
-  pop.className = "dd-pop"; pop.setAttribute("role", "listbox");
-  pop.innerHTML = opts.map(([v, l, sub, ico]) => `<button type="button" class="dd-opt" role="option" data-act="dd-opt" data-v="${esc(v)}" aria-selected="${v === el.dataset.value}"><span class="dd-opt-l">${ico ? ddOptIcon(ico) : ""}<span>${esc(l)}${sub ? `<small>${esc(sub)}</small>` : ""}</span></span>${icon("check")}</button>`).join("");
+  pop.className = searchable ? "dd-pop has-search" : "dd-pop";
+  pop.setAttribute("role", "listbox");
+  if (searchable) {
+    const isCity = /city/i.test(el.dataset.dd || "") || opts.some(([v]) => v === "Москва");
+    pop.innerHTML = `<div class="dd-search">${icon("search")}<input type="search" class="dd-search-in" placeholder="${isCity ? "Поиск города" : "Поиск..."}" autocomplete="off" aria-label="${isCity ? "Поиск города" : "Поиск по списку"}"></div><div class="dd-list">${ddOptsHtml(opts, el.dataset.value)}</div>`;
+    const inp = $(".dd-search-in", pop);
+    const listBox = $(".dd-list", pop);
+    inp.addEventListener("input", () => {
+      const q = inp.value.trim().toLowerCase();
+      const filtered = q ? opts.filter(([v, l, sub]) => `${l} ${sub || ""} ${v}`.toLowerCase().includes(q)) : opts;
+      listBox.innerHTML = ddOptsHtml(filtered, el.dataset.value);
+      const first = $(".dd-opt[aria-selected=true]", listBox) || $(".dd-opt", listBox);
+      if (first) first.classList.add("active");
+    });
+  } else {
+    pop.innerHTML = ddOptsHtml(opts, el.dataset.value);
+  }
   document.body.appendChild(pop);
   el.classList.add("open"); btn.setAttribute("aria-expanded", "true");
   ddOpen = { el, pop };
   placeDD();
-  ($(".dd-opt[aria-selected=true]", pop) || $(".dd-opt", pop)).classList.add("active");
+  const curOpt = $(".dd-opt[aria-selected=true]", pop) || $(".dd-opt", pop);
+  if (curOpt) { curOpt.classList.add("active"); curOpt.scrollIntoView({ block: "nearest" }); }
+  if (searchable && matchMedia("(hover: hover)").matches) {
+    $(".dd-search-in", pop)?.focus({ preventScroll: true });
+  }
 }
 function placeDD() {
   if (!ddOpen) return;
@@ -1427,11 +1466,12 @@ document.addEventListener("keydown", (e) => {
     const opts = $$(".dd-opt", ddOpen.pop), i = opts.findIndex((o) => o.classList.contains("active"));
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      const n = opts[(i + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length];
+      if (!opts.length) return;
+      const n = opts[(Math.max(0, i) + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length];
       opts.forEach((o) => o.classList.remove("active")); n.classList.add("active"); n.scrollIntoView({ block: "nearest" });
       return;
     }
-    if (e.key === "Enter") { e.preventDefault(); pickDD(opts[i].dataset.v); return; }
+    if (e.key === "Enter") { e.preventDefault(); if (opts[i >= 0 ? i : 0]) pickDD(opts[i >= 0 ? i : 0].dataset.v); return; }
     if (e.key === "Escape" || e.key === "Tab") { const b = $(".dd-btn", ddOpen.el); closeDD(); if (e.key === "Escape") { b.focus(); return; } }
   } else if (e.key === "ArrowDown" && e.target.classList?.contains("dd-btn")) {
     e.preventDefault(); const box = e.target.closest(".dd");
