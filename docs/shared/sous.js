@@ -1839,6 +1839,7 @@ if (typeof HTMLFormElement !== "undefined") {
 
 let vTipEl = null;
 let vTipAnchor = null;
+const isTipTrigger = (el) => Boolean(el && el.nodeType === 1 && (el.classList.contains("v-mark") || el.hasAttribute("data-tip-title")));
 function hideVMarkTip() {
   vTipAnchor = null;
   if (!vTipEl) return;
@@ -1848,8 +1849,14 @@ function hideVMarkTip() {
 }
 function showVMarkTip(mark) {
   if (!mark || !mark.isConnected) return hideVMarkTip();
-  const kind = mark.dataset.kind || "company";
-  const [title, text] = VERIFIED[kind] || VERIFIED.company;
+  let title, text;
+  if (mark.hasAttribute("data-tip-title")) {
+    title = mark.dataset.tipTitle || "";
+    text = mark.dataset.tipText || "";
+  } else {
+    const kind = mark.dataset.kind || "company";
+    [title, text] = VERIFIED[kind] || VERIFIED.company;
+  }
   if (!vTipEl) {
     vTipEl = document.createElement("div");
     vTipEl.className = "v-tip-pop";
@@ -1858,7 +1865,10 @@ function showVMarkTip(mark) {
   }
   vTipAnchor = mark;
   vTipEl.classList.remove("open", "is-above");
-  vTipEl.innerHTML = `<b>${esc(title)}</b>${esc(text)}`;
+  const bodyHtml = text.includes("\n")
+    ? text.split("\n").map((line) => `<span style="display:block;margin-top:4px">${esc(line)}</span>`).join("")
+    : esc(text);
+  vTipEl.innerHTML = `${title ? `<b>${esc(title)}</b>` : ""}${bodyHtml}`;
   const r = mark.getBoundingClientRect();
   const w = vTipEl.offsetWidth || 260;
   const h = vTipEl.offsetHeight || 76;
@@ -1873,18 +1883,21 @@ function showVMarkTip(mark) {
 const vMarkFinePointer = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
 document.addEventListener("pointerenter", (e) => {
   if (!vMarkFinePointer()) return;
-  if (e.target.classList?.contains("v-mark")) showVMarkTip(e.target);
+  if (isTipTrigger(e.target)) showVMarkTip(e.target);
 }, true);
 document.addEventListener("pointerleave", (e) => {
-  if (e.target.classList?.contains("v-mark") && e.target === vTipAnchor) hideVMarkTip();
+  if (isTipTrigger(e.target) && e.target === vTipAnchor) hideVMarkTip();
 }, true);
 document.addEventListener("focusin", (e) => {
   if (!vMarkFinePointer()) return;
-  if (e.target.classList?.contains("v-mark")) showVMarkTip(e.target);
+  if (isTipTrigger(e.target)) showVMarkTip(e.target);
 });
 document.addEventListener("focusout", (e) => {
-  if (e.target.classList?.contains("v-mark") && e.target === vTipAnchor) hideVMarkTip();
+  if (isTipTrigger(e.target) && e.target === vTipAnchor) hideVMarkTip();
 });
+document.addEventListener("pointerdown", (e) => {
+  if (vTipAnchor && e.target !== vTipAnchor && !vTipAnchor.contains(e.target)) hideVMarkTip();
+}, true);
 window.addEventListener("scroll", hideVMarkTip, true);
 window.addEventListener("resize", hideVMarkTip);
 
