@@ -389,12 +389,11 @@ html[data-theme="light"] .squish-switch:not([data-on]) .squish-switch__thumb{
 .v-mark{position:relative;z-index:3;display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border-radius:6px;color:var(--ok);cursor:pointer}
 .v-mark::after{content:"";position:absolute;inset:-11px}
 .v-mark:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
-.v-mark .tip{position:absolute;left:-8px;top:calc(100% + 8px);width:max-content;max-width:min(280px,calc(100vw - 24px));padding:12px 14px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--fill);font-size:13px;line-height:1.45;font-weight:400;color:var(--text-2);text-align:left;opacity:0;visibility:hidden;transform:translate(var(--tip-x,0px),6px);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility .2s;pointer-events:none}
-.v-mark .tip b{display:block;margin-bottom:4px;font-size:14px;font-weight:600;color:var(--text)}
-@media (hover:hover) and (pointer:fine){
-  .v-mark:hover .tip,.v-mark:focus-visible .tip{opacity:1;visibility:visible;transform:translate(var(--tip-x,0px),0)}
-}
-@media (prefers-reduced-motion:reduce){.v-mark .tip{transform:translate(var(--tip-x,0px),0)}}
+.v-tip-pop{position:fixed;z-index:300;left:0;top:0;width:max-content;max-width:min(280px,calc(100vw - 24px));padding:12px 14px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);font-size:13px;line-height:1.45;font-weight:400;color:var(--text-2);text-align:left;opacity:0;transform:translateY(6px);transition:opacity .18s var(--ease),transform .18s var(--ease);pointer-events:none}
+.v-tip-pop.is-above{transform:translateY(-6px)}
+.v-tip-pop.open{opacity:1;transform:translateY(0)}
+.v-tip-pop b{display:block;margin-bottom:4px;font-size:14px;font-weight:600;color:var(--text)}
+@media (prefers-reduced-motion:reduce){.v-tip-pop,.v-tip-pop.is-above{transform:none;transition:none}}
 .meta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:6px;font-size:13px;color:var(--text-3)}
 .meta span{display:inline-flex;align-items:center;gap:6px}
 .meta .icon{width:14px;height:14px}

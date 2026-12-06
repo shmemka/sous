@@ -282,7 +282,7 @@ const VERIFIED = {
 };
 function verifiedMark(kind = "company") {
   const [title, text] = VERIFIED[kind];
-  return `<button type="button" class="v-mark" data-act="verification" data-kind="${kind}" aria-label="${esc(title)}. ${esc(text)}">${icon("badge", "lg")}<span class="tip" role="tooltip" aria-hidden="true"><b>${esc(title)}</b>${esc(text)}</span></button>`;
+  return `<button type="button" class="v-mark" data-act="verification" data-kind="${kind}" aria-label="${esc(title)}. ${esc(text)}">${icon("badge", "lg")}</button>`;
 }
 
 /* ---------- Ссылки на экраны ---------- */
@@ -1574,9 +1574,10 @@ const SHARED_ACTIONS = {
     const kind = el.dataset.kind || "company";
     const [title, detail] = VERIFIED[kind] || VERIFIED.company;
     if (window.innerWidth > 860 && matchMedia("(hover: hover)").matches) {
-      clampVMarkTip(el);
+      showVMarkTip(el);
       return;
     }
+    hideVMarkTip();
     const host = el.closest(".card,.d-head,.dash-head,.panel,.post,.map-card,.c-hero");
     const entityEl = host?.querySelector("h1,h2,h3,.post-author b,.c-org b");
     let entity = "";
@@ -1836,25 +1837,56 @@ if (typeof HTMLFormElement !== "undefined") {
   };
 }
 
-function clampVMarkTip(mark) {
-  const tip = $(".tip", mark);
-  if (!tip) return;
-  tip.style.setProperty("--tip-x", "0px");
-  const r = tip.getBoundingClientRect();
-  if (!r.width) return;
-  let shift = 0;
-  if (r.right > window.innerWidth - 12) shift = (window.innerWidth - 12) - r.right;
-  if (r.left + shift < 12) shift = 12 - r.left;
-  if (shift) tip.style.setProperty("--tip-x", Math.round(shift) + "px");
+let vTipEl = null;
+let vTipAnchor = null;
+function hideVMarkTip() {
+  vTipAnchor = null;
+  if (!vTipEl) return;
+  vTipEl.classList.remove("open");
+  vTipEl.remove();
+  vTipEl = null;
 }
+function showVMarkTip(mark) {
+  if (!mark || !mark.isConnected) return hideVMarkTip();
+  const kind = mark.dataset.kind || "company";
+  const [title, text] = VERIFIED[kind] || VERIFIED.company;
+  if (!vTipEl) {
+    vTipEl = document.createElement("div");
+    vTipEl.className = "v-tip-pop";
+    vTipEl.setAttribute("role", "tooltip");
+    document.body.appendChild(vTipEl);
+  }
+  vTipAnchor = mark;
+  vTipEl.classList.remove("open", "is-above");
+  vTipEl.innerHTML = `<b>${esc(title)}</b>${esc(text)}`;
+  const r = mark.getBoundingClientRect();
+  const w = vTipEl.offsetWidth || 260;
+  const h = vTipEl.offsetHeight || 76;
+  const left = Math.max(12, Math.min(r.left - 8, window.innerWidth - w - 12));
+  const fitsBelow = r.bottom + 8 + h <= window.innerHeight - 12;
+  const top = fitsBelow ? r.bottom + 8 : Math.max(12, r.top - h - 8);
+  vTipEl.style.left = Math.round(left) + "px";
+  vTipEl.style.top = Math.round(top) + "px";
+  if (!fitsBelow) vTipEl.classList.add("is-above");
+  requestAnimationFrame(() => { if (vTipEl && vTipAnchor === mark) vTipEl.classList.add("open"); });
+}
+const vMarkFinePointer = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
 document.addEventListener("pointerenter", (e) => {
-  const m = e.target.closest?.(".v-mark");
-  if (m) clampVMarkTip(m);
+  if (!vMarkFinePointer()) return;
+  if (e.target.classList?.contains("v-mark")) showVMarkTip(e.target);
+}, true);
+document.addEventListener("pointerleave", (e) => {
+  if (e.target.classList?.contains("v-mark") && e.target === vTipAnchor) hideVMarkTip();
 }, true);
 document.addEventListener("focusin", (e) => {
-  const m = e.target.closest?.(".v-mark");
-  if (m) clampVMarkTip(m);
+  if (!vMarkFinePointer()) return;
+  if (e.target.classList?.contains("v-mark")) showVMarkTip(e.target);
 });
+document.addEventListener("focusout", (e) => {
+  if (e.target.classList?.contains("v-mark") && e.target === vTipAnchor) hideVMarkTip();
+});
+window.addEventListener("scroll", hideVMarkTip, true);
+window.addEventListener("resize", hideVMarkTip);
 
 if (window.visualViewport) {
   const syncVV = () => {
