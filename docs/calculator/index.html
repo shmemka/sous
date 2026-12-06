@@ -9,21 +9,28 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
+<link rel="stylesheet" href="../shared/sous.css?v=202612061400">
 <style>
 .head-row h1{margin:0}
+.prog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:var(--r-control);background:var(--fill);min-width:0}
+.prog-row>div{display:grid;gap:2px;min-width:0}
+.prog-lbl{font-size:12px;color:var(--text-3)}
+.prog-val{font-size:15px;font-weight:600;color:var(--text)}
+.prog-opts{display:grid;gap:8px}
+.prog-opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:12px 14px;border-radius:12px;background:var(--fill);border:1.5px solid transparent;text-align:left;transition:background-color .16s var(--ease),border-color .16s var(--ease)}
+.prog-opt:hover{background:var(--fill-2)}
+.prog-opt[aria-checked="true"]{background:rgba(255,95,0,.10);border-color:var(--primary)}
+.prog-opt b{display:block;font-size:14px;font-weight:600;color:var(--text)}
+.prog-opt small{display:block;margin-top:4px;font-size:12px;line-height:1.4;color:var(--text-2)}
+.prog-opt-check{width:22px;height:22px;border-radius:999px;display:grid;place-items:center;background:var(--fill-2);color:transparent;flex:none}
+.prog-opt[aria-checked="true"] .prog-opt-check{background:var(--accent-fill);color:var(--on-primary)}
 .calc-acc{border:1px solid var(--line);border-radius:var(--r-control);background:var(--fill);overflow:hidden}
 .calc-acc[open]{background:var(--surface)}
 .calc-acc-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font-size:14px;font-weight:600;min-height:44px}
 .calc-acc-sum::-webkit-details-marker{display:none}
 .calc-acc-sum-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .calc-acc-body{padding:0 14px 14px;display:grid;gap:12px}
-.preset-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:rgba(255,95,0,.14);color:var(--primary);font-size:12px;font-weight:600}
 .preset-hint{font-size:12px;font-weight:400;color:var(--text-3)}
-.presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.preset-btn{min-height:40px;padding:0 14px;border-radius:8px;background:var(--fill-2);color:var(--text-2);font-size:13px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease),box-shadow .16s var(--ease)}
-.preset-btn:hover{background:var(--surface-2);color:var(--text)}
-.preset-btn[aria-pressed="true"]{background:rgba(255,95,0,.16);color:var(--primary);box-shadow:inset 0 0 0 1.5px var(--primary)}
 .calc-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
 .calc-main{display:grid;gap:16px;min-width:0}
 .body-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -108,8 +115,8 @@ html[data-theme="light"] .body-img-wrap{background:#1d1512}
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050410"></script>
-<script src="../shared/sous.js?v=202612050410"></script>
+<script src="../shared/pages.js?v=202612061400"></script>
+<script src="../shared/sous.js?v=202612061400"></script>
 <script>
 /* =========================================================
    Калькулятор расхода автохимии (/calculator)
@@ -166,7 +173,7 @@ const EQUIPMENT = [
 
 const PERIODS = { day: ["День", 1], week: ["Неделя", 5], month: ["Месяц", 22], year: ["Год", 252] };
 
-const DEFAULT_SAVED = [{ name: "Кроссовер, комплексная мойка", mode: "single", preset: "full" }];
+const DEFAULT_SAVED = [{ name: "Комплексная мойка", mode: "single", body: "crossover", preset: "full" }];
 function loadSaved() {
   try {
     const raw = read("sous-calc-saved", "");
@@ -277,12 +284,30 @@ function resultCardHtml() {
     <p style="font-size:13px;color:var(--text-2)">${sub}</p>
     <div class="res-rows">${breakdown || `<span style="font-size:13px;color:var(--text-3)">Выберите хотя бы один продукт</span>`}</div>
     <a class="btn primary lg block" href="${pageHref("/supply-requests#/new")}">${icon("plus")}Заказать у поставщиков</a>
-    <button class="btn block" data-act="save-open">${icon("bookmark")}Сохранить шаблон</button>
+    <button class="btn block" data-act="save-open">${icon("bookmark")}Сохранить расчёт</button>
     <a class="btn ghost block" href="${pageHref("/suppliers")}">Перейти к поставщикам</a>
   </section>`;
 }
 
 const bodyImg = (b) => `<span class="body-img-wrap"><img src="../assets/car-bodies/${b.id}.png" alt="${esc(b.name)}" loading="lazy"></span>`;
+
+function progSummaryText(p) {
+  const zNames = p.zones.map((id) => ZONES.find((z) => z[0] === id)?.[1] || id);
+  const pNames = p.products.map((id) => PRODUCTS.find((x) => x.id === id)?.name || id);
+  const zLine = `${plural(zNames.length, "зона", "зоны", "зон")} (${zNames.slice(0, 3).join(", ")}${zNames.length > 3 ? ` и ещё ${zNames.length - 3}` : ""})`;
+  return `${zLine}; средства: ${pNames.join(", ")}`;
+}
+
+function programSheet() {
+  const chosen = state.pendingPreset ?? state.activePreset ?? "";
+  const opts = Object.entries(PRESETS).map(([id, p]) => `<button type="button" class="prog-opt" role="radio" aria-checked="${chosen === id}" data-act="prog-pick" data-id="${id}">
+    <div><b>${esc(p.name)}</b><small>${esc(progSummaryText(p))}</small></div>
+    <span class="prog-opt-check" aria-hidden="true">${icon("check", "sm")}</span>
+  </button>`).join("");
+  openModal(`${mHead("Программа мойки", "Выбранный тип кузова сохранится")}
+    <div class="m-body"><div class="prog-opts" role="radiogroup" aria-label="Программа мойки">${opts}</div></div>
+    <div class="m-foot"><button type="button" class="btn" data-act="close">Отмена</button><button type="button" class="btn primary" data-act="prog-apply" ${chosen ? "" : "disabled"}>Применить</button></div>`);
+}
 
 function singleForm() {
   const bodies = BODY_TYPES.map((b) => `<button type="button" class="body-card" role="radio" data-act="body" data-id="${b.id}" aria-checked="${state.body === b.id}">
@@ -290,15 +315,11 @@ function singleForm() {
     ${bodyImg(b)}<b>${b.name}</b><small class="num">${b.area.toLocaleString("ru-RU")} м²</small>
   </button>`).join("");
 
-  const presetsHtml = `<details class="calc-acc" id="calc-presets"${state.presetsOpen ? " open" : ""}>
-    <summary class="calc-acc-sum">
-      <span class="calc-acc-sum-main"><span>Шаблоны мойки</span>${state.activePreset && PRESETS[state.activePreset] ? `<span class="preset-badge">Применён шаблон: ${esc(PRESETS[state.activePreset].name)}</span>` : `<span class="preset-hint">Быстрая настройка зон и составов</span>`}</span>
-      ${icon("down")}
-    </summary>
-    <div class="calc-acc-body">
-      <div class="presets">${Object.entries(PRESETS).map(([id, p]) => `<button type="button" class="preset-btn" data-act="preset" data-id="${id}" aria-pressed="${state.activePreset === id}">${esc(p.name)}</button>`).join("")}</div>
-    </div>
-  </details>`;
+  const currentProg = state.activePreset && PRESETS[state.activePreset] ? PRESETS[state.activePreset].name : "Свой набор";
+  const progRowHtml = `<div class="prog-row">
+    <div><span class="prog-lbl">Программа мойки</span><b class="prog-val">${esc(currentProg)}</b></div>
+    <button type="button" class="btn sm" data-act="prog-open">Изменить</button>
+  </div>`;
 
   const zoneGrp = (grp, title) => `<div class="zone-group"><h3>${title}</h3><div class="zone-grid">${ZONES.filter((z) => z[4] === grp).map(([id, name, area]) => `
     <button type="button" class="zone-btn" data-act="zone" data-id="${id}" aria-pressed="${state.zones.has(id)}"><span>${name}</span><small>${area}</small></button>`).join("")}</div></div>`;
@@ -322,7 +343,7 @@ function singleForm() {
     <b>${name}</b><small>Пропорция ${ratio}</small>
   </button>`).join("");
 
-  return `<section class="panel"><h2>1. Тип кузова</h2><div class="body-grid" role="radiogroup" aria-label="Тип кузова">${bodies}</div><div style="margin-top:14px">${presetsHtml}</div></section>
+  return `<section class="panel"><h2>1. Тип кузова</h2><div class="body-grid" role="radiogroup" aria-label="Тип кузова">${bodies}</div>${progRowHtml}</section>
     <section class="panel"><h2>2. Зоны обработки</h2>${zoneGrp("ext", "Экстерьер")}${zoneGrp("int", "Интерьер")}</section>
     <section class="panel"><h2>3. Продукты</h2><div class="prod-grid">${prods}</div>
       <details class="calc-acc" id="calc-norms" style="margin-top:12px"${state.normsOpen ? " open" : ""}>
@@ -361,8 +382,13 @@ function fleetForm() {
 function savedPanel() {
   if (!state.saved.length) return "";
   return `<section class="panel org-card">
-    <b>Сохранённые шаблоны</b>
-    <div class="saved-list">${state.saved.map((s, i) => `<button type="button" class="saved-item" data-act="apply-saved" data-idx="${i}"><span>${esc(s.name)}</span>${icon("right")}</button>`).join("")}</div>
+    <b>Мои расчёты</b>
+    <div class="saved-list">${state.saved.map((s, i) => {
+      const bodyLabel = BODY_TYPES.find((b) => b.id === s.body)?.name || "";
+      const modeLabel = s.mode === "fleet" ? "Парк машин" : "Одна машина";
+      const meta = s.mode === "fleet" ? modeLabel : [bodyLabel, modeLabel].filter(Boolean).join(", ");
+      return `<button type="button" class="saved-item" data-act="apply-saved" data-idx="${i}"><span><b>${esc(s.name)}</b><br><small style="color:var(--text-3)">${esc(meta)}</small></span>${icon("right")}</button>`;
+    }).join("")}</div>
   </section>`;
 }
 
@@ -462,21 +488,30 @@ const PAGE = {
       render();
     },
     period: (el) => { state.period = el.dataset.id; render(); },
-    preset: (el) => {
-      const p = PRESETS[el.dataset.id];
+    "prog-open": () => {
+      state.pendingPreset = state.activePreset || "wash";
+      programSheet();
+    },
+    "prog-pick": (el) => {
+      state.pendingPreset = el.dataset.id;
+      programSheet();
+    },
+    "prog-apply": () => {
+      const id = state.pendingPreset;
+      const p = PRESETS[id];
       if (!p) return;
-      state.body = p.body;
       state.zones = new Set(p.zones);
       state.products = new Set(p.products);
-      state.activePreset = el.dataset.id;
-      state.presetsOpen = false;
+      state.activePreset = id;
+      state.pendingPreset = null;
+      closeModal();
       render();
-      toast("Применён шаблон", p.name);
+      toast("Программа применена", p.name);
     },
     "reset-calc": () => {
       state.body = "crossover";
       state.activePreset = "wash";
-      state.presetsOpen = false;
+      state.pendingPreset = null;
       state.normsOpen = false;
       state.zones = new Set(PRESETS.wash.zones);
       state.products = new Set(PRESETS.wash.products);
@@ -486,12 +521,18 @@ const PAGE = {
       render();
       toast("Расчёт сброшен", "");
     },
-    "save-open": () => openModal(`${mHead("Сохранить шаблон", "Будет доступен в правой колонке")}<form class="m-body" id="mform"><label class="field"><span>Название шаблона</span><input class="input" name="name" required placeholder="Например, Кроссовер, полная мойка" value="${BODY_TYPES.find((b) => b.id === state.body)?.name || "Расчёт"}, ${state.products.size} продуктов" autofocus></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-send">Сохранить</button></div>`),
+    "save-open": () => {
+      const bodyName = BODY_TYPES.find((b) => b.id === state.body)?.name || "Расчёт";
+      const defName = state.mode === "fleet"
+        ? `Парк, ${PRODUCTS.find((p) => p.id === state.fleetProduct)?.name || "автохимия"}`
+        : `${bodyName}, ${state.activePreset && PRESETS[state.activePreset] ? PRESETS[state.activePreset].name : `${state.products.size} продуктов`}`;
+      openModal(`${mHead("Сохранить расчёт", "Появится в разделе «Мои расчёты»")}<form class="m-body" id="mform"><label class="field"><span>Название расчёта</span><input class="input" name="name" required placeholder="Например, Седан, полный комплекс" value="${esc(defName)}" autofocus></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-send">Сохранить</button></div>`);
+    },
     "save-send": () => {
       const f = $("#mform"); if (!f.reportValidity()) return;
       const name = String(new FormData(f).get("name")).trim();
       state.saved.unshift({
-        name, mode: state.mode, body: state.body,
+        name, mode: state.mode, body: state.body, activePreset: state.activePreset,
         zones: [...state.zones], products: [...state.products],
         rates: { ...state.rates }, equipment: state.equipment, ratioWater: state.ratioWater,
         fleetProduct: state.fleetProduct, period: state.period,
@@ -500,18 +541,23 @@ const PAGE = {
       write("sous-calc-saved", JSON.stringify(state.saved.slice(0, 6)));
       closeModal();
       render();
-      toast("Шаблон сохранён", name);
+      toast("Расчёт сохранён", name);
     },
     "apply-saved": (el) => {
       const s = state.saved[Number(el.dataset.idx)];
       if (!s) return;
       if (s.preset && PRESETS[s.preset]) {
         const p = PRESETS[s.preset];
-        state.mode = "single"; state.body = p.body; state.zones = new Set(p.zones); state.products = new Set(p.products);
+        state.mode = s.mode || "single";
+        state.body = s.body || p.body;
+        state.activePreset = s.preset;
+        state.zones = new Set(p.zones);
+        state.products = new Set(p.products);
         state.rates = {}; state.equipment = "foam_kit"; state.ratioWater = 8;
       } else {
         state.mode = s.mode || "single";
         if (s.body) state.body = s.body;
+        state.activePreset = s.activePreset ?? null;
         if (s.zones) state.zones = new Set(s.zones);
         if (s.products) state.products = new Set(s.products);
         if (s.rates) state.rates = { ...s.rates };
@@ -523,7 +569,7 @@ const PAGE = {
         if (s.fleetRates) state.fleetRates = { ...s.fleetRates };
       }
       render();
-      toast("Шаблон загружен", s.name);
+      toast("Расчёт загружен", s.name);
     },
   },
 };

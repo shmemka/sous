@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
+<link rel="stylesheet" href="../shared/sous.css?v=202612061400">
 <style>
 /* Быстрый старт */
 .rs-new{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;padding:8px 0 96px}
@@ -53,12 +53,13 @@
 .fields{display:grid;gap:16px}
 .checks{display:flex;flex-wrap:wrap;gap:4px 24px}
 .basics{display:grid;grid-template-columns:112px minmax(0,1fr);gap:24px;align-items:start}
-.ava{position:relative;width:112px;height:112px}
-.ava .tile,.ava-big .tile{width:112px;height:112px;border-radius:50%;font:600 36px/1 var(--font-sans)}
+.ava{position:relative;width:112px;height:112px;flex:none;aspect-ratio:1}
+.ava .tile,.ava-big .tile{width:112px;height:112px;flex:none;aspect-ratio:1;border-radius:50%;font:600 36px/1 var(--font-sans)}
 .tile.ph{background:linear-gradient(135deg,#8a4524,#2b1a11);color:rgba(255,255,255,.85)}
 .tile.ph .icon{width:44px;height:44px;stroke-width:1.6}
-.ava-edit.btn{position:absolute;right:0;bottom:0;width:36px;min-height:36px;padding:0;border-radius:50%;background:var(--surface-2);box-shadow:0 0 0 4px var(--surface)}
-.ava-edit.btn:hover{background:#2c231e}
+:root .rs-edit .ava-edit.btn{position:absolute;right:calc(14.64% - 18px);bottom:calc(14.64% - 18px);z-index:2;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;background:var(--surface-2);color:var(--text);box-shadow:0 0 0 3px var(--surface),0 4px 12px rgba(0,0,0,.35)}
+:root .rs-edit .ava-edit.btn::after{content:"";position:absolute;inset:-4px}
+:root .rs-edit .ava-edit.btn:hover{background:#2c231e}
 .ava-big{display:grid;place-items:center;padding:8px 0}
 .ava-big .tile{width:160px;height:160px;font-size:48px}
 .skill-edit{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -79,11 +80,16 @@
 .item p{margin-top:6px;font-size:14px;color:var(--text-2)}
 .item-acts{display:flex;gap:4px;margin:-4px -4px 0 0}
 .item.locked{background:transparent;box-shadow:inset 0 0 0 1px var(--fill-2)}
-.rs-edit .gallery figure .del{position:absolute;top:8px;right:8px;z-index:1;border-radius:50%;background:transparent;color:var(--text-2);opacity:0;transition:opacity .16s var(--ease),background-color .16s var(--ease),color .16s var(--ease)}
-.rs-edit .gallery figure:hover .del,.rs-edit .gallery figure:focus-within .del{opacity:1}
-@media (hover:none){.rs-edit .gallery figure .del{opacity:1}}
-.rs-edit .gallery figure .del:hover,.rs-edit .gallery figure .del:focus-visible{background:rgba(10,5,3,.8);color:var(--text)}
-.rs-edit .gallery figure button.open{position:absolute;inset:0;border-radius:12px}
+:root .rs-edit .gallery figure{position:relative;margin:0;padding:0;aspect-ratio:4/3;border-radius:12px;overflow:hidden}
+:root .rs-edit .gallery figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+:root .rs-edit .gallery figure .del.btn{position:absolute;top:8px;right:8px;z-index:3;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;background:rgba(12,9,8,.78);color:#fff;border:1px solid rgba(255,255,255,.22);opacity:1;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:background-color .16s var(--ease),transform .16s var(--ease)}
+:root .rs-edit .gallery figure .del.btn::after{content:"";position:absolute;inset:-7px}
+:root .rs-edit .gallery figure .del.btn:hover,:root .rs-edit .gallery figure .del.btn:focus-visible{background:rgba(12,9,8,.96);transform:scale(1.06)}
+:root .rs-edit .gallery figure button.open{position:absolute;inset:0;z-index:1;border-radius:12px}
+@media (max-width:640px){
+  .rs-edit .ava{width:96px;height:96px}
+  .rs-edit .ava .tile{width:96px;height:96px;font-size:30px}
+}
 .work-add{display:grid;place-content:center;justify-items:center;gap:6px;aspect-ratio:4/3;border-radius:12px;background:var(--fill);font-size:13px;font-weight:600;color:var(--text-2);transition:background-color .16s var(--ease),color .16s var(--ease)}
 .work-add:hover{background:var(--fill-2);color:var(--text)}
 .work-add .icon{width:20px;height:20px}
@@ -129,8 +135,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050410"></script>
-<script src="../shared/sous.js?v=202612050410"></script>
+<script src="../shared/pages.js?v=202612061400"></script>
+<script src="../shared/sous.js?v=202612061400"></script>
 <script>
 /* =========================================================
    Резюме: быстрый старт (#/new) и редактор (#/edit)
@@ -362,7 +368,7 @@ function editView() {
 
         <section class="panel" id="s-works"><h2>Портфолио<span class="count">${m.works.length} из 12</span></h2>
           <div class="gallery">
-            ${m.works.map((w, i) => `<figure>${icon("image")}<figcaption>${esc(w.title)}</figcaption><button class="open" data-act="work" data-i="${i}" aria-label="Изменить работу: ${esc(w.title)}"></button><button class="btn sm icon-only del" data-act="work-del" data-i="${i}" aria-label="Удалить работу: ${esc(w.title)}">${icon("x")}</button></figure>`).join("")}
+            ${m.works.map((w, i) => `<figure>${w.img ? `<img src="${esc(w.img)}" alt="${esc(w.title)}">` : icon("image")}<figcaption>${esc(w.title)}</figcaption><button type="button" class="open" data-act="work" data-i="${i}" aria-label="Изменить работу: ${esc(w.title)}"></button><button type="button" class="btn sm icon-only del" data-act="work-del" data-i="${i}" aria-label="Удалить работу: ${esc(w.title)}">${icon("x")}</button></figure>`).join("")}
             ${m.works.length < 12 ? `<button class="work-add" data-act="work">${icon("plus")}Добавить работу</button>` : ""}
           </div>
         </section>
@@ -611,30 +617,36 @@ const PAGE = {
       $("#" + el.id).focus();
     },
     "skill-del": (el) => change((r) => r.skills.splice(+el.dataset.i, 1)),
-    job: (el) => jobModal(el.dataset.i !== undefined ? +el.dataset.i : null),
+    job: (el) => jobModal(el.dataset.i != null && el.dataset.i !== "" ? +el.dataset.i : null),
     "job-save": (el) => {
       const d = formData(); if (!d) return;
       if (d.to && d.to < d.from) { toast("Проверьте годы", "Окончание раньше начала", "info"); return; }
       const i = el.dataset.i; closeModal();
-      change((r) => { i ? (r.jobs[+i] = d) : r.jobs.unshift(d); r.jobs.sort((a, b) => (b.to || "9999").localeCompare(a.to || "9999") || b.from.localeCompare(a.from)); }, [i ? "Место работы сохранено" : "Место работы добавлено"]);
+      change((r) => { i !== "" ? (r.jobs[+i] = d) : r.jobs.unshift(d); r.jobs.sort((a, b) => (b.to || "9999").localeCompare(a.to || "9999") || b.from.localeCompare(a.from)); }, [i !== "" ? "Место работы сохранено" : "Место работы добавлено"]);
     },
     "job-del": (el) => change((r) => r.jobs.splice(+el.dataset.i, 1), ["Место работы удалено"]),
-    cert: (el) => certModal(el.dataset.i !== undefined ? +el.dataset.i : null),
+    cert: (el) => certModal(el.dataset.i != null && el.dataset.i !== "" ? +el.dataset.i : null),
     "cert-save": (el) => {
       const d = formData(); if (!d) return;
       const i = el.dataset.i, f = $("#mform [data-file]");
-      const c = { name: d.name, by: d.by, year: d.year, num: d.num, file: f.files.length > 0 || (i ? R().certs[+i].file : false) };
+      const c = { name: d.name, by: d.by, year: d.year, num: d.num, file: f.files.length > 0 || (i !== "" ? R().certs[+i].file : false) };
       closeModal();
-      change((r) => { i ? (r.certs[+i] = c) : r.certs.push(c); }, [i ? "Сертификат сохранён" : "Сертификат добавлен"]);
+      change((r) => { i !== "" ? (r.certs[+i] = c) : r.certs.push(c); }, [i !== "" ? "Сертификат сохранён" : "Сертификат добавлен"]);
     },
     "cert-del": (el) => change((r) => r.certs.splice(+el.dataset.i, 1), ["Сертификат удалён"]),
-    work: (el) => workModal(el.dataset.i !== undefined ? +el.dataset.i : null),
+    work: (el) => workModal(el.dataset.i != null && el.dataset.i !== "" ? +el.dataset.i : null),
     "work-save": (el) => {
       const d = formData(); if (!d) return;
-      const i = el.dataset.i; closeModal();
-      change((r) => { i ? (r.works[+i] = d) : r.works.push(d); }, [i ? "Работа сохранена" : "Работа добавлена в портфолио"]);
+      const i = el.dataset.i;
+      const existing = i !== "" ? R().works[+i] : null;
+      const w = { ...d, ...(existing?.img ? { img: existing.img } : {}) };
+      closeModal();
+      change((r) => { i !== "" ? (r.works[+i] = w) : r.works.push(w); }, [i !== "" ? "Работа сохранена" : "Работа добавлена в портфолио"]);
     },
-    "work-del": (el) => change((r) => r.works.splice(+el.dataset.i, 1), ["Работа удалена"]),
+    "work-del": (el) => {
+      const idx = +el.dataset.i;
+      change((r) => { if (Number.isInteger(idx) && idx >= 0 && idx < r.works.length) r.works.splice(idx, 1); }, ["Работа удалена"]);
+    },
   },
 };
 

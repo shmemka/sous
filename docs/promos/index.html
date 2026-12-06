@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
+<link rel="stylesheet" href="../shared/sous.css?v=202612061400">
 <style>
 .qr-box{width:176px;height:176px;margin:4px auto 14px;padding:14px;border-radius:14px;background:#fff;display:grid;place-items:center}
 .qr-code{text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:700;letter-spacing:.08em;color:var(--text)}
@@ -25,6 +25,16 @@
 .receipt-row+.receipt-row{margin-top:8px}
 .receipt-st{font-size:12px;font-weight:500;color:var(--ok)}
 .receipt-st.pending{color:var(--text-2)}
+.promo-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:4px;border-radius:10px;background:var(--fill)}
+.promo-seg button{min-height:36px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--text-2);transition:background-color .16s var(--ease),color .16s var(--ease)}
+.promo-seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--text);box-shadow:var(--shadow)}
+.promo-preview{display:grid;gap:8px;padding:14px;border-radius:var(--r-card);background:var(--surface-2);border:1px solid var(--line)}
+.promo-preview-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3)}
+.promo-preview-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.promo-preview-top b{font-size:15px;font-weight:600;line-height:1.3}
+.promo-preview-val{font:700 18px/1.1 var(--font-display);color:var(--primary);white-space:nowrap}
+.promo-preview-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--text-2)}
+.promo-preview-cond{font-size:13px;color:var(--text-2)}
 @media(max-width:520px){.promo-facts{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -37,8 +47,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050410"></script>
-<script src="../shared/sous.js?v=202612050410"></script>
+<script src="../shared/pages.js?v=202612061400"></script>
+<script src="../shared/sous.js?v=202612061400"></script>
 <script>
 /* =========================================================
    Кэшбэк и акции: данные и состояние
@@ -624,7 +634,7 @@ function cashbackView(id) {
         <section class="panel">
           <h2>Реквизиты для начисления</h2>
           <div class="grid2" style="margin-top:12px">
-            <label class="field"><span>Телефон для СБП</span><input class="input" value="+7 (999) 521-22-51"></label>
+            <label class="field"><span>Телефон для СБП</span><input class="input" value="${esc(typeof roleAccountProfile === "function" ? (roleAccountProfile(state.role)?.phone || "") : "")}" placeholder="+7 (999) 000-00-00"></label>
             <div class="field"><span>Банк</span>${dd({ key: "payout-bank", value: state.payoutBank, options: ["Сбербанк", "Т-Банк", "ВТБ", "Альфа-Банк"] })}</div>
           </div>
         </section>
@@ -693,31 +703,183 @@ function qrModal(id) {
     <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref("/promos/my")}">Мои промокоды</a></div>`);
 }
 
+function defaultPromoDraft(kindOverride) {
+  const today = new Date();
+  const end = new Date(today.getTime() + 14 * 86400000);
+  const k = kindOverride || state.tab || "promo";
+  return {
+    kind: k,
+    mech: "discount",
+    unit: k === "cashback" ? "rub" : "pct",
+    amount: k === "cashback" ? 500 : 20,
+    giftName: "",
+    visits: 1,
+    category: CATEGORIES[0],
+    city: "Москва",
+    proof: k === "cashback" ? "receipt" : "qr",
+    fromDate: isoDate(today),
+    untilDate: isoDate(end),
+    payoutNum: 2,
+    payoutUnit: "days",
+    unlimited: false,
+    limitNum: 50,
+    conditions: "",
+  };
+}
+
+function getPromoDraft() {
+  if (!state.promoDraft) state.promoDraft = defaultPromoDraft();
+  return state.promoDraft;
+}
+
+function fmtShortRuDate(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "";
+  const [y, m, d] = iso.split("-").map(Number);
+  const months = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  return `${d} ${months[m - 1] || m}`;
+}
+
+const CAT_ACCUSATIVE = {
+  "Химчистка": "химчистку",
+  "Керамика": "керамику",
+  "Мойка": "мойку",
+  "Полировка": "полировку",
+  "Диагностика": "диагностику",
+  "Кросс-промо": "кросс-промо",
+};
+
+function fmtPayoutPhrase(n, unit) {
+  const v = Math.max(1, Number(n) || 1);
+  const m = v % 100;
+  const isOne = m % 10 === 1 && m !== 11;
+  return unit === "hours"
+    ? `${v} ${isOne ? "часа" : "часов"}`
+    : `${v} ${isOne ? "дня" : "дней"}`;
+}
+
+function buildPromoSpec(d) {
+  const kind = d.kind === "cashback" ? "cashback" : "promo";
+  const mech = kind === "promo" ? (d.mech === "gift" ? "gift" : "discount") : "discount";
+  const unit = d.unit === "rub" ? "rub" : "pct";
+  const amount = Number(d.amount) || 0;
+  const visits = Math.max(1, Number(d.visits) || 1);
+  const gift = String(d.giftName || "").trim();
+  const cat = d.category || CATEGORIES[0];
+  const city = d.city || "Москва";
+  const proof = d.proof === "receipt" ? "receipt" : "qr";
+  const payoutNum = Math.max(1, Number(d.payoutNum) || 1);
+  const payoutUnit = d.payoutUnit === "hours" ? "hours" : "days";
+  const untilText = `До ${fmtShortRuDate(d.untilDate)}`;
+  const leftText = d.unlimited ? "Без лимита" : `Осталось ${Math.max(1, Number(d.limitNum) || 1)} активаций`;
+
+  let benefit = "", benefitSub = "", benefitVal = 0, title = "", summaryRule = "";
+  if (kind === "promo" && mech === "gift") {
+    const giftTitle = gift || "Подарок";
+    benefit = giftTitle;
+    benefitSub = visits > 1 ? `после ${visits} ${plural(visits, "визита", "визитов", "визитов").split(" ").slice(1).join(" ")}` : "подарок к услуге";
+    benefitVal = 300;
+    title = visits > 1 ? `${giftTitle} после ${visits} моек` : `${giftTitle} в подарок к услуге «${cat}»`;
+    summaryRule = visits > 1 ? `после ${visits} посещений в категории «${cat}»` : `при визите на услугу «${cat}»`;
+  } else {
+    const valStr = unit === "pct" ? `${amount}%` : `${fmt(amount)} ₽`;
+    benefit = unit === "pct" ? `−${amount}%` : (kind === "promo" ? `−${fmt(amount)} ₽` : `${fmt(amount)} ₽`);
+    benefitVal = unit === "pct" ? amount * 100 : amount;
+    if (kind === "cashback") {
+      benefit = valStr;
+      benefitSub = proof === "qr" ? "кэшбэк по QR" : "кэшбэк по чеку";
+      const catAcc = CAT_ACCUSATIVE[cat] || cat.toLowerCase();
+      title = `Кэшбэк ${valStr} за ${catAcc}`;
+      summaryRule = `за услугу «${cat}»`;
+    } else {
+      benefitSub = proof === "qr" ? "скидка по QR" : "скидка по чеку";
+      const catAcc = CAT_ACCUSATIVE[cat] || cat.toLowerCase();
+      title = `Скидка ${valStr} на ${catAcc}`;
+      summaryRule = `на услугу «${cat}» по условиям акции`;
+    }
+  }
+  const payoutTerm = kind === "cashback" ? `начисление в течение ${fmtPayoutPhrase(payoutNum, payoutUnit)}` : "";
+  const conditions = String(d.conditions || "").trim();
+  const previewMeta = [city, `${fmtShortRuDate(d.fromDate)} - ${fmtShortRuDate(d.untilDate)}`, proof === "qr" ? "По QR-коду" : "По чеку", leftText];
+  if (payoutTerm) previewMeta.push(payoutTerm);
+  return {
+    kind, mech: kind === "promo" ? mech : null, unit, amount, gift, visits,
+    cat, city, proof, payoutNum, payoutUnit, payoutTerm,
+    untilText, leftText, benefit, benefitSub, benefitVal, title, summaryRule, conditions, previewMeta,
+  };
+}
+
+function previewHtml(d) {
+  const s = buildPromoSpec(d);
+  return `<div class="promo-preview" id="promo-preview">
+    <span class="promo-preview-lbl">Превью карточки</span>
+    <div class="promo-preview-top">
+      <b>${esc(s.title)}</b>
+      <span class="promo-preview-val num">${esc(s.benefit)}</span>
+    </div>
+    <div class="promo-preview-meta">${s.previewMeta.map((m) => `<span>${esc(m)}</span>`).join("")}</div>
+    ${s.conditions ? `<p class="promo-preview-cond">${esc(s.conditions)}</p>` : ""}
+  </div>`;
+}
+
+function updatePreview() {
+  const el = $("#promo-preview");
+  if (el) el.outerHTML = previewHtml(getPromoDraft());
+}
+
 function createModal() {
   const guest = state.role === "guest";
-  const d = state.promoDraft || {};
-  const defaultKind = d.kind || state.tab || "promo";
-  openModal(`${mHead("Новое предложение", guest ? "Заполните форму: опубликовать можно после входа" : "Сразу появится в выбранном разделе")}
-    <form class="m-body" id="mform">
-      <label class="field"><span>Заголовок (выгода сразу в названии)</span><input class="input" name="title" required value="${esc(d.title || "")}" placeholder="Например, Скидка 20% на керамику или Кэшбэк 500 ₽" autofocus></label>
-      <div class="grid2">
-        <div class="field"><span>Тип предложения</span>${dd({ key: "f-kind", name: "kind", value: defaultKind, options: KINDS })}</div>
-        <div class="field"><span>Подтверждение</span>${dd({ key: "f-proof", name: "proof", value: d.proof || (defaultKind === "cashback" ? "qr" : "qr"), options: PROOFS })}</div>
+  const d = getPromoDraft();
+  const isCb = d.kind === "cashback";
+  const isGift = !isCb && d.mech === "gift";
+  const todayIso = isoDate(new Date());
+  const fromMin = d.fromDate && d.fromDate < todayIso ? d.fromDate : todayIso;
+  const modalTitle = isCb ? "Создать кэшбэк" : "Создать акцию";
+
+  openModal(`${mHead(modalTitle, guest ? "Заполните параметры: опубликовать можно после входа" : "Параметры сохраняются раздельно и видны в превью")}
+    <form class="m-body" id="mform" novalidate>
+      <div class="field"><span>Тип предложения</span>
+        <div class="promo-seg" role="group" aria-label="Тип предложения">
+          <button type="button" data-act="p-kind" data-v="promo" aria-pressed="${!isCb}">Акция</button>
+          <button type="button" data-act="p-kind" data-v="cashback" aria-pressed="${isCb}">Кэшбэк</button>
+        </div>
       </div>
+      ${!isCb ? `<div class="field"><span>Механика акции</span>
+        <div class="promo-seg" role="group" aria-label="Механика акции">
+          <button type="button" data-act="p-mech" data-v="discount" aria-pressed="${!isGift}">Скидка</button>
+          <button type="button" data-act="p-mech" data-v="gift" aria-pressed="${isGift}">Подарок</button>
+        </div>
+      </div>` : ""}
+      ${isGift ? `<div class="grid2">
+        <label class="field"><span>Подарок</span><input class="input" name="giftName" required value="${esc(d.giftName || "")}" placeholder="Например, Кофе" autofocus></label>
+        <div class="field"><span>Необходимо посещений</span>${numPick({ name: "visits", value: d.visits || 1, min: 1, max: 50, label: "Посещений" })}</div>
+      </div>` : `<div class="grid2">
+        <div class="field"><span>Единица</span>
+          <div class="promo-seg" role="group" aria-label="Единица выгоды">
+            <button type="button" data-act="p-unit" data-v="pct" aria-pressed="${d.unit === "pct"}">Процент (%)</button>
+            <button type="button" data-act="p-unit" data-v="rub" aria-pressed="${d.unit === "rub"}">Сумма (₽)</button>
+          </div>
+        </div>
+        <div class="field"><span>${isCb ? "Размер кэшбэка" : "Размер скидки"} (${d.unit === "pct" ? "%" : "₽"})</span>${numPick({ name: "amount", value: d.amount ?? 0, min: 0, max: d.unit === "pct" ? 100 : 500000, step: d.unit === "pct" ? 5 : 100, label: isCb ? "Размер кэшбэка" : "Размер скидки" })}</div>
+      </div>`}
       <div class="grid2">
         <div class="field"><span>Услуга</span>${dd({ key: "f-cat", name: "category", value: d.category || CATEGORIES[0], options: CATEGORIES })}</div>
-        <label class="field"><span>Размер выгоды / кэшбэка</span><input class="input" name="benefit" required value="${esc(d.benefit || "")}" placeholder="−20% или 500 ₽"></label>
-      </div>
-      <label class="field"><span>За какую покупку и в какие сроки действует</span><input class="input" name="purchaseRule" value="${esc(d.purchaseRule || "")}" placeholder="Например, за комплексную мойку от 2 500 ₽"></label>
-      <div class="grid2">
         <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: d.city || "Москва", options: PROMO_CITIES.slice(1) })}</div>
-        <div class="field"><span>Действует до</span>${datePick({ key: "f-until", name: "until", value: d.until || "2026-12-25", min: "2026-12-01", label: "Действует до" })}</div>
       </div>
+      <div class="field"><span>Способ подтверждения</span>${dd({ key: "f-proof", name: "proof", value: d.proof || "qr", options: PROOFS })}</div>
       <div class="grid2">
-        <label class="field"><span>Лимит использований</span><input class="input num" name="limit" inputmode="numeric" placeholder="50" value="${esc(d.limit || "50")}"></label>
-        <label class="field"><span>Срок начисления / применения</span><input class="input" name="payoutTerm" value="${esc(d.payoutTerm || "")}" placeholder="Например, сразу на кассе или до 24 часов"></label>
+        <div class="field"><span>Действует с</span>${datePick({ key: "f-from", name: "fromDate", value: d.fromDate || todayIso, min: todayIso, label: "Дата начала" })}</div>
+        <div class="field"><span>Действует до</span>${datePick({ key: "f-until", name: "untilDate", value: d.untilDate || fromMin, min: fromMin, label: "Дата окончания" })}</div>
       </div>
-      <label class="field"><span>Подробные условия</span><textarea class="textarea" name="desc" required placeholder="Уточните условия получения выгоды или кэшбэка">${esc(d.desc || "")}</textarea></label>
+      ${isCb ? `<div class="grid2">
+        <div class="field"><span>Срок начисления кэшбэка</span>${numPick({ name: "payoutNum", value: d.payoutNum || 2, min: 1, max: 365, label: "Срок начисления" })}</div>
+        <div class="field"><span>Единица срока</span>${dd({ key: "f-payout-unit", name: "payoutUnit", value: d.payoutUnit || "days", options: [["hours", "часов"], ["days", "дней"]] })}</div>
+      </div>` : ""}
+      <div class="field">
+        <label class="toggle-row"><span>Без лимита применений</span><input class="switch" type="checkbox" name="unlimited" data-promo-toggle="unlimited" ${d.unlimited ? "checked" : ""}></label>
+      </div>
+      ${d.unlimited ? "" : `<div class="field" style="max-width:240px"><span>Лимит применений</span>${numPick({ name: "limitNum", value: d.limitNum || 50, min: 1, max: 100000, step: 10, label: "Лимит применений" })}</div>`}
+      <label class="field"><span>Особые условия (необязательно)</span><textarea class="textarea" name="conditions" rows="2" placeholder="Например, по предварительной записи в будни">${esc(d.conditions || "")}</textarea></label>
+      ${previewHtml(d)}
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">${guest ? "Войти и опубликовать" : "Опубликовать"}</button></div>`);
 }
@@ -739,9 +901,25 @@ function resetFilters() {
 }
 
 document.addEventListener("input", (e) => {
-  if (e.target.id === "q") { state.q = e.target.value; render(); }
+  if (e.target.id === "q") { state.q = e.target.value; render(); return; }
+  const form = e.target.closest("#mform");
+  if (!form) return;
+  const d = getPromoDraft();
+  const n = e.target.name;
+  if (n === "giftName") d.giftName = e.target.value;
+  else if (n === "conditions") d.conditions = e.target.value;
+  else if (n === "amount") d.amount = e.target.value === "" ? 0 : Math.max(0, Number(String(e.target.value).replace(/[^\d]/g, "")) || 0);
+  else if (n === "visits") d.visits = Math.max(1, Number(String(e.target.value).replace(/[^\d]/g, "")) || 1);
+  else if (n === "payoutNum") d.payoutNum = Math.max(1, Number(String(e.target.value).replace(/[^\d]/g, "")) || 1);
+  else if (n === "limitNum") d.limitNum = Math.max(1, Number(String(e.target.value).replace(/[^\d]/g, "")) || 1);
+  updatePreview();
 });
 document.addEventListener("change", (e) => {
+  if (e.target.dataset.promoToggle === "unlimited") {
+    getPromoDraft().unlimited = e.target.checked;
+    createModal();
+    return;
+  }
   const k = e.target.dataset.filter;
   if (!k) return;
   if (k === "verified") state.f.verified = e.target.checked;
@@ -796,6 +974,11 @@ const PAGE = {
       state.scanCodePrefill = params.get("code");
     }
     if (route() === "/new") {
+      if (state.role !== "guest" && !canCreateAt("/promos#/new")) {
+        history.replaceState(null, "", "#/");
+        return;
+      }
+      state.promoDraft = defaultPromoDraft(state.tab);
       setTimeout(() => { if (!modalOpen()) createModal(); }, 30);
     }
   },
@@ -809,12 +992,22 @@ const PAGE = {
     $("#app").innerHTML = m ? detailView(m[1]) : catalogView();
   },
   onDD(key, v) {
-    if (key === "search-city" || key === "sheet-city") state.city = v;
-    else if (key === "sort") state.sort = v;
-    else if (key === "payout-bank") { state.payoutBank = v; return true; }
-    else return false;
-    render();
-    return true;
+    if (key === "search-city" || key === "sheet-city") { state.city = v; render(); return true; }
+    if (key === "sort") { state.sort = v; render(); return true; }
+    if (key === "payout-bank") { state.payoutBank = v; return true; }
+    const d = getPromoDraft();
+    if (key === "f-cat") { d.category = v; updatePreview(); return true; }
+    if (key === "f-city") { d.city = v; updatePreview(); return true; }
+    if (key === "f-proof") { d.proof = v; updatePreview(); return true; }
+    if (key === "f-payout-unit") { d.payoutUnit = v; updatePreview(); return true; }
+    if (key === "f-from") {
+      d.fromDate = v;
+      if (!d.untilDate || d.untilDate < v) d.untilDate = v;
+      createModal();
+      return true;
+    }
+    if (key === "f-until") { d.untilDate = v; updatePreview(); return true; }
+    return false;
   },
   authText(kind, id) {
     return {
@@ -915,53 +1108,141 @@ const PAGE = {
       toast(state.fav.has(id) ? "Сохранено в избранное" : "Убрано из избранного", state.fav.has(id) ? "Закладка сохранена в этом браузере" : "");
       render();
     },
-    create: () => createModal(),
+    "p-kind": (el) => {
+      const d = getPromoDraft();
+      const k = el.dataset.v === "cashback" ? "cashback" : "promo";
+      if (d.kind === k) return;
+      d.kind = k;
+      if (k === "cashback" && d.unit === "pct" && d.amount > 100) d.amount = 10;
+      if (k === "cashback") d.proof = "receipt";
+      createModal();
+    },
+    "p-mech": (el) => {
+      const d = getPromoDraft();
+      d.mech = el.dataset.v === "gift" ? "gift" : "discount";
+      createModal();
+    },
+    "p-unit": (el) => {
+      const d = getPromoDraft();
+      d.unit = el.dataset.v === "rub" ? "rub" : "pct";
+      if (d.unit === "pct" && d.amount > 100) d.amount = 20;
+      if (d.unit === "rub" && d.amount <= 20) d.amount = 500;
+      createModal();
+    },
+    create: () => {
+      state.promoDraft = defaultPromoDraft(state.tab);
+      createModal();
+    },
     "create-send": () => {
       const f = $("#mform");
-      if (!f.reportValidity()) return;
-      const d = Object.fromEntries(new FormData(f));
+      if (!f) return;
+      $$(".field.err", f).forEach((x) => x.classList.remove("err"));
+      $$(".ferr", f).forEach((x) => x.remove());
+
+      const d = getPromoDraft();
+      // Sync raw visible input values from DOM in case user edited right before clicking
+      const giftInp = f.querySelector('input[name="giftName"]');
+      if (giftInp) d.giftName = giftInp.value.trim();
+      const visitsInp = f.querySelector('input[name="visits"]');
+      if (visitsInp) d.visits = Number(String(visitsInp.value).replace(/[^\d]/g, "")) || 0;
+      const amtInp = f.querySelector('input[name="amount"]');
+      if (amtInp) d.amount = Number(String(amtInp.value).replace(/[^\d]/g, "")) || 0;
+      const payoutInp = f.querySelector('input[name="payoutNum"]');
+      if (payoutInp) d.payoutNum = Number(String(payoutInp.value).replace(/[^\d]/g, "")) || 0;
+      const limInp = f.querySelector('input[name="limitNum"]');
+      if (limInp) d.limitNum = Number(String(limInp.value).replace(/[^\d]/g, "")) || 0;
+      const condInp = f.querySelector('textarea[name="conditions"]');
+      if (condInp) d.conditions = condInp.value.trim();
+
+      const isCb = d.kind === "cashback";
+      const isGift = !isCb && d.mech === "gift";
+      if (isGift) {
+        if (!d.giftName) { showVal(giftInp, "Укажите название подарка"); return; }
+        if (d.visits < 1) { showVal(visitsInp, "Минимум 1 посещение"); return; }
+      } else {
+        if (d.unit === "pct" && (d.amount < 1 || d.amount > 100)) {
+          showVal(amtInp, "Укажите процент от 1 до 100");
+          return;
+        }
+        if (d.unit === "rub" && d.amount <= 0) {
+          showVal(amtInp, "Укажите сумму больше 0 ₽");
+          return;
+        }
+      }
+      if (isCb && d.payoutNum < 1) { showVal(payoutInp, "Укажите срок начисления от 1"); return; }
+      if (!d.unlimited && d.limitNum < 1) { showVal(limInp, "Укажите лимит от 1"); return; }
+      if (d.untilDate < d.fromDate) {
+        const untilBtn = f.querySelector('[data-dd="f-until"]');
+        showVal(untilBtn, "Дата окончания не может быть раньше начала");
+        return;
+      }
+
       if (state.role === "guest") {
-        state.promoDraft = d;
         needAuth("create");
         return;
       }
-      state.promoDraft = null;
-      const limit = Number(String(d.limit).replace(/\D/g, "")) || 50;
-      const kind = d.kind === "cashback" ? "cashback" : "promo";
-      const proof = d.proof === "receipt" ? "receipt" : "qr";
-      const codePrefix = kind === "cashback" ? "SOUS-CB-" : "SOUS-2026-";
+
+      const spec = buildPromoSpec(d);
+      const codePrefix = spec.kind === "cashback" ? "SOUS-CB-" : "SOUS-2026-";
       const newPromo = {
         id: "promo-" + Date.now(),
-        title: d.title.trim(),
+        title: spec.title,
         org: ROLES[state.role].name,
         authorRole: state.role,
-        city: d.city || "Москва",
+        city: spec.city,
         verified: true,
-        category: d.category || CATEGORIES[0],
-        kind,
-        proof,
-        benefit: d.benefit.trim(),
-        benefitSub: kind === "cashback" ? (proof === "qr" ? "возврат по QR" : "возврат по чеку") : "выгода по QR",
-        purchaseRule: String(d.purchaseRule || "").trim(),
-        payoutTerm: String(d.payoutTerm || "").trim() || (proof === "qr" ? "после сканирования QR-кода" : "после проверки чека"),
-        benefitVal: Number(String(d.benefit).replace(/\D/g, "")) || 1000,
-        until: "До " + d.until,
-        left: `Осталось ${limit} активаций`,
+        category: spec.cat,
+        kind: spec.kind,
+        proof: spec.proof,
+        benefit: spec.benefit,
+        benefitSub: spec.benefitSub,
+        purchaseRule: spec.summaryRule,
+        benefitVal: spec.benefitVal,
+        fromDate: d.fromDate,
+        untilDate: d.untilDate,
+        until: spec.untilText,
+        unlimited: Boolean(d.unlimited),
+        limitCount: d.unlimited ? null : d.limitNum,
+        left: spec.leftText,
         code: codePrefix + Math.floor(1000 + Math.random() * 8999),
-        desc: d.desc.trim(),
-        terms: [proof === "qr" ? "Покажите QR-код сотруднику до оплаты услуги" : "Загрузите фото или PDF чека в карточке программы"],
+        desc: spec.conditions || spec.summaryRule,
+        terms: [
+          spec.proof === "qr" ? "Покажите QR-код сотруднику до оплаты услуги" : "Загрузите фото или PDF чека в карточке программы",
+          ...(spec.payoutTerm ? [`Срок начисления: ${fmtPayoutPhrase(spec.payoutNum, spec.payoutUnit)}`] : []),
+          ...(spec.conditions ? [spec.conditions] : []),
+        ],
         days: 0,
       };
+      // Store only active mechanic parameters, excluding hidden fields
+      if (spec.kind === "promo") {
+        newPromo.mechanic = spec.mech;
+        if (spec.mech === "gift") {
+          newPromo.giftName = spec.gift;
+          newPromo.visits = spec.visits;
+        } else {
+          newPromo.unit = spec.unit;
+          newPromo.value = spec.amount;
+        }
+      } else {
+        newPromo.unit = spec.unit;
+        newPromo.value = spec.amount;
+        newPromo.payoutTerm = spec.payoutTerm;
+        newPromo.payoutNum = spec.payoutNum;
+        newPromo.payoutUnit = spec.payoutUnit;
+      }
+      if (spec.conditions) newPromo.conditions = spec.conditions;
+
+      state.promoDraft = null;
       PROMOS.unshift(newPromo);
       try {
         const prev = JSON.parse(read("sous-custom-promos", "[]") || "[]");
         write("sous-custom-promos", JSON.stringify([newPromo, ...(Array.isArray(prev) ? prev : [])]));
       } catch {}
-      state.tab = kind;
+      state.tab = spec.kind;
       closeModal();
       if (route() === "/new") location.hash = "#/";
       render();
-      toast(kind === "cashback" ? "Кэшбэк опубликован" : "Акция опубликована", "Предложение уже видно в каталоге");
+      toast(spec.kind === "cashback" ? "Кэшбэк опубликован" : "Акция опубликована", "Предложение уже видно в каталоге");
     },
     unpublish: (el, e, id) => {
       PROMOS = PROMOS.filter((x) => x.id !== id);

@@ -9,19 +9,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
+<link rel="stylesheet" href="../shared/sous.css?v=202612061400">
 <style>
 .head-row h1{margin:0}
 .feed-list{display:grid;gap:14px}
 .post{display:grid;gap:12px}
-.post-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.post-author{display:flex;align-items:center;gap:12px;min-width:0}
-.post-author b{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600}
-.post-author span{display:block;font-size:13px;color:var(--text-3)}
+.post-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.post-author{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 200px}
+.post-author .tile{flex:0 0 auto}
+.post-author>div{min-width:0}
+.post-author b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.post-author>div>span{display:block;font-size:13px;color:var(--text-3)}
+.post-top-acts{display:flex;align-items:center;gap:6px;flex:none}
 .post h2{font-size:20px;font-weight:700;line-height:1.25}
 .post p{font-size:15px;color:var(--text-2);line-height:1.55}
 .post-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:4px}
-.post-act{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:8px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.post-act{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:8px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease)}
 .post-act:hover{background:var(--fill-2);color:var(--text)}
 .post-act[aria-pressed="true"]{background:var(--seg-on);color:var(--primary)}
 .post-comments{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
@@ -29,6 +32,18 @@
 .c-item b{font-weight:600;margin-right:6px}
 .c-form{display:flex;gap:8px;margin-top:4px}
 .c-form .input{min-height:38px}
+.feed-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%}
+@media (max-width:640px){
+  .feed-search .s-field{grid-column:1}
+  .feed-search .btn.primary{display:inline-flex;grid-column:2;height:42px;padding:0 14px}
+}
+.feed-ed-author{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--fill)}
+.feed-ed-author .tile{flex:0 0 auto;width:40px;height:40px;font-size:14px}
+.feed-ed-author b{display:block;font-size:14px;font-weight:600}
+.feed-ed-author span{display:block;font-size:12px;color:var(--text-3)}
+.feed-ed-confirm{display:grid;gap:10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+.feed-ed-confirm p{font-size:13px;color:var(--text-2)}
+.feed-ed-confirm>div{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -40,8 +55,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050410"></script>
-<script src="../shared/sous.js?v=202612050410"></script>
+<script src="../shared/pages.js?v=202612061400"></script>
+<script src="../shared/sous.js?v=202612061400"></script>
 <script>
 /* =========================================================
    Лента и автоновости (/feed)
@@ -128,16 +143,16 @@ function postCard(p) {
         <span class="tile">${initials(p.author)}</span>
         <div><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${esc(p.topic)}, ${esc(p.time)}</span></div>
       </div>
-      <div style="display:flex;align-items:center;gap:6px">
+      <div class="post-top-acts">
         ${p.author !== myName() ? `<button type="button" class="btn sm ghost" data-act="sub" data-author="${esc(p.author)}" aria-pressed="${sub}">${sub ? "Вы подписаны" : "Подписаться"}</button>` : ""}
-        <button class="btn sm ghost icon-only" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="В закладки">${icon("bookmark", "lg")}</button>
+        <button type="button" class="btn sm ghost icon-only" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="${saved ? "Убрать из закладок" : "Сохранить в закладки"}" title="${saved ? "Убрать из закладок" : "Сохранить"}">${icon("bookmark", "lg")}</button>
       </div>
     </div>
-    <h2>${esc(p.title)}</h2>
+    ${p.title ? `<h2>${esc(p.title)}</h2>` : ""}
     <p>${esc(p.text)}</p>
     <div class="post-foot">
       <button type="button" class="post-act" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${icon("star")}Полезно<span class="num">${p.likes + (liked ? 1 : 0)}</span></button>
-      <button type="button" class="post-act" data-act="toggle-comments" data-id="${p.id}" aria-expanded="${cOpen}">${icon("message")}Комментарии<span class="num">${p.comments.length}</span></button>
+      <button type="button" class="post-act" data-act="toggle-comments" data-id="${p.id}" aria-expanded="${cOpen}">${icon("message")}Комментировать${p.comments.length ? `<span class="num">${p.comments.length}</span>` : ""}</button>
     </div>
     ${commentsHtml}
   </article>`;
@@ -169,38 +184,84 @@ function renderPage() {
       <div class="head-row">${tabs}<button class="btn primary" data-act="create">${icon("plus")}<span class="l-full">Опубликовать пост</span><span class="l-short">Пост</span></button></div>
       <h1>Лента и автоновости</h1>
       <p class="lead">Опыт мастеров, кейсы студий, обучающие разборы и новости рынка</p>
-      <div class="reference-tools">
-        <form class="search" role="search" data-act-submit="search">
-          <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Поиск по ленте и авторам" autocomplete="off"></label>
-          <div class="s-field s-city">${dd({ key: "topic", value: state.topic, options: TOPICS, variant: "bare", label: "Тема" })}</div>
-          <button type="button" class="btn s-filter-btn" data-act="sheet" aria-label="Темы и фильтры">${icon("sliders")}${state.topic !== "Все темы" ? `<span class="badge-n num">1</span>` : ""}</button>
-          <button class="btn primary" type="submit">Найти</button>
-        </form>
-        <button class="btn" data-act="sheet">${icon("sliders")}Темы${state.topic !== "Все темы" ? `<span class="badge-n num">1</span>` : ""}</button>
-      </div>
+      <form class="search feed-search" role="search" data-act-submit="search">
+        <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Поиск по ленте и авторам" autocomplete="off"></label>
+        <button class="btn primary" type="submit">Найти</button>
+      </form>
     </div></section>
-    <div class="wrap catalog">${list}</div>`;
+    <div class="wrap catalog">
+      <div class="toolbar">
+        ${countHtml(items.length, "публикация", "публикации", "публикаций", "Публикаций не найдено")}
+        <div class="sort-wrap">${dd({ key: "topic", value: state.topic, options: TOPICS, variant: "compact", label: "Тема" })}</div>
+      </div>
+      ${list}
+    </div>`;
 }
 
-function filtersSheet() {
-  openModal(`${mHead("Темы ленты")}<div class="m-body"><div class="sheet-filters" id="sheet">
-      <div class="field"><span>Тема</span>${dd({ key: "sheet-topic", value: state.topic, options: TOPICS, label: "Тема" })}</div>
-    </div></div>
-    <div class="m-foot"><button class="btn" data-act="reset">Сбросить</button><button class="btn primary" data-act="close" id="sheet-apply">Показать: ${filtered().length}</button></div>`);
+function getPostDraft() {
+  if (!state.postDraft) state.postDraft = { topic: state.topic !== "Все темы" ? state.topic : TOPICS[1], title: "", text: "" };
+  return state.postDraft;
 }
 
-function createModal() {
-  openModal(`${mHead("Новая публикация", "Поделитесь опытом или новостью")}<form class="m-body" id="mform">
-      <label class="field"><span>Заголовок</span><input class="input" name="title" required placeholder="Короткая тема публикации" autofocus></label>
-      <div class="field"><span>Тема</span>${dd({ key: "m-topic", name: "topic", value: TOPICS[1], options: TOPICS.slice(1) })}</div>
-      <label class="field"><span>Текст</span><textarea class="textarea" name="text" required placeholder="Опишите кейс, технологию или новость"></textarea></label>
+function isPostDraftDirty() {
+  const d = getPostDraft();
+  return Boolean(d.text.trim() || d.title.trim());
+}
+
+function createModal(confirmClose = false) {
+  const d = getPostDraft();
+  const author = myName() || "Участник СОУС";
+  const roleLabel = ROLES[state.role]?.label || "";
+  const canPublish = Boolean(d.text.trim());
+  openModal(`${mHead("Новый пост")}
+    <form class="m-body" id="mform" data-post-editor="1" novalidate>
+      <div class="feed-ed-author">
+        <span class="tile">${esc(initials(author))}</span>
+        <div><b>${esc(author)}</b>${roleLabel ? `<span>${esc(roleLabel)}</span>` : ""}</div>
+      </div>
+      <div class="field"><span>Тема</span>${dd({ key: "m-topic", name: "topic", value: d.topic || TOPICS[1], options: TOPICS.slice(1) })}</div>
+      <label class="field"><span>О чём хотите рассказать?</span><textarea class="textarea" name="text" rows="5" required placeholder="Поделитесь опытом, кейсом или новостью..." autofocus>${esc(d.text || "")}</textarea></label>
+      <label class="field"><span>Заголовок (необязательно)</span><input class="input" name="title" placeholder="Короткий заголовок, если нужен" value="${esc(d.title || "")}"></label>
+      ${confirmClose ? `<div class="feed-ed-confirm">
+        <p>В редакторе остался несохранённый текст. Продолжить редактирование или отказаться от черновика?</p>
+        <div>
+          <button type="button" class="btn sm primary" data-act="draft-keep">Продолжить</button>
+          <button type="button" class="btn sm" data-act="draft-discard">Отказаться от черновика</button>
+        </div>
+      </div>` : ""}
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="publish">Опубликовать</button></div>`);
+    <div class="m-foot"><button type="button" class="btn" data-act="draft-try-close">Отмена</button><button type="button" class="btn primary" id="feed-pub-btn" data-act="publish" ${canPublish ? "" : "disabled"}>Опубликовать</button></div>`);
 }
 
 document.addEventListener("input", (e) => {
-  if (e.target.id === "q") { state.q = e.target.value; render(); }
+  if (e.target.id === "q") { state.q = e.target.value; render(); return; }
+  const f = e.target.closest("#mform[data-post-editor]");
+  if (!f) return;
+  const d = getPostDraft();
+  if (e.target.name === "text") d.text = e.target.value;
+  if (e.target.name === "title") d.title = e.target.value;
+  const btn = $("#feed-pub-btn");
+  if (btn) btn.disabled = !d.text.trim();
 });
+document.addEventListener("click", (e) => {
+  const ed = $("#mform[data-post-editor]");
+  if (!ed) return;
+  const closeBtn = e.target.closest(".m-close, .backdrop");
+  if (closeBtn && e.target === closeBtn && isPostDraftDirty()) {
+    e.preventDefault();
+    e.stopPropagation();
+    createModal(true);
+  }
+}, true);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const ed = $("#mform[data-post-editor]");
+  if (ed && isPostDraftDirty()) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    createModal(true);
+  }
+}, true);
 document.addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.target.dataset.actSubmit === "comment") {
@@ -224,7 +285,9 @@ const PAGE = {
     $("#app").innerHTML = renderPage();
   },
   onDD(key, value) {
-    if (key === "topic" || key === "sheet-topic") { state.topic = value; render(); }
+    if (key === "topic") { state.topic = value; render(); return true; }
+    if (key === "m-topic") { getPostDraft().topic = value; return true; }
+    return false;
   },
   authText: {
     create: ["Войдите, чтобы опубликовать пост", "Публикация появится в ленте от вашего имени"],
@@ -235,9 +298,8 @@ const PAGE = {
     if (pending.kind === "create") createModal();
   },
   actions: {
-    sheet: filtersSheet,
     tab: (el) => { state.tab = el.dataset.tab; render(); },
-    reset: () => { state.tab = "all"; state.topic = "Все темы"; state.q = ""; render(); if (modalOpen()) filtersSheet(); },
+    reset: () => { state.tab = "all"; state.topic = "Все темы"; state.q = ""; render(); },
     sub: (el) => {
       if (needAuth("comment")) return;
       const a = el.dataset.author;
@@ -266,20 +328,27 @@ const PAGE = {
     },
     create: () => {
       if (needAuth("create")) return;
-      createModal();
+      createModal(false);
     },
+    "draft-try-close": () => {
+      if (isPostDraftDirty()) createModal(true);
+      else { state.postDraft = null; closeModal(); }
+    },
+    "draft-keep": () => createModal(false),
+    "draft-discard": () => { state.postDraft = null; closeModal(); },
     publish: () => {
-      const f = $("#mform"); if (!f.reportValidity()) return;
-      const fd = new FormData(f);
+      const d = getPostDraft();
+      const text = d.text.trim();
+      if (!text) return;
       const post = {
         id: "post-" + Date.now(),
-        author: ROLES[state.role].name,
+        author: myName(),
         verified: true,
         sub: true,
-        topic: fd.get("topic") || "Опыт",
+        topic: d.topic || "Опыт",
         time: "Только что",
-        title: String(fd.get("title")).trim(),
-        text: String(fd.get("text")).trim(),
+        title: d.title.trim(),
+        text,
         likes: 0,
         comments: []
       };
@@ -288,7 +357,10 @@ const PAGE = {
         const prev = JSON.parse(read("sous-feed-custom", "[]") || "[]");
         write("sous-feed-custom", JSON.stringify([post, ...(Array.isArray(prev) ? prev : [])]));
       } catch {}
+      state.postDraft = null;
       state.tab = "all";
+      state.topic = "Все темы";
+      state.q = "";
       closeModal();
       render();
       toast("Пост опубликован", "");

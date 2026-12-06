@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
+<link rel="stylesheet" href="../shared/sous.css?v=202612061400">
 <style>
 .dash-wrap{padding:24px 0 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-width:0}
@@ -21,7 +21,8 @@
 .dash-acts{display:flex;gap:8px;flex-wrap:wrap}
 .dash-shell{display:grid;grid-template-columns:196px minmax(0,1fr) 304px;gap:20px;align-items:start}
 .dash-shell.no-rail{grid-template-columns:196px minmax(0,1fr)}
-.dash-side{padding:8px;display:grid;gap:4px;align-self:start;margin-top:0}
+.dash-side{padding:8px;align-self:start;margin-top:0;min-width:0}
+.dash-nav{display:grid;gap:4px}
 .dash-nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--text-2);font-size:14px;font-weight:500;text-align:left;transition:background-color .16s var(--ease),color .16s var(--ease)}
 .dash-nav-btn:hover{background:var(--fill);color:var(--text)}
 .dash-nav-btn[aria-current="page"]{background:var(--seg-on);color:var(--text);font-weight:600}
@@ -41,14 +42,14 @@
 .rail-plan-top h3{font-size:16px;font-weight:700}
 .rail-plan p{font-size:13px;color:var(--text-3);line-height:1.45}
 .att-list,.bill-rows,.blk-list{display:grid;gap:8px}
-.att-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease)}
-.att-row>div{min-width:0}
-.kpi-row>div{min-width:0}
-.item-row>div{min-width:0}
-.att-row:hover{background:var(--fill-2)}
-.att-row b{display:block;font-size:14px;font-weight:600}
-.att-row small{display:block;font-size:12px;color:var(--text-3)}
-.att-cnt{min-width:24px;height:24px;padding:0 8px;border-radius:8px;background:var(--fill-2);font-size:12px;font-weight:600;display:grid;place-items:center}
+.task-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease)}
+.task-row:hover{background:var(--fill-2)}
+.task-link{display:grid;gap:2px;min-width:0}
+.task-link b{display:block;font-size:14px;font-weight:600;color:var(--text)}
+.task-link small{display:block;font-size:12px;color:var(--text-3)}
+.task-link small.is-urgent{color:var(--primary);font-weight:500}
+.task-done-btn{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--text-3);background:var(--fill-2)}
+.task-done-btn:hover{color:var(--ok);background:var(--surface-hover)}
 .item-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:12px;background:var(--fill)}
 .item-row b{display:block;font-size:15px;font-weight:600}
 .item-row span{font-size:13px;color:var(--text-3)}
@@ -70,11 +71,13 @@
 @media (max-width:960px){
   .dash-shell,.dash-shell.no-rail{grid-template-columns:minmax(0,1fr)}
   .dash-rail{grid-column:auto}
-  .dash-side{position:static;display:flex;flex-wrap:wrap;gap:6px;padding:8px;max-width:100%;min-width:0}
-  .dash-nav-btn{width:auto;white-space:nowrap;padding:8px 11px;font-size:13px}
+  .dash-side{padding:0;overflow:hidden;max-width:100%;min-width:0}
+  .dash-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px;scrollbar-width:none;overscroll-behavior-inline:contain}
+  .dash-nav::-webkit-scrollbar{display:none}
+  .dash-nav-btn{flex:0 0 auto;width:auto;min-height:44px;white-space:nowrap;padding:8px 12px;font-size:13px}
 }
 @media (max-width:640px){
-  .dash-wrap{padding:16px 0 64px;gap:16px}
+  .dash-wrap{padding:20px 0 48px;gap:16px}
   .item-row{flex-direction:column;align-items:flex-start}
   .item-side{width:100%;justify-content:space-between}
 }
@@ -89,17 +92,20 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050410"></script>
-<script src="../shared/sous.js?v=202612050410"></script>
+<script src="../shared/pages.js?v=202612061400"></script>
+<script src="../shared/sous.js?v=202612061400"></script>
 <script>
 /* =========================================================
    Личный кабинет (/dashboard, /dashboard/blocked, /dashboard/billing/history)
    ========================================================= */
 const ROLE_DATA = {
   employer: {
-    city: "Казань", publicHref: "/companies/company-001", primaryLabel: "Разместить вакансию", primaryHref: "/vacancies", itemsTab: "Вакансии",
+    city: "Казань", publicHref: "/companies/company-001", primaryLabel: "Разместить вакансию", primaryHref: "/vacancies#/new", itemsTab: "Вакансии",
     metrics: [["12", "активных вакансий", "+2 за неделю"], ["38", "откликов", "7 новых"], ["3", "смены на неделе", "1 ждёт подтверждения"], ["10", "рейтинг студии", "42 отзыва"]],
-    tasks: [["7 новых откликов", "Сравните кандидатов и ответьте до завтра", "items", "7"], ["Подтвердите смену в субботу", "Михаил Соколов ждёт адрес филиала", "items", "1"], ["Тариф «Профессиональный»", "Активен до 15 декабря, автопродление включено", "billing", "Проф"]],
+    tasks: [
+      { id: "emp-replies", title: "Ответить на 7 откликов", meta: "Мастер по PPF, до завтра", urgent: true, href: "/vacancies/vac-022" },
+      { id: "emp-gig", title: "Подтвердить 1 смену", meta: "Михаил Соколов, Универсал на выходные", urgent: false, href: "/gigs/gig-016" },
+    ],
     items: [
       { id: "v1", title: "Мастер по PPF", meta: "Казань, полный день", val: "90 000–125 000 ₽", href: "/vacancies/vac-022" },
       { id: "v2", title: "Детейлер-полировщик", meta: "Москва, сменный", val: "от 110 000 ₽", href: "/vacancies/vac-021" },
@@ -109,16 +115,22 @@ const ROLE_DATA = {
   worker: {
     city: "Москва", publicHref: "/specialists/worker-001", primaryLabel: "Редактировать резюме", primaryHref: "/resume/resume-001/edit", itemsTab: "Отклики и смены",
     metrics: [["82%", "заполнено резюме", "+12% за месяц"], ["7", "откликов", "2 приглашения"], ["2", "смены", "ближайшая в сб"], ["10", "рейтинг", "18 отзывов"]],
-    tasks: [["Приглашение от Shine&Go", "Студия ждёт подтверждения на собеседование", "items", "1"], ["Добавьте сертификат PPF", "Поднимет резюме выше в каталоге", "profile", "+8%"]],
+    tasks: [
+      { id: "wrk-invite", title: "Принять приглашение от Shine&Go", meta: "Мастер по PPF, до завтра", urgent: true, href: "/vacancies/vac-022" },
+      { id: "wrk-cert", title: "Добавить сертификат в резюме", meta: "Ускорит отклики студий", urgent: false, href: "/resume/resume-001/edit" },
+    ],
     items: [
       { id: "w1", title: "Универсал на выходные", meta: "Shine&Go, суббота", val: "9 500 ₽", href: "/gigs/gig-016" },
       { id: "w2", title: "Мастер по PPF", meta: "Отклик просмотрен", val: "90 000–125 000 ₽", href: "/vacancies/vac-022" }
     ]
   },
   client: {
-    city: "Москва", publicHref: "/orders", primaryLabel: "Новая заявка", primaryHref: "/orders", itemsTab: "Мои заявки",
+    city: "Москва", publicHref: "/orders", primaryLabel: "Новая заявка", primaryHref: "/orders#/new", itemsTab: "Мои заявки",
     metrics: [["3", "активные заявки", "1 сегодня"], ["12", "предложений", "4 новых"], ["5", "в избранном", "2 студии"], ["1 250 ₽", "кэшбэк", "доступен к выплате"]],
-    tasks: [["Выберите исполнителя", "По химчистке RAV4 получено 3 предложения", "items", "3"], ["Загрузите чек по акции", "Кэшбэк за визит в студию", "items", "1"]],
+    tasks: [
+      { id: "cli-choose", title: "Выбрать исполнителя", meta: "Химчистка RAV4, 3 предложения", urgent: true, href: "/orders/order-001" },
+      { id: "cli-receipt", title: "Загрузить 1 чек по акции", meta: "Кэшбэк за визит в студию", urgent: false, href: "/promos/cashback/promo-001" },
+    ],
     items: [
       { id: "c1", title: "Антибактериальная обработка и химчистка", meta: "Toyota RAV4, Москва", val: "до 18 000 ₽", href: "/orders/order-001" },
       { id: "c2", title: "Полировка фар и защитный лак", meta: "Toyota RAV4, завершено", val: "3 200 ₽", href: "/orders" }
@@ -127,16 +139,23 @@ const ROLE_DATA = {
   supplier: {
     city: "Москва", publicHref: "/suppliers/sup-001", primaryLabel: "Запустить закупку", primaryHref: "/purchases/new", itemsTab: "Закупки",
     metrics: [["3", "активные закупки", "2 почти собраны"], ["25", "студий", "+6 за неделю"], ["186 400 ₽", "объём заказов", "+18%"], ["10", "рейтинг", "42 отзыва"]],
-    tasks: [["Закупка собрана на 70%", "Осталось 6 л пасты до отгрузки", "items", "70%"], ["Новые запросы от студий", "3 заявки на автохимию ждут цены", "items", "3"]],
+    tasks: [
+      { id: "sup-reqs", title: "Предложить цену по 3 запросам", meta: "Заявки на автохимию от студий, до пятницы", urgent: true, href: "/supply-requests" },
+    ],
     items: [
-      { id: "s1", title: "Полировальная паста Heavy Cut H9.02, 20 л", meta: "Собрано 14 из 20 л", val: "1 850 ₽/л", href: "/suppliers/sup-001" },
+      { id: "s1", title: "Полировальная паста Heavy Cut H9.02, 20 л", meta: "Собрано 70% (14 из 20 л)", val: "1 850 ₽/л", href: "/suppliers/sup-001" },
       { id: "s2", title: "Тендер: Паста Koch Chemie", meta: "Предложена цена 1 850 ₽", val: "20 л", href: "/supply-requests/req-001" }
     ]
   },
   partner: {
-    city: "Москва", publicHref: "/promos", primaryLabel: "Создать акцию", primaryHref: "/promos", itemsTab: "Мои акции",
+    city: "Москва", publicHref: "/promos", primaryLabel: "Создать акцию", primaryHref: "/promos#/new", itemsTab: "Мои акции",
     metrics: [["4", "акции", "1 скоро завершится"], ["142", "активации", "+24 за неделю"], ["38%", "конверсия", "+6% за месяц"], ["1 250 ₽", "средний кэшбэк", "по 86 чекам"]],
-    tasks: [["Проверьте 3 новых чека", "Среднее время проверки 4 часа", "items", "3"], ["Сканер QR готов к работе", "Открывайте на точке при оплате", "items", "QR"]],
+    tasks: [
+      { id: "prt-checks", title: "Проверить 3 чека", meta: "Кэшбэк за химчистку, среднее ожидание 4 ч", urgent: true, href: "/promos/cashback/promo-001" },
+    ],
+    tools: [
+      { title: "Сканер QR-кодов на кассе", meta: "Проверка промокодов и погашение на точке", href: "/promos/scan", label: "Открыть сканер" }
+    ],
     items: [
       { id: "p1", title: "Кэшбэк до 3 000 ₽ за химчистку", meta: "Осталось 42 активации", val: "до 3 000 ₽", href: "/promos/promo-001" },
       { id: "p2", title: "Скидка 20% на керамику", meta: "По QR-коду до 15 декабря", val: "−20%", href: "/promos/promo-002" }
@@ -237,19 +256,36 @@ function dashSidebar(d) {
     ...(isEmp ? [] : [["billing", "Подписка", "creditCard"]]),
     ["privacy", "Безопасность", "flag"]
   ];
-  return `<aside class="panel dash-side" aria-label="Разделы кабинета">
+  return `<div class="panel dash-side"><nav class="dash-nav" aria-label="Разделы кабинета">
     ${nav.map(([k, l, ico]) => `<button type="button" class="dash-nav-btn" data-act="tab" data-tab="${k}" aria-current="${state.tab === k ? "page" : "false"}">${icon(ico)}<span>${esc(l)}</span></button>`).join("")}
-  </aside>`;
+  </nav></div>`;
+}
+
+function loadDoneTasks() {
+  try { return new Set(JSON.parse(read(`sous-dash-done-${state.role || "guest"}`, "[]") || "[]")); } catch { return new Set(); }
+}
+function markTaskDone(id) {
+  const s = loadDoneTasks(); s.add(id);
+  write(`sous-dash-done-${state.role || "guest"}`, JSON.stringify([...s]));
 }
 
 function overviewTab(d) {
+  const done = loadDoneTasks();
+  const pending = (d.tasks || []).filter((t) => !done.has(t.id));
   const tasks = `<section class="panel"><div class="panel-head" style="margin-bottom:10px"><h2>Требует внимания</h2></div>
-    <div class="att-list">${d.tasks.map(([t, s, tab, cnt]) => `<button type="button" class="att-row" data-act="tab" data-tab="${tab}">${icon("bell")}<div><b>${esc(t)}</b><small>${esc(s)}</small></div><span class="att-cnt num">${esc(cnt)}</span></button>`).join("")}</div>
+    ${pending.length ? `<div class="att-list">${pending.map((t) => `<div class="task-row">
+      <a class="task-link" href="${pageHref(t.href)}" data-act="task-go" data-tid="${esc(t.id)}"><b>${esc(t.title)}</b><small class="${t.urgent ? "is-urgent" : ""}">${esc(t.meta)}</small></a>
+      <button type="button" class="task-done-btn" data-act="task-done" data-tid="${esc(t.id)}" title="Отметить выполненной" aria-label="Отметить выполненной">${icon("check")}</button>
+      <a href="${pageHref(t.href)}" aria-label="Перейти" style="color:var(--text-3)">${icon("right")}</a>
+    </div>`).join("")}</div>` : `<p class="prose" style="font-size:14px;color:var(--text-3)">Все задачи выполнены</p>`}
   </section>`;
+  const tools = d.tools?.length ? `<section class="panel"><div class="panel-head" style="margin-bottom:10px"><h2>Инструменты партнёра</h2></div>
+    <div class="att-list">${d.tools.map((tl) => `<div class="item-row"><div><b>${esc(tl.title)}</b><span>${esc(tl.meta)}</span></div><a class="btn sm primary" href="${pageHref(tl.href)}">${esc(tl.label)}</a></div>`).join("")}</div>
+  </section>` : "";
   const recent = `<section class="panel"><div class="panel-head" style="margin-bottom:10px"><h2>${esc(d.itemsTab)}</h2><button class="link" data-act="tab" data-tab="items" style="font-size:13px">Все</button></div>
     <div class="att-list">${d.items.slice(0, 3).map((x) => `<a class="item-row" href="${pageHref(x.href)}"><div><b>${esc(x.title)}</b><span>${esc(x.meta)}</span></div><strong class="num" style="white-space:nowrap">${esc(x.val)}</strong></a>`).join("")}</div>
   </section>`;
-  return `${tasks}${recent}`;
+  return `${tasks}${tools}${recent}`;
 }
 
 function dashRail(d) {
@@ -295,17 +331,17 @@ function itemsTab(d) {
 }
 
 function profileTab(d) {
-  const u = ROLES[state.role];
+  const u = roleAccountProfile(state.role);
   return `<section class="panel">
     <div class="panel-head"><h2>Данные профиля</h2><a class="btn sm" href="${pageHref(d.publicHref)}">${icon("eye")}Открыть публичный</a></div>
     <form class="m-body" style="padding:0" data-act-submit="save-profile">
       <div class="grid2">
-        <label class="field"><span>Имя или название</span><input class="input" name="name" required value="${esc(u.name)}"></label>
-        <label class="field"><span>Город</span><input class="input" name="city" required value="${esc(d.city)}"></label>
+        <label class="field"><span>Имя или название</span><input class="input" name="name" required value="${esc(u.name || "")}"></label>
+        <label class="field"><span>Город</span><input class="input" name="city" required value="${esc(u.city || d.city || "")}"></label>
       </div>
       <div class="grid2">
-        <label class="field"><span>Телефон</span><input class="input num" name="phone" required value="+7 (999) 521-22-51"></label>
-        <label class="field"><span>Email</span><input class="input" type="email" name="email" value="info@sous-auto.ru"></label>
+        <label class="field"><span>Телефон</span><input class="input num" name="phone" required value="${esc(u.phone || "")}" placeholder="+7 (___) ___-__-__"></label>
+        <label class="field"><span>Email</span><input class="input" type="email" name="email" value="${esc(u.email || "")}" placeholder="name@example.ru"></label>
       </div>
       <label class="field"><span>О профиле</span><textarea class="textarea" name="bio">Работаем по понятным стандартам качества и быстро отвечаем на обращения.</textarea></label>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px">
@@ -491,7 +527,25 @@ const PAGE = {
     const r = route();
     if (r === "/blocked") { $("#app").innerHTML = blockedView(); return; }
     if (r === "/billing/history") { $("#app").innerHTML = billingHistoryView(); return; }
+    const prevStrip = $(".dash-nav");
+    const prevScroll = prevStrip?.scrollLeft || 0;
+    const prevTab = $('.dash-nav [aria-current="page"]')?.dataset.tab;
+    const focusedTab = document.activeElement?.closest(".dash-nav-btn")?.dataset.tab;
     $("#app").innerHTML = dashboardView();
+    const strip = $(".dash-nav");
+    if (!strip) return;
+    if (focusedTab) $$(".dash-nav-btn", strip).find((b) => b.dataset.tab === focusedTab)?.focus({ preventScroll: true });
+    if (strip.scrollWidth <= strip.clientWidth) return;
+    strip.scrollLeft = prevScroll;
+    const active = $('[aria-current="page"]', strip);
+    if (!active || prevTab === state.tab) return;
+    const vp = strip.getBoundingClientRect();
+    const btnRect = active.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(strip).paddingInlineStart) || 8;
+    const leftDiff = btnRect.left - vp.left - pad;
+    const rightDiff = btnRect.right - vp.right + pad;
+    if (leftDiff < 0) strip.scrollLeft += leftDiff;
+    else if (rightDiff > 0) strip.scrollLeft += rightDiff;
   },
   onDD(key, value) {
     if (key === "pay-status") { state.payStatusFilter = value; render(); }
@@ -511,6 +565,8 @@ const PAGE = {
   actions: {
     login: () => needAuth("login"),
     tab: (el) => { state.tab = el.dataset.tab; render(); },
+    "task-done": (el) => { markTaskDone(el.dataset.tid); render(); toast("Задача выполнена", ""); },
+    "task-go": (el) => { markTaskDone(el.dataset.tid); },
     "toggle-pause": (el) => {
       const vacId = el.dataset.vac;
       if (vacId) {

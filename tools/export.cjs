@@ -28,7 +28,7 @@ function inlinePage(pageDir, html) {
 
   // Inline shared CSS
   out = out.replace(
-    /<link\s+rel="stylesheet"\s+href="\.\.\/shared\/sous\.css(?:\?v=[^"]*)?"\s*>/,
+    /<link\s+rel="stylesheet"\s+href="(?:\.\.\/)?shared\/sous\.css(?:\?v=[^"]*)?"\s*>/,
     () => `<style>\n${sharedCss}\n</style>`
   );
 
@@ -45,17 +45,17 @@ function inlinePage(pageDir, html) {
   // Inline shared JS (escape </script> safely)
   const safeScript = (code) => `<script>\n${code.replace(/<\/script>/gi, "<\\/script>")}\n</script>`;
   out = out.replace(
-    /<script\s+src="\.\.\/shared\/pages\.js(?:\?v=[^"]*)?"\s*><\/script>/,
+    /<script\s+src="(?:\.\.\/)?shared\/pages\.js(?:\?v=[^"]*)?"\s*><\/script>/,
     () => safeScript(pagesJs)
   );
   out = out.replace(
-    /<script\s+src="\.\.\/shared\/sous\.js(?:\?v=[^"]*)?"\s*><\/script>/,
+    /<script\s+src="(?:\.\.\/)?shared\/sous\.js(?:\?v=[^"]*)?"\s*><\/script>/,
     () => safeScript(sousJs)
   );
 
   // Inline logo.png
   if (logoDataUri) {
-    out = out.replaceAll("../assets/logo.png", logoDataUri);
+    out = out.replaceAll("../assets/logo.png", logoDataUri).replaceAll("assets/logo.png", logoDataUri);
   }
 
   return out;

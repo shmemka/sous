@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
+<link rel="stylesheet" href="../shared/sous.css?v=202612061400">
 <style>
 .pur-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 .pur-form{display:grid;gap:16px}
@@ -30,8 +30,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050410"></script>
-<script src="../shared/sous.js?v=202612050410"></script>
+<script src="../shared/pages.js?v=202612061400"></script>
+<script src="../shared/sous.js?v=202612061400"></script>
 <script>
 /* =========================================================
    Новая коллективная закупка (/purchases/new)
@@ -224,7 +224,13 @@ document.addEventListener("submit", (e) => {
 const PAGE = {
   section: "/purchases/new",
   currentPath: () => "/purchases/new",
-  render() { $("#app").innerHTML = renderPage(); },
+  onRoute() {
+    if (!canCreateAt("/purchases/new")) location.replace(pageHref("/suppliers?tab=purchases"));
+  },
+  render() {
+    if (!canCreateAt("/purchases/new")) return;
+    $("#app").innerHTML = renderPage();
+  },
   onDD(key, value) {
     if (key === "p-cat") state.draft.cat = value;
     if (key === "p-sup") state.draft.supplier = value;
@@ -249,7 +255,6 @@ const PAGE = {
   },
   actions: {
     "new-again": () => { state.created = null; render(); },
-    "switch-supplier": () => { setRole("supplier"); },
   },
 };
 

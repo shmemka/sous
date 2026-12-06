@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
+<link rel="stylesheet" href="../shared/sous.css?v=202612061400">
 <style>
 .n-wrap{max-width:860px;padding:28px 0 72px;display:grid;gap:16px}
 .n-list{display:grid;gap:10px}
@@ -27,11 +27,12 @@
 .n-guest h2{font:700 28px/1.1 var(--font-display)}
 .n-guest p{font-size:14px;color:var(--text-2)}
 @media (max-width:640px){
-  .n-wrap{padding:16px 0 84px}
+  .n-wrap{padding:12px 0 48px}
   .n-item{grid-template-columns:40px minmax(0,1fr);padding:16px}
   .n-ico{width:40px;height:40px}
   .n-act{display:none}
 }
+.n-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -42,8 +43,8 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
-<script src="../shared/pages.js?v=202612050410"></script>
-<script src="../shared/sous.js?v=202612050410"></script>
+<script src="../shared/pages.js?v=202612061400"></script>
+<script src="../shared/sous.js?v=202612061400"></script>
 <script>
 const ITEMS_BY_ROLE = {
   employer: [
@@ -132,20 +133,18 @@ const PAGE = {
       ? `<div class="n-list">${visible.map(rowHtml).join("")}</div>`
       : `<div class="empty">${icon("bell", "lg")}<h3>Нет непрочитанных</h3><p>Все уведомления уже просмотрены</p><button class="btn" data-act="tab" data-tab="all">Показать все</button></div>`;
     $("#app").innerHTML = `<section class="head"><div class="wrap head-in">
-        <div class="head-row">
-          <div class="tabs" role="tablist" aria-label="Фильтр уведомлений">
-            <button type="button" class="tab" role="tab" aria-selected="${state.tab === "all"}" data-act="tab" data-tab="all">Все</button>
-            <button type="button" class="tab" role="tab" aria-selected="${state.tab === "unread"}" data-act="tab" data-tab="unread">Непрочитанные${unreadCount ? ` <small class="num">${unreadCount}</small>` : ""}</button>
-          </div>
-          ${unreadCount ? `<button type="button" class="btn primary" data-act="read-all">${icon("check")}<span class="l-full">Отметить все прочитанными</span><span class="l-short">Прочитать все</span></button>` : ""}
-        </div>
         <h1>Уведомления</h1>
+        <div class="tabs" role="tablist" aria-label="Фильтр уведомлений">
+          <button type="button" class="tab" role="tab" aria-selected="${state.tab === "all"}" data-act="tab" data-tab="all">Все</button>
+          <button type="button" class="tab" role="tab" aria-selected="${state.tab === "unread"}" data-act="tab" data-tab="unread">Непрочитанные${unreadCount ? ` <small class="num">${unreadCount}</small>` : ""}</button>
+        </div>
       </div></section>
       <div class="wrap"><div class="n-wrap">
-        <section class="panel" style="margin-bottom:14px;display:grid;gap:8px">
+        <section class="panel" style="display:grid;gap:10px">
           <label class="toggle-row"><span>Уведомления: ${state.push ? "Включены" : "Выключены"}</span><input class="switch" type="checkbox" data-act="push" ${state.push ? "checked" : ""}></label>
           ${!state.push ? `<p style="font-size:13px;color:var(--text-3)">Уведомления отключены в настройках устройства. Новые события видны только внутри этого списка.</p>` : ""}
         </section>
+        ${unreadCount ? `<div class="n-toolbar"><span>Непрочитанных: <b class="num">${unreadCount}</b></span><button type="button" class="btn sm primary" data-act="read-all">${icon("check")}Отметить все прочитанными</button></div>` : ""}
         ${listHtml}
       </div></div>`;
   },

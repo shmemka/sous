@@ -9,43 +9,69 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612050410">
+<link rel="stylesheet" href="../shared/sous.css?v=202612061400">
 <style>
-.chat-wrap{padding:20px 0 48px}
-.chat-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;min-height:600px}
-.chat-side{background:var(--surface);border-radius:var(--r-panel);padding:14px;display:grid;grid-template-rows:auto auto 1fr;gap:12px;align-content:start}
+.chat-wrap{padding:16px 0 32px}
+.chat-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;height:calc(100dvh - 116px);min-height:460px;max-height:780px}
+.chat-side{background:var(--surface);border-radius:var(--r-panel);padding:14px;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:12px;min-height:0}
 .chat-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .chat-side-head h1{font:700 22px/1.1 var(--font-display)}
-.chat-items{display:grid;gap:4px;align-content:start}
-.chat-item{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 12px;border-radius:10px;text-align:left;transition:background-color .16s var(--ease)}
-.chat-item .tile,.chat-head-l .tile{width:42px;height:42px;font-size:15px;border-radius:10px}
+.chat-search{position:relative;display:flex;align-items:center}
+.chat-search .input{padding-right:34px}
+.chat-search-clear{position:absolute;right:6px;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--text-3)}
+.chat-search-clear:hover{background:var(--fill-2);color:var(--text)}
+.chat-items{display:grid;gap:4px;align-content:start;overflow-y:auto;min-height:0}
+.chat-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;border-radius:10px;transition:background-color .16s var(--ease)}
 .chat-item:hover{background:var(--fill)}
-.chat-item[aria-current="page"]{background:var(--surface-2)}
+.chat-item.is-active{background:var(--surface-2)}
+.chat-item-open{width:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 8px 10px 12px;text-align:left}
+.chat-item-open .tile,.chat-head-l .tile{width:42px;height:42px;font-size:15px;border-radius:10px}
 .chat-item-body{min-width:0}
-.chat-item-body b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-item-body b{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-item-body p{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-pin-tag{display:inline-flex;align-items:center;color:var(--primary);flex:none}
+.chat-pin-tag .icon{width:12px;height:12px}
+.chat-item-act{margin-right:6px;flex:none;color:var(--text-3)}
 .chat-unread{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent-fill);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;box-shadow:var(--accent-ring)}
-.chat-main{background:var(--surface);border-radius:var(--r-panel);display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden}
-.chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
-.chat-head-l{display:flex;align-items:center;gap:14px;min-width:0}
-.chat-head-l b{display:block;font-size:15px;font-weight:600}
-.chat-head-l small{display:block;font-size:12px;color:var(--text-3)}
+.chat-main{background:var(--surface);border-radius:var(--r-panel);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden;min-height:0}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.chat-head-l{display:flex;align-items:center;gap:12px;min-width:0}
+.chat-head-l>div{min-width:0}
+.chat-head-l b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head-l small{display:block;font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head-acts{display:flex;align-items:center;gap:6px;flex:none}
 .chat-back{display:none}
-.chat-pin{display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--fill);font-size:13px;color:var(--text-2)}
-.chat-pin b{color:var(--text)}
-.chat-feed{padding:18px;display:grid;gap:12px;align-content:start;overflow:auto;max-height:440px}
-.msg{max-width:78%;display:grid;gap:4px;padding:10px 14px;border-radius:12px;background:var(--fill)}
+.chat-pin{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 16px;background:var(--fill);border-bottom:1px solid var(--line);font-size:13px}
+.chat-pin-go{display:flex;align-items:center;gap:8px;min-width:0;text-align:left;color:var(--text-2)}
+.chat-pin-go span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-pin-go b{color:var(--text)}
+.chat-feed{padding:16px;display:grid;gap:12px;align-content:start;overflow:auto;min-height:0}
+.msg{max-width:78%;display:grid;gap:4px;padding:10px 14px;border-radius:12px;background:var(--fill);transition:box-shadow .2s var(--ease)}
+.msg.is-flash{box-shadow:0 0 0 2px var(--primary)}
 .msg.mine{justify-self:end;background:var(--seg-on)}
 .msg-top{display:flex;align-items:center;gap:8px;font-size:12px}
 .msg-top b{font-weight:600}
 .msg-top span{color:var(--text-3)}
 .msg p{font-size:14px;line-height:1.45;color:var(--text)}
-.msg time{font-size:11px;color:var(--text-3);justify-self:end}
+.msg-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:var(--text-3)}
+.msg-pin-btn{font-size:11px;color:var(--text-2);font-weight:500}
+.msg-pin-btn:hover{color:var(--primary)}
 .chat-compose{display:flex;gap:8px;padding:12px 16px;align-items:center}
 .chat-compose .input{min-height:42px}
-.chat-locked{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--text-2)}
+.chat-locked{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--text-2)}
+.ch-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px;border-radius:10px;background:var(--fill)}
+.ch-seg button{min-height:36px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--text-2)}
+.ch-seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--text);box-shadow:var(--shadow)}
+.ch-pick-list{display:grid;gap:6px;max-height:200px;overflow:auto}
+.ch-pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--fill);font-size:13px;cursor:pointer}
+.ch-pick-row>span{display:flex;align-items:center;gap:10px;min-width:0}
+.ch-pick-row b{display:block;font-weight:600}
+.ch-pick-row small{display:block;font-size:12px;color:var(--text-3)}
+.ch-roster{display:grid;gap:6px;max-height:180px;overflow:auto}
+.ch-roster-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--fill);font-size:13px}
 @media (max-width:860px){
-  .chat-shell{grid-template-columns:minmax(0,1fr)}
+  .chat-wrap{padding:10px 0 calc(10px + var(--modal-keyboard, 0px))}
+  .chat-shell{grid-template-columns:minmax(0,1fr);height:calc(var(--modal-viewport, 100dvh) - 96px);min-height:0;max-height:none}
   .chat-shell.is-thread .chat-side{display:none}
   .chat-shell:not(.is-thread) .chat-main{display:none}
   .chat-back{display:inline-flex}
@@ -61,95 +87,164 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612050410"></script>
-<script src="../shared/sous.js?v=202612050410"></script>
+<script src="../shared/pages.js?v=202612061400"></script>
+<script src="../shared/sous.js?v=202612061400"></script>
 <script>
 /* =========================================================
    Тематические чаты (/chats)
    ========================================================= */
 let CHANNELS = [
-  { id: "detailing", name: "Детейлинг, общий", init: "Д", members: "1 248", online: "86", unread: 3, locked: false, pin: "Указывайте город и тип лака, коммерческие предложения в профиле компании", last: "Shine&Go: Используем линейку без воска" },
-  { id: "ppf", name: "PPF и защита", init: "P", members: "486", online: "32", unread: 1, locked: false, pin: "Разборы лекал и сложных бамперов каждую неделю", last: "АвтоПрофи: Новый разбор установки" },
-  { id: "business", name: "Бизнес и закупки", init: "Б", members: "624", online: "41", unread: 0, locked: false, pin: "Коллективные закупки и обсуждение цен", last: "Открылась закупка микрофибры" },
-  { id: "jobs", name: "Работа и подмены", init: "Р", members: "892", online: "54", unread: 2, locked: false, pin: "Срочные смены публикуйте в разделе Подработки", last: "CleanLab: Нужен мойщик на субботу" },
-  { id: "directors", name: "Директорский клуб", init: "ДК", members: "142", online: "12", unread: 0, locked: true, pin: "Закрытый канал для руководителей студий", last: "Обсуждение крупного тендера" }
+  { id: "detailing", name: "Детейлинг, общий", init: "Д", topic: "Технологии и составы", owner: "Shine&Go", ownerRole: "employer", members: 1248, online: "86", unread: 3, locked: false, joined: true, pinnedMsgId: "cm-d2", rules: "Указывайте город и тип лака, коммерческие предложения публикуйте в профиле компании.", roster: ["Shine&Go", "Александр Волков", "Михаил Соколов"], last: "Shine&Go: Используем линейку без воска" },
+  { id: "ppf", name: "PPF и защита", init: "P", topic: "Оклейка полиуретаном", owner: "АвтоПрофи", ownerRole: "employer", members: 486, online: "32", unread: 1, locked: false, joined: true, pinnedMsgId: null, rules: "Разборы лекал и сложных бамперов каждую неделю.", roster: ["АвтоПрофи", "Александр Волков"], last: "АвтоПрофи: Новый разбор установки" },
+  { id: "business", name: "Бизнес и закупки", init: "Б", topic: "Поставки и экономика", owner: "Koch Chemie Россия", ownerRole: "supplier", members: 624, online: "41", unread: 0, locked: false, joined: true, pinnedMsgId: null, rules: "Коллективные закупки и обсуждение условий поставки.", roster: ["Koch Chemie Россия", "Shine&Go"], last: "Открылась закупка микрофибры" },
+  { id: "jobs", name: "Работа и подмены", init: "Р", topic: "Смены и подработки", owner: "CleanLab", ownerRole: "employer", members: 892, online: "54", unread: 2, locked: false, joined: true, pinnedMsgId: null, rules: "Срочные смены публикуйте также в разделе Подработки.", roster: ["CleanLab", "Руслан Галиев"], last: "CleanLab: Нужен мойщик на субботу" },
+  { id: "directors", name: "Директорский клуб", init: "ДК", topic: "Управление студиями", owner: "Дмитрий Орлов", ownerRole: "employer", members: 142, online: "12", unread: 0, locked: true, joined: true, pinnedMsgId: null, rules: "Закрытый канал для руководителей студий по приглашениям.", roster: ["Дмитрий Орлов", "Shine&Go", "CleanLab"], last: "Обсуждение крупного тендера" }
 ];
 
 const MESSAGES = {
   detailing: [
-    { who: "Александр Волков", role: "Специалист", text: "Какой состав лучше взять для матового кузова, чтобы не добавить глянец?", time: "14:20", mine: false },
-    { who: "Shine&Go", role: "Работодатель", text: "Используем отдельную линейку без воска и силиконов. Главное не перегревать поверхность.", time: "14:24", mine: false }
+    { id: "cm-d1", who: "Александр Волков", role: "Специалист", text: "Какой состав лучше взять для матового кузова, чтобы не добавить глянец?", time: "14:20", mine: false },
+    { id: "cm-d2", who: "Shine&Go", role: "Работодатель", text: "Используем отдельную линейку без воска и силиконов. Главное не перегревать поверхность.", time: "14:24", mine: false }
   ],
   ppf: [
-    { who: "АвтоПрофи", role: "Работодатель", text: "Выложили схему подворота плёнки на передний бампер Geely Monjaro.", time: "13:48", mine: false }
+    { id: "cm-p1", who: "АвтоПрофи", role: "Работодатель", text: "Выложили схему подворота плёнки на передний бампер Geely Monjaro.", time: "13:48", mine: false }
   ],
   business: [
-    { who: "Microfiber Pro", role: "Поставщик", text: "Собрали уже 32 упаковки микрофибры из 50 в коллективной закупке.", time: "12:12", mine: false }
+    { id: "cm-b1", who: "Koch Chemie Россия", role: "Поставщик", text: "Собрали уже 32 упаковки микрофибры из 50 в коллективной закупке.", time: "12:12", mine: false }
   ],
   jobs: [
-    { who: "CleanLab", role: "Работодатель", text: "Ищем опытного мойщика на смену в субботу, Москва.", time: "11:30", mine: false }
+    { id: "cm-j1", who: "CleanLab", role: "Работодатель", text: "Ищем опытного мойщика на смену в субботу, Москва.", time: "11:30", mine: false }
   ],
   directors: [
-    { who: "Дмитрий Орлов", role: "Работодатель", text: "Сравниваем условия поставщиков по пастам на первый квартал.", time: "Вчера", mine: false }
+    { id: "cm-dir1", who: "Дмитрий Орлов", role: "Работодатель", text: "Сравниваем условия поставщиков по пастам на первый квартал.", time: "Вчера", mine: false }
   ]
 };
+
+function loadPinnedChSet() {
+  try { const a = JSON.parse(read("sous-chats-pinned", "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); }
+}
+function savePinnedChSet() { write("sous-chats-pinned", JSON.stringify([...state.pinnedCh])); }
 
 Object.assign(state, {
   active: "detailing",
   q: "",
   mobileThread: false,
   requestedAccess: read(`sous-chats-req-${read("sous-role", "guest")}`, "") === "1",
-  draftMsg: ""
+  draftMsg: "",
+  pinnedCh: loadPinnedChSet(),
+  sideScroll: 0,
+  chDraft: null,
+  inviteSearchQ: "",
 });
+
+const isOwner = (c) => state.role !== "guest" && (c.ownerRole === state.role || c.owner === ROLES[state.role]?.name);
+const isMember = (c) => !c.locked ? c.joined !== false : (isOwner(c) || c.roster?.includes(ROLES[state.role]?.name) || state.role === "employer");
+
+function sortedChannels() {
+  const pinned = [], rest = [];
+  CHANNELS.forEach((c) => (state.pinnedCh.has(c.id) ? pinned : rest).push(c));
+  return [...pinned, ...rest];
+}
+
+function scrollChatBottom() {
+  const feed = $(".chat-feed");
+  if (feed) feed.scrollTop = feed.scrollHeight;
+}
+
+function closeChPop() { $(".ch-pop")?.remove(); }
+
+function openChRowMenu(btn, id) {
+  closeChPop();
+  const isPin = state.pinnedCh.has(id);
+  const pop = document.createElement("div");
+  pop.className = "dd-pop ch-pop";
+  pop.setAttribute("role", "menu");
+  pop.innerHTML = `<button type="button" class="dd-opt" data-act="pin-ch" data-id="${id}"><span>${isPin ? "Открепить" : "Закрепить чат"}</span>${icon(isPin ? "x" : "check")}</button>
+    <button type="button" class="dd-opt" data-act="open-ch" data-id="${id}"><span>Открыть канал</span>${icon("right")}</button>`;
+  document.body.appendChild(pop);
+  const r = btn.getBoundingClientRect();
+  const pw = pop.offsetWidth || 180;
+  const ph = pop.offsetHeight || 96;
+  const left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.right - pw));
+  const top = r.bottom + ph + 12 > window.innerHeight ? Math.max(8, r.top - ph - 6) : r.bottom + 6;
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+}
 
 function renderPage() {
   document.body.className = "catalog-page";
   document.title = "Тематические чаты · СОУС";
   state.requestedAccess = read(`sous-chats-req-${state.role}`, "") === "1";
   const q = state.q.trim().toLowerCase();
-  const list = CHANNELS.filter((c) => !q || c.name.toLowerCase().includes(q));
-  const cur = list.find((c) => c.id === state.active) || CHANNELS.find((c) => c.id === state.active) || CHANNELS[0];
+  const list = sortedChannels().filter((c) => !q || c.name.toLowerCase().includes(q) || (c.topic || "").toLowerCase().includes(q));
+  const cur = CHANNELS.find((c) => c.id === state.active) || CHANNELS[0];
   const msgs = MESSAGES[cur.id] || [];
-  const locked = cur.locked && state.role !== "employer";
+  const canPost = isMember(cur);
+  const owner = isOwner(cur);
+  const pinnedMsg = cur.pinnedMsgId ? msgs.find((m) => m.id === cur.pinnedMsgId) : null;
 
   const itemsHtml = list.length
-    ? list.map((c) => `<button type="button" class="chat-item" data-act="open-ch" data-id="${c.id}" aria-current="${c.id === cur.id ? "page" : "false"}">
-        <span class="tile">${esc(c.init)}</span>
-        <span class="chat-item-body"><b>${esc(c.name)}</b><p>${c.locked ? "Закрытый канал, " : "Открытый канал, "}${esc(c.last)}</p></span>
-        ${c.unread ? `<span class="chat-unread num">${c.unread}</span>` : ""}
-      </button>`).join("")
-    : `<div class="empty" style="padding:24px 12px"><h3>Каналы не найдены</h3><button class="btn sm" data-act="reset-q">Показать все</button></div>`;
+    ? list.map((c) => {
+        const isPin = state.pinnedCh.has(c.id);
+        return `<div class="chat-item ${c.id === cur.id ? "is-active" : ""}">
+          <button type="button" class="chat-item-open" data-act="open-ch" data-id="${c.id}" aria-current="${c.id === cur.id ? "page" : "false"}">
+            <span class="tile">${esc(c.init)}</span>
+            <span class="chat-item-body"><b>${esc(c.name)}${isPin ? `<span class="chat-pin-tag" title="Закреплён" aria-label="Закреплён">${icon("dot")}</span>` : ""}</b><p>${c.locked ? "По приглашению" : "Открытый"}, ${esc(c.last)}</p></span>
+            ${c.unread ? `<span class="chat-unread num">${c.unread}</span>` : ""}
+          </button>
+          <button type="button" class="btn sm ghost icon-only chat-item-act" data-act="ch-menu" data-id="${c.id}" aria-label="Меню канала ${esc(c.name)}">${icon("dots")}</button>
+        </div>`;
+      }).join("")
+    : `<div class="empty" style="padding:24px 12px"><h3>Каналы не найдены</h3><button type="button" class="btn sm" data-act="reset-q">Показать все</button></div>`;
 
-  const msgsHtml = msgs.map((m) => `<article class="msg ${m.mine ? "mine" : ""}">
+  const msgsHtml = msgs.map((m) => `<article class="msg ${m.mine ? "mine" : ""}" data-cmid="${m.id}">
     ${!m.mine ? `<div class="msg-top"><b>${esc(m.who)}</b><span>${esc(m.role)}</span></div>` : ""}
     <p>${esc(m.text)}</p>
-    <time>${esc(m.time)}</time>
+    <div class="msg-foot">
+      ${owner ? `<button type="button" class="msg-pin-btn" data-act="${cur.pinnedMsgId === m.id ? "unpin-msg" : "pin-msg"}" data-mid="${m.id}">${cur.pinnedMsgId === m.id ? "Открепить" : "Закрепить"}</button>` : `<span></span>`}
+      <time>${esc(m.time)}</time>
+    </div>
   </article>`).join("");
 
-  const compose = locked
-    ? `<div class="chat-locked"><span>${state.requestedAccess ? "Заявка на рассмотрении. Модератор проверит профиль компании" : "Закрытый канал для руководителей студий и сервисов"}</span>${state.role === "guest" ? `<button class="btn sm primary" data-act="req-access">Войти и запросить доступ</button>` : `<button class="btn sm ${state.requestedAccess ? "done" : "primary"}" data-act="req-access"${state.requestedAccess ? " disabled" : ""}>${state.requestedAccess ? "Заявка на рассмотрении" : "Запросить доступ"}</button>`}</div>`
-    : `<form class="chat-compose" data-act-submit="send">
-        <input class="input" id="c-msg" name="text" required placeholder="Сообщение в канал" value="${esc(state.draftMsg || "")}" autocomplete="off">
-        <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("arrowUp")}</button>
-      </form>`;
+  const pinStripHtml = pinnedMsg ? `<div class="chat-pin">
+    <button type="button" class="chat-pin-go" data-act="jump-pin" data-mid="${pinnedMsg.id}">
+      <span><b>${esc(pinnedMsg.who)}:</b> ${esc(pinnedMsg.text)}</span>
+    </button>
+    ${owner ? `<button type="button" class="btn sm ghost" data-act="unpin-msg" aria-label="Открепить сообщение">${icon("x")}</button>` : ""}
+  </div>` : "";
+
+  let compose;
+  if (cur.locked && !canPost) {
+    compose = `<div class="chat-locked"><span>${state.requestedAccess ? "Заявка на рассмотрении. Модератор проверит профиль" : "Канал по приглашению"}</span>${state.role === "guest" ? `<button type="button" class="btn sm primary" data-act="req-access">Войти и запросить доступ</button>` : `<button type="button" class="btn sm ${state.requestedAccess ? "done" : "primary"}" data-act="req-access"${state.requestedAccess ? " disabled" : ""}>${state.requestedAccess ? "Заявка на рассмотрении" : "Запросить доступ"}</button>`}</div>`;
+  } else if (!cur.locked && !canPost) {
+    compose = `<div class="chat-locked"><span>Вы вышли из этого канала</span><button type="button" class="btn sm primary" data-act="ch-join">Вступить в канал</button></div>`;
+  } else {
+    compose = `<form class="chat-compose" data-act-submit="send">
+      <input class="input" id="c-msg" name="text" required placeholder="Сообщение в канал" value="${esc(state.draftMsg || "")}" autocomplete="off">
+      <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("arrowUp")}</button>
+    </form>`;
+  }
 
   return `<div class="wrap chat-wrap">
     <div class="chat-shell ${state.mobileThread ? "is-thread" : ""}">
       <aside class="chat-side">
-        <div class="chat-side-head"><h1>Чаты</h1><button class="btn sm" data-act="new-ch">${icon("plus")}Канал</button></div>
-        <input class="input" id="cq" type="search" value="${esc(state.q)}" placeholder="Поиск канала">
-        <div class="chat-items">${itemsHtml}</div>
+        <div class="chat-side-head"><h1>Чаты</h1><button class="btn sm" data-act="new-ch">${icon("plus")}Создать канал</button></div>
+        <div class="chat-search"><input class="input" id="cq" type="search" value="${esc(state.q)}" placeholder="Поиск канала">${state.q ? `<button type="button" class="chat-search-clear" data-act="reset-q" aria-label="Закрыть поиск">${icon("x")}</button>` : ""}</div>
+        <div class="chat-items" id="chItems">${itemsHtml}</div>
       </aside>
       <section class="chat-main">
         <header class="chat-head">
           <div class="chat-head-l">
-            <button type="button" class="btn sm ghost icon-only chat-back" data-act="back-list" aria-label="К списку">${icon("back")}</button>
+            <button type="button" class="btn sm ghost icon-only chat-back" data-act="back-list" aria-label="Назад">${icon("back")}</button>
             <span class="tile">${esc(cur.init)}</span>
-            <div><b>${esc(cur.name)}</b><small>${cur.locked ? "Закрытый канал" : "Открытый канал"}, ${cur.members} участников, ${cur.online} онлайн</small></div>
+            <div><b>${esc(cur.name)}</b><small>${cur.locked ? "По приглашению" : "Открытый"}, ${fmt(cur.members)} участников</small></div>
           </div>
-          <a class="btn sm ghost" href="${pageHref("/messages")}">${icon("message")}Личные</a>
+          <div class="chat-head-acts">
+            <button type="button" class="btn sm ghost" data-act="ch-info">${icon("info")}О канале</button>
+            <a class="btn sm ghost" href="${pageHref("/messages")}">${icon("message")}Личные</a>
+          </div>
         </header>
-        <div class="chat-pin">${icon("info")}<span><b>Закреплено:</b> ${esc(cur.pin)}</span></div>
+        ${pinStripHtml}
         <div class="chat-feed">${msgsHtml}</div>
         ${compose}
       </section>
@@ -161,19 +256,108 @@ function postChannelMsg(text) {
   const cur = CHANNELS.find((c) => c.id === state.active);
   if (!cur || !text) return;
   MESSAGES[cur.id] = MESSAGES[cur.id] || [];
-  MESSAGES[cur.id].push({ who: ROLES[state.role].name, role: ROLES[state.role].label, text, time: "Сейчас", mine: true });
+  MESSAGES[cur.id].push({ id: "cm-" + Date.now(), who: ROLES[state.role].name, role: ROLES[state.role].label, text, time: "Сейчас", mine: true });
   cur.last = text;
   state.draftMsg = "";
   render();
-}
-function openNewChModal() {
-  openModal(`${mHead("Новый канал", "Для обсуждения профильной темы")}<form class="m-body" id="mform"><label class="field"><span>Название канала</span><input class="input" name="name" required placeholder="Например, Полировка и свет" autofocus></label><label class="field"><span>Описание</span><input class="input" name="pin" required placeholder="О чём общаемся в канале"></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="ch-save">Создать</button></div>`);
+  scrollChatBottom();
 }
 
-document.addEventListener("input", (e) => {
-  if (e.target.id === "cq") { state.q = e.target.value; render(); }
-  if (e.target.id === "c-msg") { state.draftMsg = e.target.value; }
+function renderChContacts(query, selectedIds) {
+  const list = searchDemoContacts(query);
+  if (!list.length) return `<p style="font-size:13px;color:var(--text-3);padding:8px 0">Никого не нашли</p>`;
+  return list.map((c) => `<label class="ch-pick-row">
+    <span><input type="checkbox" data-ch-invite="${c.id}" ${selectedIds.has(c.id) ? "checked" : ""}><span><b>${esc(c.name)}</b><small>${esc(c.role)}</small></span></span>
+  </label>`).join("");
+}
+
+function openNewChModal() {
+  if (!state.chDraft) {
+    state.chDraft = { name: "", topic: "", access: "open", invites: new Set(), search: "" };
+  }
+  const d = state.chDraft;
+  openModal(`${mHead("Создать канал", "Личный диалог оформляется через «Новый диалог» в Личных")}
+    <form class="m-body" id="mform" novalidate>
+      <label class="field"><span>Название канала</span><input class="input" name="name" required value="${esc(d.name)}" placeholder="Например, Полировка и свет" autofocus></label>
+      <label class="field"><span>Тема канала</span><input class="input" name="topic" required value="${esc(d.topic)}" placeholder="О чём общаемся в канале"></label>
+      <div class="field"><span>Тип доступа</span>
+        <div class="ch-seg" role="group" aria-label="Тип доступа">
+          <button type="button" data-act="ch-access" data-v="open" aria-pressed="${d.access === "open"}">Открытый</button>
+          <button type="button" data-act="ch-access" data-v="invite" aria-pressed="${d.access === "invite"}">По приглашению</button>
+        </div>
+      </div>
+      <div class="field"><span>Пригласить участников (необязательно)</span>
+        <input class="input" id="ch-pick-q" type="search" value="${esc(d.search)}" placeholder="Имя, компания или телефон" autocomplete="off">
+        <div class="ch-pick-list" id="chPickList">${renderChContacts(d.search, d.invites)}</div>
+      </div>
+    </form>
+    <div class="m-foot"><button type="button" class="btn" data-act="close">Отмена</button><button type="button" class="btn primary" data-act="ch-save">Создать канал</button></div>`);
+}
+
+function openChInfoModal() {
+  const cur = CHANNELS.find((c) => c.id === state.active);
+  if (!cur) return;
+  const owner = isOwner(cur);
+  const joined = isMember(cur);
+  const invList = searchDemoContacts(state.inviteSearchQ).filter((c) => !cur.roster?.includes(c.name));
+  openModal(`${mHead(cur.name, cur.locked ? "Канал по приглашению" : "Открытый канал")}
+    <div class="m-body">
+      <div class="field"><span>Тема и правила</span><p class="prose">${esc(cur.rules || cur.topic)}</p></div>
+      <div class="field"><span>Владелец канала</span><p class="prose">${esc(cur.owner)}</p></div>
+      <div class="field"><span>Участники (${(cur.roster || []).length} из ${fmt(cur.members)})</span>
+        <div class="ch-roster">${(cur.roster || []).map((name) => `<div class="ch-roster-row"><b>${esc(name)}</b>${name === cur.owner ? `<span style="font-size:12px;color:var(--primary)">Владелец</span>` : ""}</div>`).join("")}</div>
+      </div>
+      ${cur.locked && owner ? `<div class="field"><span>Пригласить участника</span>
+        <input class="input" id="ch-info-invite-q" type="search" value="${esc(state.inviteSearchQ)}" placeholder="Поиск по имени, компании или телефону">
+        <div class="ch-pick-list" id="chInfoInvList">${invList.length ? invList.map((c) => `<div class="ch-roster-row"><span><b>${esc(c.name)}</b> <small style="color:var(--text-3)">${esc(c.role)}</small></span><button type="button" class="btn sm primary" data-act="ch-add-member" data-cid="${c.id}">Пригласить</button></div>`).join("") : `<p style="font-size:13px;color:var(--text-3)">Нет подходящих контактов</p>`}</div>
+      </div>` : ""}
+    </div>
+    <div class="m-foot">
+      <button type="button" class="btn" data-act="close">Закрыть</button>
+      ${!cur.locked ? (joined ? `<button type="button" class="btn" data-act="ch-leave">Выйти из канала</button>` : `<button type="button" class="btn primary" data-act="ch-join">Вступить в канал</button>`) : (!joined ? `<button type="button" class="btn primary" data-act="req-access">${state.requestedAccess ? "Заявка на рассмотрении" : "Запросить доступ"}</button>` : "")}
+    </div>`);
+}
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest('.ch-pop, [data-act="ch-menu"]')) closeChPop();
 });
+document.addEventListener("input", (e) => {
+  if (e.target.id === "cq") {
+    const pos = e.target.selectionStart;
+    if (!state.q && e.target.value) state.sideScroll = $("#chItems")?.scrollTop || 0;
+    state.q = e.target.value;
+    render();
+    if (!state.q) { const box = $("#chItems"); if (box) box.scrollTop = state.sideScroll || 0; }
+    const cq = $("#cq"); if (cq) { cq.focus(); cq.setSelectionRange(pos, pos); }
+    return;
+  }
+  if (e.target.id === "c-msg") { state.draftMsg = e.target.value; return; }
+  if (e.target.closest("#mform") && state.chDraft) {
+    if (e.target.name === "name") state.chDraft.name = e.target.value;
+    if (e.target.name === "topic") state.chDraft.topic = e.target.value;
+    if (e.target.id === "ch-pick-q") {
+      state.chDraft.search = e.target.value;
+      const box = $("#chPickList");
+      if (box) box.innerHTML = renderChContacts(state.chDraft.search, state.chDraft.invites);
+    }
+  }
+  if (e.target.id === "ch-info-invite-q") {
+    state.inviteSearchQ = e.target.value;
+    const cur = CHANNELS.find((c) => c.id === state.active);
+    const box = $("#chInfoInvList");
+    if (box && cur) {
+      const invList = searchDemoContacts(state.inviteSearchQ).filter((c) => !cur.roster?.includes(c.name));
+      box.innerHTML = invList.length ? invList.map((c) => `<div class="ch-roster-row"><span><b>${esc(c.name)}</b> <small style="color:var(--text-3)">${esc(c.role)}</small></span><button type="button" class="btn sm primary" data-act="ch-add-member" data-cid="${c.id}">Пригласить</button></div>`).join("") : `<p style="font-size:13px;color:var(--text-3)">Нет подходящих контактов</p>`;
+    }
+  }
+});
+document.addEventListener("change", (e) => {
+  if (e.target.dataset.chInvite && state.chDraft) {
+    const id = e.target.dataset.chInvite;
+    e.target.checked ? state.chDraft.invites.add(id) : state.chDraft.invites.delete(id);
+  }
+});
+if (window.visualViewport) window.visualViewport.addEventListener("resize", () => { if (state.mobileThread) scrollChatBottom(); });
 document.addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.target.dataset.actSubmit !== "send") return;
@@ -186,7 +370,10 @@ document.addEventListener("submit", (e) => {
 const PAGE = {
   section: "/chats",
   currentPath: () => "/chats",
-  render() { $("#app").innerHTML = renderPage(); },
+  render() {
+    $("#app").innerHTML = renderPage();
+    if (state.mobileThread) scrollChatBottom();
+  },
   authText: {
     send: ["Войдите, чтобы написать в чат", "Сообщение сохранено и отправится сразу после входа"],
     create: ["Войдите, чтобы создать канал", "После входа укажите название и тему канала"],
@@ -198,33 +385,117 @@ const PAGE = {
     if (p.kind === "create") setTimeout(openNewChModal, 150);
   },
   actions: {
+    "ch-menu": (el) => openChRowMenu(el, el.dataset.id),
+    "pin-ch": (el) => {
+      const id = el.dataset.id;
+      closeChPop();
+      state.pinnedCh.has(id) ? state.pinnedCh.delete(id) : state.pinnedCh.add(id);
+      savePinnedChSet();
+      render();
+      toast(state.pinnedCh.has(id) ? "Чат закреплён" : "Чат откреплён", "");
+    },
     "open-ch": (el) => {
+      closeChPop();
       state.active = el.dataset.id;
       const c = CHANNELS.find((x) => x.id === state.active);
       if (c) c.unread = 0;
       state.mobileThread = true;
       render();
     },
-    "reset-q": () => { state.q = ""; render(); },
+    "reset-q": () => {
+      state.q = "";
+      render();
+      const box = $("#chItems"); if (box) box.scrollTop = state.sideScroll || 0;
+    },
     "back-list": () => { state.mobileThread = false; render(); },
+    "pin-msg": (el) => {
+      const cur = CHANNELS.find((c) => c.id === state.active);
+      if (!cur || !isOwner(cur)) return;
+      cur.pinnedMsgId = el.dataset.mid;
+      render();
+      toast("Сообщение закреплено", "");
+    },
+    "unpin-msg": () => {
+      const cur = CHANNELS.find((c) => c.id === state.active);
+      if (!cur || !isOwner(cur)) return;
+      cur.pinnedMsgId = null;
+      render();
+      toast("Сообщение откреплено", "");
+    },
+    "jump-pin": (el) => {
+      const target = document.querySelector(`[data-cmid="${el.dataset.mid}"]`);
+      if (!target) return;
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.classList.add("is-flash");
+      setTimeout(() => target.classList.remove("is-flash"), 1400);
+    },
+    "ch-info": () => { state.inviteSearchQ = ""; openChInfoModal(); },
+    "ch-join": () => {
+      if (needAuth("send")) return;
+      const cur = CHANNELS.find((c) => c.id === state.active);
+      if (!cur || cur.locked) return;
+      cur.joined = true;
+      const me = ROLES[state.role]?.name;
+      if (me && !cur.roster.includes(me)) { cur.roster.push(me); cur.members += 1; }
+      closeModal();
+      render();
+      toast("Вы вступили в канал", cur.name);
+    },
+    "ch-leave": () => {
+      const cur = CHANNELS.find((c) => c.id === state.active);
+      if (!cur || cur.locked) return;
+      cur.joined = false;
+      const me = ROLES[state.role]?.name;
+      if (me) cur.roster = cur.roster.filter((x) => x !== me);
+      closeModal();
+      render();
+      toast("Вы вышли из канала", cur.name);
+    },
+    "ch-add-member": (el) => {
+      const cur = CHANNELS.find((c) => c.id === state.active);
+      const c = DEMO_CONTACTS.find((x) => x.id === el.dataset.cid);
+      if (!cur || !c) return;
+      if (!cur.roster.includes(c.name)) { cur.roster.push(c.name); cur.members += 1; }
+      openChInfoModal();
+      toast("Участник приглашён", c.name);
+    },
     "req-access": () => {
       if (needAuth("req-access")) return;
       state.requestedAccess = true;
       write(`sous-chats-req-${state.role}`, "1");
+      if (modalOpen()) openChInfoModal();
       render();
       toast("Заявка на рассмотрении", "Доступ откроется после проверки");
     },
     "new-ch": () => {
       if (needAuth("create")) return;
+      state.chDraft = null;
+      openNewChModal();
+    },
+    "ch-access": (el) => {
+      if (!state.chDraft) return;
+      state.chDraft.access = el.dataset.v === "invite" ? "invite" : "open";
       openNewChModal();
     },
     "ch-save": () => {
-      const f = $("#mform"); if (!f.reportValidity()) return;
-      const fd = new FormData(f);
-      const name = String(fd.get("name")).trim();
+      const f = $("#mform"); if (!f) return;
+      const d = state.chDraft || {};
+      const name = String(f.querySelector('input[name="name"]')?.value || "").trim();
+      const topic = String(f.querySelector('input[name="topic"]')?.value || "").trim();
+      if (!name) { showVal(f.querySelector('input[name="name"]'), "Укажите название канала"); return; }
+      if (!topic) { showVal(f.querySelector('input[name="topic"]'), "Укажите тему канала"); return; }
       const id = "ch-" + Date.now();
-      CHANNELS.unshift({ id, name, init: initials(name), members: "1", online: "1", unread: 0, locked: false, pin: String(fd.get("pin")).trim(), last: "Канал создан" });
-      MESSAGES[id] = [{ who: "СОУС", role: "Система", text: `Добро пожаловать в канал «${name}».`, time: "Сейчас", mine: false }];
+      const owner = ROLES[state.role].name;
+      const invitedNames = [...(d.invites || [])].map((cid) => DEMO_CONTACTS.find((x) => x.id === cid)?.name).filter(Boolean);
+      const roster = [...new Set([owner, ...invitedNames])];
+      const locked = d.access === "invite";
+      CHANNELS.unshift({
+        id, name, init: initials(name), topic, owner, ownerRole: state.role,
+        members: roster.length, online: "1", unread: 0, locked, joined: true,
+        pinnedMsgId: null, rules: topic, roster, last: "Канал создан",
+      });
+      MESSAGES[id] = [{ id: "cm-" + Date.now(), who: owner, role: ROLES[state.role].label, text: `Канал «${name}» создан. Тема: ${topic}`, time: "Сейчас", mine: true }];
+      state.chDraft = null;
       state.active = id;
       state.mobileThread = true;
       closeModal();

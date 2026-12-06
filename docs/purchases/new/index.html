@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Предложить партию · СОУС</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<script>
+try {
+  const role = localStorage.getItem("sous-role") || "guest";
+  location.replace(role === "supplier" ? "../#/new" : "../../suppliers/?tab=purchases#/");
+} catch {
+  location.replace("../../suppliers/?tab=purchases#/");
+}
+</script>
+</body>
+</html>

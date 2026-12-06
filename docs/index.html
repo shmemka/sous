@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/sous.css?v=202612050415">
+<link rel="stylesheet" href="shared/sous.css?v=202612061400">
 <style>
 .lp-top{position:sticky;top:0;z-index:30;background:var(--top-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .lp-top-in{width:min(1240px,calc(100% - 64px));margin:0 auto;height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
@@ -127,7 +127,7 @@ html[data-theme="light"] .lp-stage{background:linear-gradient(155deg,rgba(232,78
 <a class="sr-only" href="#app">Перейти к содержимому</a>
 <header class="lp-top">
   <div class="lp-top-in">
-    <a class="logo" href="vacancies/"><img src="assets/logo.png?v=202612050415" alt=""><span>СОУС</span></a>
+    <a class="logo" href="vacancies/"><img src="assets/logo.png?v=202612061400" alt=""><span>СОУС</span></a>
     <nav class="lp-nav" aria-label="Разделы платформы">
       <a href="sous-map/">СОУС Карты</a>
       <a href="vacancies/">Вакансии</a>
@@ -258,7 +258,7 @@ html[data-theme="light"] .lp-stage{background:linear-gradient(155deg,rgba(232,78
           </div>
           <div class="lp-chip-links">
             <a class="lp-chip-link is-primary" href="supply-requests/">Заявки на закупку →</a>
-            <a class="lp-chip-link" href="purchases/">Предложить партию →</a>
+            <a class="lp-chip-link" href="purchases/#/new">Предложить партию →</a>
           </div>
         </article>
 
@@ -332,7 +332,7 @@ html[data-theme="light"] .lp-stage{background:linear-gradient(155deg,rgba(232,78
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo" href="index.html"><img src="assets/logo.png?v=202612050415" alt=""><span>СОУС</span></a>
+        <a class="logo" href="index.html"><img src="assets/logo.png?v=202612061400" alt=""><span>СОУС</span></a>
         <p>Профессиональное сообщество детейлинга, автосервиса и автомойки</p>
         <div class="footer-contacts"><a class="num" href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
         <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
@@ -375,7 +375,7 @@ const ROLE_SPOTLIGHTS = {
     secondary: { label: "Оставить заявку на услугу", href: "orders/#/new" },
     links: [
       ["СОУС Карты", "Точки, часы работы и цены на карте", "sous-map/"],
-      ["Заявки на услуги", "Получите предложения от студий города", "orders/#/new"],
+      ["Заявки на услуги", "Получите предложения от студий города", "orders/"],
       ["Акции и кэшбэк", "Персональный QR-код и возврат по чекам", "promos/"]
     ]
   },
@@ -420,10 +420,10 @@ const ROLE_SPOTLIGHTS = {
       "Прямая переписка со студиями без комиссии с оборота"
     ],
     primary: { label: "Посмотреть заявки на закупку", href: "supply-requests/" },
-    secondary: { label: "Предложить партию", href: "purchases/" },
+    secondary: { label: "Предложить партию", href: "purchases/#/new" },
     links: [
       ["Заявки на закупку", "Тендеры студий и частных клиентов", "supply-requests/"],
-      ["Предложить партию", "Запуск оптовой закупки со скидкой", "purchases/"],
+      ["Предложить партию", "Запуск оптовой закупки со скидкой", "purchases/#/new"],
       ["Каталог поставщиков", "Карточка прайсов, условий и отзывов", "suppliers/"]
     ]
   },
