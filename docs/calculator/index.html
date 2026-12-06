@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Калькулятор расхода · СОУС</title>
+<title>Калькулятор расхода химии · СОУС</title>
 <meta name="description" content="Калькулятор расхода автохимии и материалов СОУС на один автомобиль или автопарк">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612061400">
+<link rel="stylesheet" href="../shared/sous.css?v=202612061715">
 <style>
 .head-row h1{margin:0}
 .prog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:var(--r-control);background:var(--fill);min-width:0}
@@ -115,8 +115,8 @@ html[data-theme="light"] .body-img-wrap{background:#1d1512}
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612061400"></script>
-<script src="../shared/sous.js?v=202612061400"></script>
+<script src="../shared/pages.js?v=202612061715"></script>
+<script src="../shared/sous.js?v=202612061715"></script>
 <script>
 /* =========================================================
    Калькулятор расхода автохимии (/calculator)
@@ -394,7 +394,7 @@ function savedPanel() {
 
 function renderPage() {
   document.body.className = "catalog-page";
-  document.title = "Калькулятор расхода · СОУС";
+  document.title = "Калькулятор расхода химии · СОУС";
   const tabs = `<div class="tabs" role="tablist" aria-label="Режим расчёта">
     <button type="button" class="tab" role="tab" aria-selected="${state.mode === "single"}" data-act="mode" data-mode="single">Одна машина</button>
     <button type="button" class="tab" role="tab" aria-selected="${state.mode === "fleet"}" data-act="mode" data-mode="fleet">Парк машин</button>
@@ -406,7 +406,7 @@ function renderPage() {
 
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">${tabs}<button type="button" class="btn" data-act="reset-calc">Сбросить</button></div>
-      <h1>Калькулятор расхода</h1>
+      <h1>Калькулятор расхода химии</h1>
       <p class="lead">Расчёт объёма автохимии и ориентировочной стоимости на одну машину или парк</p>
     </div></section>
     <div class="wrap catalog">

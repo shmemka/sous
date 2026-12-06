@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Тематические чаты · СОУС</title>
+<title>Чаты и общение · СОУС</title>
 <meta name="description" content="Профессиональные тематические каналы и чаты автоиндустрии в СОУС">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=202612061400">
+<link rel="stylesheet" href="../shared/sous.css?v=202612061715">
 <style>
 .chat-wrap{padding:16px 0 32px}
 .chat-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;height:calc(100dvh - 116px);min-height:460px;max-height:780px}
@@ -87,8 +87,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=202612061400"></script>
-<script src="../shared/sous.js?v=202612061400"></script>
+<script src="../shared/pages.js?v=202612061715"></script>
+<script src="../shared/sous.js?v=202612061715"></script>
 <script>
 /* =========================================================
    Тематические чаты (/chats)
@@ -173,7 +173,7 @@ function openChRowMenu(btn, id) {
 
 function renderPage() {
   document.body.className = "catalog-page";
-  document.title = "Тематические чаты · СОУС";
+  document.title = "Чаты и общение · СОУС";
   state.requestedAccess = read(`sous-chats-req-${state.role}`, "") === "1";
   const q = state.q.trim().toLowerCase();
   const list = sortedChannels().filter((c) => !q || c.name.toLowerCase().includes(q) || (c.topic || "").toLowerCase().includes(q));

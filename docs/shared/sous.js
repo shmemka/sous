@@ -47,14 +47,15 @@ const NAV_ICONS = {
   "/analytics": "info",
   "/feed": "pages",
   "/chats": "message",
+  "/blacklist": "warning",
   "/training": "award",
   "/events": "calendar",
 };
 const navIcon = (path) => NAV_ICONS[path] ? icon(NAV_ICONS[path]) : "";
 const NAV = [
   ["Работа", [
-    ["/vacancies", "Вакансии"],
-    ["/specialists", "Специалисты"],
+    ["/vacancies", "Вакансии и работа"],
+    ["/specialists", "Специалисты и резюме"],
     ["/gigs", "Подработки и подмены"],
     ["/orders", "Заказы клиентов"],
   ]],
@@ -63,20 +64,21 @@ const NAV = [
     ["/promos", "Акции и кэшбэк"],
     ["/companies", "Мойки, детейлинг, сервисы"],
   ]],
-  ["Закупки", [
-    ["/suppliers", "Поставщики и дистрибьюторы"],
-    ["/suppliers?tab=purchases", "Коллективные закупки"],
-    ["/supply-requests", "Заявки на закупку"],
+  ["Закупки и поставщики", [
+    ["/supply-requests", "Заявки на закупку", "Запросы от бизнеса"],
+    ["/suppliers?tab=purchases", "Коллективные закупки", "Партии от поставщиков"],
+    ["/suppliers", "Поставщики и дистрибьюторы", "Каталог и прайсы"],
   ]],
   ["Сервисы", [
-    ["/calculator", "Калькулятор расхода"],
+    ["/calculator", "Калькулятор расхода химии"],
     ["/analytics", "Аналитика для бизнеса"],
   ]],
   ["Сообщество", [
     ["/feed", "Лента новостей"],
-    ["/chats", "Чаты"],
+    ["/chats", "Чаты и общение"],
+    ["/blacklist", "Чёрные списки"],
     ["/training", "Учебный центр"],
-    ["/events", "Мероприятия"],
+    ["/events", "Мероприятия и события"],
   ]],
 ];
 
@@ -190,6 +192,7 @@ const ICONS = {
   login: '<path d="M9 8v-2a2 2 0 0 1 2 -2h7a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-2"/><path d="M3 12h13l-3 -3"/><path d="M13 15l3 -3"/>', // login-2
   dot: '<path fill="currentColor" stroke="none" d="M12 7a5 5 0 1 1 -4.995 5.217l-.005 -.217l.005 -.217a5 5 0 0 1 4.995 -4.783z"/>', // point (filled)
   info: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/>', // info-circle
+  warning: '<path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/><path d="M12 16h.01"/>', // alert-triangle
   flag: '<path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9"/><path d="M5 21v-7"/>', // flag
   send: '<path d="M12 5l0 14"/><path d="M18 11l-6 -6"/><path d="M6 11l6 -6"/>', // arrow-up (вместо самолётика)
   users: '<path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>', // users
@@ -229,6 +232,7 @@ const ICONS_FILLED = {
   bell: '<path d="M14.235 19c.865 0 1.322 1.024 .745 1.668a3.992 3.992 0 0 1 -2.98 1.332a3.992 3.992 0 0 1 -2.98 -1.332c-.552 -.616 -.158 -1.579 .634 -1.661l.11 -.006h4.471z"/><path d="M12 2c1.358 0 2.506 .903 2.875 2.141l.046 .171l.008 .043a8.013 8.013 0 0 1 4.024 6.069l.028 .287l.019 .289v2.931l.021 .136a3 3 0 0 0 1.143 1.847l.167 .117l.162 .099c.86 .487 .56 1.766 -.377 1.864l-.116 .006h-16c-1.028 0 -1.387 -1.364 -.493 -1.87a3 3 0 0 0 1.472 -2.063l.021 -.143l.001 -2.97a8 8 0 0 1 3.821 -6.454l.248 -.146l.01 -.043a3.003 3.003 0 0 1 2.562 -2.29l.182 -.017l.176 -.004z"/>', // bell
   message: '<path d="M18 3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-4.724l-4.762 2.857a1 1 0 0 1 -1.508 -.743l-.006 -.114v-2h-1a4 4 0 0 1 -3.995 -3.8l-.005 -.2v-8a4 4 0 0 1 4 -4zm-4 9h-6a1 1 0 0 0 0 2h6a1 1 0 0 0 0 -2m2 -4h-8a1 1 0 1 0 0 2h8a1 1 0 0 0 0 -2"/>', // message
   info: '<path d="M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 9h-1l-.117 .007a1 1 0 0 0 0 1.986l.117 .007v3l.007 .117a1 1 0 0 0 .876 .876l.117 .007h1l.117 -.007a1 1 0 0 0 .876 -.876l.007 -.117l-.007 -.117a1 1 0 0 0 -.764 -.857l-.112 -.02l-.117 -.006v-3l-.007 -.117a1 1 0 0 0 -.876 -.876l-.117 -.007zm.01 -3l-.127 .007a1 1 0 0 0 0 1.986l.117 .007l.127 -.007a1 1 0 0 0 0 -1.986l-.117 -.007z"/>', // info-circle
+  warning: '<path d="M12 1.67c.955 0 1.845 .467 2.39 1.247l.105 .16l8.114 13.548a2.914 2.914 0 0 1 -2.307 4.363l-.195 .008h-16.225a2.914 2.914 0 0 1 -2.582 -4.2l.099 -.185l8.11 -13.538a2.914 2.914 0 0 1 2.491 -1.403zm.01 13.33l-.127 .007a1 1 0 0 0 0 1.986l.117 .007l.127 -.007a1 1 0 0 0 0 -1.986l-.117 -.007zm-.01 -7a1 1 0 0 0 -.993 .883l-.007 .117v4l.007 .117a1 1 0 0 0 1.986 0l.007 -.117v-4l-.007 -.117a1 1 0 0 0 -.993 -.883z"/>', // alert-triangle
   users: '<path d="M9 3a4 4 0 1 0 0 8a4 4 0 0 0 0 -8z"/><path d="M3 20a6 6 0 0 1 12 0v1h-12v-1z"/><path d="M16 4.1a3.5 3.5 0 0 1 0 6.6a5.5 5.5 0 0 0 0 -6.6z"/><path d="M16.5 14.3a7.5 7.5 0 0 1 4.5 5.7v1h-4v-1a7.9 7.9 0 0 0 -1.5 -4.6z"/>', // users-filled
   flag: '<path d="M4 5a1 1 0 0 1 .3 -.714a6 6 0 0 1 8.213 -.176l.351 .328a4 4 0 0 0 5.272 0l.249 -.227c.61 -.483 1.527 -.097 1.61 .676l.005 .113v9a1 1 0 0 1 -.3 .714a6 6 0 0 1 -8.213 .176l-.351 -.328a4 4 0 0 0 -5.136 -.114v6.552a1 1 0 0 1 -1.993 .117l-.007 -.117v-16z"/>', // flag
   edit: '<path d="M12.085 6.5l5.415 5.415l-8.793 8.792a1 1 0 0 1 -.707 .293h-4a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 .293 -.707zm5.406 -2.698a3.828 3.828 0 0 1 1.716 6.405l-.292 .293l-5.415 -5.415l.293 -.292a3.83 3.83 0 0 1 3.698 -.991"/>', // pencil
@@ -575,9 +579,9 @@ function renderHeader() {
     : `<a class="btn ghost icon-only hide-m" href="${pageHref("/messages")}" aria-label="Сообщения">${icon("message", "lg")}</a>
        <a class="btn ghost icon-only hide-m" href="${pageHref("/notifications")}" aria-label="Уведомления">${icon("bell", "lg")}</a>
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}" aria-label="Личный кабинет: ${esc(user.name)}">${user.initials}</a>`;
-  const menuHtml = (items) => `<div class="menu" role="menu">${items.map(([path, label]) => {
+  const menuHtml = (items) => `<div class="menu" role="menu">${items.map(([path, label, sub]) => {
     const here = navItemHere(path);
-    return `<a role="menuitem" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} href="${pageHref(path)}">${navIcon(path)}<b>${label}</b>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : ""}</a>`;
+    return `<a role="menuitem" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} href="${pageHref(path)}">${navIcon(path)}<span class="menu-txt"><b>${label}</b>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : ""}</a>`;
   }).join("")}</div>`;
   $("#top").innerHTML = `<div class="top-in">
     <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
@@ -623,13 +627,13 @@ function mobileMenu() {
   const quickLinks = quickAll.filter(([path]) => canCreateAt(path, r))
     .map(([path, label]) => `<a href="${pageHref(path)}" data-act="drawer-go">${label}${icon("plus")}</a>`).join("");
   const mItems = (items) => items[0]?.group
-    ? items.map((g) => `<span class="m-group">${g.group}</span>${g.items.map(([path, l]) => {
+    ? items.map((g) => `<span class="m-group">${g.group}</span>${g.items.map(([path, l, sub]) => {
         const here = navItemHere(path);
-        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span>${l}</span>${icon("right")}</a>`;
+        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${icon("right")}</a>`;
       }).join("")}`).join("")
-    : items.map(([path, l]) => {
+    : items.map(([path, l, sub]) => {
         const here = navItemHere(path);
-        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span>${l}</span>${icon("right")}</a>`;
+        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${icon("right")}</a>`;
       }).join("");
   const mapHere = PAGE.section === "/sous-map";
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
@@ -719,16 +723,17 @@ function renderFooter() {
     </div>
     <nav class="footer-col" aria-label="Профессионалам">
       <b>Профессионалам</b>
-      <a href="${pageHref("/vacancies")}">Вакансии</a>
-      <a href="${pageHref("/specialists")}">Сотрудники и резюме</a>
-      <a href="${pageHref("/supply-requests")}">Закупки</a>
-      <a href="${pageHref("/calculator")}">Калькулятор расхода</a>
+      <a href="${pageHref("/vacancies")}">Вакансии и работа</a>
+      <a href="${pageHref("/specialists")}">Специалисты и резюме</a>
+      <a href="${pageHref("/supply-requests")}">Закупки и поставщики</a>
+      <a href="${pageHref("/calculator")}">Калькулятор расхода химии</a>
     </nav>
     <nav class="footer-col" aria-label="Автовладельцам и сообщество">
       <b>Сервисы и сообщество</b>
       <a href="${pageHref("/companies")}">Мойки, детейлинг, сервисы</a>
       <a href="${pageHref("/orders")}">Заявки на услуги</a>
       <a href="${pageHref("/feed")}">Лента новостей</a>
+      <a href="${pageHref("/blacklist")}">Чёрные списки</a>
       <a href="${pageHref("/training")}">Учебный центр</a>
     </nav>
     <nav class="footer-col" aria-label="Информация">
