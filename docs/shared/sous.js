@@ -352,7 +352,7 @@ function placeDD() {
   if (!ddOpen.dp) pop.style.minWidth = w + "px";
   const actualW = Math.min(maxW, pop.offsetWidth || w);
   const below = window.innerHeight - r.bottom;
-  pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - actualW - 8)) + "px";
+  pop.style.left = Math.max(8, Math.min(r.right - actualW, window.innerWidth - actualW - 8)) + "px";
   const up = below < (ddOpen.dp ? pop.offsetHeight + 12 : Math.min(pop.offsetHeight + 12, 240)) && r.top > below;
   pop.style.top = up ? "" : (r.bottom + 6) + "px";
   pop.style.bottom = up ? (window.innerHeight - r.top + 6) + "px" : "";
