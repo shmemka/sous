@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Аналитика · СОУС</title>
+<title>Аналитика рынка · СОУС</title>
 <meta name="description" content="ГеоАналитика СОУС: спрос, цены и конкуренты по районам города, сезонность услуг, свободные ниши и расчёт окупаемости точки">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,52 +12,65 @@
 <link rel="stylesheet" href="../shared/sous.css?v=20261208v44">
 <style>
 #app{min-width:0;width:100%;overflow-x:clip}
+.an-head-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.an-lead-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.an-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.an-controls .dd{min-width:170px}
 .an-wrap{padding:20px 0 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .an-wrap>*{min-width:0}
-.an-scope-btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;max-width:100%;padding:8px 14px;border-radius:999px;background:var(--fill);color:var(--text);font-size:14px;font-weight:500;text-align:left;transition:background-color .16s var(--ease)}
-.an-scope-btn:hover{background:var(--surface-2)}
-.an-scope-btn .icon{color:var(--primary);flex:none}
-.an-scope-btn>span:first-of-type{min-width:0;overflow-wrap:anywhere}
-.an-scope-edit{font-size:12px;font-weight:600;color:var(--primary);margin-left:4px;white-space:nowrap}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.an-q-link{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:var(--text-2);white-space:nowrap}
+.an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.an-kpi{padding:18px 20px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);display:grid;gap:8px;align-content:start}
+.an-kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.an-kpi-lbl{font-size:12.5px;font-weight:500;color:var(--text-3)}
+.an-kpi-val{font:700 clamp(24px,2.4vw,30px)/1.05 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
+.an-kpi-sub{font-size:12.5px;color:var(--text-2)}
+.an-badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.an-badge.ok{background:rgba(66,201,122,.14);color:var(--ok)}
+.an-badge.warn{background:rgba(255,112,51,.15);color:var(--primary)}
+.an-badge.danger{background:rgba(255,105,97,.15);color:var(--danger)}
+.an-badge.muted{background:var(--fill);color:var(--text-2)}
+.an-main-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.an-sec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.an-panel{display:flex;flex-direction:column;gap:14px}
+.an-panel .panel-head{margin-bottom:0}
+.an-q-link{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:var(--text-3);white-space:nowrap;transition:color .16s var(--ease)}
 .an-q-link:hover{color:var(--primary)}
-.an-metric-main{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.an-big{font:700 clamp(28px,5vw,38px)/1 var(--font-display);font-variant-numeric:tabular-nums}
-.an-delta{font-size:13px;font-weight:600;color:var(--ok)}
-.an-chart-box{width:100%;overflow:hidden;border-radius:12px;background:var(--fill);padding:12px}
-.an-chart-box svg{display:block;width:100%;height:auto;max-height:220px}
-.an-chart-empty{padding:28px 16px;text-align:center;color:var(--text-2);font-size:14px}
-.an-source{margin-top:10px;font-size:12px;color:var(--text-3)}
-.an-table{width:100%;border-collapse:collapse;font-size:14px}
-.an-table th{text-align:left;font-size:12px;font-weight:500;color:var(--text-3);padding:0 8px 10px 0;border-bottom:1px solid var(--line)}
-.an-table th:not(:first-child),.an-table td:not(:first-child){text-align:right;white-space:nowrap;padding-left:10px;padding-right:0}
-.an-table td{padding:11px 8px 11px 0;border-bottom:1px solid var(--line)}
-.an-table tbody tr{cursor:pointer;transition:background-color .14s var(--ease)}
-.an-table tbody tr:hover{background:var(--fill)}
-.an-table tbody tr.is-on{background:var(--seg-on)}
-.an-table tbody tr.is-on td:first-child b{color:var(--primary)}
-.an-table tr:last-child td{border-bottom:0}
-.an-up{color:var(--ok);font-weight:600}
-.an-flat{color:var(--text-2);font-weight:500}
-.an-down{color:var(--danger);font-weight:600}
-.an-extra-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.an-extra-btn{min-height:40px;padding:0 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--text-2);transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease)}
-.an-extra-btn:hover{background:var(--fill);color:var(--text)}
-.an-extra-btn[aria-pressed="true"]{background:var(--seg-on);border-color:var(--primary);color:var(--primary)}
-.an-stack{display:grid;gap:10px}
-.an-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--fill)}
-.an-row b{display:block;font-size:14px;font-weight:600}
-.an-row span{font-size:12px;color:var(--text-3)}
-.an-calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.an-calc-res{padding:14px 16px;border-radius:12px;background:var(--fill);display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.an-calc-res b{font:700 24px/1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--primary)}
-.an-calc-res span{font-size:13px;color:var(--text-2)}
-.an-bottom-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.an-chart-box{width:100%;overflow:hidden;border-radius:12px;background:var(--sunken);border:1px solid var(--line);padding:14px 12px 10px;flex:1;display:grid;place-items:center}
+.an-chart-box svg{display:block;width:100%;height:auto;max-height:230px}
+.an-chart-empty{padding:32px 16px;text-align:center;color:var(--text-2);font-size:14px;display:grid;gap:6px;justify-items:center}
+.an-chart-empty .icon{color:var(--text-3);width:24px;height:24px}
+.an-source{font-size:12px;color:var(--text-3);margin-top:auto}
+.an-dist-list{display:grid;gap:8px}
+.an-dist{display:grid;gap:8px;width:100%;padding:12px 14px;border-radius:12px;background:var(--fill);border:1px solid transparent;text-align:left;transition:background-color .14s var(--ease),border-color .14s var(--ease)}
+.an-dist:hover{background:var(--fill-2)}
+.an-dist.is-on{background:var(--seg-on);border-color:var(--primary)}
+.an-dist-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.an-dist-top b{font-size:14px;font-weight:600;color:var(--text)}
+.an-dist.is-on .an-dist-top b{color:var(--primary)}
+.an-dist-top span{font-size:12.5px;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-dist-bar{height:5px;border-radius:999px;background:var(--fill-2);overflow:hidden}
+.an-dist-bar i{display:block;height:100%;border-radius:999px;background:var(--primary)}
+.an-dist.is-nodata .an-dist-bar i{background:var(--text-3);opacity:.25}
+.an-dist-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-3)}
+.an-list{display:grid;gap:8px}
+.an-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-radius:10px;background:var(--fill)}
+.an-item b{display:block;font-size:13.5px;font-weight:600;color:var(--text)}
+.an-item small{display:block;font-size:12px;color:var(--text-3);margin-top:2px}
+.an-calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.an-calc-res{margin-top:auto;padding:14px 16px;border-radius:12px;background:var(--sunken);border:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.an-calc-res b{font:700 22px/1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--primary)}
+.an-calc-res span{font-size:12.5px;color:var(--text-2)}
+.an-pos-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px 20px}
+.an-pos-cell{display:grid;gap:3px}
+.an-pos-cell span{font-size:12px;color:var(--text-3)}
+.an-pos-cell b{font-size:15px;font-weight:600;color:var(--text)}
 .an-chat-box{display:grid;gap:10px;max-height:280px;overflow-y:auto;padding:12px;border-radius:12px;background:var(--fill);margin-bottom:12px}
 .an-msg{padding:10px 12px;border-radius:10px;background:var(--surface);font-size:14px;line-height:1.45}
 .an-msg.mine{background:var(--seg-on);justify-self:end;max-width:85%}
 .an-msg b{display:block;font-size:12px;color:var(--text-3);margin-bottom:4px}
+.an-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--fill)}
+.an-row b{display:block;font-size:14px;font-weight:600}
+.an-row span{font-size:12px;color:var(--text-3)}
 .guide-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
 .guide-link{padding:10px 14px;border-radius:10px;background:var(--fill);font-size:14px;font-weight:500;color:var(--text-2);transition:background-color .16s var(--ease),color .16s var(--ease)}
 .guide-link:hover{background:var(--fill-2);color:var(--text)}
@@ -65,9 +78,13 @@
 .guide-sec-head{display:flex;align-items:baseline;gap:10px}
 .guide-num{font-size:12px;font-weight:700;color:var(--primary)}
 .guide-sec p{font-size:14px;color:var(--text-2);line-height:1.55}
+@media (max-width:960px){
+  .an-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .an-main-grid,.an-sec-grid,.an-pos-strip{grid-template-columns:minmax(0,1fr)}
+}
 @media (max-width:640px){
-  .an-calc-grid,.guide-nav{grid-template-columns:minmax(0,1fr)}
-  .an-table th,.an-table td{font-size:13px}
+  .an-kpis,.an-calc-grid,.guide-nav{grid-template-columns:minmax(0,1fr)}
+  .an-controls .dd{min-width:0;flex:1 1 150px}
 }
 </style>
 </head>
@@ -94,15 +111,15 @@ const DISTRICTS = [
 ];
 
 const SEASONALITY = [
-  { service: "Химчистка", peak: "Апрель–май", status: "Рост", cls: "an-up", delta: "+18%" },
-  { service: "PPF", peak: "Май–июнь", status: "Стабильно", cls: "an-flat", delta: "+6%" },
-  { service: "Полировка", peak: "Сентябрь", status: "Спад", cls: "an-down", delta: "−4%" }
+  { service: "Химчистка", peak: "Апрель–май", status: "Рост", cls: "ok", delta: "+18%" },
+  { service: "PPF", peak: "Май–июнь", status: "Стабильно", cls: "muted", delta: "+6%" },
+  { service: "Полировка", peak: "Сентябрь", status: "Спад", cls: "danger", delta: "−4%" }
 ];
 
 const NICHES = [
-  ["Озонирование", "Заявки есть, компаний нет"],
-  ["Детские автокресла", "12 заявок за месяц"],
-  ["Кожа премиум", "2 компании на район"]
+  ["Озонирование", "Заявки есть, компаний нет", "/orders"],
+  ["Детские автокресла", "12 заявок за месяц", "/orders"],
+  ["Кожа премиум", "2 компании на район", "/promos"]
 ];
 
 const GUIDE_SECTIONS = [
@@ -124,14 +141,13 @@ function loadAnScope() {
   } catch { return {}; }
 }
 function saveAnScope() {
-  try { sessionStorage.setItem("sous-an-scope", JSON.stringify({ city: state.city, district: state.district, period: state.period, extraTab: state.extraTab })); } catch {}
+  try { sessionStorage.setItem("sous-an-scope", JSON.stringify({ city: state.city, district: state.district, period: state.period })); } catch {}
 }
 const savedScope = loadAnScope();
 Object.assign(state, {
   city: AN_CITIES.includes(savedScope.city) ? savedScope.city : "Москва",
   district: savedScope.district || "Все районы",
   period: PERIODS.includes(savedScope.period) ? savedScope.period : "Месяц",
-  extraTab: savedScope.extraTab || "",
   rent: 180000,
   avgCheck: 12000,
   chatLog: [
@@ -143,7 +159,6 @@ function cityScale() {
   const idx = Math.max(0, AN_CITIES.indexOf(state.city));
   return Math.max(0.65, 1 - idx * 0.08);
 }
-
 function periodScale() {
   return state.period === "Квартал" ? 2.7 : 1;
 }
@@ -156,6 +171,8 @@ function currentDistrictInfo() {
     return {
       name: "Все районы",
       noData: false,
+      score: 100,
+      label: "Сводка по городу",
       rank: "Сводка по городу",
       check: Math.round(11500 * scale),
       diff: "+5% к рынку",
@@ -194,49 +211,49 @@ function calcProfit() {
 
 function trendChartSvg(cur) {
   if (cur.noData) {
-    return `<div class="an-chart-empty">Наблюдений по району «${esc(cur.name)}» за период «${esc(state.period)}» нет. Выберите другой район в таблице ниже.</div>`;
+    return `<div class="an-chart-empty">${icon("info")}<b>Нет данных за период</b><span>По району «${esc(cur.name)}» наблюдений нет. Выберите другой район справа.</span></div>`;
   }
   const labels = state.period === "Квартал"
-    ? ["Окт", "Ноя", "Дек"]
-    : ["Нед 1", "Нед 2", "Нед 3", "Нед 4"];
+    ? ["Октябрь", "Ноябрь", "Декабрь"]
+    : ["Неделя 1", "Неделя 2", "Неделя 3", "Неделя 4", "Неделя 5", "Неделя 6"];
   const weights = state.period === "Квартал"
-    ? [0.78, 0.91, 1.0]
-    : [0.72, 0.84, 0.93, 1.0];
+    ? [0.74, 0.89, 1.0]
+    : [0.62, 0.71, 0.68, 0.83, 0.91, 1.0];
   const sumW = weights.reduce((s, w) => s + w, 0);
-  const vals = weights.map((w) => Math.max(0, Math.round((cur.orders * w) / sumW)));
+  const vals = weights.map((w) => Math.max(1, Math.round((cur.orders * w) / sumW)));
   const maxVal = Math.max(1, ...vals);
-  const W = 560, H = 176, padL = 42, padR = 16, padT = 18, padB = 28;
+  const W = 560, H = 200, padL = 14, padR = 38, padT = 20, padB = 28;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const n = vals.length;
-  const barW = Math.min(54, Math.floor((plotW / n) * 0.56));
-  const bars = vals.map((v, i) => {
-    const cx = padL + ((i + 0.5) * plotW) / n;
-    const bh = Math.round((v / maxVal) * plotH);
-    const y = padT + plotH - bh;
-    const x = Math.round(cx - barW / 2);
-    return `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2, bh)}" rx="6" fill="var(--primary)" opacity="${0.55 + (i / n) * 0.45}"/>
-      <text x="${cx}" y="${Math.max(12, y - 5)}" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">${v}</text>
-      <text x="${cx}" y="${H - 8}" text-anchor="middle" fill="var(--text-3)" font-size="11">${labels[i]}</text>`;
-  }).join("");
+  const pts = vals.map((v, i) => {
+    const x = n === 1 ? padL + plotW / 2 : padL + (i * plotW) / (n - 1);
+    const y = padT + plotH - (v / maxVal) * plotH;
+    return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, v, lbl: labels[i] };
+  });
+  const lineD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x} ${p.y}`).join(" ");
+  const areaD = `${lineD} L${pts[pts.length - 1].x} ${padT + plotH} L${pts[0].x} ${padT + plotH} Z`;
   const midTick = Math.round(maxVal / 2);
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Динамика заявок на услуги: ${esc(cur.name)}, ${esc(state.period)}">
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Динамика заявок: ${esc(cur.name)}, ${esc(state.period)}">
+    <defs>
+      <linearGradient id="anArea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ff7033" stop-opacity="0.34"/>
+        <stop offset="100%" stop-color="#ff7033" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--line)" stroke-dasharray="3 4" stroke-width="1"/>
+    <line x1="${padL}" y1="${padT + Math.round(plotH / 2)}" x2="${W - padR}" y2="${padT + Math.round(plotH / 2)}" stroke="var(--line)" stroke-dasharray="3 4" stroke-width="1"/>
     <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--line)" stroke-width="1"/>
-    <line x1="${padL}" y1="${padT + Math.round(plotH / 2)}" x2="${W - padR}" y2="${padT + Math.round(plotH / 2)}" stroke="var(--line)" stroke-dasharray="3 3" stroke-width="1"/>
-    <text x="${padL - 6}" y="${padT + 8}" text-anchor="end" fill="var(--text-3)" font-size="10">${maxVal}</text>
-    <text x="${padL - 6}" y="${padT + Math.round(plotH / 2) + 4}" text-anchor="end" fill="var(--text-3)" font-size="10">${midTick}</text>
-    <text x="${padL - 6}" y="${padT + plotH + 4}" text-anchor="end" fill="var(--text-3)" font-size="10">0</text>
-    ${bars}
+    <text x="${W - padR + 8}" y="${padT + 4}" fill="var(--text-3)" font-size="10.5">${maxVal}</text>
+    <text x="${W - padR + 8}" y="${padT + Math.round(plotH / 2) + 4}" fill="var(--text-3)" font-size="10.5">${midTick}</text>
+    <text x="${W - padR + 8}" y="${padT + plotH + 4}" fill="var(--text-3)" font-size="10.5">0</text>
+    <path d="${areaD}" fill="url(#anArea)"/>
+    <path d="${lineD}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map((p) => `
+      <circle cx="${p.x}" cy="${p.y}" r="4" fill="var(--surface)" stroke="var(--primary)" stroke-width="2.2"/>
+      <text x="${p.x}" y="${Math.max(12, p.y - 9)}" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">${p.v}</text>
+      <text x="${p.x}" y="${H - 7}" text-anchor="middle" fill="var(--text-3)" font-size="10.5">${p.lbl}</text>
+    `).join("")}
   </svg>`;
-}
-
-function scopeModal() {
-  openModal(`${mHead("Территория и период")}
-    <div class="m-body">
-      <div class="field"><span>Город</span>${dd({ key: "city", value: state.city, options: AN_CITIES, iconName: "pin", label: "Город" })}</div>
-      <div class="field"><span>Район</span>${dd({ key: "district", value: state.district, options: ["Все районы", ...DISTRICTS.map((d) => d.name)], label: "Район" })}</div>
-      <div class="field"><span>Период</span>${dd({ key: "period", value: state.period, options: PERIODS, iconName: "calendar", label: "Период" })}</div>
-    </div>
-    <div class="m-foot"><button type="button" class="btn primary" data-act="close">Применить</button></div>`);
 }
 
 function renderOverview() {
@@ -247,104 +264,121 @@ function renderOverview() {
   const calc = calcProfit();
   const scale = cityScale(), pScale = periodScale();
   const hasOrg = state.role === "employer" || state.role === "partner";
-  const extraTabs = [
-    ["season", "Сезонность"],
-    ...(hasOrg ? [["positions", "Мои позиции"]] : []),
-    ["calc", "Расчёт точки"],
-  ];
-  if (state.extraTab === "positions" && !hasOrg) state.extraTab = "";
-
-  let extraPanel = "";
-  if (state.extraTab === "season") {
-    extraPanel = `<section class="panel">
-      <div class="panel-head"><h2>Сезонность услуг</h2><a class="an-q-link" href="#/guide">${icon("info")}Инструкция</a></div>
-      <table class="an-table">
-        <thead><tr><th>Услуга</th><th>Пик</th><th>Сейчас</th><th>Прогноз</th></tr></thead>
-        <tbody>
-          ${SEASONALITY.map((r) => `<tr>
-            <td><b>${r.service}</b></td>
-            <td>${r.peak}</td>
-            <td class="${r.cls}">${r.status}</td>
-            <td class="num ${r.cls}">${r.delta}</td>
-          </tr>`).join("")}
-        </tbody>
-      </table>
-    </section>`;
-  } else if (state.extraTab === "positions" && hasOrg) {
-    extraPanel = `<section class="panel">
-      <div class="panel-head"><h2>Мои позиции</h2><span style="font-size:12px;color:var(--text-3)">${esc(ROLES[state.role]?.name || "")}, ${esc(cur.name)}</span></div>
-      <div class="org-line"><span>Место в районе</span><b class="num">${esc(cur.rank)}</b></div>
-      <div class="org-line"><span>Средний чек</span><b class="num">${cur.noData ? "Нет наблюдений" : `${fmt(cur.check)} ₽, ${cur.diff}`}</b></div>
-      <div class="org-line"><span>Зарплаты</span><b>${esc(cur.salary)}</b></div>
-    </section>`;
-  } else if (state.extraTab === "calc") {
-    extraPanel = `<section class="panel">
-      <div class="panel-head"><h2>Расчёт новой точки</h2><a class="an-q-link" href="#/guide">${icon("info")}Как считается</a></div>
-      <div class="an-calc-grid">
-        <label class="field"><span>Аренда в месяц, ₽</span><input class="input num" type="number" min="0" step="10000" data-calc="rent" value="${state.rent}"></label>
-        <label class="field"><span>Средний чек, ₽</span><input class="input num" type="number" min="1000" step="500" data-calc="avgCheck" value="${state.avgCheck}"></label>
-      </div>
-      <div class="an-calc-res">
-        <div><span style="display:block;font-size:12px;color:var(--text-3)">Оценка прибыли в месяц</span><b class="num" id="calc-profit">${calc.noData ? "Нет данных" : `${fmt(calc.profit)} ₽`}</b></div>
-        <span id="calc-payback">${calc.noData ? "Недостаточно данных по району для расчёта" : (calc.payback ? `Окупаемость ${calc.payback} мес.` : "Увеличьте чек или снизьте аренду")}</span>
-      </div>
-    </section>`;
-  }
+  const districtOpts = ["Все районы", ...DISTRICTS.map((d) => d.name)];
 
   return `<section class="head"><div class="wrap head-in">
-      <h1>Аналитика рынка</h1>
-      <button type="button" class="an-scope-btn" data-act="open-scope">
-        ${icon("pin")}<span>${esc(state.city)}, ${esc(cur.name)}, ${esc(state.period)}</span><span class="an-scope-edit">Изменить</span>
-      </button>
+      <div class="head-row">
+        <h1>Аналитика рынка</h1>
+        <div class="an-head-acts">
+          <button type="button" class="btn" data-act="open-chat">${icon("message")}AI-аналитик</button>
+          <button type="button" class="btn primary" data-act="open-report">${icon("zap")}Отчёт AI</button>
+        </div>
+      </div>
+      <div class="an-lead-row">
+        <p class="lead">Спрос на услуги, конкуренция, средний чек и окупаемость точки по районам</p>
+        <a class="an-q-link" href="#/guide">${icon("info")}Инструкция</a>
+      </div>
+      <div class="an-controls">
+        ${dd({ key: "city", value: state.city, options: AN_CITIES, iconName: "pin", variant: "compact", label: "Город" })}
+        ${dd({ key: "district", value: state.district, options: districtOpts, variant: "compact", label: "Район" })}
+        <div class="tabs" role="group" aria-label="Период">
+          ${PERIODS.map((p) => `<button type="button" class="tab" data-act="period" data-v="${p}" aria-selected="${state.period === p}">${p}</button>`).join("")}
+        </div>
+      </div>
     </div></section>
 
     <div class="wrap an-wrap">
-      <section class="panel">
-        <div class="panel-head">
-          <h2>Заявки на услуги</h2>
-          <a class="an-q-link" href="#/guide">${icon("info")}Инструкция по показателям</a>
+      <section class="an-kpis" aria-label="Ключевые показатели">
+        <div class="an-kpi">
+          <div class="an-kpi-top"><span class="an-kpi-lbl">Заявки на услуги</span>${!cur.noData ? `<span class="an-badge ok">${esc(cur.chemGrowth)}</span>` : `<span class="an-badge muted">Нет данных</span>`}</div>
+          <b class="an-kpi-val">${cur.noData ? "Нет данных" : fmt(cur.orders)}</b>
+          <span class="an-kpi-sub">${cur.noData ? `Район «${esc(cur.name)}»` : `За ${esc(state.period.toLowerCase())}, ${esc(cur.name)}`}</span>
         </div>
-        <div class="an-metric-main">
-          <div>
-            <div class="an-big num">${cur.noData ? "Нет наблюдений" : (cur.orders === 0 ? "0 заявок" : `${fmt(cur.orders)} заявок`)}</div>
-            <span style="font-size:13px;color:var(--text-3)">${cur.noData ? `По району «${esc(cur.name)}» за период «${esc(state.period)}» наблюдений нет` : `Сервисов в выборке: ${fmt(cur.competitors)}`}</span>
-          </div>
-          ${!cur.noData ? `<span class="an-delta">${esc(cur.chemGrowth || "+12%")} к предыдущему периоду</span>` : ""}
+        <div class="an-kpi">
+          <div class="an-kpi-top"><span class="an-kpi-lbl">Средний чек</span>${!cur.noData ? `<span class="an-badge warn">${esc(cur.diff)}</span>` : ""}</div>
+          <b class="an-kpi-val">${cur.noData ? "Нет данных" : `${fmt(cur.check)} ₽`}</b>
+          <span class="an-kpi-sub">${cur.noData ? "Недостаточно чеков" : `Зарплаты: ${esc(cur.salary.toLowerCase())}`}</span>
         </div>
-        <div class="an-chart-box">${trendChartSvg(cur)}</div>
-        <p class="an-source">Демонстрационный источник: СОУС, период: ${esc(state.period)}</p>
+        <div class="an-kpi">
+          <div class="an-kpi-top"><span class="an-kpi-lbl">Сервисы и конкуренция</span></div>
+          <b class="an-kpi-val">${cur.noData ? "Нет данных" : fmt(cur.competitors)}</b>
+          <span class="an-kpi-sub">${cur.noData ? "Нет активных точек" : `${fmt(cur.vacancies)} открытых вакансий`}</span>
+        </div>
+        <div class="an-kpi">
+          <div class="an-kpi-top"><span class="an-kpi-lbl">${hasOrg ? "Позиция студии" : "Индекс спроса"}</span></div>
+          <b class="an-kpi-val">${cur.noData ? "0 / 100" : (hasOrg ? esc(cur.rank) : `${cur.score} / 100`)}</b>
+          <span class="an-kpi-sub">${esc(cur.label)}</span>
+        </div>
       </section>
 
-      <section class="panel">
-        <div class="panel-head">
-          <h2>Сравнение районов</h2>
-          <span style="font-size:12px;color:var(--text-3)">Нажмите на район для переключения</span>
-        </div>
-        <table class="an-table">
-          <thead><tr><th>Район</th><th>Заявки (${esc(state.period.toLowerCase())})</th><th>Сервисы</th></tr></thead>
-          <tbody>
+      <div class="an-main-grid">
+        <section class="panel an-panel">
+          <div class="panel-head">
+            <h2>Динамика заявок</h2>
+            <span style="font-size:12.5px;color:var(--text-3)">${esc(state.city)}, ${esc(cur.name)}</span>
+          </div>
+          <div class="an-chart-box">${trendChartSvg(cur)}</div>
+          <p class="an-source">Источник: заявки автовладельцев и компаний СОУС за ${esc(state.period.toLowerCase())}</p>
+        </section>
+
+        <section class="panel an-panel">
+          <div class="panel-head">
+            <h2>Сравнение районов</h2>
+            ${state.district !== "Все районы" ? `<button type="button" class="link" data-act="pick-district" data-district="Все районы" style="font-size:12.5px">Сбросить</button>` : `<span style="font-size:12.5px;color:var(--text-3)">Нажмите для выбора</span>`}
+          </div>
+          <div class="an-dist-list">
             ${DISTRICTS.map((d) => {
               const active = state.district === d.name;
-              const ord = d.noData ? "нет данных" : fmt(Math.round(d.orders * scale * pScale));
-              const srv = d.noData ? "нет данных" : fmt(Math.max(1, Math.round(d.competitors * scale)));
-              return `<tr class="${active ? "is-on" : ""}" data-act="pick-district" data-district="${d.name}" tabindex="0" role="button" aria-pressed="${active}">
-                <td><b>${esc(d.name)}</b></td>
-                <td class="num">${ord}</td>
-                <td class="num">${srv}</td>
-              </tr>`;
+              const ord = d.noData ? "Нет данных" : `${fmt(Math.round(d.orders * scale * pScale))} заявок`;
+              const srv = d.noData ? "-" : `${fmt(Math.max(1, Math.round(d.competitors * scale)))} студий`;
+              return `<button type="button" class="an-dist${active ? " is-on" : ""}${d.noData ? " is-nodata" : ""}" data-act="pick-district" data-district="${esc(d.name)}" aria-pressed="${active}">
+                <div class="an-dist-top"><b>${esc(d.name)}</b><span>${ord}</span></div>
+                <div class="an-dist-bar"><i style="width:${d.noData ? 12 : d.score}%"></i></div>
+                <div class="an-dist-meta"><span>${esc(d.label)}</span><span>${d.noData ? "Нет данных" : srv}</span></div>
+              </button>`;
             }).join("")}
-          </tbody>
-        </table>
-      </section>
-
-      <div class="an-extra-bar" role="group" aria-label="Дополнительные инструменты">
-        ${extraTabs.map(([id, label]) => `<button type="button" class="an-extra-btn" data-act="extra-tab" data-v="${id}" aria-pressed="${state.extraTab === id}">${label}</button>`).join("")}
+          </div>
+        </section>
       </div>
-      ${extraPanel}
 
-      <div class="an-bottom-acts">
-        <button type="button" class="btn primary" data-act="open-report">${icon("zap")}Посмотреть отчёт</button>
-        <button type="button" class="btn ghost" data-act="open-chat">${icon("message")}Спросить помощника</button>
+      ${hasOrg ? `<section class="panel an-pos-strip" aria-label="Мои позиции">
+        <div class="an-pos-cell"><span>Моя студия в районе</span><b>${esc(ROLES[state.role]?.name || "")}, ${esc(cur.name)}</b></div>
+        <div class="an-pos-cell"><span>Место по спросу и рейтингу</span><b>${esc(cur.rank)}</b></div>
+        <div class="an-pos-cell"><span>Ориентир зарплат</span><b>${esc(cur.salary)}</b></div>
+      </section>` : ""}
+
+      <div class="an-sec-grid">
+        <section class="panel an-panel">
+          <div class="panel-head"><h2>Сезонность услуг</h2><span style="font-size:12px;color:var(--text-3)">Прогноз</span></div>
+          <div class="an-list">
+            ${SEASONALITY.map((r) => `<div class="an-item">
+              <div><b>${esc(r.service)}</b><small>Пик: ${esc(r.peak)}</small></div>
+              <span class="an-badge ${r.cls}">${esc(r.delta)}</span>
+            </div>`).join("")}
+          </div>
+        </section>
+
+        <section class="panel an-panel">
+          <div class="panel-head"><h2>Свободные ниши</h2><span style="font-size:12px;color:var(--text-3)">Спрос без ответа</span></div>
+          <div class="an-list">
+            ${NICHES.map(([title, sub, href]) => `<a class="an-item" href="${pageHref(href)}">
+              <div><b>${esc(title)}</b><small>${esc(sub)}</small></div>
+              ${icon("right")}
+            </a>`).join("")}
+          </div>
+        </section>
+
+        <section class="panel an-panel">
+          <div class="panel-head"><h2>Расчёт новой точки</h2><span style="font-size:12px;color:var(--text-3)">${esc(cur.name)}</span></div>
+          <div class="an-calc-grid">
+            <label class="field"><span>Аренда в месяц, ₽</span><input class="input num" type="number" min="0" step="10000" data-calc="rent" value="${state.rent}"></label>
+            <label class="field"><span>Средний чек, ₽</span><input class="input num" type="number" min="1000" step="500" data-calc="avgCheck" value="${state.avgCheck}"></label>
+          </div>
+          <div class="an-calc-res">
+            <div><span style="display:block;font-size:12px;color:var(--text-3)">Прибыль в месяц</span><b class="num" id="calc-profit">${calc.noData ? "Нет данных" : `${fmt(calc.profit)} ₽`}</b></div>
+            <span id="calc-payback">${calc.noData ? "Выберите активный район" : (calc.payback ? `Окупаемость ${calc.payback} мес.` : "Увеличьте чек или снизьте аренду")}</span>
+          </div>
+        </section>
       </div>
     </div>`;
 }
@@ -353,13 +387,13 @@ function renderGuide() {
   document.body.className = "detail-page";
   document.title = "Инструкция по аналитике · СОУС";
   return `<div class="wrap detail">
-    <a class="back" href="#/">${icon("back")}ГеоАналитика</a>
+    <a class="back" href="#/">${icon("back")}Аналитика рынка</a>
     <h1 style="font:700 clamp(26px,3.2vw,34px)/1.12 var(--font-display);margin:14px 0 8px">Как работает ГеоАналитика</h1>
     <p class="lead" style="margin-bottom:20px">Спрос, конкуренты и возможности по районам города на реальных данных платформы</p>
     <nav class="guide-nav" aria-label="Разделы инструкции">
       ${GUIDE_SECTIONS.map(([t], i) => `<a class="guide-link" href="#guide-${i}">${i + 1}. ${t}</a>`).join("")}
     </nav>
-    <div class="an-stack">
+    <div style="display:grid;gap:10px">
       ${GUIDE_SECTIONS.map(([t, text], i) => `<section class="panel guide-sec" id="guide-${i}">
         <div class="guide-sec-head"><span class="guide-num num">0${i + 1}</span><h2>${t}</h2></div>
         <p>${text}</p>
@@ -417,7 +451,7 @@ document.addEventListener("input", (e) => {
   const pEl = $("#calc-profit");
   const bEl = $("#calc-payback");
   if (pEl) pEl.textContent = calc.noData ? "Нет данных" : `${fmt(calc.profit)} ₽`;
-  if (bEl) bEl.textContent = calc.noData ? "Недостаточно данных по району для расчёта" : (calc.payback ? `Окупаемость ${calc.payback} мес.` : "Увеличьте чек или снизьте аренду");
+  if (bEl) bEl.textContent = calc.noData ? "Выберите активный район" : (calc.payback ? `Окупаемость ${calc.payback} мес.` : "Увеличьте чек или снизьте аренду");
 });
 
 document.addEventListener("submit", (e) => {
@@ -458,13 +492,13 @@ const PAGE = {
     client: "ознакомительный просмотр"
   },
   actions: {
-    "open-scope": scopeModal,
-    "extra-tab": (el) => {
-      state.extraTab = state.extraTab === el.dataset.v ? "" : el.dataset.v;
+    period: (el) => {
+      state.period = el.dataset.v || "Месяц";
       render();
     },
     "pick-district": (el) => {
-      state.district = state.district === el.dataset.district ? "Все районы" : el.dataset.district;
+      const target = el.dataset.district || "Все районы";
+      state.district = target === "Все районы" ? "Все районы" : (state.district === target ? "Все районы" : target);
       render();
     },
     refresh: () => toast("Данные обновлены", `${state.city}, ${state.district}`),
