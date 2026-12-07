@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Вариант B · Сетка возможностей · СОУС</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=20261207v32">
+<style>
+.lp-wrap{width:min(1160px,calc(100% - 64px));margin:0 auto}
+.lp-top{position:sticky;top:0;z-index:30;background:rgba(11,6,4,.84);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,224,204,.08)}
+.lp-top-in{width:min(1160px,calc(100% - 64px));margin:0 auto;height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.lp-nav{display:flex;align-items:center;gap:4px}
+.lp-nav a{padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-2)}
+.lp-nav a:hover{color:var(--text);background:var(--fill)}
+
+.lp-hero{position:relative;overflow:clip;background:#0b0604;color:#fff;padding:clamp(88px,11vw,152px) 0 clamp(84px,10vw,136px)}
+.lp-hero-media{position:absolute;inset:0;pointer-events:none}
+.lp-hero-media img{position:absolute;top:0;right:0;width:min(1280px,100%);height:100%;object-fit:cover;object-position:80% 34%;display:block}
+.lp-hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0604 0%,#0b0604 34%,rgba(11,6,4,.72) 52%,rgba(11,6,4,.16) 76%,rgba(11,6,4,.04) 100%),linear-gradient(180deg,rgba(11,6,4,.32) 0%,rgba(11,6,4,0) 24%,rgba(11,6,4,.18) 68%,#0b0604 100%)}
+.lp-hero-copy{position:relative;z-index:2;max-width:560px}
+.lp-eyebrow{font-size:14px;font-weight:500;color:rgba(217,207,200,.72);margin-bottom:16px}
+.lp-hero h1{font:500 clamp(2.5rem,1.5rem + 3vw,3.9rem)/1.05 var(--font-display);letter-spacing:-.03em;color:#fff}
+.lp-lead{margin-top:20px;font-size:17px;line-height:1.55;color:rgba(217,207,200,.84);max-width:470px}
+.lp-hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.lp-hero-sec{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:500;color:#fff;background:rgba(255,224,204,.08);border:1px solid rgba(255,224,204,.16)}
+.lp-hero-sec:hover{background:rgba(255,224,204,.14)}
+
+/* Асимметричный блок: закреплённый заголовок слева + сетка 2x3 справа (Supabase) */
+.lp-split{padding:clamp(72px,8vw,112px) 0;border-top:1px solid var(--line)}
+.lp-split-grid{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:32px 56px;align-items:start}
+.lp-sticky{position:sticky;top:96px}
+.lp-sticky h2{font:500 clamp(28px,1.4rem + 1.3vw,38px)/1.1 var(--font-display);letter-spacing:-.025em}
+.lp-sticky p{margin-top:14px;font-size:15px;line-height:1.55;color:var(--text-2);max-width:340px}
+.lp-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lp-card{padding:24px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:16px;transition:border-color .16s var(--ease)}
+.lp-card:hover{border-color:var(--line-2)}
+.lp-ico{width:40px;height:40px;border-radius:10px;background:var(--fill);color:var(--primary);display:grid;place-items:center}
+.lp-ico svg{width:20px;height:20px}
+.lp-card h3{font:500 17px/1.25 var(--font-display);color:var(--text)}
+.lp-card p{margin-top:6px;font-size:14px;line-height:1.5;color:var(--text-2)}
+
+/* 3 аудитории в одну линию */
+.lp-aud{padding:clamp(64px,7vw,96px) 0;border-top:1px solid var(--line)}
+.lp-aud h2{font:500 clamp(26px,1.35rem + 1.2vw,34px)/1.12 var(--font-display);letter-spacing:-.025em;margin-bottom:28px}
+.lp-aud-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lp-aud-col{padding:24px;border-radius:16px;background:var(--sunken);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.lp-aud-col h3{font:500 18px/1.25 var(--font-display)}
+.lp-aud-col ul{display:grid;gap:8px;margin-top:12px;font-size:14px;line-height:1.45;color:var(--text-2)}
+.lp-aud-col a{font-size:13.5px;font-weight:500;color:var(--primary)}
+
+.lp-end{padding:clamp(56px,6vw,84px) 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.lp-end h2{font:500 clamp(22px,1.1rem + 1vw,30px)/1.15 var(--font-display);letter-spacing:-.02em}
+.lp-end p{margin-top:8px;font-size:15px;color:var(--text-2)}
+.lp-end-acts{display:flex;flex-wrap:wrap;gap:12px}
+
+@media (max-width:960px){
+  .lp-nav{display:none}
+  .lp-split-grid,.lp-aud-grid{grid-template-columns:minmax(0,1fr)}
+  .lp-sticky{position:static}
+}
+@media (max-width:640px){
+  .lp-wrap,.lp-top-in{width:calc(100% - 32px)}
+  .lp-cards{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body class="catalog-page">
+<header class="lp-top">
+  <div class="lp-top-in">
+    <a class="logo" href="../"><img src="../assets/logo.png?v=20261207v32" alt=""><span>СОУС</span></a>
+    <nav class="lp-nav" aria-label="Разделы">
+      <a href="../sous-map/">Карты</a>
+      <a href="../vacancies/">Вакансии</a>
+      <a href="../suppliers/">Закупки</a>
+      <a href="../calculator/">Калькулятор</a>
+      <a href="../feed/">Сообщество</a>
+    </nav>
+    <a class="btn sm primary" href="../login/">Войти</a>
+  </div>
+</header>
+
+<main>
+  <section class="lp-hero">
+    <div class="lp-hero-media" aria-hidden="true">
+      <img src="../assets/hero-studio.jpg?v=20261207v32" width="1408" height="768" alt="">
+    </div>
+    <div class="lp-wrap">
+      <div class="lp-hero-copy">
+        <p class="lp-eyebrow">Детейлинг, автомойки и автосервис</p>
+        <h1>Все инструменты автобизнеса в одном месте</h1>
+        <p class="lp-lead">Карта проверенных студий, подбор мастеров, прямые заявки, оптовые закупки и кэшбэк без комиссий.</p>
+        <div class="lp-hero-cta">
+          <a class="btn lg primary" href="../login/">Войти в СОУС</a>
+          <a class="lp-hero-sec" href="../register/">Создать аккаунт</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-split">
+    <div class="lp-wrap lp-split-grid">
+      <div class="lp-sticky">
+        <h2>Шесть ключевых разделов платформы</h2>
+        <p>Каждый раздел работает самостоятельно и связан с вашим единым кабинетом СОУС.</p>
+      </div>
+      <div class="lp-cards">
+        <a class="lp-card" href="../sous-map/">
+          <span class="lp-ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg></span>
+          <div><h3>СОУС Карты</h3><p>Проверенные студии, автомойки и сервисы с рейтингом и часами работы.</p></div>
+        </a>
+        <a class="lp-card" href="../vacancies/">
+          <span class="lp-ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9"/><path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2"/></svg></span>
+          <div><h3>Вакансии и смены</h3><p>Постоянная работа в штат и срочные подработки с оплатой в конце смены.</p></div>
+        </a>
+        <a class="lp-card" href="../orders/">
+          <span class="lp-ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"/><path d="M9 3h6v4h-6z"/><path d="M9 12h6"/><path d="M9 16h4"/></svg></span>
+          <div><h3>Заявки автовладельцев</h3><p>Опишите задачу и сравните прямые предложения с ценами от студий города.</p></div>
+        </a>
+        <a class="lp-card" href="../suppliers/">
+          <span class="lp-ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9l-8 4.5l-8 -4.5v-9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12v9"/><path d="M12 12l-8 -4.5"/></svg></span>
+          <div><h3>Закупки и поставщики</h3><p>Дистрибьюторы, тендеры студий и совместные оптовые партии автохимии.</p></div>
+        </a>
+        <a class="lp-card" href="../dashboard/">
+          <span class="lp-ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg></span>
+          <div><h3>Мультиаккаунт команды</h3><p>Делегируйте сотрудникам заявки, сканер кодов и закупки без передачи доступа.</p></div>
+        </a>
+        <a class="lp-card" href="../promos/">
+          <span class="lp-ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 14l6 -6"/><circle cx="9.5" cy="8.5" r=".5" fill="currentColor"/><circle cx="14.5" cy="13.5" r=".5" fill="currentColor"/><path d="M5 7a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z"/></svg></span>
+          <div><h3>Акции и кэшбэк</h3><p>Скидки по QR-коду на точке, возврат части оплаты по чеку и программы партнёров.</p></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-aud">
+    <div class="lp-wrap">
+      <h2>Для кого работает СОУС</h2>
+      <div class="lp-aud-grid">
+        <div class="lp-aud-col">
+          <div>
+            <h3>Автовладельцам</h3>
+            <ul>
+              <li>Проверенные мойки, детейлинг и сервисы</li>
+              <li>Заявки на услуги с прозрачными ценами</li>
+              <li>Скидки и кэшбэк на обслуживание авто</li>
+            </ul>
+          </div>
+          <a href="../sous-map/">Перейти на карту →</a>
+        </div>
+        <div class="lp-aud-col">
+          <div>
+            <h3>Руководителям студий</h3>
+            <ul>
+              <li>Поиск мастеров и срочные подмены</li>
+              <li>Калькулятор расхода химии и опт</li>
+              <li>Мультиаккаунт и бесплатное продвижение</li>
+            </ul>
+          </div>
+          <a href="../specialists/">Открыть базу мастеров →</a>
+        </div>
+        <div class="lp-aud-col">
+          <div>
+            <h3>Специалистам и поставщикам</h3>
+            <ul>
+              <li>Вакансии в штат и оплачиваемые смены</li>
+              <li>Прямые тендеры студий на материалы</li>
+              <li>Учебный центр, чаты и сертификация</li>
+            </ul>
+          </div>
+          <a href="../vacancies/">Смотреть вакансии →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-wrap">
+    <div class="lp-end">
+      <div>
+        <h2>Начните работу в СОУС</h2>
+        <p>Вход по телефону открывает заявки, отклики, мультиаккаунт и переписку.</p>
+      </div>
+      <div class="lp-end-acts">
+        <a class="btn lg primary" href="../login/">Войти в СОУС</a>
+        <a class="btn lg" href="../register/">Создать аккаунт</a>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
