@@ -30,7 +30,9 @@
 .adm-kpi small.is-ok{color:var(--ok)}
 .adm-kpi small.is-accent{color:var(--primary)}
 .adm-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.adm-toolbar .search-field{flex:1 1 260px;max-width:420px}
+.adm-search{position:relative;display:flex;align-items:center;flex:1 1 260px;max-width:420px}
+.adm-search>.icon{position:absolute;left:13px;color:var(--text-3);pointer-events:none}
+.adm-search .input{padding-left:38px}
 .adm-list{display:grid;gap:10px}
 .adm-row{padding:16px 18px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);display:grid;gap:10px}
 .adm-row-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -497,7 +499,7 @@ const PAGE = {
           <section class="adm-main">
             <div class="adm-mob-pick">${sectionDropdown({ id: "adm-sec", label: "Раздел админки", items: mobItems })}</div>
             ${!["broadcast", "create-post"].includes(state.tab) ? `<div class="adm-toolbar">
-              <div class="search-field">${icon("search")}<input id="adm-q" type="search" value="${esc(state.q)}" placeholder="Поиск в разделе" aria-label="Поиск в разделе"></div>
+              <div class="adm-search">${icon("search")}<input class="input" id="adm-q" type="text" value="${esc(state.q)}" placeholder="Поиск в разделе" aria-label="Поиск в разделе"></div>
             </div>` : ""}
             ${renderSectionBody()}
           </section>
