@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>СОУС · платформа автоиндустрии</title>
-<meta name="description" content="Платформа СОУС для автовладельцев, студий, мастеров и поставщиков: сервисы на карте, вакансии и смены, мультиаккаунт, закупки и калькулятор расхода химии.">
+<meta name="description" content="Платформа СОУС для автовладельцев, студий, мастеров и поставщиков: проверенные сервисы на карте, вакансии и смены, мультиаккаунт, закупки и калькулятор расхода химии.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/sous.css?v=20261206v30">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="shared/sous.css?v=20261207v31">
 <style>
 .lp-wrap{width:min(1160px,calc(100% - 64px));margin:0 auto}
 
 /* Шапка */
-.lp-top{position:sticky;top:0;z-index:30;background:rgba(11,6,4,.84);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,224,204,.08)}
+.lp-top{position:sticky;top:0;z-index:40;background:rgba(11,6,4,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,224,204,.07)}
 html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-color:var(--line)}
 .lp-top-in{width:min(1160px,calc(100% - 64px));margin:0 auto;height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .lp-nav{display:flex;align-items:center;gap:4px}
@@ -22,95 +23,153 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 .lp-nav a:hover{color:var(--text);background:var(--fill)}
 .lp-top-acts{display:flex;align-items:center;gap:8px}
 
-/* Первый экран с редакционной фотографией */
-.lp-hero{position:relative;overflow:clip;background:#0b0604;color:#fff;padding:clamp(84px,11vw,148px) 0 clamp(80px,10vw,136px)}
-.lp-hero-media{position:absolute;inset:0;pointer-events:none;user-select:none}
-.lp-hero-media img{position:absolute;top:0;right:0;width:min(1280px,100%);height:100%;object-fit:cover;object-position:80% 34%;display:block}
-.lp-hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0604 0%,#0b0604 34%,rgba(11,6,4,.72) 52%,rgba(11,6,4,.16) 76%,rgba(11,6,4,.04) 100%),linear-gradient(180deg,rgba(11,6,4,.32) 0%,rgba(11,6,4,0) 24%,rgba(11,6,4,.18) 68%,#0b0604 100%)}
-.lp-hero-copy{position:relative;z-index:2;max-width:560px}
-.lp-eyebrow{font-size:14px;font-weight:500;color:rgba(217,207,200,.74);margin-bottom:16px}
-.lp-hero h1{font:500 clamp(2.4rem,1.5rem + 2.8vw,3.75rem)/1.06 var(--font-display);letter-spacing:-.03em;color:#fff}
-.lp-lead{margin-top:20px;font-size:17px;line-height:1.55;color:rgba(217,207,200,.84);max-width:480px}
+/* Первый экран: сцена студии и окно СОУС Карт снизу */
+.lp-hero{position:relative;overflow:clip;background:#0b0604;color:#fff;padding:clamp(72px,9vw,120px) 0 clamp(64px,7vw,96px)}
+.lp-hero-media{position:absolute;left:0;right:0;top:0;height:min(820px,100%);pointer-events:none;user-select:none}
+.lp-hero-media img{position:absolute;top:0;right:0;width:min(1320px,100%);height:100%;object-fit:cover;object-position:80% 30%;display:block}
+.lp-hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0604 0%,#0b0604 30%,rgba(11,6,4,.7) 50%,rgba(11,6,4,.12) 76%,rgba(11,6,4,0) 100%),linear-gradient(180deg,rgba(11,6,4,.3) 0%,rgba(11,6,4,0) 22%,rgba(11,6,4,.35) 60%,#0b0604 100%)}
+.lp-hero-copy{position:relative;z-index:2;max-width:580px}
+.lp-eyebrow{font-size:14px;font-weight:500;color:rgba(217,207,200,.72);margin-bottom:16px}
+.lp-hero h1{font:500 clamp(2.5rem,1.5rem + 3vw,4rem)/1.04 var(--font-display);letter-spacing:-.03em;color:#fff}
+.lp-lead{margin-top:20px;font-size:17px;line-height:1.55;color:rgba(217,207,200,.84);max-width:470px}
 .lp-hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:32px}
-.lp-hero-sec{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:500;color:#fff;background:rgba(255,224,204,.08);border:1px solid rgba(255,224,204,.16);transition:background-color .15s var(--ease),border-color .15s var(--ease)}
-.lp-hero-sec:hover{background:rgba(255,224,204,.14);border-color:rgba(255,224,204,.28)}
+.lp-hero-sec{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:500;color:#fff;background:rgba(255,224,204,.07);border:1px solid rgba(255,224,204,.16);transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.lp-hero-sec:hover{background:rgba(255,224,204,.13);border-color:rgba(255,224,204,.28)}
+
+/* Окно СОУС Карт */
+.lp-app{position:relative;z-index:2;margin-top:clamp(56px,7vw,88px);border-radius:18px;background:#140c08;border:1px solid rgba(255,224,204,.1);box-shadow:0 40px 80px rgba(0,0,0,.55);overflow:hidden}
+/* Блик: та же тёплая линия света, что на кузове в фото */
+.lp-app::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;z-index:5;background:linear-gradient(90deg,rgba(255,112,51,0) 8%,rgba(255,150,96,.7) 34%,rgba(255,112,51,0) 62%);pointer-events:none}
+.lp-app-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid rgba(255,224,204,.07);flex-wrap:wrap}
+.lp-app-title{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;color:#fff}
+.lp-app-title small{font-size:13px;font-weight:400;color:rgba(217,207,200,.6);font-variant-numeric:tabular-nums}
+.lp-cities{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:10px;background:rgba(255,224,204,.05)}
+.lp-city{height:30px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500;color:rgba(217,207,200,.7);transition:color .14s var(--ease),background-color .14s var(--ease)}
+.lp-city:hover{color:#fff}
+.lp-city[aria-pressed="true"]{color:#fff;background:rgba(255,224,204,.12)}
+.lp-app-open{font-size:13px;font-weight:500;color:rgba(217,207,200,.78);transition:color .14s var(--ease)}
+.lp-app-open:hover{color:#ff7033}
+.lp-app-body{display:grid;grid-template-columns:320px minmax(0,1fr);height:460px}
+.lp-app-list{overflow-y:auto;scrollbar-width:none;border-right:1px solid rgba(255,224,204,.07);padding:8px}
+.lp-app-list::-webkit-scrollbar{display:none}
+.lp-spot{display:grid;gap:4px;width:100%;padding:12px 14px;border-radius:12px;text-align:left;color:#fff;transition:background-color .14s var(--ease)}
+.lp-spot:hover{background:rgba(255,224,204,.05)}
+.lp-spot[aria-pressed="true"]{background:linear-gradient(135deg,rgba(255,112,51,.16) 0%,rgba(255,112,51,.05) 100%);box-shadow:inset 0 0 0 1px rgba(255,112,51,.28)}
+.lp-spot-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lp-spot-name{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;min-width:0}
+.lp-spot-name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-badge{width:16px;height:16px;flex:none;color:#42c97a}
+.lp-spot-rate{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;color:#fff}
+.lp-spot-rate.is-muted{color:rgba(217,207,200,.5);font-weight:400}
+.lp-spot-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:rgba(217,207,200,.6)}
+.lp-spot-sub span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-open{color:#42c97a;white-space:nowrap}
+.lp-closed{color:rgba(217,207,200,.5);white-space:nowrap}
+
+.lp-app-map{position:relative;background:#120e0c}
+#lpMap{position:absolute;inset:0;z-index:1;background:#120e0c}
+#lpMap .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) sepia(14%) saturate(85%)}
+.lp-app-map .leaflet-control-attribution{background:rgba(12,9,8,.65)!important;color:rgba(217,207,200,.5)!important;font-size:10px!important;padding:2px 6px!important}
+.lp-app-map .leaflet-control-attribution a{color:rgba(217,207,200,.7)!important}
+.lp-pin{display:inline-flex;align-items:center;gap:6px;padding:6px 10px 6px 8px;border-radius:999px;background:#1d110c;color:#fff;font:500 12px/1.2 var(--font-sans);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.5);transform:translate(-50%,-50%);cursor:pointer;transition:background-color .16s var(--ease)}
+.lp-pin svg{width:14px;height:14px;color:#ff7033}
+.lp-pin:hover{background:#2a1912}
+.lp-pin.is-active{background:var(--accent-fill);box-shadow:var(--accent-ring),0 6px 18px rgba(0,0,0,.5)}
+.lp-pin.is-active svg{color:#fff}
+
+.lp-card{position:absolute;z-index:3;left:16px;bottom:16px;width:min(340px,calc(100% - 32px));padding:18px;border-radius:14px;background:rgba(22,13,9,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,224,204,.1);box-shadow:0 18px 40px rgba(0,0,0,.45);color:#fff}
+.lp-card-cat{font-size:12.5px;color:rgba(217,207,200,.62)}
+.lp-card-name{display:flex;align-items:center;gap:6px;margin-top:2px;font:500 20px/1.2 var(--font-display);letter-spacing:-.01em}
+.lp-card-rows{display:grid;gap:6px;margin-top:12px;font-size:13px;color:rgba(217,207,200,.78)}
+.lp-card-rows div{display:flex;justify-content:space-between;gap:12px}
+.lp-card-rows b{font-weight:500;color:#fff;font-variant-numeric:tabular-nums;text-align:right}
+.lp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lp-tags span{padding:4px 9px;border-radius:7px;background:rgba(255,224,204,.07);font-size:12px;color:rgba(217,207,200,.86)}
+.lp-card-acts{display:flex;gap:8px;margin-top:16px}
+.lp-card-acts .btn{flex:1}
 
 /* Секции */
-.lp-sec{padding:clamp(64px,7vw,96px) 0}
+.lp-sec{padding:clamp(72px,8vw,112px) 0}
 .lp-sec-top{border-top:1px solid var(--line)}
-.lp-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:32px}
-.lp-sec-head h2{font:500 clamp(26px,1.35rem + 1.3vw,36px)/1.12 var(--font-display);letter-spacing:-.025em;max-width:560px}
-.lp-sec-head p{font-size:15px;line-height:1.5;color:var(--text-2);max-width:420px}
+.lp-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+.lp-sec-head h2{font:500 clamp(26px,1.35rem + 1.3vw,38px)/1.1 var(--font-display);letter-spacing:-.025em;max-width:580px}
+.lp-sec-head p{font-size:15px;line-height:1.5;color:var(--text-2);max-width:400px}
 
-/* Интерактивный выбор роли + живой инструмент справа */
-.lp-stage{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:24px;align-items:stretch}
-.lp-role-list{display:grid;gap:8px;align-content:start}
-.lp-role-btn{position:relative;display:grid;gap:4px;padding:18px 20px;border-radius:14px;text-align:left;background:transparent;border:1px solid transparent;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
-.lp-role-btn:hover{background:var(--fill)}
-.lp-role-btn[aria-selected="true"]{background:var(--surface);border-color:var(--line-2)}
-.lp-role-btn[aria-selected="true"]::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:0 3px 3px 0;background:var(--primary)}
-.lp-role-btn b{font:600 16px/1.25 var(--font-display);color:var(--text)}
-.lp-role-btn span{font-size:13.5px;line-height:1.45;color:var(--text-2)}
+/* Роли: список слева ведёт рабочий инструмент справа */
+.lp-stage{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px;align-items:start}
+.lp-role-list{display:grid;border-top:1px solid var(--line)}
+.lp-role-btn{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:2px 12px;padding:20px 4px;text-align:left;border-bottom:1px solid var(--line);transition:color .15s var(--ease)}
+.lp-role-btn i{grid-row:1 / 3;font-style:normal;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-3);padding-top:3px}
+.lp-role-btn b{font:500 18px/1.3 var(--font-display);color:var(--text-2);transition:color .15s var(--ease)}
+.lp-role-btn span{font-size:14px;line-height:1.45;color:var(--text-3);display:none}
+.lp-role-btn:hover b{color:var(--text)}
+.lp-role-btn[aria-selected="true"] b{color:var(--text)}
+.lp-role-btn[aria-selected="true"] i{color:var(--primary)}
+.lp-role-btn[aria-selected="true"] span{display:block;color:var(--text-2)}
 
-/* Интерактивный мини-инструмент роли */
-.lp-widget{padding:28px;border-radius:18px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:360px}
-.lp-w-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.lp-w-kicker{font-size:12px;font-weight:500;color:var(--primary);margin-bottom:6px;display:block}
-.lp-w-head h3{font:600 21px/1.2 var(--font-display);letter-spacing:-.015em}
+.lp-widget{padding:28px;border-radius:18px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:24px}
+.lp-w-head h3{font:500 22px/1.2 var(--font-display);letter-spacing:-.015em}
+.lp-w-head p{margin-top:6px;font-size:14px;color:var(--text-2)}
 .lp-w-body{display:grid;gap:18px}
 .lp-w-pills{display:flex;flex-wrap:wrap;gap:6px}
-.lp-wpill{height:34px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:500;color:var(--text-2);background:var(--fill);border:1px solid transparent;transition:all .14s var(--ease)}
+.lp-wpill{height:34px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:500;color:var(--text-2);background:var(--fill);border:1px solid transparent;transition:color .14s var(--ease),background-color .14s var(--ease),border-color .14s var(--ease)}
 .lp-wpill:hover{color:var(--text);background:var(--fill-2)}
 .lp-wpill[aria-pressed="true"]{color:var(--text);background:var(--surface-2);border-color:var(--line-2)}
 .lp-w-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.lp-w-metric{padding:16px;border-radius:12px;background:var(--sunken);border:1px solid var(--line);display:grid;gap:4px}
-.lp-w-metric span{font-size:12.5px;color:var(--text-3)}
-.lp-w-metric b{font:600 22px/1.15 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
+.lp-w-metric{padding:16px;border-radius:12px;background:var(--sunken);border:1px solid var(--line);display:grid;gap:6px}
+.lp-w-metric span{font-size:13px;color:var(--text-3)}
+.lp-w-metric b{font:500 26px/1.1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text);letter-spacing:-.01em}
 .lp-w-metric b.is-accent{color:var(--primary)}
 .lp-w-metric b.is-ok{color:var(--ok)}
-.lp-w-bar-wrap{display:grid;gap:8px;padding:16px;border-radius:12px;background:var(--sunken);border:1px solid var(--line)}
-.lp-w-bar-top{display:flex;justify-content:space-between;gap:12px;font-size:13px}
-.lp-w-bar-top b{font-weight:600;font-variant-numeric:tabular-nums}
-.lp-w-bar-top span{color:var(--text-3)}
+.lp-w-line{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--text-2)}
+.lp-w-line b{font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
 .lp-w-bar{height:8px;border-radius:999px;background:var(--fill-2);overflow:hidden}
 .lp-w-bar>i{display:block;height:100%;border-radius:inherit;background:var(--accent-fill);transition:width .24s var(--ease)}
-.lp-w-slider{display:grid;gap:8px}
-.lp-w-slider-top{display:flex;justify-content:space-between;font-size:13px;color:var(--text-2)}
-.lp-w-slider-top b{color:var(--text);font-variant-numeric:tabular-nums}
+.lp-w-slider{display:grid;gap:10px}
 .lp-w-slider input[type="range"]{width:100%;accent-color:var(--primary);cursor:pointer}
-.lp-w-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--line)}
+.lp-w-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:20px;border-top:1px solid var(--line)}
 .lp-w-acts{display:flex;flex-wrap:wrap;gap:8px}
+.lp-link{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--primary)}
+.lp-link:hover{text-decoration:underline}
 
-/* 3 карточки смыслов с простыми иконками */
+/* Почему СОУС */
 .lp-pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.lp-pillar{padding:28px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
-.lp-pillar-ico{width:44px;height:44px;border-radius:12px;background:var(--fill);border:1px solid var(--line);color:var(--primary);display:grid;place-items:center}
+.lp-pillar{padding:28px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:20px}
+.lp-pillar-ico{width:44px;height:44px;border-radius:12px;background:var(--fill);color:var(--primary);display:grid;place-items:center}
 .lp-pillar-ico .icon{width:22px;height:22px}
-.lp-pillar h3{font:600 18px/1.25 var(--font-display);letter-spacing:-.01em}
+.lp-pillar h3{font:500 18px/1.25 var(--font-display);letter-spacing:-.01em}
 .lp-pillar p{margin-top:8px;font-size:14px;line-height:1.5;color:var(--text-2)}
-.lp-pillar-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:13.5px;font-weight:500;color:var(--primary)}
-.lp-pillar-link:hover{text-decoration:underline}
+.lp-pillar .lp-link{margin-top:14px;font-size:13.5px}
 
-/* Финальный блок */
-.lp-end{padding:clamp(56px,6vw,84px) 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.lp-end h2{font:500 clamp(22px,1.1rem + 1vw,30px)/1.15 var(--font-display);letter-spacing:-.02em}
+/* Финал */
+.lp-end{position:relative;margin-bottom:clamp(64px,7vw,96px);padding:clamp(36px,5vw,56px);border-radius:20px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;overflow:hidden}
+.lp-end::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,rgba(255,112,51,0) 8%,rgba(255,150,96,.6) 34%,rgba(255,112,51,0) 62%)}
+.lp-end h2{font:500 clamp(24px,1.2rem + 1.1vw,32px)/1.15 var(--font-display);letter-spacing:-.02em}
 .lp-end p{margin-top:8px;font-size:15px;color:var(--text-2)}
 .lp-end-acts{display:flex;flex-wrap:wrap;gap:12px}
 
 @media (max-width:960px){
   .lp-nav{display:none}
-  .lp-hero-media img{object-position:72% 30%;opacity:.62}
+  .lp-hero-media img{object-position:72% 30%;opacity:.6}
+  .lp-app-body{grid-template-columns:minmax(0,1fr);height:auto}
+  .lp-app-map{height:340px;order:-1}
+  .lp-app-list{border-right:0;border-top:1px solid rgba(255,224,204,.07);max-height:none}
+  .lp-card{display:none}
   .lp-stage{grid-template-columns:minmax(0,1fr)}
   .lp-pillars{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
   .lp-wrap,.lp-top-in{width:calc(100% - 32px)}
   .lp-top-in{height:56px}
-  .lp-hero{padding:56px 0 60px}
+  .lp-hero{padding:56px 0 56px}
   .lp-hero-cta .btn,.lp-hero-cta .lp-hero-sec,.lp-end-acts .btn{flex:1 1 auto}
-  .lp-widget{padding:20px;min-height:0}
+  .lp-app-bar{padding:10px 12px}
+  .lp-app-map{height:280px}
+  .lp-widget{padding:20px}
   .lp-w-metrics{grid-template-columns:minmax(0,1fr)}
+  .lp-end{padding:24px}
 }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body class="catalog-page">
@@ -118,7 +177,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 
 <header class="lp-top">
   <div class="lp-top-in">
-    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v30" alt=""><span>СОУС</span></a>
+    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261207v31" alt=""><span>СОУС</span></a>
     <nav class="lp-nav" aria-label="Разделы платформы">
       <a href="sous-map/">Карты</a>
       <a href="vacancies/">Вакансии</a>
@@ -136,17 +195,32 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 <main id="app" tabindex="-1">
   <section class="lp-hero">
     <div class="lp-hero-media" aria-hidden="true">
-      <img src="assets/hero-studio.jpg?v=20261206v30" width="1408" height="768" fetchpriority="high" alt="Свет на кузове автомобиля после керамического покрытия в тёмной детейлинг-студии">
+      <img src="assets/hero-studio.jpg?v=20261207v31" width="1408" height="768" fetchpriority="high" alt="">
     </div>
 
     <div class="lp-wrap">
       <div class="lp-hero-copy">
         <p class="lp-eyebrow">Детейлинг, автомойки и автосервис</p>
-        <h1>Одна платформа для всей индустрии автоуслуг</h1>
-        <p class="lp-lead">Проверенные студии на карте, мастера, прямые заказы, оптовые закупки и кэшбэк без посредников и лишних комиссий.</p>
+        <h1>Вся индустрия автоуслуг в одном кабинете</h1>
+        <p class="lp-lead">Проверенные студии на карте, мастера и смены, прямые заказы и оптовые закупки без посредников</p>
         <div class="lp-hero-cta">
           <a class="btn lg primary" id="hero-auth-btn" href="login/">Войти в СОУС</a>
           <a class="lp-hero-sec" href="register/">Создать аккаунт</a>
+        </div>
+      </div>
+
+      <div class="lp-app" aria-label="СОУС Карты">
+        <div class="lp-app-bar">
+          <div class="lp-app-title">СОУС Карты <small id="lp-count"></small></div>
+          <div class="lp-cities" role="group" aria-label="Город" id="lp-cities"></div>
+          <a class="lp-app-open" href="sous-map/">Открыть карту →</a>
+        </div>
+        <div class="lp-app-body">
+          <div class="lp-app-list" id="lp-list"></div>
+          <div class="lp-app-map">
+            <div id="lpMap"></div>
+            <div class="lp-card" id="lp-card" aria-live="polite"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -155,27 +229,27 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
   <section class="lp-sec" aria-labelledby="lp-roles-h">
     <div class="lp-wrap">
       <div class="lp-sec-head">
-        <h2 id="lp-roles-h">Попробуйте инструмент под вашу роль</h2>
-        <p>Выберите сценарий слева, чтобы сразу проверить, как СОУС работает для вашей задачи.</p>
+        <h2 id="lp-roles-h">У каждого своя задача</h2>
+        <p>Выберите, кто вы, и посчитайте результат прямо здесь</p>
       </div>
 
       <div class="lp-stage">
         <div class="lp-role-list" role="tablist" aria-label="Роли на платформе">
           <button type="button" class="lp-role-btn" role="tab" aria-selected="true" data-role="client">
-            <b>Автовладелец</b>
-            <span>Проверенные студии на карте, заявки на услуги и кэшбэк по чекам или QR-коду</span>
+            <i>01</i><b>Автовладелец</b>
+            <span>Надёжная мойка, детейлинг или сервис рядом, скидки и кэшбэк по чеку</span>
           </button>
           <button type="button" class="lp-role-btn" role="tab" aria-selected="false" data-role="employer">
-            <b>Руководитель студии</b>
-            <span>Подбор мастеров, расчёт расхода автохимии, продвижение и делегирование в мультиаккаунте</span>
+            <i>02</i><b>Руководитель студии</b>
+            <span>Сотрудники, поток клиентов, расчёт химии и бесплатное продвижение</span>
           </button>
           <button type="button" class="lp-role-btn" role="tab" aria-selected="false" data-role="worker">
-            <b>Специалист и мастер</b>
-            <span>Работа в штат с открытой вилкой, подработки с оплатой в конце смены и заказы</span>
+            <i>03</i><b>Мастер и соискатель</b>
+            <span>Работа с достойной оплатой или подработка с расчётом в конце смены</span>
           </button>
           <button type="button" class="lp-role-btn" role="tab" aria-selected="false" data-role="supplier">
-            <b>Поставщик и партнёр</b>
-            <span>Прямые заявки студий, сбор коллективных партий и программы лояльности</span>
+            <i>04</i><b>Поставщик</b>
+            <span>Прямые заявки студий и сбор коллективных партий со скидкой к рознице</span>
           </button>
         </div>
 
@@ -188,7 +262,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
     <div class="lp-wrap">
       <div class="lp-sec-head">
         <h2 id="lp-pillars-h">Почему студии и мастера переходят в СОУС</h2>
-        <p>Один кабинет вместо разрозненных чатов, таблиц учёта и досок объявлений.</p>
+        <p>Один кабинет вместо чатов, таблиц учёта и досок объявлений</p>
       </div>
 
       <div class="lp-pillars">
@@ -198,8 +272,8 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
           </div>
           <div>
             <h3>Мультиаккаунт для команды</h3>
-            <p>Делегируйте администратору заявки, сканер промокодов и закупки без передачи основного доступа к бизнесу.</p>
-            <a class="lp-pillar-link" href="dashboard/">Открыть кабинет →</a>
+            <p>Администратор отвечает на заявки, сканирует промокоды и ведёт закупки без доступа к владельческому кабинету.</p>
+            <a class="lp-link" href="dashboard/">Открыть кабинет →</a>
           </div>
         </article>
 
@@ -208,9 +282,9 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
             <svg class="icon" viewBox="0 0 24 24"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/><path d="M9 12l2 2l4 -4"/></svg>
           </div>
           <div>
-            <h3>Проверка и сертификация</h3>
-            <p>Сверяем компании с ЕГРЮЛ, подтверждаем дипломы Учебного центра и показываем рейтинг по реальным визитам.</p>
-            <a class="lp-pillar-link" href="companies/">Каталог компаний →</a>
+            <h3>Проверенные участники</h3>
+            <p>Компании сверяем с ЕГРЮЛ, сертификаты выдаёт Учебный центр СОУС, рейтинг строится на отзывах после визита.</p>
+            <a class="lp-link" href="companies/">Каталог компаний →</a>
           </div>
         </article>
 
@@ -220,8 +294,8 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
           </div>
           <div>
             <h3>Сообщество и обучение</h3>
-            <p>Обсуждение составов и сложных кейсов в чатах, дайджест новостей, отраслевые встречи и курсы повышения квалификации.</p>
-            <a class="lp-pillar-link" href="feed/">Читать ленту →</a>
+            <p>Профессиональные чаты, дайджест автоновостей, курсы с сертификацией и отраслевые встречи.</p>
+            <a class="lp-link" href="feed/">Читать ленту →</a>
           </div>
         </article>
       </div>
@@ -231,12 +305,12 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
   <section class="lp-wrap">
     <div class="lp-end">
       <div>
-        <h2>Начните работу в СОУС</h2>
-        <p>Вход по телефону открывает отклики, заявки, мультиаккаунт и переписку.</p>
+        <h2>Без комиссий и платных тарифов</h2>
+        <p>Вход по телефону открывает заявки, отклики, мультиаккаунт и переписку</p>
       </div>
       <div class="lp-end-acts">
         <a class="btn lg primary" id="end-auth-btn" href="login/">Войти в СОУС</a>
-        <a class="btn lg" href="sous-map/">Посмотреть карту</a>
+        <a class="btn lg" href="register/">Создать аккаунт</a>
       </div>
     </div>
   </section>
@@ -246,7 +320,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
   <div class="lp-wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v30" alt=""><span>СОУС</span></a>
+        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261207v31" alt=""><span>СОУС</span></a>
         <p>Профессиональная платформа детейлинга, автосервиса и автомойки</p>
         <div class="footer-contacts"><a class="num" href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
         <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
@@ -275,132 +349,201 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
   </div>
 </footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 const fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const BADGE = `<svg class="lp-badge" viewBox="0 0 24 24" aria-label="Компания проверена"><path d="M12 2.5l2.4 1.8 3-.2 1 2.8 2.5 1.7-1 2.8 1 2.8-2.5 1.7-1 2.8-3-.2L12 21.5l-2.4-1.8-3 .2-1-2.8-2.5-1.7 1-2.8-1-2.8 2.5-1.7 1-2.8 3 .2z" fill="currentColor"/><path d="M8.6 12.2l2.3 2.3 4.5-4.6" fill="none" stroke="#0b0604" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const PIN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg>`;
 
-/* Интерактивные мини-инструменты по ролям */
-const wState = {
-  role: "client",
-  clientSvc: "dry",
-  empCars: 20,
-  empSvc: "wash",
-  workMode: "shifts",
-  workShifts: 12,
-  supQty: 26
+/* ---------- Окно СОУС Карт в первом экране ---------- */
+const SPOTS = [
+  { id: "company-002", name: "CleanLab", city: "Москва", cat: "Автомойка", address: "Комсомольский пр., 15", rating: "9", reviews: 31, verified: true, open: true, hours: "Круглосуточно", lat: 55.7268, lng: 37.5794, services: ["Мойка", "Химчистка"] },
+  { id: "company-003", name: "АвтоПрофи", city: "Москва", cat: "Автосервис", address: "Каширское ш., 61", rating: "9", reviews: 27, verified: true, open: true, hours: "09:00–20:00", lat: 55.6225, lng: 37.7118, services: ["Ремонт и ТО", "Полировка"] },
+  { id: "company-005", name: "Гараж 77", city: "Москва", cat: "Детейлинг-центр", address: "2-й Южнопортовый пр., 18", rating: "9", reviews: 12, verified: false, open: true, hours: "10:00–22:00", lat: 55.7068, lng: 37.6852, services: ["Керамика", "Полировка"] },
+  { id: "directory-001", name: "Аква Стар", city: "Москва", cat: "Автомойка", address: "ул. Профсоюзная, 104", rating: "", reviews: 0, verified: false, open: true, hours: "08:00–23:00", lat: 55.6435, lng: 37.5236, services: ["Мойка", "Химчистка"] },
+  { id: "company-001", name: "Shine&Go", city: "Казань", cat: "Детейлинг-центр", address: "ул. Пушкина, 24", rating: "10", reviews: 42, verified: true, open: true, hours: "09:00–21:00", lat: 55.7897, lng: 49.1243, services: ["PPF", "Полировка", "Керамика"] },
+  { id: "company-007", name: "Мойка 24", city: "Казань", cat: "Автомойка", address: "пр. Победы, 141", rating: "9", reviews: 54, verified: true, open: true, hours: "Круглосуточно", lat: 55.7836, lng: 49.2108, services: ["Мойка", "Химчистка"] },
+  { id: "company-006", name: "Wrap Lab", city: "Санкт-Петербург", cat: "Детейлинг-центр", address: "Средний пр. В.О., 88", rating: "10", reviews: 23, verified: true, open: false, hours: "Пн–Сб 10:00–20:00", lat: 59.9369, lng: 30.2649, services: ["Оклейка плёнкой", "Полировка"] },
+  { id: "company-004", name: "Detail House", city: "Екатеринбург", cat: "Детейлинг-центр", address: "ул. Малышева, 51", rating: "10", reviews: 19, verified: true, open: true, hours: "10:00–21:00", lat: 56.8364, lng: 60.6140, services: ["Химчистка", "Полировка", "Керамика"] },
+  { id: "directory-002", name: "Кузов Мастер", city: "Екатеринбург", cat: "Автосервис", address: "ул. Шефская, 3", rating: "", reviews: 0, verified: false, open: false, hours: "Пн–Пт 09:00–19:00", lat: 56.8891, lng: 60.6414, services: ["Ремонт и ТО"] }
+];
+const CITY_LIST = [["Москва", "Москва"], ["Казань", "Казань"], ["Санкт-Петербург", "Петербург"], ["Екатеринбург", "Екатеринбург"]];
+const mapState = { city: "Москва", selected: "company-002" };
+let lpMap = null, lpLayer = null;
+
+const pointsWord = (n) => {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return `${n} точка`;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} точки`;
+  return `${n} точек`;
 };
+const citySpots = () => SPOTS.filter((s) => s.city === mapState.city);
 
+function renderCities() {
+  const host = document.getElementById("lp-cities");
+  if (host) host.innerHTML = CITY_LIST.map(([v, label]) => `<button type="button" class="lp-city" aria-pressed="${mapState.city === v}" data-city="${v}">${label}</button>`).join("");
+}
+
+function renderSpots() {
+  const items = citySpots();
+  const cur = items.find((s) => s.id === mapState.selected) || items[0];
+  if (cur) mapState.selected = cur.id;
+  const count = document.getElementById("lp-count");
+  if (count) count.textContent = pointsWord(items.length);
+  const list = document.getElementById("lp-list");
+  if (list) list.innerHTML = items.map((s) => `
+    <button type="button" class="lp-spot" aria-pressed="${s.id === mapState.selected}" data-spot="${s.id}">
+      <span class="lp-spot-top">
+        <span class="lp-spot-name"><span>${esc(s.name)}</span>${s.verified ? BADGE : ""}</span>
+        <span class="lp-spot-rate ${s.rating ? "" : "is-muted"}">${s.rating ? `${s.rating}/10` : "Реестр"}</span>
+      </span>
+      <span class="lp-spot-sub"><span>${esc(s.address)}</span><span class="${s.open ? "lp-open" : "lp-closed"}">${s.open ? "Открыто" : "Закрыто"}</span></span>
+    </button>`).join("");
+  const card = document.getElementById("lp-card");
+  if (card && cur) card.innerHTML = `
+    <div class="lp-card-cat">${esc(cur.cat)}</div>
+    <div class="lp-card-name">${esc(cur.name)}${cur.verified ? BADGE : ""}</div>
+    <div class="lp-card-rows">
+      <div><span>Адрес</span><b>${esc(cur.city)}, ${esc(cur.address)}</b></div>
+      <div><span>Часы работы</span><b>${esc(cur.hours)}</b></div>
+      <div><span>Рейтинг</span><b>${cur.rating ? `${cur.rating}/10, ${cur.reviews} отзывов` : "Нет отзывов"}</b></div>
+    </div>
+    <div class="lp-tags">${cur.services.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+    <div class="lp-card-acts">
+      <a class="btn sm primary" href="orders/#/new">Оставить заявку</a>
+      <a class="btn sm" href="companies/#/${cur.id.startsWith("company") ? "v" : "d"}/${cur.id}">Профиль</a>
+    </div>`;
+  syncPins(items);
+}
+
+function syncPins(items) {
+  if (!lpMap || !lpLayer) return;
+  lpLayer.clearLayers();
+  items.forEach((s) => {
+    L.marker([s.lat, s.lng], {
+      icon: L.divIcon({ className: "", html: `<div class="lp-pin ${s.id === mapState.selected ? "is-active" : ""}">${PIN}<span>${esc(s.name)}</span></div>`, iconSize: [0, 0] }),
+      keyboard: false
+    }).on("click", () => selectSpot(s.id, false)).addTo(lpLayer);
+  });
+}
+
+function fitCity() {
+  if (!lpMap) return;
+  const pts = citySpots().map((s) => [s.lat, s.lng]);
+  if (!pts.length) return;
+  const narrow = window.matchMedia("(max-width:960px)").matches;
+  const pad = narrow ? { paddingTopLeft: [48, 48], paddingBottomRight: [48, 48] } : { paddingTopLeft: [380, 56], paddingBottomRight: [56, 56] };
+  if (pts.length === 1) lpMap.setView(pts[0], 13, { animate: false });
+  else lpMap.fitBounds(pts, { ...pad, maxZoom: 13, animate: false });
+}
+
+function selectSpot(id, pan = true) {
+  mapState.selected = id;
+  renderSpots();
+  const s = SPOTS.find((x) => x.id === id);
+  if (pan && s && lpMap) lpMap.panTo([s.lat, s.lng], { animate: true, duration: .4 });
+}
+
+function initMap() {
+  const box = document.getElementById("lpMap");
+  if (!box || typeof L === "undefined") return;
+  lpMap = L.map(box, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false }).setView([55.69, 37.62], 11);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap", maxZoom: 19 }).addTo(lpMap);
+  lpLayer = L.layerGroup().addTo(lpMap);
+}
+
+/* ---------- Инструмент под роль ---------- */
+const wState = { role: "client", clientSvc: "dry", empCars: 20, empSvc: "wash", workMode: "shifts", workShifts: 12, supQty: 26 };
 const CLIENT_SVCS = {
-  dry: { label: "Химчистка", avg: 9500, cb: 1900, studios: 14 },
-  ceramic: { label: "Керамика", avg: 24000, cb: 3000, studios: 9 },
-  polish: { label: "Полировка", avg: 16000, cb: 2400, studios: 12 },
-  wash: { label: "Детейлинг-мойка", avg: 3200, cb: 480, studios: 21 }
+  dry: { label: "Химчистка", avg: 9500, cb: 1900 },
+  ceramic: { label: "Керамика", avg: 24000, cb: 3000 },
+  polish: { label: "Полировка", avg: 16000, cb: 2400 },
+  wash: { label: "Детейлинг-мойка", avg: 3200, cb: 480 }
 };
-
 const EMP_SVCS = {
   wash: { label: "Двухфазная мойка", perCar: 145 },
   dry: { label: "Химчистка салона", perCar: 420 },
   polish: { label: "Полировка кузова", perCar: 680 }
 };
+const pills = (obj, cur, attr) => Object.entries(obj).map(([k, v]) => `<button type="button" class="lp-wpill" aria-pressed="${cur === k}" data-${attr}="${k}">${v.label}</button>`).join("");
+const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+function empValues() {
+  const s = EMP_SVCS[wState.empSvc];
+  const month = s.perCar * wState.empCars * 30;
+  return { month, save: Math.round(month * 0.24) };
+}
+function workValues() {
+  const isShifts = wState.workMode === "shifts";
+  const rate = isShifts ? 6500 : 108000;
+  return { isShifts, rate, total: isShifts ? rate * wState.workShifts : rate };
+}
 
 function renderWidget() {
   const host = document.getElementById("lp-widget");
   if (!host) return;
 
   if (wState.role === "client") {
-    const s = CLIENT_SVCS[wState.clientSvc] || CLIENT_SVCS.dry;
+    const s = CLIENT_SVCS[wState.clientSvc];
     host.innerHTML = `
-      <div class="lp-w-head">
-        <div>
-          <span class="lp-w-kicker">Подбор услуги и кэшбэка</span>
-          <h3>Посчитайте выгоду перед записью</h3>
-        </div>
-      </div>
+      <div class="lp-w-head"><h3>Сколько вернётся после визита</h3><p>Средний чек и кэшбэк в проверенных студиях</p></div>
       <div class="lp-w-body">
-        <div class="lp-w-pills" role="group" aria-label="Услуга">
-          ${Object.entries(CLIENT_SVCS).map(([k, v]) => `<button type="button" class="lp-wpill" aria-pressed="${wState.clientSvc === k}" data-w-client="${k}">${v.label}</button>`).join("")}
-        </div>
+        <div class="lp-w-pills" role="group" aria-label="Услуга">${pills(CLIENT_SVCS, wState.clientSvc, "w-client")}</div>
         <div class="lp-w-metrics">
-          <div class="lp-w-metric"><span>Средний чек в проверенных студиях</span><b>${fmt(s.avg)} ₽</b></div>
+          <div class="lp-w-metric"><span>Средний чек</span><b>${fmt(s.avg)} ₽</b></div>
           <div class="lp-w-metric"><span>Кэшбэк по чеку или QR-коду</span><b class="is-ok">до ${fmt(s.cb)} ₽</b></div>
-        </div>
-        <div class="lp-w-bar-wrap">
-          <div class="lp-w-bar-top"><b>${s.studios} проверенных студий</b><span>открыты к заявкам сегодня</span></div>
         </div>
       </div>
       <div class="lp-w-foot">
-        <div class="lp-w-acts">
-          <a class="btn primary" href="sous-map/">Показать на карте</a>
-          <a class="btn" href="orders/#/new">Оставить заявку</a>
-        </div>
-        <a class="lp-pillar-link" style="margin:0" href="promos/">Все акции →</a>
+        <div class="lp-w-acts"><a class="btn primary" href="sous-map/">Найти студию</a><a class="btn" href="orders/#/new">Оставить заявку</a></div>
+        <a class="lp-link" href="promos/">Все акции →</a>
       </div>`;
     return;
   }
 
   if (wState.role === "employer") {
-    const s = EMP_SVCS[wState.empSvc] || EMP_SVCS.wash;
-    const month = s.perCar * wState.empCars * 30;
-    const save = Math.round(month * 0.24);
+    const v = empValues();
     host.innerHTML = `
-      <div class="lp-w-head">
-        <div>
-          <span class="lp-w-kicker">Мини-калькулятор автохимии</span>
-          <h3>Оцените расход и экономию на опте</h3>
-        </div>
-      </div>
+      <div class="lp-w-head"><h3>Расход химии и экономия на опте</h3><p>Ориентир по себестоимости на 30 дней работы</p></div>
       <div class="lp-w-body">
-        <div class="lp-w-pills" role="group" aria-label="Направление">
-          ${Object.entries(EMP_SVCS).map(([k, v]) => `<button type="button" class="lp-wpill" aria-pressed="${wState.empSvc === k}" data-w-emp="${k}">${v.label}</button>`).join("")}
-        </div>
+        <div class="lp-w-pills" role="group" aria-label="Направление">${pills(EMP_SVCS, wState.empSvc, "w-emp")}</div>
         <div class="lp-w-slider">
-          <div class="lp-w-slider-top"><span>Поток машин в день</span><b>${wState.empCars} авто</b></div>
-          <input type="range" min="5" max="60" step="5" value="${wState.empCars}" id="lp-emp-range" aria-label="Количество машин в день">
+          <div class="lp-w-line"><span>Машин в день</span><b id="lp-emp-cars">${wState.empCars}</b></div>
+          <input type="range" min="5" max="60" step="5" value="${wState.empCars}" id="lp-emp-range" aria-label="Машин в день">
         </div>
         <div class="lp-w-metrics">
-          <div class="lp-w-metric"><span>Расход химии в месяц</span><b>${fmt(month)} ₽</b></div>
-          <div class="lp-w-metric"><span>Экономия в коллективных закупках</span><b class="is-accent">−${fmt(save)} ₽/мес</b></div>
+          <div class="lp-w-metric"><span>Химия в месяц</span><b id="lp-emp-month">${fmt(v.month)} ₽</b></div>
+          <div class="lp-w-metric"><span>Экономия в коллективных закупках</span><b class="is-accent" id="lp-emp-save">${fmt(v.save)} ₽</b></div>
         </div>
       </div>
       <div class="lp-w-foot">
-        <div class="lp-w-acts">
-          <a class="btn primary" href="calculator/">Полный калькулятор</a>
-          <a class="btn" href="specialists/">Найти мастеров</a>
-        </div>
-        <a class="lp-pillar-link" style="margin:0" href="analytics/">Геоаналитика →</a>
+        <div class="lp-w-acts"><a class="btn primary" href="calculator/">Полный калькулятор</a><a class="btn" href="specialists/">Найти мастеров</a></div>
+        <a class="lp-link" href="analytics/">Аналитика района →</a>
       </div>`;
     return;
   }
 
   if (wState.role === "worker") {
-    const isShifts = wState.workMode === "shifts";
-    const rate = isShifts ? 6500 : 108000;
-    const total = isShifts ? rate * wState.workShifts : rate;
+    const v = workValues();
     host.innerHTML = `
-      <div class="lp-w-head">
-        <div>
-          <span class="lp-w-kicker">Расчёт дохода мастера</span>
-          <h3>Сравните подработки и работу в штат</h3>
-        </div>
-      </div>
+      <div class="lp-w-head"><h3>Смены или работа в штат</h3><p>Оплата по открытым предложениям студий</p></div>
       <div class="lp-w-body">
         <div class="lp-w-pills" role="group" aria-label="Формат работы">
-          <button type="button" class="lp-wpill" aria-pressed="${isShifts}" data-w-work="shifts">Смены на подмену</button>
-          <button type="button" class="lp-wpill" aria-pressed="${!isShifts}" data-w-work="staff">Работа в штат</button>
+          <button type="button" class="lp-wpill" aria-pressed="${v.isShifts}" data-w-work="shifts">Смены на подмену</button>
+          <button type="button" class="lp-wpill" aria-pressed="${!v.isShifts}" data-w-work="staff">Работа в штат</button>
         </div>
-        ${isShifts ? `<div class="lp-w-slider">
-          <div class="lp-w-slider-top"><span>Смен в месяц</span><b>${wState.workShifts} смен</b></div>
-          <input type="range" min="4" max="22" step="1" value="${wState.workShifts}" id="lp-work-range" aria-label="Количество смен в месяц">
-        </div>` : `<div class="lp-w-bar-wrap"><div class="lp-w-bar-top"><b>Вилка по рынку в СОУС</b><span>90 000 – 135 000 ₽ на руки</span></div></div>`}
+        ${v.isShifts ? `<div class="lp-w-slider">
+          <div class="lp-w-line"><span>Смен в месяц</span><b id="lp-work-shifts">${wState.workShifts}</b></div>
+          <input type="range" min="4" max="22" step="1" value="${wState.workShifts}" id="lp-work-range" aria-label="Смен в месяц">
+        </div>` : `<div class="lp-w-line"><span>Вилка в вакансиях СОУС</span><b>90 000 – 135 000 ₽</b></div>`}
         <div class="lp-w-metrics">
-          <div class="lp-w-metric"><span>${isShifts ? "Оплата за смену" : "Средний оклад и процент"}</span><b>${fmt(rate)} ₽</b></div>
-          <div class="lp-w-metric"><span>Ориентир за месяц</span><b class="is-ok">${fmt(total)} ₽</b></div>
+          <div class="lp-w-metric"><span>${v.isShifts ? "За смену" : "Средний оклад"}</span><b>${fmt(v.rate)} ₽</b></div>
+          <div class="lp-w-metric"><span>За месяц</span><b class="is-ok" id="lp-work-total">${fmt(v.total)} ₽</b></div>
         </div>
       </div>
       <div class="lp-w-foot">
-        <div class="lp-w-acts">
-          <a class="btn primary" href="${isShifts ? "gigs/" : "vacancies/"}">${isShifts ? "Найти смену" : "Смотреть вакансии"}</a>
-          <a class="btn" href="resume/#/new">Создать резюме</a>
-        </div>
+        <div class="lp-w-acts"><a class="btn primary" href="${v.isShifts ? "gigs/" : "vacancies/"}">${v.isShifts ? "Найти смену" : "Смотреть вакансии"}</a><a class="btn" href="resume/#/new">Создать резюме</a></div>
       </div>`;
     return;
   }
@@ -409,35 +552,37 @@ function renderWidget() {
   const pct = Math.min(100, Math.round((wState.supQty / maxLot) * 100));
   const left = Math.max(0, maxLot - wState.supQty);
   host.innerHTML = `
-    <div class="lp-w-head">
-      <div>
-        <span class="lp-w-kicker">Механика коллективной партии</span>
-        <h3>Koch Chemie Pol Star, 5 л</h3>
-      </div>
-    </div>
+    <div class="lp-w-head"><h3>Koch Chemie Pol Star, 5 л</h3><p>Коллективная партия: студии добирают объём, цена падает для всех</p></div>
     <div class="lp-w-body">
-      <div class="lp-w-bar-wrap">
-        <div class="lp-w-bar-top"><b>Собрано ${wState.supQty} из ${maxLot} канистр</b><span>${left ? `осталось ${left}` : "партия собрана"}</span></div>
+      <div class="lp-w-slider">
+        <div class="lp-w-line"><span>Собрано ${wState.supQty} из ${maxLot} канистр</span><b>${left ? `осталось ${left}` : "партия собрана"}</b></div>
         <div class="lp-w-bar"><i style="width:${pct}%"></i></div>
       </div>
       <div class="lp-w-metrics">
-        <div class="lp-w-metric"><span>Выгода к рознице</span><b class="is-accent">−24%</b></div>
-        <div class="lp-w-metric"><span>Заявок от студий за неделю</span><b>18 тендеров</b></div>
+        <div class="lp-w-metric"><span>Выгода к рознице</span><b class="is-accent">24%</b></div>
+        <div class="lp-w-metric"><span>Заявок от студий за неделю</span><b>18</b></div>
       </div>
       <div class="lp-w-pills">
-        <button type="button" class="lp-wpill" data-w-lot="4">+ Добавить 4 канистры в сбор</button>
+        <button type="button" class="lp-wpill" data-w-lot="4"${left ? "" : " disabled"}>Добавить 4 канистры</button>
         ${wState.supQty > 26 ? `<button type="button" class="lp-wpill" data-w-lot="reset">Сбросить</button>` : ""}
       </div>
     </div>
     <div class="lp-w-foot">
-      <div class="lp-w-acts">
-        <a class="btn primary" href="supply-requests/">Заявки на закупку</a>
-        <a class="btn" href="purchases/#/new">Предложить партию</a>
-      </div>
+      <div class="lp-w-acts"><a class="btn primary" href="supply-requests/">Заявки на закупку</a><a class="btn" href="purchases/#/new">Предложить партию</a></div>
     </div>`;
 }
 
+/* ---------- События ---------- */
 document.addEventListener("click", (e) => {
+  const city = e.target.closest("[data-city]");
+  if (city) {
+    mapState.city = city.dataset.city;
+    mapState.selected = citySpots()[0]?.id || "";
+    renderCities(); renderSpots(); fitCity();
+    return;
+  }
+  const spot = e.target.closest("[data-spot]");
+  if (spot) { selectSpot(spot.dataset.spot); return; }
   const roleBtn = e.target.closest("[data-role]");
   if (roleBtn) {
     wState.role = roleBtn.dataset.role;
@@ -464,9 +609,20 @@ document.addEventListener("click", (e) => {
   }
 });
 
+/* Ползунки обновляют только цифры, чтобы не сбивать перетаскивание */
 document.addEventListener("input", (e) => {
-  if (e.target.id === "lp-emp-range") { wState.empCars = Number(e.target.value); renderWidget(); }
-  if (e.target.id === "lp-work-range") { wState.workShifts = Number(e.target.value); renderWidget(); }
+  if (e.target.id === "lp-emp-range") {
+    wState.empCars = Number(e.target.value);
+    const v = empValues();
+    setText("lp-emp-cars", String(wState.empCars));
+    setText("lp-emp-month", `${fmt(v.month)} ₽`);
+    setText("lp-emp-save", `${fmt(v.save)} ₽`);
+  }
+  if (e.target.id === "lp-work-range") {
+    wState.workShifts = Number(e.target.value);
+    setText("lp-work-shifts", String(wState.workShifts));
+    setText("lp-work-total", `${fmt(workValues().total)} ₽`);
+  }
 });
 
 try {
@@ -481,6 +637,10 @@ try {
   }
 } catch {}
 
+initMap();
+renderCities();
+renderSpots();
+fitCity();
 renderWidget();
 </script>
 </body>
