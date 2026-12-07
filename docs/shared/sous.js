@@ -233,6 +233,12 @@ const ICONS = {
   eyeOff: '<path d="M10.585 10.587a2 2 0 0 0 2.829 2.828"/><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87"/><path d="M3 3l18 18"/>', // eye-off
   dots: '<path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>', // dots
   apps: '<path d="M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M14 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/>', // layout-grid
+  car: '<path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5"/>', // car
+  sparkles: '<path d="M12 3l1.8 4.2l4.2 1.8l-4.2 1.8l-1.8 4.2l-1.8 -4.2l-4.2 -1.8l4.2 -1.8z"/><path d="M19 15l.9 2.1l2.1 .9l-2.1 .9l-.9 2.1l-.9 -2.1l-2.1 -.9l2.1 -.9z"/>', // sparkles
+  wrench: '<path d="M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5"/>', // wrench
+  flame: '<path d="M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2"/>', // flame
+  droplet: '<path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546"/>', // droplet
+  shield: '<path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/>', // shield
 };
 /* Filled-варианты Tabler: в кнопках иконки всегда залитые (CSS в sous.css, «Иконки в кнопках»).
    Линейные знаки (x, plus, check, стрелки, меню) остаются линейными: их filled-версии те же линии, только тоньше. */
@@ -1935,10 +1941,43 @@ if (window.visualViewport) {
   syncVV();
 }
 
+const AVATAR_ICONS = ["car", "sparkles", "wrench", "zap", "star", "award", "flame", "droplet", "shield", "briefcase", "user", "apps"];
+function avHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function decorateAvatars(root = document) {
+  const els = root.querySelectorAll ? root.querySelectorAll(".tile, .avatar") : [];
+  for (const el of els) {
+    if (el.classList.contains("ph") || el.querySelector("img, svg")) continue;
+    const raw = (el.textContent || "").trim();
+    if (!raw || raw.length > 4) continue;
+    const ctx = el.getAttribute("title")
+      || el.getAttribute("aria-label")
+      || el.closest(".d-person, .d-org, .resume-mini, .dash-user, .card, .chat-row, .msg-head, .resp-row, .mini, .feed-card")?.querySelector("h1, h3, .c-title, b, .c-name")?.textContent?.trim()
+      || raw;
+    const h = avHash(ctx + "|" + raw);
+    el.dataset.av = String(h % 10);
+    el.innerHTML = icon(AVATAR_ICONS[(h >>> 4) % AVATAR_ICONS.length]);
+  }
+}
+
 /* ---------- Запуск: вызвать в конце скрипта страницы ---------- */
 function start() {
   document.documentElement.dataset.theme = read("sous-design-theme", "dark");
   renderFooter();
   PAGE.onRoute?.();
   render();
+  decorateAvatars();
+  if (typeof MutationObserver !== "undefined" && document.body) {
+    let avRaf = 0;
+    new MutationObserver(() => {
+      if (avRaf) return;
+      avRaf = requestAnimationFrame(() => { avRaf = 0; decorateAvatars(); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
 }
