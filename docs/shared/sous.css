@@ -466,8 +466,10 @@ html[data-theme="light"] .squish-switch:not([data-on]) .squish-switch__thumb{
 .org-line b{color:var(--text);font-weight:600}
 /* Профиль человека или компании: шапка, навыки, опыт, портфолио, сертификаты, отзывы */
 .d-person{display:flex;align-items:center;gap:20px}
+.d-person>div{min-width:0}
 .d-person .tile{flex:none;width:88px;height:88px;border-radius:50%;font:600 28px/1 var(--font-sans)}
 .d-person h1{font:700 48px/1 var(--font-display)}
+.d-share{margin-left:auto;align-self:flex-start;flex:none}
 .d-person p{margin-top:6px;font-size:15px;color:var(--text-2)}
 .parts{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
 .count{margin-left:8px;font-weight:500;opacity:.6}

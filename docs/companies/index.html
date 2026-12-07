@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v34">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v35">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -62,8 +62,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v34"></script>
-<script src="../shared/sous.js?v=20261208v34"></script>
+<script src="../shared/pages.js?v=20261208v35"></script>
+<script src="../shared/sous.js?v=20261208v35"></script>
 <script>
 /* =========================================================
    Компании: каталог (#/), профиль (#/v/id), карточка открытого каталога (#/d/id)
@@ -274,7 +274,6 @@ function detailView(id) {
       <span class="mine-tag">${icon("dot")}Это ваша компания</span>
       <a class="btn primary lg block" href="${pageHref("/dashboard/#/profile")}">${icon("edit")}Редактировать профиль</a>
       <a class="btn block" href="${pageHref("/vacancies")}">${icon("briefcase")}Вакансии и подработки</a>
-      <button type="button" class="btn block" data-act="share-profile" data-id="${c.id}">${icon("share")}Поделиться профилем</button>
     </section>`;
     mbar = `<a class="btn primary" href="${pageHref("/dashboard/#/profile")}">Редактировать</a>`;
   } else {
@@ -285,7 +284,6 @@ function detailView(id) {
       <div class="money num">${c.rating}/10<small>${reviewsWord(c.reviews)}</small></div>
       ${primary}
       ${followBtn}
-      <button type="button" class="btn block" data-act="share-profile" data-id="${c.id}">${icon("share")}Поделиться профилем</button>
       ${phoneRow}
     </section>`;
     mbar = r === "worker" && c.jobs.length ? `<button class="btn primary" data-act="goto" data-id="jobs">Вакансии</button>` : `<button class="btn primary" data-act="write" data-id="${c.id}">Написать</button>`;
@@ -301,7 +299,7 @@ function detailView(id) {
             <h1>${esc(c.name)}</h1>
             <p>${c.type}</p>
             <div class="sub">${c.verified ? `<span class="verified">${icon("badge")}Документы проверены</span>` : ""}<span>${c.city}</span><span>На СОУС с ${c.since}</span></div>
-          </div></div>
+          </div><button type="button" class="btn sm icon-only d-share" data-act="share-profile" data-id="${c.id}" aria-label="Поделиться профилем" title="Поделиться профилем">${icon("share")}</button></div>
           <div class="facts c-facts">
             <div><b class="num">${c.rating}/10</b><span>${reviewsWord(c.reviews)}</span></div>
             <div><b class="num">${c.branches.length}</b><span>${plural(c.branches.length, "филиал", "филиала", "филиалов").split(" ")[1]}</span></div>

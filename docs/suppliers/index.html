@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v34">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v35">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -41,8 +41,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v34"></script>
-<script src="../shared/sous.js?v=20261208v34"></script>
+<script src="../shared/pages.js?v=20261208v35"></script>
+<script src="../shared/sous.js?v=20261208v35"></script>
 <script>
 /* =========================================================
    Поставщики и закупки: каталог (#/) и профиль поставщика (#/v/id)
@@ -451,6 +451,7 @@ function detailView(id) {
               <h1>${esc(s.name)}</h1>
               <div class="d-org"><span>${esc(s.cat)}</span>${s.verified ? `<span class="verified">${icon("badge")}Документы проверены</span>` : ""}</div>
             </div>
+            <button type="button" class="btn sm icon-only d-share" data-act="share-profile" data-id="${s.id}" aria-label="Поделиться профилем" title="Поделиться профилем">${icon("share")}</button>
           </div>
           <div class="facts">
             <div><b class="num">${fmtMin(s.minOrder)}</b><span>мин. заказ</span></div>
@@ -751,6 +752,17 @@ const PAGE = {
     },
     report: () => openModal(`${mHead("Пожаловаться на профиль", "Проверим в течение суток")}<form class="m-body" id="mform"><label class="field"><span>Причина</span><textarea class="textarea" required placeholder="Опишите проблему" autofocus></textarea></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send">Отправить</button></div>`),
     "report-send": () => { const f = $("#mform"); if (!f.reportValidity()) return; closeModal(); toast("Жалоба отправлена", "Спасибо, проверим"); },
+    "share-profile": (el, e, id) => {
+      const s = SUPPLIERS.find((x) => x.id === id);
+      const url = `https://coyc.pro/suppliers/${id || "sup-001"}`;
+      openModal(`${mHead("Поделиться профилем", s ? esc(s.name) : "")}
+        <div class="m-body"><div class="note">${icon("share")}<p style="word-break:break-all">${url}</p></div></div>
+        <div class="m-foot"><button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="copy-share" data-url="${url}">Скопировать ссылку</button></div>`);
+    },
+    "copy-share": (el) => {
+      try { navigator.clipboard?.writeText(el.dataset.url || location.href); } catch {}
+      closeModal(); toast("Ссылка скопирована", el.dataset.url || "");
+    },
   },
 };
 

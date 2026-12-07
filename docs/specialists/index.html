@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v34">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v35">
 <style>
 .meta .on{color:var(--ok)}
 .action-card .status-line{font-size:13px}
@@ -23,8 +23,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v34"></script>
-<script src="../shared/sous.js?v=20261208v34"></script>
+<script src="../shared/pages.js?v=20261208v35"></script>
+<script src="../shared/sous.js?v=20261208v35"></script>
 <script>
 /* =========================================================
    Специалисты: данные
@@ -389,7 +389,7 @@ function detailView(id) {
             <h1>${esc(s.name)}</h1>
             <p>${esc(s.role)}</p>
             <div class="sub">${s.verified ? `<span class="verified">${icon("badge")}Документы проверены</span>` : `<span>Документы не проверены</span>`}<span>${s.city}</span><span>На СОУС с марта 2026</span></div>
-          </div></div>
+          </div><button type="button" class="btn sm icon-only d-share" data-act="share-profile" data-id="${s.id}" aria-label="Поделиться профилем" title="Поделиться профилем">${icon("share")}</button></div>
           <div class="status-line d-status">${statusFull(s)}</div>
           <div class="facts">
             <div><b class="num">${fact1[0]}</b><span>${fact1[1]}</span></div>
@@ -603,6 +603,17 @@ const PAGE = {
     "all-reviews": (el, e, id) => {
       const s = SPECIALISTS.find((x) => x.id === id);
       if (s) reviewsModal({ title: `Отзывы о ${s.name}`, rating: `${s.rating}/10`, subtitle: `${plural(s.reviews, "отзыв", "отзыва", "отзывов")}<br>${s.positive}% положительных`, reviews: reviewsOf(s) });
+    },
+    "share-profile": (el, e, id) => {
+      const s = SPECIALISTS.find((x) => x.id === id);
+      const url = `https://coyc.pro/specialists/${id || "spec-001"}`;
+      openModal(`${mHead("Поделиться профилем", s ? esc(s.name) : "")}
+        <div class="m-body"><div class="note">${icon("share")}<p style="word-break:break-all">${url}</p></div></div>
+        <div class="m-foot"><button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="copy-share" data-url="${url}">Скопировать ссылку</button></div>`);
+    },
+    "copy-share": (el) => {
+      try { navigator.clipboard?.writeText(el.dataset.url || location.href); } catch {}
+      closeModal(); toast("Ссылка скопирована", el.dataset.url || "");
     },
   },
 };
