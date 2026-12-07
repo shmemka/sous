@@ -12,38 +12,64 @@
 <link rel="stylesheet" href="../shared/sous.css?v=20261208v44">
 <style>
 .head-row h1{margin:0}
-.feed-list{display:grid;gap:14px}
+.feed-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%}
+.feed-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.feed-main{display:grid;gap:14px;min-width:0}
+.feed-topics{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.feed-topic-pill{height:34px;padding:0 13px;border-radius:999px;background:var(--fill);font-size:13px;font-weight:500;color:var(--text-2);transition:background-color .14s var(--ease),color .14s var(--ease)}
+.feed-topic-pill:hover{background:var(--fill-2);color:var(--text)}
+.feed-topic-pill[aria-pressed="true"]{background:var(--seg-on);color:var(--primary)}
+.feed-list{display:grid;gap:12px}
 .post{display:grid;gap:12px;cursor:pointer;transition:border-color .16s var(--ease),background-color .16s var(--ease)}
 .post:hover{border-color:var(--line-2);background:var(--surface-2)}
-.post-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.post-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .post-author{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 200px}
-.post-author .tile{flex:0 0 auto}
+.post-author .tile{flex:0 0 auto;width:40px;height:40px;font-size:14px}
 .post-author>div{min-width:0}
-.post-author b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:600;overflow-wrap:anywhere}
-.post-author>div>span{display:block;font-size:13px;color:var(--text-3)}
-.post-top-acts{display:flex;align-items:center;gap:6px;flex:none}
-.post h2{font-size:20px;font-weight:700;line-height:1.25}
-.post p{font-size:15px;color:var(--text-2);line-height:1.55}
-.post-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:4px}
-.post-act{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:8px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.post-author b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+.post-author>div>span{display:block;font-size:12.5px;color:var(--text-3)}
+.post-top-acts{display:flex;align-items:center;gap:4px;flex:none}
+.post-tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:var(--fill);font-size:11.5px;font-weight:500;color:var(--text-2)}
+.post h2{font:600 19px/1.28 var(--font-display);color:var(--text)}
+.post p{font-size:14.5px;color:var(--text-2);line-height:1.55}
+.post-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
+.post-foot-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.post-act{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:8px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease)}
 .post-act:hover{background:var(--fill-2);color:var(--text)}
 .post-act[aria-pressed="true"]{background:var(--seg-on);color:var(--primary)}
-.post-modal-body{display:grid;gap:16px}
-.post-modal-text{font-size:15px;line-height:1.65;color:var(--text-2);white-space:pre-line}
-.post-comments{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
-.post-comments-hd{font-size:13px;font-weight:600;color:var(--text-3)}
-.c-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:var(--fill);font-size:13.5px;line-height:1.45}
-.c-item .tile{width:30px;height:30px;font-size:11px;flex:none;margin-top:1px}
-.c-item>div{min-width:0}
-.c-item b{display:block;font-weight:600;font-size:13px;margin-bottom:2px}
-.c-item span{color:var(--text-2)}
-.c-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:4px;min-width:0}
-.c-form .input{width:100%;min-width:0;min-height:40px}
-.feed-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%}
-@media (max-width:640px){
-  .feed-search .s-field{grid-column:1}
-  .feed-search .btn.primary{display:inline-flex;grid-column:2;height:42px;padding:0 14px}
-}
+.post-open-hint{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;color:var(--text-3)}
+.post:hover .post-open-hint{color:var(--primary)}
+.feed-side{position:sticky;top:84px;display:grid;gap:14px}
+.feed-side-card{padding:16px 18px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);display:grid;gap:12px}
+.feed-side-card h3{font:600 14.5px/1.2 var(--font-display);color:var(--text)}
+.feed-compose-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;background:var(--fill);color:var(--text-3);font-size:13.5px;text-align:left;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.feed-compose-btn:hover{background:var(--fill-2);color:var(--text)}
+.feed-compose-btn .tile{width:32px;height:32px;font-size:12px;flex:none}
+.feed-side-list{display:grid;gap:8px}
+.feed-side-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px}
+.feed-side-author{display:flex;align-items:center;gap:10px;min-width:0}
+.feed-side-author .tile{width:34px;height:34px;font-size:12px;flex:none}
+.feed-side-author>div{min-width:0}
+.feed-side-author b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-side-author span{display:block;font-size:11.5px;color:var(--text-3)}
+/* Попап открытого поста в духе Circle / Whop */
+.pm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.pm-head .post-author .tile{width:42px;height:42px}
+.pm-head-acts{display:flex;align-items:center;gap:6px;flex:none}
+.pm-body{padding:20px;display:grid;gap:16px;overflow-y:auto;max-height:calc(88dvh - 140px)}
+.pm-title{font:700 22px/1.24 var(--font-display);color:var(--text)}
+.pm-text{font-size:15px;line-height:1.65;color:var(--text-2);white-space:pre-line}
+.pm-stats{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pm-comments{display:grid;gap:12px}
+.pm-comments-hd{font-size:13px;font-weight:600;color:var(--text-3)}
+.c-item{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;line-height:1.45}
+.c-item .tile{width:32px;height:32px;font-size:11px;flex:none;margin-top:2px}
+.c-bubble{flex:1;min-width:0;padding:10px 13px;border-radius:12px;background:var(--fill)}
+.c-bubble b{display:block;font-weight:600;font-size:13px;margin-bottom:2px;color:var(--text)}
+.c-bubble span{color:var(--text-2)}
+.pm-composer{display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:var(--surface)}
+.pm-composer .tile{width:34px;height:34px;font-size:12px;flex:none}
+.pm-composer .input{flex:1;min-width:0;min-height:40px}
 .feed-ed-author{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--fill)}
 .feed-ed-author .tile{flex:0 0 auto;width:40px;height:40px;font-size:14px}
 .feed-ed-author>div{min-width:0}
@@ -52,6 +78,15 @@
 .feed-ed-confirm{display:grid;gap:10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
 .feed-ed-confirm p{font-size:13px;color:var(--text-2)}
 .feed-ed-confirm>div{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:960px){
+  .feed-grid{grid-template-columns:minmax(0,1fr)}
+  .feed-side{position:static;order:-1}
+}
+@media (max-width:640px){
+  .feed-search .s-field{grid-column:1}
+  .feed-search .btn.primary{display:inline-flex;grid-column:2;height:42px;padding:0 14px}
+  .pm-head,.pm-body,.pm-composer{padding-left:16px;padding-right:16px}
+}
 </style>
 </head>
 <body>
@@ -76,7 +111,10 @@ let POSTS = [
     id: "post-1", author: "АвтоПрофи", verified: true, sub: true, topic: "Обучение", time: "1 час назад",
     title: "Запустили практический курс по оклейке PPF",
     text: "Пять дней работы с реальными автомобилями: подготовка лака, раскрой по лекалам, установка на сложные бамперы и контроль кромок. Для мастеров с базовым опытом.",
-    likes: 18, comments: [{ who: "Михаил Соколов", text: "Отличная программа, особенно блок по подворотам на сложных бамперах." }]
+    likes: 18, comments: [
+      { who: "Михаил Соколов", text: "Отличная программа, особенно блок по подворотам на сложных бамперах." },
+      { who: "Дмитрий Орлов", text: "Подскажите, в Казани в следующем месяце будет поток?" }
+    ]
   },
   {
     id: "post-2", author: "Shine&Go", verified: true, sub: true, topic: "Бизнес", time: "3 часа назад",
@@ -146,9 +184,10 @@ function postCard(p) {
     <div class="post-top">
       <div class="post-author">
         ${authorTile(p.author)}
-        <div><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${esc(p.topic)}, ${esc(p.time)}</span></div>
+        <div><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${esc(p.time)}</span></div>
       </div>
       <div class="post-top-acts">
+        <span class="post-tag">${esc(p.topic)}</span>
         ${p.author !== myName() ? `<button type="button" class="btn sm ghost" data-act="sub" data-author="${esc(p.author)}" aria-pressed="${sub}">${sub ? "Вы подписаны" : "Подписаться"}</button>` : ""}
         <button type="button" class="btn sm ghost icon-only" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="${saved ? "Убрать из закладок" : "Сохранить в закладки"}" title="${saved ? "Убрать из закладок" : "Сохранить"}">${icon("bookmark", "lg")}</button>
       </div>
@@ -156,8 +195,11 @@ function postCard(p) {
     ${p.title ? `<h2>${esc(p.title)}</h2>` : ""}
     <p>${esc(p.text)}</p>
     <div class="post-foot">
-      <button type="button" class="post-act" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${icon("star")}Полезно<span class="num">${p.likes + (liked ? 1 : 0)}</span></button>
-      <button type="button" class="post-act" data-act="open-post" data-id="${p.id}">${icon("message")}Комментировать${p.comments.length ? `<span class="num">${p.comments.length}</span>` : ""}</button>
+      <div class="post-foot-l">
+        <button type="button" class="post-act" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${icon("star")}Полезно<span class="num">${p.likes + (liked ? 1 : 0)}</span></button>
+        <button type="button" class="post-act" data-act="open-post" data-id="${p.id}">${icon("message")}Обсудить${p.comments.length ? `<span class="num">${p.comments.length}</span>` : ""}</button>
+      </div>
+      <span class="post-open-hint">Открыть пост${icon("right")}</span>
     </div>
   </article>`;
 }
@@ -169,31 +211,62 @@ function openPostModal(id) {
   const liked = state.liked.has(p.id);
   const saved = state.saved.has(p.id);
   const sub = isSubAuthor(p);
-  openModal(`${mHead(esc(p.title || "Публикация"), `${esc(p.author)}, ${esc(p.topic)}, ${esc(p.time)}`)}
-    <div class="m-body post-modal-body">
-      <div class="post-top">
-        <div class="post-author">
-          ${authorTile(p.author)}
-          <div><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${esc(p.topic)}, ${esc(p.time)}</span></div>
-        </div>
-        <div class="post-top-acts">
-          ${p.author !== myName() ? `<button type="button" class="btn sm ghost" data-act="sub" data-author="${esc(p.author)}" aria-pressed="${sub}">${sub ? "Вы подписаны" : "Подписаться"}</button>` : ""}
-          <button type="button" class="btn sm ghost icon-only" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="${saved ? "Убрать из закладок" : "Сохранить в закладки"}">${icon("bookmark", "lg")}</button>
-        </div>
+  const me = myName() || "Участник СОУС";
+  openModal(`
+    <div class="pm-head">
+      <div class="post-author">
+        ${authorTile(p.author)}
+        <div><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${esc(p.topic)}, ${esc(p.time)}</span></div>
       </div>
-      <p class="post-modal-text">${esc(p.text)}</p>
-      <div class="post-foot">
+      <div class="pm-head-acts">
+        ${p.author !== myName() ? `<button type="button" class="btn sm ghost" data-act="sub" data-author="${esc(p.author)}" aria-pressed="${sub}">${sub ? "Вы подписаны" : "Подписаться"}</button>` : ""}
+        <button type="button" class="btn sm ghost icon-only" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="${saved ? "Убрать из закладок" : "Сохранить в закладки"}">${icon("bookmark", "lg")}</button>
+        <button type="button" class="btn sm ghost icon-only m-close" data-act="close" aria-label="Закрыть">${icon("x")}</button>
+      </div>
+    </div>
+    <div class="pm-body">
+      ${p.title ? `<h2 class="pm-title">${esc(p.title)}</h2>` : ""}
+      <p class="pm-text">${esc(p.text)}</p>
+      <div class="pm-stats">
         <button type="button" class="post-act" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${icon("star")}Полезно<span class="num">${p.likes + (liked ? 1 : 0)}</span></button>
+        <span style="font-size:13px;color:var(--text-3)">${plural(p.comments.length, "комментарий", "комментария", "комментариев")}</span>
       </div>
-      <div class="post-comments">
-        <div class="post-comments-hd">Комментарии${p.comments.length ? ` (${p.comments.length})` : ""}</div>
-        ${p.comments.length ? p.comments.map((c) => `<div class="c-item">${authorTile(c.who)}<div><b>${esc(c.who)}</b><span>${esc(c.text)}</span></div></div>`).join("") : `<span style="font-size:13px;color:var(--text-3)">Пока нет комментариев. Будьте первым</span>`}
-        <form class="c-form" data-act-submit="comment" data-id="${p.id}">
-          <input class="input" name="text" required placeholder="Написать комментарий">
-          <button class="btn sm primary" type="submit" aria-label="Отправить">${icon("send")}</button>
-        </form>
+      <div class="pm-comments">
+        ${p.comments.length
+          ? p.comments.map((c) => `<div class="c-item">${authorTile(c.who)}<div class="c-bubble"><b>${esc(c.who)}</b><span>${esc(c.text)}</span></div></div>`).join("")
+          : `<span style="font-size:13px;color:var(--text-3)">Пока нет комментариев. Будьте первым</span>`}
       </div>
-    </div>`);
+    </div>
+    <form class="pm-composer" data-act-submit="comment" data-id="${p.id}">
+      ${authorTile(me)}
+      <input class="input" name="text" required placeholder="Написать комментарий">
+      <button class="btn sm primary icon-only" type="submit" aria-label="Отправить">${icon("send")}</button>
+    </form>`);
+}
+
+function feedSidebar() {
+  const me = myName() || "Участник СОУС";
+  const authors = ["АвтоПрофи", "Shine&Go", "Михаил Соколов", "Учебный центр СОУС"];
+  return `<aside class="feed-side" aria-label="Сообщество">
+    <section class="feed-side-card">
+      <button type="button" class="feed-compose-btn" data-act="create">
+        ${authorTile(me)}
+        <span>Поделиться кейсом или новостью...</span>
+      </button>
+    </section>
+    <section class="feed-side-card">
+      <h3>Авторы и студии</h3>
+      <div class="feed-side-list">
+        ${authors.map((a) => {
+          const isSub = state.subs.has(a) || POSTS.some((p) => p.author === a && p.sub);
+          return `<div class="feed-side-row">
+            <div class="feed-side-author">${authorTile(a)}<div><b>${esc(a)}</b><span>${isPersonAuthor(a) ? "Мастер" : "Студия"}</span></div></div>
+            ${a !== myName() ? `<button type="button" class="btn sm ghost" data-act="sub" data-author="${esc(a)}" aria-pressed="${isSub}">${isSub ? "Подписаны" : "Читать"}</button>` : ""}
+          </div>`;
+        }).join("")}
+      </div>
+    </section>
+  </aside>`;
 }
 
 function renderPage() {
@@ -228,11 +301,18 @@ function renderPage() {
       </form>
     </div></section>
     <div class="wrap catalog">
-      <div class="toolbar">
-        ${countHtml(items.length, "публикация", "публикации", "публикаций", "Публикаций не найдено")}
-        <div class="sort-wrap">${dd({ key: "topic", value: state.topic, options: TOPICS, variant: "compact", label: "Тема" })}</div>
+      <div class="feed-grid">
+        <div class="feed-main">
+          <div class="toolbar">
+            ${countHtml(items.length, "публикация", "публикации", "публикаций", "Публикаций не найдено")}
+            <div class="feed-topics" role="group" aria-label="Темы">
+              ${TOPICS.map((t) => `<button type="button" class="feed-topic-pill" data-act="topic" data-v="${esc(t)}" aria-pressed="${state.topic === t}">${esc(t)}</button>`).join("")}
+            </div>
+          </div>
+          ${list}
+        </div>
+        ${feedSidebar()}
       </div>
-      ${list}
     </div>`;
 }
 
@@ -339,6 +419,7 @@ const PAGE = {
   },
   actions: {
     tab: (el) => { state.tab = el.dataset.tab; render(); },
+    topic: (el) => { state.topic = el.dataset.v || "Все темы"; render(); },
     reset: () => { state.tab = "all"; state.topic = "Все темы"; state.q = ""; render(); },
     sub: (el) => {
       if (needAuth("comment")) return;
