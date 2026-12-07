@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261206v25">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v34">
 <style>
 .dash-wrap{padding:24px 0 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-width:0}
@@ -92,8 +92,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261206v25"></script>
-<script src="../shared/sous.js?v=20261206v25"></script>
+<script src="../shared/pages.js?v=20261208v34"></script>
+<script src="../shared/sous.js?v=20261208v34"></script>
 <script>
 /* =========================================================
    Личный кабинет (/dashboard, /dashboard/blocked, /dashboard/billing/history)
@@ -241,6 +241,7 @@ function dashHeader(d) {
       </div>
     </div>
     <div class="dash-acts">
+      <button type="button" class="btn" data-act="share-profile">${icon("share")}Поделиться</button>
       <a class="btn" href="${pageHref(d.publicHref)}">${icon("eye")}Мой профиль</a>
       <a class="btn primary" href="${pageHref(d.primaryHref)}">${icon("plus")}${esc(d.primaryLabel)}</a>
     </div>
@@ -249,9 +250,11 @@ function dashHeader(d) {
 
 function dashSidebar(d) {
   const isEmp = isEmployeeSession();
+  const isBiz = ["employer", "supplier", "partner"].includes(state.role);
   const nav = [
     ["overview", "Обзор", "pages"],
     ["items", d.itemsTab, "briefcase"],
+    ...(isBiz && !isEmp ? [["team", "Команда и филиалы", "users"]] : []),
     ["profile", "Профиль", "user"],
     ...(isEmp ? [] : [["billing", "Подписка", "creditCard"]]),
     ["privacy", "Безопасность", "flag"]
@@ -323,6 +326,7 @@ function itemsTab(d) {
         <div><b><a href="${pageHref(x.href)}">${esc(x.title)}</a></b><span>${esc(x.meta)}, ${paused ? "снята с публикации" : "активно"}</span></div>
         <div class="item-side">
           <strong class="num" style="white-space:nowrap">${esc(x.val)}</strong>
+          <button type="button" class="btn sm ghost" data-act="dup-open" data-id="${x.id}" data-title="${esc(x.title)}">Дублировать</button>
           <button type="button" class="btn sm" data-act="toggle-pause" data-id="${x.id}"${x.vacId ? ` data-vac="${esc(x.vacId)}"` : ""}>${paused ? "Восстановить" : "Снять с публикации"}</button>
         </div>
       </div>`;
@@ -442,13 +446,66 @@ function billingHistoryView() {
   </div>`;
 }
 
+const TEAM_MEMBERS = [
+  { id: "tm1", name: "Анна Морозова", phone: "+7 (999) 412-10-88", role: "Администратор", branch: "Центральный", perms: ["Публикации", "Отклики", "Сканер QR"] },
+  { id: "tm2", name: "Сергей Крылов", phone: "+7 (916) 705-33-19", role: "Старший мастер", branch: "Северный", perms: ["Отклики", "Портфолио"] }
+];
+const BRANCHES = [
+  { id: "br1", name: "Центральный", city: "Казань", address: "ул. Пушкина, 24", phone: "+7 (843) 210-14-25", status: "Активен" },
+  { id: "br2", name: "Северный", city: "Казань", address: "пр. Ямашева, 71", phone: "+7 (843) 210-14-26", status: "Активен" }
+];
+const WORKS = [
+  { id: "wk1", title: "Porsche 911: оклейка PPF + керамика", service: "Оклейка плёнкой", note: "Полная защита кузова, 3 дня работы" },
+  { id: "wk2", title: "BMW X5: глубокая химчистка кожи", service: "Химчистка", note: "Восстановление матовости и пропитка салона" }
+];
+
+function teamTab() {
+  return `
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Команда и мультиаккаунт</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn sm" data-act="team-roles">Матрица ролей</button>
+          <button type="button" class="btn sm primary" data-act="team-invite">${icon("plus")}Пригласить сотрудника</button>
+        </div>
+      </div>
+      <div style="display:grid;gap:10px;margin-top:12px">${TEAM_MEMBERS.map((m) => `
+        <div class="item-row">
+          <div><b>${esc(m.name)}</b><span>${esc(m.role)}, филиал «${esc(m.branch)}», права: ${esc(m.perms.join(", "))}</span></div>
+          <div class="item-side"><button type="button" class="btn sm" data-act="team-edit" data-id="${m.id}">Права</button></div>
+        </div>`).join("")}</div>
+    </section>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Филиалы</h2>
+        <button type="button" class="btn sm primary" data-act="branch-create">${icon("plus")}Добавить филиал</button>
+      </div>
+      <div style="display:grid;gap:10px;margin-top:12px">${BRANCHES.map((b) => `
+        <div class="item-row">
+          <div><b>${esc(b.name)}</b><span>${esc(b.city)}, ${esc(b.address)}, ${esc(b.phone)}</span></div>
+          <div class="item-side"><span class="st-ok">${esc(b.status)}</span></div>
+        </div>`).join("")}</div>
+    </section>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Портфолио работ</h2>
+        <button type="button" class="btn sm primary" data-act="work-create">${icon("plus")}Добавить работу</button>
+      </div>
+      <div style="display:grid;gap:10px;margin-top:12px">${WORKS.map((w) => `
+        <div class="item-row">
+          <div><b>${esc(w.title)}</b><span>${esc(w.service)}, ${esc(w.note)}</span></div>
+        </div>`).join("")}</div>
+    </section>`;
+}
+
 function dashboardView() {
   document.body.className = "catalog-page";
   document.title = "Личный кабинет · СОУС";
   if (state.role === "guest") return guestView();
   const d = ROLE_DATA[state.role] || ROLE_DATA.employer;
-  const isOverview = state.tab !== "items" && state.tab !== "profile" && state.tab !== "billing" && state.tab !== "privacy";
+  const isOverview = !["items", "team", "profile", "billing", "privacy"].includes(state.tab);
   const content = state.tab === "items" ? itemsTab(d)
+    : state.tab === "team" ? teamTab()
     : state.tab === "profile" ? profileTab(d)
     : state.tab === "billing" ? billingTab()
     : state.tab === "privacy" ? privacyTab()
@@ -520,6 +577,7 @@ const PAGE = {
     const r = route();
     if (r === "/billing") state.tab = "billing";
     else if (r === "/items") state.tab = "items";
+    else if (r === "/team") state.tab = "team";
     else if (r === "/profile") state.tab = "profile";
     else if (r === "/privacy") state.tab = "privacy";
   },
@@ -615,6 +673,111 @@ const PAGE = {
         <div class="m-foot"><button class="btn primary" data-act="close">Закрыть</button></div>`);
     },
     "del-acc": () => openModal(`${mHead("Удалить аккаунт?", "Все публикации, резюме и отклики будут скрыты")}<div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="close">Подтвердить</button></div>`),
+    "share-profile": () => {
+      const u = roleAccountProfile(state.role);
+      const url = `https://coyc.pro/profile/${state.role || "employer"}-001`;
+      openModal(`${mHead("Поделиться профилем", "Ссылка откроет публичную страницу без личных настроек")}
+        <div class="m-body">
+          <div class="note">${icon("share")}<p style="word-break:break-all">${url}</p></div>
+          <p class="prose" style="font-size:13px;color:var(--text-3)">Профиль «${esc(u.name || "СОУС")}» доступен клиентам, мастерам и партнёрам.</p>
+        </div>
+        <div class="m-foot"><button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="copy-share" data-url="${url}">Скопировать ссылку</button></div>`);
+    },
+    "copy-share": (el) => {
+      try { navigator.clipboard?.writeText(el.dataset.url || location.href); } catch {}
+      closeModal(); toast("Ссылка скопирована", el.dataset.url || "");
+    },
+    "dup-open": (el) => {
+      openModal(`${mHead("Дублировать публикацию?", esc(el.dataset.title || ""))}
+        <div class="m-body"><p class="prose">Создадим копию с теми же параметрами, вы сможете сразу отредактировать её и опубликовать.</p></div>
+        <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="dup-confirm" data-id="${esc(el.dataset.id)}">Создать копию</button></div>`);
+    },
+    "dup-confirm": (el) => {
+      const d = ROLE_DATA[state.role] || ROLE_DATA.employer;
+      const orig = d.items.find((x) => x.id === el.dataset.id);
+      if (orig) d.items.unshift({ ...orig, id: "dup-" + Date.now(), title: `${orig.title} (копия)` });
+      closeModal(); render(); toast("Копия создана", "Добавлена в начало списка");
+    },
+    "team-invite": () => {
+      openModal(`${mHead("Пригласить сотрудника", "Отправим ссылку-приглашение для входа в мультиаккаунт")}
+        <form class="m-body" id="dash-mform">
+          <label class="field"><span>Имя сотрудника</span><input class="input" name="name" required placeholder="Например, Алексей Волков"></label>
+          <label class="field"><span>Телефон</span><input class="input" name="phone" required placeholder="+7 (999) 000-00-00"></label>
+          <div class="field"><span>Роль</span>${dd({ key: "tm-role", name: "role", value: "Администратор", options: ["Администратор", "Старший мастер", "Мастер", "Мойщик"] })}</div>
+          <div class="field"><span>Филиал</span>${dd({ key: "tm-branch", name: "branch", value: BRANCHES[0].name, options: BRANCHES.map((b) => b.name) })}</div>
+        </form>
+        <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="team-invite-save">Отправить приглашение</button></div>`);
+    },
+    "team-invite-save": () => {
+      const f = $("#dash-mform"); if (!f?.reportValidity()) return;
+      const d = Object.fromEntries(new FormData(f));
+      TEAM_MEMBERS.push({ id: "tm" + Date.now(), name: d.name, phone: d.phone, role: d.role || "Мастер", branch: d.branch || "Центральный", perms: ["Отклики", "Сканер QR"] });
+      closeModal(); render(); toast("Приглашение отправлено", String(d.name));
+    },
+    "team-edit": (el) => {
+      const m = TEAM_MEMBERS.find((x) => x.id === el.dataset.id) || TEAM_MEMBERS[0];
+      openModal(`${mHead("Права сотрудника", esc(m.name))}
+        <form class="m-body" id="dash-mform">
+          <div class="field"><span>Роль</span>${dd({ key: "tme-role", name: "role", value: m.role, options: ["Администратор", "Старший мастер", "Мастер", "Мойщик"] })}</div>
+          <div class="field"><span>Филиал</span>${dd({ key: "tme-branch", name: "branch", value: m.branch, options: BRANCHES.map((b) => b.name) })}</div>
+          <label class="toggle-row"><span>Создание и редактирование публикаций</span><input class="switch" type="checkbox" name="p_pub" ${m.perms.includes("Публикации") ? "checked" : ""}></label>
+          <label class="toggle-row"><span>Управление откликами и заявками</span><input class="switch" type="checkbox" name="p_resp" ${m.perms.includes("Отклики") ? "checked" : ""}></label>
+          <label class="toggle-row"><span>Сканер QR-кодов на кассе</span><input class="switch" type="checkbox" name="p_qr" ${m.perms.includes("Сканер QR") ? "checked" : ""}></label>
+        </form>
+        <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="team-edit-save" data-id="${m.id}">Сохранить права</button></div>`);
+    },
+    "team-edit-save": (el) => {
+      const f = $("#dash-mform"); if (!f) return;
+      const fd = new FormData(f);
+      const m = TEAM_MEMBERS.find((x) => x.id === el.dataset.id);
+      if (m) {
+        m.role = String(fd.get("role") || m.role);
+        m.branch = String(fd.get("branch") || m.branch);
+        m.perms = [fd.get("p_pub") && "Публикации", fd.get("p_resp") && "Отклики", fd.get("p_qr") && "Сканер QR"].filter(Boolean);
+      }
+      closeModal(); render(); toast("Права обновлены", m?.name || "");
+    },
+    "team-roles": () => {
+      openModal(`${mHead("Матрица ролей команды", "Какие разделы открыты каждой роли в мультиаккаунте")}
+        <div class="m-body">
+          <div class="org-line"><span>Владелец</span><b>Все разделы, оплата, команда</b></div>
+          <div class="org-line"><span>Администратор</span><b>Заявки, вакансии, сканер QR, закупки</b></div>
+          <div class="org-line"><span>Старший мастер</span><b>Отклики, смены, портфолио</b></div>
+          <div class="org-line"><span>Мастер / мойщик</span><b>Расписание смен, сканер QR</b></div>
+        </div>
+        <div class="m-foot"><button class="btn primary" data-act="close">Понятно</button></div>`);
+    },
+    "branch-create": () => {
+      openModal(`${mHead("Новый филиал", "Появится в профиле компании и на СОУС Картах")}
+        <form class="m-body" id="dash-mform">
+          <label class="field"><span>Название филиала</span><input class="input" name="name" required placeholder="Например, Южный"></label>
+          <div class="field"><span>Город</span>${dd({ key: "br-city", name: "city", value: "Казань", options: CITIES.slice(1) })}</div>
+          <label class="field"><span>Адрес</span><input class="input" name="address" required placeholder="Улица и дом"></label>
+          <label class="field"><span>Телефон</span><input class="input" name="phone" value="+7 (843) 210-14-30"></label>
+        </form>
+        <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="branch-save">Добавить филиал</button></div>`);
+    },
+    "branch-save": () => {
+      const f = $("#dash-mform"); if (!f?.reportValidity()) return;
+      const d = Object.fromEntries(new FormData(f));
+      BRANCHES.push({ id: "br" + Date.now(), name: d.name, city: d.city || "Казань", address: d.address, phone: d.phone || "", status: "Активен" });
+      closeModal(); render(); toast("Филиал добавлен", String(d.name));
+    },
+    "work-create": () => {
+      openModal(`${mHead("Добавить работу в портфолио", "Покажется в карточке компании и на поиске")}
+        <form class="m-body" id="dash-mform">
+          <label class="field"><span>Название работы</span><input class="input" name="title" required placeholder="Например, Mercedes GLE: полировка и керамика"></label>
+          <div class="field"><span>Услуга</span>${dd({ key: "wk-svc", name: "service", value: "Полировка", options: ["Полировка", "Оклейка плёнкой", "Химчистка", "Керамика", "Детейлинг-мойка"] })}</div>
+          <label class="field"><span>Описание</span><textarea class="textarea" name="note" required placeholder="Какие составы использовали и сколько заняла работа"></textarea></label>
+        </form>
+        <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="work-save">Опубликовать работу</button></div>`);
+    },
+    "work-save": () => {
+      const f = $("#dash-mform"); if (!f?.reportValidity()) return;
+      const d = Object.fromEntries(new FormData(f));
+      WORKS.unshift({ id: "wk" + Date.now(), title: d.title, service: d.service || "Полировка", note: d.note });
+      closeModal(); render(); toast("Работа добавлена в портфолио", String(d.title));
+    },
   }
 };
 

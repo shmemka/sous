@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261206v25">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v34">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -62,8 +62,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261206v25"></script>
-<script src="../shared/sous.js?v=20261206v25"></script>
+<script src="../shared/pages.js?v=20261208v34"></script>
+<script src="../shared/sous.js?v=20261208v34"></script>
 <script>
 /* =========================================================
    Компании: каталог (#/), профиль (#/v/id), карточка открытого каталога (#/d/id)
@@ -274,6 +274,7 @@ function detailView(id) {
       <span class="mine-tag">${icon("dot")}Это ваша компания</span>
       <a class="btn primary lg block" href="${pageHref("/dashboard/#/profile")}">${icon("edit")}Редактировать профиль</a>
       <a class="btn block" href="${pageHref("/vacancies")}">${icon("briefcase")}Вакансии и подработки</a>
+      <button type="button" class="btn block" data-act="share-profile" data-id="${c.id}">${icon("share")}Поделиться профилем</button>
     </section>`;
     mbar = `<a class="btn primary" href="${pageHref("/dashboard/#/profile")}">Редактировать</a>`;
   } else {
@@ -284,6 +285,7 @@ function detailView(id) {
       <div class="money num">${c.rating}/10<small>${reviewsWord(c.reviews)}</small></div>
       ${primary}
       ${followBtn}
+      <button type="button" class="btn block" data-act="share-profile" data-id="${c.id}">${icon("share")}Поделиться профилем</button>
       ${phoneRow}
     </section>`;
     mbar = r === "worker" && c.jobs.length ? `<button class="btn primary" data-act="goto" data-id="jobs">Вакансии</button>` : `<button class="btn primary" data-act="write" data-id="${c.id}">Написать</button>`;
@@ -316,7 +318,7 @@ function detailView(id) {
         <section class="panel"><h2>Портфолио</h2><div class="gallery">${c.works.map((w) => `<figure>${icon("image")}<figcaption>${esc(w)}</figcaption></figure>`).join("")}</div></section>
         <section class="panel"><div class="panel-head"><h2>Отзывы</h2>${c.reviews ? `<button class="btn sm ghost" type="button" data-act="all-reviews" data-id="${c.id}">Смотреть все</button>` : ""}</div>
           <div class="rating-sum"><b class="num">${c.rating}/10</b><span>${reviewsWord(c.reviews)}<br>от клиентов и сотрудников</span></div>
-          <div class="reviews">${c.reviewsList.map(([au, d, t]) => `<article class="review"><p>${esc(t)}</p><footer><b>${esc(au)}</b><span>${d}</span></footer></article>`).join("")}</div>
+          <div class="reviews">${c.reviewsList.map(([au, d, t, rep], idx) => `<article class="review"><p>${esc(t)}</p>${rep ? `<div class="note" style="margin-top:8px">${icon("check")}<p><b>Ответ компании:</b> ${esc(rep)}</p></div>` : ""}<footer><b>${esc(au)}</b><span>${d}</span>${mine && !rep ? `<button type="button" class="link" data-act="review-reply" data-id="${c.id}" data-idx="${idx}" style="margin-left:auto;font-size:13px">Ответить</button>` : ""}</footer></article>`).join("")}</div>
         </section>
         ${mine ? "" : `<button class="report" data-act="report">${icon("flag")}Пожаловаться на компанию</button>`}
       </div>
@@ -550,6 +552,36 @@ const PAGE = {
     "all-reviews": (el, e, id) => {
       const c = COMPANIES.find((x) => x.id === id);
       if (c) reviewsModal({ title: `Отзывы о ${c.name}`, rating: `${c.rating}/10`, subtitle: `${reviewsWord(c.reviews)}<br>от клиентов и сотрудников`, reviews: c.reviewsList });
+    },
+    "share-profile": (el, e, id) => {
+      const c = COMPANIES.find((x) => x.id === id);
+      const url = `https://coyc.pro/companies/${id || "company-001"}`;
+      openModal(`${mHead("Поделиться профилем", c ? esc(c.name) : "")}
+        <div class="m-body"><div class="note">${icon("share")}<p style="word-break:break-all">${url}</p></div></div>
+        <div class="m-foot"><button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="copy-share" data-url="${url}">Скопировать ссылку</button></div>`);
+    },
+    "copy-share": (el) => {
+      try { navigator.clipboard?.writeText(el.dataset.url || location.href); } catch {}
+      closeModal(); toast("Ссылка скопирована", el.dataset.url || "");
+    },
+    "review-reply": (el, e, id) => {
+      const c = COMPANIES.find((x) => x.id === id);
+      const idx = Number(el.dataset.idx);
+      const rv = c?.reviewsList?.[idx];
+      if (!rv) return;
+      openModal(`${mHead("Ответ на отзыв", esc(rv[0]))}
+        <form class="m-body" id="mform">
+          <div class="note">${icon("info")}<p>${esc(rv[2])}</p></div>
+          <label class="field"><span>Ваш ответ</span><textarea class="textarea" name="reply" required>Спасибо за доверие! Будем рады видеть вас снова.</textarea></label>
+        </form>
+        <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="review-reply-send" data-id="${id}" data-idx="${idx}">Опубликовать ответ</button></div>`);
+    },
+    "review-reply-send": (el, e, id) => {
+      const f = $("#mform"); if (!f?.reportValidity()) return;
+      const c = COMPANIES.find((x) => x.id === id);
+      const idx = Number(el.dataset.idx);
+      if (c?.reviewsList?.[idx]) c.reviewsList[idx][3] = String(new FormData(f).get("reply") || "").trim();
+      closeModal(); render(); toast("Ответ опубликован", "Виден всем посетителям профиля");
     },
   },
 };
