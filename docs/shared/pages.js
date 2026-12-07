@@ -93,3 +93,68 @@ window.SOUS_FIND_PAGE = function (path) {
   }
   return null;
 };
+
+window.SOUS_MODALS = [
+  { title: "Авторизация и общие", modals: [
+    { title: "Быстрый вход по телефону", path: "/login", hint: "При действии гостя", href: "../login/#/" },
+    { title: "Подтверждение кода из СМС", path: "/register", hint: "Шаг проверки номера", href: "../login/#/register" },
+    { title: "Восстановление пароля", path: "/login", hint: "Сброс по коду СМС", href: "../login/#/" },
+    { title: "Пожаловаться на материал", path: "/vacancies/:id", hint: "Кнопка «Пожаловаться»", href: "../vacancies/#/v/vac-022" },
+    { title: "Поделиться профилем", path: "/companies/:id", hint: "Иконка в шапке профиля", href: "../companies/#/v/company-001" },
+  ]},
+  { title: "Вакансии, подработки и резюме", modals: [
+    { title: "Отклик на вакансию", path: "/vacancies/:id", hint: "Кнопка «Откликнуться»", href: "../vacancies/#/v/vac-022" },
+    { title: "Публикация и правка вакансии", path: "/vacancies", hint: "Кнопка «Разместить»", href: "../vacancies/#/" },
+    { title: "Снятие вакансии с публикации", path: "/vacancies/:id", hint: "Кнопка «Снять с публикации»", href: "../vacancies/#/v/vac-022" },
+    { title: "Отклик на подработку со ставкой", path: "/gigs/:id", hint: "Кнопка «Откликнуться»", href: "../gigs/#/v/gig-016" },
+    { title: "Размещение подработки", path: "/gigs", hint: "Кнопка «Разместить смену»", href: "../gigs/#/" },
+    { title: "Назначение исполнителя на смену", path: "/gigs/:id", hint: "Выбор из откликов", href: "../gigs/#/v/gig-016" },
+    { title: "Приглашение специалиста", path: "/specialists/:id", hint: "Кнопка «Пригласить»", href: "../specialists/#/v/worker-001" },
+    { title: "Контакты специалиста", path: "/specialists/:id", hint: "После входа работодателя", href: "../specialists/#/v/worker-001" },
+    { title: "Все отзывы о профиле", path: "/specialists/:id", hint: "Кнопка «Смотреть все»", href: "../specialists/#/v/worker-001" },
+  ]},
+  { title: "Компании, клиенты и поставщики", modals: [
+    { title: "Запрос записи на услугу", path: "/companies/:id", hint: "Кнопка «Запросить запись»", href: "../companies/#/v/company-001" },
+    { title: "Подтверждение прав на компанию", path: "/companies/directory/:id", hint: "Кнопка «Это моя компания»", href: "../companies/#/d/directory-001" },
+    { title: "Ответ компании на отзыв", path: "/companies/:id", hint: "Кнопка «Ответить»", href: "../companies/#/v/company-001" },
+    { title: "Запрос прайса у поставщика", path: "/suppliers/:id", hint: "Кнопка «Запросить прайс»", href: "../suppliers/#/v/sup-001" },
+    { title: "Присоединение к коллективной закупке", path: "/suppliers/:id", hint: "Карточка партии", href: "../suppliers/#/v/sup-001" },
+    { title: "Предложение цены по закупке", path: "/supply-requests/:id", hint: "Кнопка «Предложить условия»", href: "../supply-requests/#/v/req-001" },
+    { title: "Отклик на заявку автовладельца", path: "/orders/:id", hint: "Кнопка «Предложить цену»", href: "../orders/#/v/order-001" },
+  ]},
+  { title: "Акции, обучение и инструменты", modals: [
+    { title: "Получение промокода и QR-код", path: "/promos/:id", hint: "Кнопка «Получить код»", href: "../promos/#/v/promo-001" },
+    { title: "Перевыпуск истёкшего промокода", path: "/promos/my", hint: "Вкладка «Истекли»", href: "../promos/#/my" },
+    { title: "Создание акции или кэшбэка", path: "/promos", hint: "Кнопка «Создать акцию»", href: "../promos/#/" },
+    { title: "Запись на курс Учебного центра", path: "/training", hint: "Кнопка «Записаться»", href: "../training/#/" },
+    { title: "Заявка на выступление спикера", path: "/events", hint: "Кнопка «Стать спикером»", href: "../events/#/" },
+    { title: "Сохранение шаблона расчёта химии", path: "/calculator", hint: "Кнопка «Сохранить шаблон»", href: "../calculator/#/" },
+    { title: "AI-аналитик и AI-отчёт по району", path: "/analytics", hint: "Кнопка «AI-аналитик»", href: "../analytics/#/" },
+    { title: "Новый диалог в сообщениях", path: "/messages", hint: "Кнопка «Написать»", href: "../messages/#/" },
+  ]},
+  { title: "Кабинет, команда и оплата", modals: [
+    { title: "Приглашение сотрудника в команду", path: "/dashboard", hint: "Вкладка «Команда и филиалы»", href: "../dashboard/#/team" },
+    { title: "Редактирование роли сотрудника", path: "/dashboard", hint: "Карточка сотрудника", href: "../dashboard/#/team" },
+    { title: "Матрица прав ролей команды", path: "/dashboard", hint: "Кнопка «Права ролей»", href: "../dashboard/#/team" },
+    { title: "Создание филиала компании", path: "/dashboard", hint: "Кнопка «Добавить филиал»", href: "../dashboard/#/team" },
+    { title: "Добавление работы в портфолио", path: "/dashboard", hint: "Вкладка «Профиль»", href: "../dashboard/#/profile" },
+    { title: "Дублирование публикации", path: "/dashboard", hint: "Действие в карточке", href: "../dashboard/#/items" },
+    { title: "Сравнение и выбор тарифа", path: "/dashboard", hint: "Вкладка «Подписка»", href: "../dashboard/#/billing" },
+    { title: "Детали платежа и квитанция", path: "/payments", hint: "Строка счёта", href: "../payments/#/" },
+  ]},
+  { title: "Администрирование", modals: [
+    { title: "Модерация и решение по объекту", path: "/admin", hint: "Очередь модерации", href: "../admin/#/" },
+    { title: "Блокировка пользователя", path: "/admin", hint: "Кнопка «Бан»", href: "../admin/#/users" },
+    { title: "Назначение роли пользователя", path: "/admin", hint: "Кнопка «Роль»", href: "../admin/#/users" },
+    { title: "Управление подпиской вручную", path: "/admin", hint: "Кнопка «Подписка»", href: "../admin/#/users" },
+    { title: "Карточка пользователя и история", path: "/admin", hint: "Кнопка «Профиль»", href: "../admin/#/users" },
+    { title: "Проверка и подтверждение отзыва", path: "/admin", hint: "Раздел «Отзывы»", href: "../admin/#/reviews" },
+    { title: "Ответ заявителю по жалобе", path: "/admin/reports", hint: "Кнопка «Ответить»", href: "../admin/#/reports" },
+    { title: "Решение по жалобе", path: "/admin/reports", hint: "Кнопка «Решение»", href: "../admin/#/reports" },
+    { title: "Ограничения по жалобе", path: "/admin/reports", hint: "Кнопка «Ограничения»", href: "../admin/#/reports" },
+    { title: "Повторная проверка компании", path: "/admin", hint: "Раздел «Права на компании»", href: "../admin/#/claims" },
+    { title: "Модерация акции и промокода", path: "/admin", hint: "Раздел «Промокоды»", href: "../admin/#/promos" },
+    { title: "Проверка заявки на кэшбэк", path: "/admin", hint: "Раздел «Финансы»", href: "../admin/#/cashback" },
+    { title: "Одобрение курса или сертификата", path: "/admin", hint: "Раздел «Обучение»", href: "../admin/#/training" },
+  ]},
+];

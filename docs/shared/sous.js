@@ -884,7 +884,7 @@ function toast(title, text = "", kind = "ok") {
 /* ---------- Панель прототипа: роли и страницы (в продукт не входит) ---------- */
 const pageStatus = (page) => page.status || "todo";
 const ST_LABEL = { review: "На проверке", done: "Готово", wip: "В работе", todo: "Не начато" };
-const PAGE_FILTERS = [["available", "Доступные"], ["all", "Все"]];
+const PAGE_FILTERS = [["pages", "Страницы"], ["modals", "Модалки"]];
 const VACANCY_DESIGNS = [
   { id: "sous-v3", title: "СОУС Финал (по умолчанию)" },
 ];
@@ -982,21 +982,43 @@ function pageRowHtml(page, isSub = false) {
 function isSubPage(page) {
   return page.path.includes("/:") || ["/resume/new", "/promos/my", "/promos/scan"].includes(page.path);
 }
+function modalRowHtml(modal) {
+  return `<a class="pp-row" href="${esc(localHref(modal.href))}" data-act="page-go" data-path="${esc(modal.path)}">
+    <span class="pp-row-main">
+      <span class="pp-row-title">${esc(modal.title)}</span>
+      <code class="pp-route">${esc(modal.path)} (${esc(modal.hint)})</code>
+    </span>
+    <span class="pp-row-st"><i class="st st-review" aria-hidden="true"></i>Модалка</span>
+  </a>`;
+}
 function pageFilterCounts() {
   const all = window.SOUS_PAGES.flatMap((g) => g.pages);
+  const modals = (window.SOUS_MODALS || []).flatMap((g) => g.modals);
   return {
-    available: all.filter(pageAvailable).length,
-    all: all.length,
+    pages: all.length,
+    modals: modals.length,
   };
 }
 function pageListMarkup() {
+  const filter = state.pageFilter || "pages";
+  const query = pageSearchText(state.pageQuery || "").trim().split(/\s+/).filter(Boolean);
+  if (filter === "modals") {
+    const groups = (window.SOUS_MODALS || []).map((group) => {
+      const modals = group.modals.filter((m) => {
+        if (!query.length) return true;
+        const text = pageSearchText(`${m.title} ${m.path} ${m.hint}`);
+        return query.every((word) => text.includes(word));
+      });
+      if (!modals.length) return "";
+      return `<section class="pp-group"><h4>${esc(group.title)}</h4><ul>${modals.map((m) => `<li class="pp-node">${modalRowHtml(m)}</li>`).join("")}</ul></section>`;
+    }).join("");
+    return groups || `<p class="pp-empty" role="status">Ничего не найдено</p>`;
+  }
   const current = currentProtoPage();
-  const filter = state.pageFilter || "available";
-  const query = pageSearchText(state.pageQuery || "").trim().split(/\s+/);
   const groups = window.SOUS_PAGES.map((group) => {
     const pages = group.pages.filter((page) => {
       if (page === current) return false;
-      if (filter === "available" && !pageAvailable(page)) return false;
+      if (!query.length) return true;
       const text = pageSearchText(`${page.title} ${page.path}`);
       return query.every((word) => text.includes(word));
     });
@@ -1029,7 +1051,7 @@ function refreshPageList() {
   }
 }
 function pagesPanel() {
-  const filter = state.pageFilter || "available";
+  const filter = state.pageFilter || "pages";
   const design = state.pagePanelTab === "design";
   const counts = pageFilterCounts();
   return `<section class="pages-panel" id="pages-panel" role="dialog" aria-label="Страницы и дизайн прототипа">
@@ -1082,7 +1104,7 @@ function togglePages() {
   state.protoOpen = false;
   state.dlOpen = false;
   state.pageQuery = "";
-  state.pageFilter = "available";
+  state.pageFilter = "pages";
   renderProto();
   $(state.pagesOpen ? ".pages-panel [data-act=pages]" : ".proto-pages")?.focus({ preventScroll: true });
 }
