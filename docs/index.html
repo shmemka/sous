@@ -8,8 +8,8 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/sous.css?v=20261207v32">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/sous.css?v=20261207v33">
 <style>
 .lp-wrap{width:min(1160px,calc(100% - 64px));margin:0 auto}
 
@@ -22,55 +22,45 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 .lp-nav a:hover{color:var(--text);background:var(--fill)}
 .lp-top-acts{display:flex;align-items:center;gap:8px}
 
-/* Первый экран с редакционной фотографией */
-.lp-hero{position:relative;overflow:clip;background:#0b0604;color:#fff;padding:clamp(84px,11vw,148px) 0 clamp(80px,10vw,136px)}
+/* Первый экран с редакционным фото */
+.lp-hero{position:relative;overflow:clip;background:#0b0604;color:#fff;padding:clamp(88px,11vw,152px) 0 clamp(84px,10vw,136px)}
 .lp-hero-media{position:absolute;inset:0;pointer-events:none;user-select:none}
 .lp-hero-media img{position:absolute;top:0;right:0;width:min(1280px,100%);height:100%;object-fit:cover;object-position:80% 34%;display:block}
 .lp-hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0604 0%,#0b0604 34%,rgba(11,6,4,.72) 52%,rgba(11,6,4,.16) 76%,rgba(11,6,4,.04) 100%),linear-gradient(180deg,rgba(11,6,4,.32) 0%,rgba(11,6,4,0) 24%,rgba(11,6,4,.18) 68%,#0b0604 100%)}
 .lp-hero-copy{position:relative;z-index:2;max-width:560px}
-.lp-eyebrow{font-size:14px;font-weight:500;color:rgba(217,207,200,.74);margin-bottom:16px}
-.lp-hero h1{font:500 clamp(2.4rem,1.5rem + 2.8vw,3.75rem)/1.06 var(--font-display);letter-spacing:-.03em;color:#fff}
-.lp-lead{margin-top:20px;font-size:17px;line-height:1.55;color:rgba(217,207,200,.84);max-width:480px}
+.lp-eyebrow{font-size:14px;font-weight:500;color:rgba(217,207,200,.72);margin-bottom:16px}
+.lp-hero h1{font:500 clamp(2.5rem,1.5rem + 3vw,3.9rem)/1.05 var(--font-display);letter-spacing:-.03em;color:#fff}
+.lp-lead{margin-top:20px;font-size:17px;line-height:1.55;color:rgba(217,207,200,.84);max-width:470px}
 .lp-hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:32px}
 .lp-hero-sec{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:500;color:#fff;background:rgba(255,224,204,.08);border:1px solid rgba(255,224,204,.16);transition:background-color .15s var(--ease),border-color .15s var(--ease)}
 .lp-hero-sec:hover{background:rgba(255,224,204,.14);border-color:rgba(255,224,204,.28)}
 
-/* Секции */
-.lp-sec{padding:clamp(64px,7vw,96px) 0}
-.lp-sec-top{border-top:1px solid var(--line)}
-.lp-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:32px}
-.lp-sec-head h2{font:500 clamp(26px,1.35rem + 1.3vw,36px)/1.12 var(--font-display);letter-spacing:-.025em;max-width:560px}
-.lp-sec-head p{font-size:15px;line-height:1.5;color:var(--text-2);max-width:420px}
+/* Редакционный манифест */
+.lp-about{padding:clamp(72px,8vw,112px) 0;border-top:1px solid var(--line)}
+.lp-about-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px 64px;align-items:start}
+.lp-about h2{font:500 clamp(28px,1.4rem + 1.4vw,40px)/1.1 var(--font-display);letter-spacing:-.025em}
+.lp-about-text{display:grid;gap:20px;font-size:16px;line-height:1.65;color:var(--text-2)}
+.lp-about-text b{color:var(--text);font-weight:500}
 
-/* Роли: спокойный информационный выбор */
-.lp-stage{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:24px;align-items:stretch}
-.lp-role-list{display:grid;gap:8px;align-content:start}
-.lp-role-btn{position:relative;display:grid;gap:4px;padding:18px 20px;border-radius:14px;text-align:left;background:transparent;border:1px solid transparent;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
-.lp-role-btn:hover{background:var(--fill)}
-.lp-role-btn[aria-selected="true"]{background:var(--surface);border-color:var(--line-2)}
-.lp-role-btn[aria-selected="true"]::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:0 3px 3px 0;background:var(--primary)}
-.lp-role-btn b{font:600 16px/1.25 var(--font-display);color:var(--text)}
-.lp-role-btn span{font-size:13.5px;line-height:1.45;color:var(--text-2)}
+/* 4 роли через тонкие линии с ровным ховером */
+.lp-roles{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lp-roles-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-left:1px solid var(--line)}
+.lp-role{display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:36px 24px;border-right:1px solid var(--line);transition:background-color .16s var(--ease)}
+.lp-role:hover{background:var(--fill)}
+.lp-role .n{display:block;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-3);margin-bottom:18px}
+.lp-role h3{font:500 18px/1.25 var(--font-display);color:var(--text)}
+.lp-role p{margin-top:8px;font-size:14px;line-height:1.5;color:var(--text-2)}
+.lp-role .go{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;color:var(--primary);transition:gap .15s var(--ease)}
+.lp-role:hover .go{gap:9px}
 
-.lp-info{padding:28px;border-radius:18px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
-.lp-info-kicker{font-size:12.5px;font-weight:500;color:var(--primary);margin-bottom:8px;display:block}
-.lp-info h3{font:500 22px/1.22 var(--font-display);letter-spacing:-.015em}
-.lp-info-desc{margin-top:8px;font-size:14.5px;line-height:1.55;color:var(--text-2)}
-.lp-info-points{display:grid;gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
-.lp-info-points li{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.45;color:var(--text)}
-.lp-info-points svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--primary)}
-.lp-info-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--line)}
-.lp-info-acts{display:flex;flex-wrap:wrap;gap:8px}
-
-/* 3 карточки смыслов с простыми иконками */
-.lp-pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.lp-pillar{padding:28px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
-.lp-pillar-ico{width:44px;height:44px;border-radius:12px;background:var(--fill);border:1px solid var(--line);color:var(--primary);display:grid;place-items:center}
-.lp-pillar-ico .icon{width:22px;height:22px}
-.lp-pillar h3{font:600 18px/1.25 var(--font-display);letter-spacing:-.01em}
-.lp-pillar p{margin-top:8px;font-size:14px;line-height:1.5;color:var(--text-2)}
-.lp-pillar-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:13.5px;font-weight:500;color:var(--primary)}
-.lp-pillar-link:hover{text-decoration:underline}
+/* 2 колонки возможностей без рамок */
+.lp-perks{padding:clamp(72px,8vw,112px) 0}
+.lp-perks h2{font:500 clamp(26px,1.35rem + 1.2vw,36px)/1.12 var(--font-display);letter-spacing:-.025em;margin-bottom:36px}
+.lp-perks-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.lp-perk{display:grid;grid-template-columns:24px minmax(0,1fr);gap:14px;align-items:start}
+.lp-perk svg{width:20px;height:20px;color:var(--primary);margin-top:2px}
+.lp-perk b{display:block;font:500 15.5px/1.3 var(--font-display);color:var(--text)}
+.lp-perk span{display:block;margin-top:4px;font-size:14px;line-height:1.5;color:var(--text-2)}
 
 /* Финальный блок */
 .lp-end{padding:clamp(56px,6vw,84px) 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
@@ -81,15 +71,20 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 @media (max-width:960px){
   .lp-nav{display:none}
   .lp-hero-media img{object-position:72% 30%;opacity:.62}
-  .lp-stage{grid-template-columns:minmax(0,1fr)}
-  .lp-pillars{grid-template-columns:minmax(0,1fr)}
+  .lp-about-grid,.lp-perks-grid{grid-template-columns:minmax(0,1fr)}
+  .lp-roles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lp-role{padding:28px 20px;border-bottom:1px solid var(--line)}
+  .lp-role:nth-last-child(-n+2){border-bottom:0}
 }
 @media (max-width:640px){
   .lp-wrap,.lp-top-in{width:calc(100% - 32px)}
   .lp-top-in{height:56px}
   .lp-hero{padding:56px 0 60px}
   .lp-hero-cta .btn,.lp-hero-cta .lp-hero-sec,.lp-end-acts .btn{flex:1 1 auto}
-  .lp-info{padding:20px}
+  .lp-roles-grid{grid-template-columns:minmax(0,1fr);border-left:0}
+  .lp-role{padding:24px 16px;border-right:0;border-bottom:1px solid var(--line)}
+  .lp-role:last-child{border-bottom:0}
+  .lp-role:nth-last-child(2){border-bottom:1px solid var(--line)}
 }
 </style>
 </head>
@@ -98,7 +93,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 
 <header class="lp-top">
   <div class="lp-top-in">
-    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261207v32" alt=""><span>СОУС</span></a>
+    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261207v33" alt=""><span>СОУС</span></a>
     <nav class="lp-nav" aria-label="Разделы платформы">
       <a href="sous-map/">Карты</a>
       <a href="vacancies/">Вакансии</a>
@@ -116,14 +111,13 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 <main id="app" tabindex="-1">
   <section class="lp-hero">
     <div class="lp-hero-media" aria-hidden="true">
-      <img src="assets/hero-studio.jpg?v=20261207v32" width="1408" height="768" fetchpriority="high" alt="Свет на кузове автомобиля после керамического покрытия в тёмной детейлинг-студии">
+      <img src="assets/hero-studio.jpg?v=20261207v33" width="1408" height="768" fetchpriority="high" alt="Свет на кузове автомобиля после керамического покрытия в тёмной детейлинг-студии">
     </div>
-
     <div class="lp-wrap">
       <div class="lp-hero-copy">
         <p class="lp-eyebrow">Детейлинг, автомойки и автосервис</p>
-        <h1>Одна платформа для всей индустрии автоуслуг</h1>
-        <p class="lp-lead">Проверенные студии на карте, мастера, прямые заказы, оптовые закупки и кэшбэк без посредников и лишних комиссий.</p>
+        <h1>Одна среда для всей индустрии автоуслуг</h1>
+        <p class="lp-lead">Проверенные студии на карте, мастера и смены, прямые заказы и оптовые закупки без посредников.</p>
         <div class="lp-hero-cta">
           <a class="btn lg primary" id="hero-auth-btn" href="login/">Войти в СОУС</a>
           <a class="lp-hero-sec" href="register/">Создать аккаунт</a>
@@ -132,78 +126,67 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
     </div>
   </section>
 
-  <section class="lp-sec" aria-labelledby="lp-roles-h">
-    <div class="lp-wrap">
-      <div class="lp-sec-head">
-        <h2 id="lp-roles-h">Что СОУС решает для каждой роли</h2>
-        <p>Выберите вашу роль, чтобы посмотреть основные возможности и перейти в нужный раздел.</p>
-      </div>
-
-      <div class="lp-stage">
-        <div class="lp-role-list" role="tablist" aria-label="Роли на платформе">
-          <button type="button" class="lp-role-btn" role="tab" aria-selected="true" data-role="client">
-            <b>Автовладелец</b>
-            <span>Проверенные студии на карте, заявки на услуги и кэшбэк по чекам или QR-коду</span>
-          </button>
-          <button type="button" class="lp-role-btn" role="tab" aria-selected="false" data-role="employer">
-            <b>Руководитель студии</b>
-            <span>Подбор мастеров, расчёт расхода автохимии, продвижение и делегирование в мультиаккаунте</span>
-          </button>
-          <button type="button" class="lp-role-btn" role="tab" aria-selected="false" data-role="worker">
-            <b>Специалист и мастер</b>
-            <span>Работа в штат с открытой вилкой, подработки с оплатой в конце смены и заказы</span>
-          </button>
-          <button type="button" class="lp-role-btn" role="tab" aria-selected="false" data-role="supplier">
-            <b>Поставщик и партнёр</b>
-            <span>Прямые заявки студий, сбор коллективных партий и программы лояльности</span>
-          </button>
-        </div>
-
-        <div class="lp-info" id="lp-info" aria-live="polite"></div>
+  <section class="lp-about">
+    <div class="lp-wrap lp-about-grid">
+      <h2>Зачем создан СОУС</h2>
+      <div class="lp-about-text">
+        <p>Рынок автомоек, детейлинга и автосервисов обычно живёт в десятке разрозненных чатов, таблиц и досок объявлений. Клиенты выбирают студию вслепую, руководители часами ищут мастера на подмену, а химия закупается по розничным ценам.</p>
+        <p><b>СОУС собирает все рабочие задачи в одном кабинете без комиссий с оборота.</b> Компании проходят проверку по ЕГРЮЛ, мастера подтверждают квалификацию сертификатами Учебного центра, а студии объединяются в коллективные закупки напрямую у дистрибьюторов.</p>
       </div>
     </div>
   </section>
 
-  <section class="lp-sec lp-sec-top" aria-labelledby="lp-pillars-h">
+  <section class="lp-roles" aria-label="Для кого платформа">
     <div class="lp-wrap">
-      <div class="lp-sec-head">
-        <h2 id="lp-pillars-h">Почему студии и мастера переходят в СОУС</h2>
-        <p>Один кабинет вместо разрозненных чатов, таблиц учёта и досок объявлений.</p>
+      <div class="lp-roles-grid">
+        <a class="lp-role" href="sous-map/">
+          <div><span class="n">01</span><h3>Автовладельцу</h3><p>Надёжные студии на карте, прямые заявки на обслуживание и кэшбэк по чекам.</p></div>
+          <span class="go">Открыть карту <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="lp-role" href="specialists/">
+          <div><span class="n">02</span><h3>Руководителю</h3><p>Подбор мастеров, расчёт расхода химии, бесплатное продвижение и мультиаккаунт.</p></div>
+          <span class="go">Найти сотрудников <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="lp-role" href="vacancies/">
+          <div><span class="n">03</span><h3>Специалисту</h3><p>Вакансии с открытой оплатой, смены с расчётом в конце дня и прямые заказы.</p></div>
+          <span class="go">Смотреть вакансии <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="lp-role" href="supply-requests/">
+          <div><span class="n">04</span><h3>Поставщику</h3><p>Прямые запросы студий на материалы и сбор коллективных оптовых партий.</p></div>
+          <span class="go">Заявки на закупку <span aria-hidden="true">→</span></span>
+        </a>
       </div>
+    </div>
+  </section>
 
-      <div class="lp-pillars">
-        <article class="lp-pillar">
-          <div class="lp-pillar-ico" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>
-          </div>
-          <div>
-            <h3>Мультиаккаунт для команды</h3>
-            <p>Делегируйте администратору заявки, сканер промокодов и закупки без передачи основного доступа к бизнесу.</p>
-            <a class="lp-pillar-link" href="dashboard/">Открыть кабинет →</a>
-          </div>
-        </article>
-
-        <article class="lp-pillar">
-          <div class="lp-pillar-ico" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/><path d="M9 12l2 2l4 -4"/></svg>
-          </div>
-          <div>
-            <h3>Проверка и сертификация</h3>
-            <p>Сверяем компании с ЕГРЮЛ, подтверждаем дипломы Учебного центра и показываем рейтинг по реальным визитам.</p>
-            <a class="lp-pillar-link" href="companies/">Каталог компаний →</a>
-          </div>
-        </article>
-
-        <article class="lp-pillar">
-          <div class="lp-pillar-ico" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10"/><path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2"/></svg>
-          </div>
-          <div>
-            <h3>Сообщество и обучение</h3>
-            <p>Обсуждение составов и сложных кейсов в чатах, дайджест новостей, отраслевые встречи и курсы повышения квалификации.</p>
-            <a class="lp-pillar-link" href="feed/">Читать ленту →</a>
-          </div>
-        </article>
+  <section class="lp-perks">
+    <div class="lp-wrap">
+      <h2>Что входит в платформу</h2>
+      <div class="lp-perks-grid">
+        <div class="lp-perk">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg>
+          <div><b>СОУС Карты и каталог компаний</b><span>Точки по городам, часы работы, реальные отзывы и отметка проверки ЕГРЮЛ</span></div>
+        </div>
+        <div class="lp-perk">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>
+          <div><b>Мультиаккаунт для команды</b><span>Делегируйте администратору заявки, сканер промокодов и закупки без передачи доступа</span></div>
+        </div>
+        <div class="lp-perk">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9"/><path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2"/></svg>
+          <div><b>Вакансии и срочные подмены</b><span>Постоянная работа в студиях и разовые смены с понятной ставкой за день</span></div>
+        </div>
+        <div class="lp-perk">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9l-8 4.5l-8 -4.5v-9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12v9"/><path d="M12 12l-8 -4.5"/></svg>
+          <div><b>Коллективные закупки и тендеры</b><span>Оптовые партии напрямую от дистрибьюторов и заявки студий на материалы</span></div>
+        </div>
+        <div class="lp-perk">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M8 8h8"/><path d="M8 12h2"/><path d="M14 12h2"/><path d="M8 16h2"/><path d="M14 16h2"/></svg>
+          <div><b>Калькулятор расхода химии и аналитика</b><span>Себестоимость на один автомобиль, прогноз закупок и спрос по районам</span></div>
+        </div>
+        <div class="lp-perk">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/><path d="M9 12l2 2l4 -4"/></svg>
+          <div><b>Акции, кэшбэк и Учебный центр</b><span>Скидки по QR-коду, возврат по чекам, курсы с сертификацией и отраслевые чаты</span></div>
+        </div>
       </div>
     </div>
   </section>
@@ -212,11 +195,11 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
     <div class="lp-end">
       <div>
         <h2>Начните работу в СОУС</h2>
-        <p>Вход по телефону открывает отклики, заявки, мультиаккаунт и переписку.</p>
+        <p>Вход по телефону открывает заявки, отклики, мультиаккаунт и переписку.</p>
       </div>
       <div class="lp-end-acts">
         <a class="btn lg primary" id="end-auth-btn" href="login/">Войти в СОУС</a>
-        <a class="btn lg" href="sous-map/">Посмотреть карту</a>
+        <a class="btn lg" href="register/">Создать аккаунт</a>
       </div>
     </div>
   </section>
@@ -226,7 +209,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
   <div class="lp-wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261207v32" alt=""><span>СОУС</span></a>
+        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261207v33" alt=""><span>СОУС</span></a>
         <p>Профессиональная платформа детейлинга, автосервиса и автомойки</p>
         <div class="footer-contacts"><a class="num" href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
         <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
@@ -256,89 +239,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 </footer>
 
 <script>
-const CHECK = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg>`;
-const ROLE_INFO = {
-  client: {
-    kicker: "Для автовладельцев",
-    title: "Надёжные мойки, детейлинг и сервисы рядом",
-    desc: "Выбирайте студии с проверенными документами и отзывами, оставляйте заявку на нужную работу и получайте кэшбэк.",
-    points: [
-      "Карта проверенных студий, автомоек и автосервисов по городам",
-      "Прямая заявка на услугу с предложениями и ценами от студий",
-      "Скидки по QR-коду на точке и возврат части оплаты по чеку"
-    ],
-    primary: { label: "Открыть СОУС Карты", href: "sous-map/" },
-    secondary: { label: "Оставить заявку", href: "orders/#/new" },
-    extra: { label: "Акции и кэшбэк →", href: "promos/" }
-  },
-  employer: {
-    kicker: "Для руководителей студий",
-    title: "Кадры, поток клиентов, химия и мультиаккаунт",
-    desc: "Управляйте подбором персонала, себестоимостью автохимии и закупками в одном кабинете без комиссий с оборота.",
-    points: [
-      "База мастеров с опытом, специализацией и сертификатами УЦ СОУС",
-      "Калькулятор расхода автохимии и доступ к коллективным закупкам",
-      "Мультиаккаунт для делегирования заявок и сканера сотрудникам"
-    ],
-    primary: { label: "Найти сотрудников", href: "specialists/" },
-    secondary: { label: "Калькулятор химии", href: "calculator/" },
-    extra: { label: "Аналитика района →", href: "analytics/" }
-  },
-  worker: {
-    kicker: "Для специалистов и соискателей",
-    title: "Постоянная работа и смены с оплатой в конце дня",
-    desc: "Находите студии с открытой вилкой оплаты, берите разовые смены на подмену и получайте прямые заказы.",
-    points: [
-      "Вакансии с указанной зарплатой, графиком и проверенным работодателем",
-      "Срочные подработки на день или выходные с расчётом после смены",
-      "Резюме, подтверждённые сертификаты и скидки на автокосметику"
-    ],
-    primary: { label: "Смотреть вакансии", href: "vacancies/" },
-    secondary: { label: "Найти смену", href: "gigs/" },
-    extra: { label: "Создать резюме →", href: "resume/#/new" }
-  },
-  supplier: {
-    kicker: "Для поставщиков и партнёров",
-    title: "Прямые заявки студий и оптовые партии",
-    desc: "Откликайтесь на готовые запросы сервисов, собирайте коллективные закупки и запускайте программы лояльности.",
-    points: [
-      "Лента запросов от студий и автовладельцев с объёмом и городом",
-      "Коллективные закупки для быстрого набора объёма оптовой партии",
-      "Витрина акций, кэшбэка и встроенный сканер QR-кодов на кассе"
-    ],
-    primary: { label: "Заявки на закупку", href: "supply-requests/" },
-    secondary: { label: "Предложить партию", href: "purchases/#/new" },
-    extra: { label: "Каталог поставщиков →", href: "suppliers/" }
-  }
-};
-
-function renderRoleInfo(key) {
-  const r = ROLE_INFO[key] || ROLE_INFO.client;
-  const host = document.getElementById("lp-info");
-  if (!host) return;
-  host.innerHTML = `
-    <div>
-      <span class="lp-info-kicker">${r.kicker}</span>
-      <h3>${r.title}</h3>
-      <p class="lp-info-desc">${r.desc}</p>
-      <ul class="lp-info-points">${r.points.map((p) => `<li>${CHECK}<span>${p}</span></li>`).join("")}</ul>
-    </div>
-    <div class="lp-info-foot">
-      <div class="lp-info-acts">
-        <a class="btn primary" href="${r.primary.href}">${r.primary.label}</a>
-        <a class="btn" href="${r.secondary.href}">${r.secondary.label}</a>
-      </div>
-      <a class="lp-pillar-link" style="margin:0" href="${r.extra.href}">${r.extra.label}</a>
-    </div>`;
-}
-
 document.addEventListener("click", (e) => {
-  const roleBtn = e.target.closest("[data-role]");
-  if (roleBtn) {
-    document.querySelectorAll("[data-role]").forEach((b) => b.setAttribute("aria-selected", String(b === roleBtn)));
-    renderRoleInfo(roleBtn.dataset.role);
-    return;
-  }
   if (e.target.closest("#lp-theme-btn")) {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
@@ -357,8 +258,6 @@ try {
     }
   }
 } catch {}
-
-renderRoleInfo("client");
 </script>
 </body>
 </html>
