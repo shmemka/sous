@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v44">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v45">
 <style>
 /* Быстрый старт */
 .rs-new{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;padding:8px 0 96px}
@@ -135,8 +135,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v44"></script>
-<script src="../shared/sous.js?v=20261208v44"></script>
+<script src="../shared/pages.js?v=20261208v45"></script>
+<script src="../shared/sous.js?v=20261208v45"></script>
 <script>
 /* =========================================================
    Резюме: быстрый старт (#/new) и редактор (#/edit)
@@ -262,7 +262,7 @@ function newView() {
   if (r !== "guest") return `${head}<div class="wrap rs-state"><div class="empty">
     <h3>Резюме создают специалисты</h3>
     <p>${r === "employer" ? "Вы вошли как работодатель. Сотрудников ищите в каталоге специалистов, а вакансию разместите в разделе «Вакансии»" : "Резюме привязано к аккаунту специалиста. Если вы ищете работу в индустрии, войдите как специалист"}</p>
-    <div class="parts"><a class="btn primary" href="${pageHref("/specialists")}">${icon("users")}Найти специалистов</a>${r === "employer" ? `<a class="btn" href="${pageHref("/vacancies")}">Разместить вакансию</a>` : ""}</div>
+    <div class="parts"><a class="btn primary" href="${pageHref("/specialists")}">${icon("search")}Найти специалистов</a>${r === "employer" ? `<a class="btn" href="${pageHref("/vacancies")}">Разместить вакансию</a>` : ""}</div>
   </div></div>`;
   const d = state.draft || {};
   return `${head}<div class="wrap rs-new">
@@ -311,7 +311,7 @@ function editView() {
     return `<div class="wrap rs-state"><div class="empty">
       <h3>${r === "guest" ? "Войдите, чтобы открыть резюме" : "Редактор резюме для специалистов"}</h3>
       <p>${r === "guest" ? "Редактор доступен специалисту, у которого уже есть резюме. Нет резюме: создайте его за пять полей" : "Сотрудников ищите в каталоге специалистов"}</p>
-      <div class="parts">${r === "guest" ? `<button class="btn primary" data-act="login">Войти</button><a class="btn" href="#/new">Создать резюме</a>` : `<a class="btn primary" href="${pageHref("/specialists")}">${icon("users")}Найти специалистов</a>`}</div>
+      <div class="parts">${r === "guest" ? `<button class="btn primary" data-act="login">Войти</button><a class="btn" href="#/new">Создать резюме</a>` : `<a class="btn primary" href="${pageHref("/specialists")}">${icon("search")}Найти специалистов</a>`}</div>
     </div></div>`;
   }
   document.title = "Редактор резюме · СОУС";

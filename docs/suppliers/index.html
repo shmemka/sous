@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v44">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v45">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -41,8 +41,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v44"></script>
-<script src="../shared/sous.js?v=20261208v44"></script>
+<script src="../shared/pages.js?v=20261208v45"></script>
+<script src="../shared/sous.js?v=20261208v45"></script>
 <script>
 /* =========================================================
    Поставщики и закупки: каталог (#/) и профиль поставщика (#/v/id)
@@ -310,7 +310,7 @@ function purchaseCard(p) {
       ${mine ? `<span class="mine-tag">${icon("dot")}Ваша партия</span>` : ""}
       <h2 class="c-title"><a href="#/v/${p.supplierId}">${esc(p.title)}</a></h2>
       <div class="c-org"><span>${esc(p.supplier)}</span>${verifiedMark()}${statusBadge}</div>
-      <div class="meta"><span>${icon("pin")}${p.city}</span><span>${icon("users")}${purchasedStudios(p)} студий</span><span>${icon("clock")}${closed ? "Сбор завершён" : `Осталось ${plural(p.daysLeft, "день", "дня", "дней")}`}</span></div>
+      <div class="meta"><span>${icon("pin")}${p.city}</span><span>${icon("apps")}${purchasedStudios(p)} студий</span><span>${icon("clock")}${closed ? "Сбор завершён" : `Осталось ${plural(p.daysLeft, "день", "дня", "дней")}`}</span></div>
       <p class="c-desc">${esc(p.desc)} Общий объём: ${p.total} ${p.unit}, собрано: ${cur} ${p.unit} (${pct}%), осталось: ${rem} ${p.unit}.${joinedQty > 0 ? ` Ваш заказ: ${joinedQty} ${p.unit}.` : ""}</p>
     </div>
     <div class="c-side">

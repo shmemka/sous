@@ -33,11 +33,11 @@ const ROLES = {
 /* Шапка: 5 групп (Работа, Автовладельцам, Закупки, Сервисы, Сообщество) + СОУС Карты */
 const NAV_ICONS = {
   "/vacancies": "briefcase",
-  "/specialists": "users",
+  "/specialists": "user",
   "/gigs": "zap",
   "/supply-requests": "pages",
-  "/suppliers?tab=purchases": "users",
-  "/purchases/new": "users",
+  "/suppliers?tab=purchases": "apps",
+  "/purchases/new": "plus",
   "/suppliers": "buildingBank",
   "/orders": "edit",
   "/orders#/new": "edit",
