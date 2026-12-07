@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v40">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v41">
 <style>
 .meta .on{color:var(--ok)}
 .action-card .status-line{font-size:13px}
@@ -23,8 +23,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v40"></script>
-<script src="../shared/sous.js?v=20261208v40"></script>
+<script src="../shared/pages.js?v=20261208v41"></script>
+<script src="../shared/sous.js?v=20261208v41"></script>
 <script>
 /* =========================================================
    Специалисты: данные
@@ -159,16 +159,16 @@ const isMe = (s) => state.role === "worker" && s.id === ME;
 const hires = () => state.role === "guest" || state.role === "employer";
 const statusMarkup = (s) => {
   const job = s.status.includes("job"), gig = s.status.includes("gig");
-  if (job && gig) return `<span>${icon("briefcase")}Ищет работу, берёт подработки</span>`;
-  if (job) return `<span>${icon("briefcase")}Ищет работу</span>`;
-  if (gig) return `<span class="on">${icon("zap")}Готов к подработке ${s.gigWhen}</span>`;
+  if (job && gig) return `<span>${icon("briefcaseFilled")}Ищет работу, берёт подработки</span>`;
+  if (job) return `<span>${icon("briefcaseFilled")}Ищет работу</span>`;
+  if (gig) return `<span class="on">${icon("zapFilled")}Готов к подработке ${s.gigWhen}</span>`;
   return `<span>${icon("dot")}Не ищет работу</span>`;
 };
 /* в профиле статус подробнее: когда свободен для подработок */
 const statusFull = (s) => {
   const parts = [];
-  if (s.status.includes("job")) parts.push(`<span>${icon("briefcase")}Ищет работу</span>`);
-  if (s.status.includes("gig")) parts.push(`<span class="on">${icon("zap")}Готов к подработке ${s.gigWhen}</span>`);
+  if (s.status.includes("job")) parts.push(`<span>${icon("briefcaseFilled")}Ищет работу</span>`);
+  if (s.status.includes("gig")) parts.push(`<span class="on">${icon("zapFilled")}Готов к подработке ${s.gigWhen}</span>`);
   return parts.join("") || `<span>${icon("dot")}Не ищет работу</span>`;
 };
 const moneyMarkup = (s) => s.status.includes("job")
