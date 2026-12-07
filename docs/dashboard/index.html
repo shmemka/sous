@@ -674,12 +674,10 @@ const PAGE = {
     },
     "del-acc": () => openModal(`${mHead("Удалить аккаунт?", "Все публикации, резюме и отклики будут скрыты")}<div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="close">Подтвердить</button></div>`),
     "share-profile": () => {
-      const u = roleAccountProfile(state.role);
       const url = `https://coyc.pro/profile/${state.role || "employer"}-001`;
       openModal(`${mHead("Поделиться профилем", "Ссылка откроет публичную страницу без личных настроек")}
         <div class="m-body">
-          <div class="note">${icon("share")}<p style="word-break:break-all">${url}</p></div>
-          <p class="prose" style="font-size:13px;color:var(--text-3)">Профиль «${esc(u.name || "СОУС")}» доступен клиентам, мастерам и партнёрам.</p>
+          <div class="note">${icon("link")}<p style="word-break:break-all">${url}</p></div>
         </div>
         <div class="m-foot"><button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="copy-share" data-url="${url}">Скопировать ссылку</button></div>`);
     },

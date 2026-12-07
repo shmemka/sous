@@ -608,7 +608,7 @@ const PAGE = {
       const s = SPECIALISTS.find((x) => x.id === id);
       const url = `https://coyc.pro/specialists/${id || "spec-001"}`;
       openModal(`${mHead("Поделиться профилем", s ? esc(s.name) : "")}
-        <div class="m-body"><div class="note">${icon("share")}<p style="word-break:break-all">${url}</p></div></div>
+        <div class="m-body"><div class="note">${icon("link")}<p style="word-break:break-all">${url}</p></div></div>
         <div class="m-foot"><button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="copy-share" data-url="${url}">Скопировать ссылку</button></div>`);
     },
     "copy-share": (el) => {
