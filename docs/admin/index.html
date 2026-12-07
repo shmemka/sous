@@ -495,7 +495,7 @@ const PAGE = {
     const mobItems = ALL_SECTIONS.map(([k, lbl]) => ({ label: lbl, act: "adm-tab", data: { tab: k }, active: state.tab === k, count: sectionBadge(k) || undefined }));
     $("#app").innerHTML = `
       <section class="head"><div class="wrap head-in">
-        <div class="head-row"><h1>${esc(SECTION_MAP[state.tab] || "Админ-панель")}</h1><span class="adm-st muted">19 разделов</span></div>
+        <div class="head-row"><h1>${esc(SECTION_MAP[state.tab] || "Админ-панель")}</h1></div>
         <p class="lead">Модерация компаний, жалоб, публикаций, ролей и подписок платформы СОУС</p>
       </div></section>
       <div class="wrap">
