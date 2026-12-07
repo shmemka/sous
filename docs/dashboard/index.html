@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v46">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v47">
 <style>
 .dash-wrap{padding:24px 0 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-width:0}
@@ -61,7 +61,7 @@
 .st-ok{color:var(--ok);font-size:13px;font-weight:600}
 .st-muted{color:var(--text-3);font-size:13px;font-weight:500}
 .tariffs{display:grid;gap:10px}
-.tariff{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:12px;background:var(--fill)}
+.tariff{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;border-radius:12px;background:var(--fill)}
 .tariff.is-cur{background:var(--seg-on)}
 .guest-box{max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start}
 @media (max-width:1100px){
@@ -92,8 +92,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v46"></script>
-<script src="../shared/sous.js?v=20261208v46"></script>
+<script src="../shared/pages.js?v=20261208v47"></script>
+<script src="../shared/sous.js?v=20261208v47"></script>
 <script>
 /* =========================================================
    Личный кабинет (/dashboard, /dashboard/blocked, /dashboard/billing/history)
@@ -435,7 +435,7 @@ function billingHistoryView() {
     <a class="back" href="#/billing">${icon("back")}Назад к подписке</a>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 20px">
       <h1 style="font:700 32px/1.1 var(--font-display)">История платежей</h1>
-      <div style="width:200px">${dd({ key: "pay-status", value: state.payStatusFilter, options: ["Все", "Оплачено", "Ожидает", "Отклонено", "Возврат"], label: "Статус" })}</div>
+      <div style="width:min(200px,100%)">${dd({ key: "pay-status", value: state.payStatusFilter, options: ["Все", "Оплачено", "Ожидает", "Отклонено", "Возврат"], label: "Статус" })}</div>
     </div>
     <section class="panel">
       <div class="bill-rows">${list.length ? list.map((p) => `<div class="item-row">

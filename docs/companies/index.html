@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v46">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v47">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -43,7 +43,9 @@
 /* На телефоне: три числа в ряд, режим работы отдельной строкой */
 @media (max-width:640px){
   .c-facts{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .c-facts div:nth-child(3){padding-left:16px;border-left:1px solid var(--line)}
+  .c-facts div{padding-right:10px}
+  .c-facts div+div{padding-left:10px}
+  .c-facts div:nth-child(3){padding-left:10px;border-left:1px solid var(--line)}
   .c-facts div:last-child{grid-column:1/-1;padding-left:0;border-left:0}
   .d-facts{grid-auto-flow:row dense}
   .d-facts div:nth-child(1),.d-facts div:nth-child(3){grid-column:1/-1}
@@ -62,15 +64,15 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v46"></script>
-<script src="../shared/sous.js?v=20261208v46"></script>
+<script src="../shared/pages.js?v=20261208v47"></script>
+<script src="../shared/sous.js?v=20261208v47"></script>
 <script>
 /* =========================================================
    Компании: каталог (#/), профиль (#/v/id), карточка открытого каталога (#/d/id)
    ========================================================= */
 const TYPES = ["Автомойка", "Детейлинг-центр", "Автосервис"];
 const CATS = ["Мойка", "Химчистка", "Полировка", "Керамика", "Оклейка плёнкой", "Ремонт и ТО"];
-const SORTS = [["rating", "Сначала с высоким рейтингом"], ["reviews", "Больше отзывов"], ["jobs", "Больше вакансий"]];
+const SORTS = [["rating", "Выше рейтинг"], ["reviews", "Больше отзывов"], ["jobs", "Больше вакансий"]];
 
 const WASH = [["Мойка кузова", "Двухфазная, с сушкой", 900], ["Комплексная мойка", "Кузов, салон и стёкла", 1500], ["Химчистка салона", "Текстиль или кожа", 9000], ["Полировка фар", "Шлифовка и защитный лак", 2500]];
 const DETAIL = [["Восстановительная полировка", "Абразивная, в 2–3 этапа", 18000], ["Керамическое покрытие", "Подготовка и два слоя", 32000], ["Оклейка PPF", "Зоны риска или кузов целиком", 65000], ["Химчистка салона", "Текстиль, кожа и потолок", 12000]];

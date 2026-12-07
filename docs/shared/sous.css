@@ -352,6 +352,7 @@ html[data-theme="light"] .squish-switch:not([data-on]) .squish-switch__thumb{
 }
 
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;min-height:36px;margin-bottom:14px;flex-wrap:wrap;width:100%}
+.toolbar .count{margin-left:0;opacity:1}
 .count{font-size:15px;color:var(--text-2)}
 .count.is-empty{color:var(--text-3);font-size:14px;font-weight:500}
 .count b{color:var(--text);font-weight:600}
@@ -767,7 +768,9 @@ a.pp-row:hover{background:var(--fill-2)}
   .search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:4px;gap:0}
   .s-field:not(.s-city){grid-column:1;min-width:0}
   .search:not(:has(.s-filter-btn)) .s-field:not(.s-city){grid-column:1 / -1}
-  .toolbar{margin:4px 0 10px;min-height:36px}
+  .toolbar{margin:4px 0 10px;min-height:36px;gap:6px 10px}
+  .sort-wrap .dd-btn{min-height:36px;padding:0 4px 0 8px;font-size:13px;white-space:nowrap;text-align:left}
+  .sort-wrap .dd-val{white-space:nowrap}
   .s-field input{height:44px}
   .search:has(.s-filter-btn) .s-city{display:none}
   .s-city{grid-column:1 / -1;min-width:0;padding-left:0}
@@ -791,7 +794,13 @@ a.pp-row:hover{background:var(--fill-2)}
   .money{font-size:24px}
   .d-head h1{font-size:clamp(24px,6.5vw,28px)}
   .facts{grid-template-columns:1fr 1fr;gap:12px 0}
+  .facts div{padding-right:10px}
+  .facts div+div{padding-left:10px}
   .facts div:nth-child(3){padding-left:0;border-left:0}
+  .stat-row{flex-wrap:wrap;gap:12px 20px}
+  .org-line{gap:12px}
+  .org-line b{text-align:right}
+  .head-row{flex-wrap:wrap;gap:10px}
   .panel{padding:16px}
   .panel.success{padding:28px 16px}
   .related-grid{grid-template-columns:minmax(0,1fr)}
@@ -867,7 +876,7 @@ a.pp-row:hover{background:var(--fill-2)}
   .footer-grid{grid-template-columns:1fr 1fr;gap:24px 16px}
   .footer-brand{grid-column:1 / -1}
   main{padding-bottom:32px}
-  .proto-panel{right:auto;left:0;width:calc(100vw - 32px)}
+  .proto-panel{right:auto;left:0;width:calc(100vw - 32px);min-width:0}
   .dl-panel{right:auto;left:0}
   .pages-panel{left:12px;right:12px;width:auto}
   .detail-page .proto,body:has(.mbar) .proto{--proto-bottom:calc(92px + env(safe-area-inset-bottom))}
@@ -878,6 +887,8 @@ a.pp-row:hover{background:var(--fill-2)}
   .footer-brand{grid-column:1 / -1}
 }
 @media (max-width:380px){
+  .top-in{gap:8px}
+  .top-actions{gap:4px}
   .mbar{padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px}
   .mbar .money{font-size:20px}
   .mbar .btn{min-height:36px;padding:0 12px;font-size:13px}

@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=Geologica:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Onest:wght@500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Tektur:wght@600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v46">
-<link rel="stylesheet" href="designs.css?v=20261208v46">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v47">
+<link rel="stylesheet" href="designs.css?v=20261208v47">
 </head>
 <body>
 <a class="sr-only" href="#app">Перейти к содержимому</a>
@@ -21,8 +21,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v46"></script>
-<script src="../shared/sous.js?v=20261208v46"></script>
+<script src="../shared/pages.js?v=20261208v47"></script>
+<script src="../shared/sous.js?v=20261208v47"></script>
 <script>
 /* =========================================================
    Вакансии и резюме: данные
@@ -281,7 +281,7 @@ function resultsMarkup() {
   const toolbar = `<div class="toolbar">
       ${countHtml(items.length, "вакансия", "вакансии", "вакансий", "На данный момент актуальных вакансий нет")}
       <button class="btn sm filters-btn" data-act="sheet">${icon("sliders")}Фильтры${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
-      <div class="sort-wrap">${dd({ key: "sort", value: state.sort, options: [["new", "Сначала новые"], ["salary", "Сначала с большей зарплатой"]], variant: "compact", label: "Сортировка" })}</div>
+      <div class="sort-wrap">${dd({ key: "sort", value: state.sort, options: [["new", "Сначала новые"], ["salary", "Выше зарплата"]], variant: "compact", label: "Сортировка" })}</div>
     </div>
     ${chips.length ? `<div class="chips">${chips.map(([k, v, l]) => `<button class="chip" data-act="unchip" data-k="${k}" data-v="${esc(v)}" aria-label="Убрать фильтр «${esc(l)}»">${esc(l)}${icon("x")}</button>`).join("")}<button class="link" data-act="reset" style="font-size:13px">Сбросить всё</button></div>` : ""}
     ${roleNote()}`;
