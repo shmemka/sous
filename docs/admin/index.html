@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../shared/sous.css?v=20261208v34">
 <style>
 .adm-layout{display:grid;grid-template-columns:256px minmax(0,1fr);gap:24px;align-items:start;padding:24px 0 64px}
-.adm-side{position:sticky;top:80px;display:grid;gap:16px;padding:14px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:none}
+.adm-side{position:sticky;top:84px;display:grid;gap:16px;padding:14px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);max-height:calc(100dvh - 108px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 .adm-side::-webkit-scrollbar{display:none}
 .adm-grp{display:grid;gap:2px}
 .adm-grp-lbl{padding:4px 10px 6px;font-size:12px;font-weight:600;color:var(--text-3)}
@@ -467,6 +467,18 @@ function openTrainingModModal(id) {
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-training" data-id="${t.id}">Сохранить</button></div>`);
 }
 
+let sideScrollTop = 0;
+
+function fitSidebar() {
+  const side = $(".adm-side");
+  if (!side || getComputedStyle(side).display === "none") return;
+  const top = Math.max(84, Math.round(side.getBoundingClientRect().top));
+  side.style.maxHeight = `${Math.max(240, window.innerHeight - top - 24)}px`;
+}
+
+window.addEventListener("scroll", fitSidebar, { passive: true });
+window.addEventListener("resize", fitSidebar, { passive: true });
+
 const PAGE = {
   section: "/admin",
   currentPath: () => (state.tab === "reports" ? "/admin/reports" : "/admin"),
@@ -477,6 +489,8 @@ const PAGE = {
     else state.tab = "moderation";
   },
   render() {
+    const curSide = $(".adm-side");
+    if (curSide) sideScrollTop = curSide.scrollTop;
     document.title = `${SECTION_MAP[state.tab] || "Админ-панель"} · СОУС`;
     const mobItems = ALL_SECTIONS.map(([k, lbl]) => ({ label: lbl, act: "adm-tab", data: { tab: k }, active: state.tab === k, count: sectionBadge(k) || undefined }));
     $("#app").innerHTML = `
@@ -506,6 +520,9 @@ const PAGE = {
         </div>
       </div>`;
     $("#adm-q")?.addEventListener("input", (e) => { state.q = e.target.value; $(".adm-list")?.replaceWith(Object.assign(document.createElement("div"), { innerHTML: renderSectionBody() }).querySelector(".adm-list") || ""); });
+    fitSidebar();
+    const nextSide = $(".adm-side");
+    if (nextSide && sideScrollTop) nextSide.scrollTop = sideScrollTop;
   },
   actions: {
     "adm-tab": (el) => {
