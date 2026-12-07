@@ -561,7 +561,8 @@ html[data-theme="light"] :is(.tile,.avatar)[data-av="9"]{background:linear-gradi
 .resume-mini{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--fill)}
 .resume-mini b{display:block;font-size:14px;font-weight:600}
 .resume-mini span{font-size:13px;color:var(--text-3)}
-.resume-mini .link{margin-left:auto;font-size:13px}
+.resume-mini .link{margin-left:auto;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--text-3);padding:6px;border-radius:8px;transition:color .16s var(--ease)}
+.resume-mini .link:hover{color:var(--text)}
 .success{display:grid;justify-items:center;gap:12px;padding:24px 0 16px;text-align:center}
 .panel.success{padding:48px 28px}
 .success>.icon{width:56px;height:56px;color:var(--ok);margin-bottom:4px}
