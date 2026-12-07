@@ -4,8 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Чёрные списки · СОУС</title>
+<meta name="description" content="Реестр подтверждённых предупреждений сообщества СОУС о недобросовестных поставщиках, студиях и заказчиках">
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/sous.css?v=20261208v44">
+<style>
+.head-row h1{margin:0}
+.bl-search{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;width:100%}
+.bl-list{display:grid;gap:12px}
+.bl-card{display:grid;gap:12px;cursor:pointer;transition:border-color .16s var(--ease),background-color .16s var(--ease)}
+.bl-card:hover{border-color:var(--line-2);background:var(--surface-2)}
+.bl-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bl-title{font:600 17.5px/1.25 var(--font-display);color:var(--text)}
+.bl-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--text-3);margin-top:4px}
+.bl-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bl-st{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.bl-st.danger{background:rgba(255,105,97,.15);color:var(--danger)}
+.bl-st.warn{background:rgba(255,112,51,.15);color:var(--primary)}
+.bl-st.muted{background:var(--fill);color:var(--text-2)}
+.bl-desc{font-size:14.5px;line-height:1.55;color:var(--text-2)}
+.bl-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--text-3)}
+.bl-foot-stats{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bl-foot-stats b{color:var(--text);font-weight:600}
+.bl-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bl-kv-box{padding:12px 14px;border-radius:10px;background:var(--fill);display:grid;gap:2px}
+.bl-kv-box span{font-size:12px;color:var(--text-3)}
+.bl-kv-box b{font-size:14.5px;font-weight:600;color:var(--text)}
+@media (max-width:640px){
+  .bl-search{grid-template-columns:minmax(0,1fr)}
+  .bl-kv{grid-template-columns:minmax(0,1fr)}
+}
+</style>
 </head>
 <body class="catalog-page">
 <a class="sr-only" href="#app">Перейти к содержимому</a>
@@ -15,24 +46,313 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
+
 <script src="../shared/pages.js?v=20261208v44"></script>
 <script src="../shared/sous.js?v=20261208v44"></script>
 <script>
+const CATEGORIES = ["Все записи", "Неоплата", "Подделки и брак", "Срыв сроков"];
+const BL_CITIES = ["Все города", ...CITIES.slice(1)];
+
+let ENTRIES = [
+  {
+    id: "bl-1",
+    subject: "ИП Морозов А.В. (поставщик плёнки)",
+    city: "Москва",
+    type: "Подделки и брак",
+    status: "Подтверждено",
+    tone: "danger",
+    date: "5 дек 2026",
+    reports: 4,
+    amount: "64 000 ₽",
+    summary: "Отгрузка рулонов без заводской маркировки под видом брендового полиуретана. После установки клеевой слой мутнеет через две недели.",
+    evidence: "Счета-фактуры, фото упаковки и 4 независимых обращения студий"
+  },
+  {
+    id: "bl-2",
+    subject: "Студия «АвтоБлеск Юг»",
+    city: "Казань",
+    type: "Неоплата",
+    status: "Подтверждено",
+    tone: "danger",
+    date: "2 дек 2026",
+    reports: 3,
+    amount: "42 500 ₽",
+    summary: "Привлекли двух мастеров на подмену выходного дня и задержали расчёт более чем на месяц, после чего перестали выходить на связь.",
+    evidence: "Переписка в чате, подтверждённые отклики на смену"
+  },
+  {
+    id: "bl-3",
+    subject: "Посредник по автохимии +7 (926) 441-**-19",
+    city: "Санкт-Петербург",
+    type: "Срыв сроков",
+    status: "На проверке",
+    tone: "warn",
+    date: "Вчера",
+    reports: 2,
+    amount: "29 000 ₽",
+    summary: "Собирает предоплату за коллективные партии микрофибры и паст, затем переносит отгрузку на 3 недели и возвращает деньги только после претензии.",
+    evidence: "Платёжные поручения и переписка по поставке"
+  },
+  {
+    id: "bl-4",
+    subject: "ООО «ПолимерТрейд»",
+    city: "Екатеринбург",
+    type: "Неоплата",
+    status: "Подтверждено",
+    tone: "danger",
+    date: "28 ноя 2026",
+    reports: 5,
+    amount: "118 000 ₽",
+    summary: "Систематическая неоплата выполненных подрядных работ по предпродажной подготовке автомобилей по постоплатным договорам.",
+    evidence: "Акты приёмки без оплаты, 5 подтверждений от студий"
+  },
+  {
+    id: "bl-5",
+    subject: "Заказчик Сергей К. (+7 (903) 712-**-08)",
+    city: "Москва",
+    type: "Неоплата",
+    status: "На проверке",
+    tone: "warn",
+    date: "3 дня назад",
+    reports: 2,
+    amount: "18 500 ₽",
+    summary: "Забирает автомобиль после полировки по устной договорённости «переведу вечером», затем предъявляет надуманные претензии и не оплачивает остаток.",
+    evidence: "Заказ-наряд и фото автомобиля до/после выдачи"
+  }
+];
+
+try {
+  const saved = JSON.parse(read("sous-blacklist-custom", "[]") || "[]");
+  if (Array.isArray(saved) && saved.length) ENTRIES.unshift(...saved);
+} catch {}
+
+Object.assign(state, {
+  tab: "all",
+  q: "",
+  city: "Все города",
+  confirmed: new Set(),
+  disputed: new Set(),
+  draftAdd: null
+});
+
+function filtered() {
+  const q = state.q.trim().toLowerCase();
+  return ENTRIES.filter((e) => {
+    if (state.tab === "review" && e.status !== "На проверке") return false;
+    if (CATEGORIES.includes(state.tab) && state.tab !== "Все записи" && e.type !== state.tab) return false;
+    if (state.city !== "Все города" && e.city !== state.city) return false;
+    if (q && ![e.subject, e.city, e.type, e.summary, e.evidence].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function cardHtml(e) {
+  return `<article class="panel bl-card" data-act="open" data-id="${esc(e.id)}">
+    <div class="bl-top">
+      <div>
+        <div class="bl-title">${esc(e.subject)}</div>
+        <div class="bl-meta"><span>${esc(e.city)}</span><span>${esc(e.date)}</span></div>
+      </div>
+      <div class="bl-badges">
+        <span class="bl-st muted">${esc(e.type)}</span>
+        <span class="bl-st ${e.tone}">${esc(e.status)}</span>
+      </div>
+    </div>
+    <p class="bl-desc">${esc(e.summary)}</p>
+    <div class="bl-foot">
+      <div class="bl-foot-stats">
+        <span>Подтверждений: <b>${e.reports}</b></span>
+        ${e.amount ? `<span>Сумма: <b>${esc(e.amount)}</b></span>` : ""}
+      </div>
+      <span>Подробнее ${icon("right")}</span>
+    </div>
+  </article>`;
+}
+
+function detailModal(id) {
+  const e = ENTRIES.find((x) => x.id === id);
+  if (!e) return;
+  const conf = state.confirmed.has(e.id);
+  const disp = state.disputed.has(e.id);
+  openModal(`${mHead(esc(e.subject), `${esc(e.city)}, ${esc(e.date)}`)}
+    <div class="m-body">
+      <div class="bl-badges" style="margin-bottom:4px">
+        <span class="bl-st muted">${esc(e.type)}</span>
+        <span class="bl-st ${e.tone}">${esc(e.status)}</span>
+      </div>
+      <p class="prose">${esc(e.summary)}</p>
+      <div class="bl-kv">
+        <div class="bl-kv-box"><span>Подтверждений</span><b class="num">${e.reports}</b></div>
+        <div class="bl-kv-box"><span>Оценка ущерба</span><b class="num">${esc(e.amount || "Не указана")}</b></div>
+      </div>
+      <div class="note">${icon("info")}<p><b>Основание:</b> ${esc(e.evidence)}</p></div>
+    </div>
+    <div class="m-foot">
+      <button type="button" class="btn" data-act="dispute" data-id="${esc(e.id)}" ${disp ? "disabled" : ""}>${disp ? "Оспорено" : "Оспорить"}</button>
+      <button type="button" class="btn ${conf ? "done" : "primary"}" data-act="confirm" data-id="${esc(e.id)}" ${conf ? "disabled" : ""}>${conf ? `${icon("check")}Подтверждено` : "Подтвердить случай (+1)"}</button>
+    </div>`);
+}
+
+function addModal() {
+  const d = state.draftAdd || { subject: "", type: "Неоплата", city: "Москва", amount: "", summary: "", evidence: "" };
+  openModal(`${mHead("Сообщить о нарушении", "Запись попадёт на проверку модератору")}
+    <form class="m-body" id="mform" novalidate>
+      <label class="field"><span>Контрагент (компания, ФИО или телефон)</span><input class="input" name="subject" required value="${esc(d.subject)}" placeholder="Например, ООО «Название» или +7 (900)..." autofocus></label>
+      <div class="grid2">
+        <div class="field"><span>Категория</span>${dd({ key: "m-type", name: "type", value: d.type, options: CATEGORIES.slice(1) })}</div>
+        <div class="field"><span>Город</span>${dd({ key: "m-city", name: "city", value: d.city, options: AN_CITIES_LIST() })}</div>
+      </div>
+      <label class="field"><span>Сумма ущерба (необязательно)</span><input class="input" name="amount" value="${esc(d.amount)}" placeholder="Например, 35 000 ₽"></label>
+      <label class="field"><span>Что произошло</span><textarea class="textarea" name="summary" rows="4" required placeholder="Опишите факты: даты, договорённости, результат">${esc(d.summary)}</textarea></label>
+      <label class="field"><span>Подтверждающие документы</span><input class="input" name="evidence" required value="${esc(d.evidence)}" placeholder="Договор, чек, переписка, акты"></label>
+    </form>
+    <div class="m-foot"><button type="button" class="btn" data-act="close">Отмена</button><button type="button" class="btn primary" data-act="add-send">Отправить на проверку</button></div>`);
+}
+
+function disputeModal(id) {
+  const e = ENTRIES.find((x) => x.id === id);
+  if (!e) return;
+  openModal(`${mHead("Оспорить запись", esc(e.subject))}
+    <form class="m-body" id="mform" novalidate>
+      <div class="note">${icon("info")}<p>Модератор рассмотрит ваши аргументы и при необходимости скроет запись до выяснения.</p></div>
+      <label class="field"><span>Комментарий и факты</span><textarea class="textarea" name="reason" rows="4" required placeholder="Укажите номер заказа, дату расчёта или приложите ссылку на документы" autofocus></textarea></label>
+    </form>
+    <div class="m-foot"><button type="button" class="btn" data-act="open" data-id="${esc(e.id)}">Назад</button><button type="button" class="btn primary" data-act="dispute-send" data-id="${esc(e.id)}">Отправить апелляцию</button></div>`);
+}
+
+function AN_CITIES_LIST() { return CITIES.slice(1); }
+
+function renderPage() {
+  const items = filtered();
+  const tabDefs = [
+    ["all", "Все записи"],
+    ["Неоплата", "Неоплата"],
+    ["Подделки и брак", "Подделки и брак"],
+    ["Срыв сроков", "Срыв сроков"],
+    ["review", "На проверке"]
+  ];
+  const ddItems = tabDefs.map(([k, lbl]) => ({ label: lbl, act: "tab", data: { tab: k }, active: state.tab === k }));
+  const tabs = `<div class="tabs has-sec-dd" role="tablist" aria-label="Категории чёрного списка">
+    ${tabDefs.map(([k, lbl]) => `<button type="button" class="tab" role="tab" aria-selected="${state.tab === k}" data-act="tab" data-tab="${esc(k)}">${esc(lbl)}</button>`).join("")}
+  </div>${sectionDropdown({ id: "bl-sec", label: "Раздел", items: ddItems })}`;
+
+  const listHtml = items.length
+    ? `<div class="bl-list">${items.map(cardHtml).join("")}</div>`
+    : `<div class="empty">${icon("search", "lg")}<h3>Записей не найдено</h3><p>Попробуйте сбросить фильтры или изменить поисковый запрос</p><button type="button" class="btn" data-act="reset">Сбросить фильтры</button></div>`;
+
+  return `<section class="head"><div class="wrap head-in">
+      <div class="head-row">${tabs}<button type="button" class="btn primary" data-act="add">${icon("plus")}<span class="l-full">Сообщить о нарушении</span><span class="l-short">Сообщить</span></button></div>
+      <h1>Чёрные списки</h1>
+      <p class="lead">Проверенные предупреждения сообщества о неоплатах, подделках материалов и срывах сроков</p>
+      <form class="search bl-search" role="search" data-act-submit="search">
+        <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Название компании, телефон или описание" autocomplete="off"></label>
+        ${dd({ key: "city", value: state.city, options: BL_CITIES, iconName: "pin", variant: "compact", label: "Город" })}
+        <button class="btn primary" type="submit">Найти</button>
+      </form>
+    </div></section>
+    <div class="wrap catalog">
+      <div class="toolbar">
+        ${countHtml(items.length, "запись", "записи", "записей", "Записей не найдено")}
+        ${state.role !== "guest" ? `<a class="link" href="${pageHref("/dashboard/blocked")}" style="font-size:13.5px">Мои заблокированные контакты</a>` : `<a class="link" href="${pageHref("/contacts")}" style="font-size:13.5px">Правила проверки</a>`}
+      </div>
+      ${listHtml}
+    </div>`;
+}
+
+document.addEventListener("input", (e) => {
+  if (e.target.id === "q") { state.q = e.target.value; render(); }
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.dataset.actSubmit === "search") { e.preventDefault(); render(); }
+});
+
 const PAGE = {
   section: "/blacklist",
+  currentPath: () => "/blacklist",
   render() {
-    $("#app").innerHTML = `<section class="head"><div class="wrap head-in">
-      <h1>Чёрные списки</h1>
-      <p class="lead">Предупреждения сообщества о небезопасных сделках</p>
-    </div></section>
-    <div class="wrap catalog"><section class="empty">
-      ${icon("warning", "lg")}
-      <h2>Пока нет опубликованных предупреждений</h2>
-      <a class="btn" href="${pageHref("/contacts")}">Связаться с поддержкой</a>
-      ${state.role === "guest" ? "" : `<a class="link" href="${pageHref("/dashboard/blocked")}">Мои заблокированные контакты</a>`}
-    </section></div>`;
+    $("#app").innerHTML = renderPage();
+  },
+  onDD(key, value) {
+    if (key === "city") { state.city = value; render(); return true; }
+    if (key === "m-type" && state.draftAdd) { state.draftAdd.type = value; return true; }
+    if (key === "m-city" && state.draftAdd) { state.draftAdd.city = value; return true; }
+    return false;
+  },
+  authText: {
+    add: ["Войдите, чтобы отправить предупреждение", "Запись попадёт на модерацию и сохранится от вашего профиля"],
+    confirm: ["Войдите, чтобы подтвердить случай", "Подтверждение учитывается один раз от каждого аккаунта"],
+    dispute: ["Войдите, чтобы оспорить запись", "Модератор проверит ваши документы"]
+  },
+  loginRole: () => "employer",
+  afterLogin(pending) {
+    if (pending.kind === "add" && state.draftAdd) { addModal(); return; }
+    if (pending.kind === "confirm" && pending.id) detailModal(pending.id);
+    if (pending.kind === "dispute" && pending.id) disputeModal(pending.id);
+  },
+  actions: {
+    tab: (el) => { state.tab = el.dataset.tab || "all"; render(); },
+    reset: () => { state.tab = "all"; state.city = "Все города"; state.q = ""; render(); },
+    open: (el) => detailModal(el.dataset.id),
+    add: () => { state.draftAdd = { subject: "", type: "Неоплата", city: "Москва", amount: "", summary: "", evidence: "" }; addModal(); },
+    "add-send": () => {
+      const f = $("#mform");
+      if (!f?.reportValidity()) return;
+      const fd = new FormData(f);
+      const data = {
+        subject: String(fd.get("subject") || "").trim(),
+        type: String(fd.get("type") || "Неоплата"),
+        city: String(fd.get("city") || "Москва"),
+        amount: String(fd.get("amount") || "").trim(),
+        summary: String(fd.get("summary") || "").trim(),
+        evidence: String(fd.get("evidence") || "").trim()
+      };
+      if (state.role === "guest") { state.draftAdd = data; needAuth("add"); return; }
+      const entry = {
+        id: "bl-" + Date.now(),
+        ...data,
+        status: "На проверке",
+        tone: "warn",
+        date: "Сегодня",
+        reports: 1
+      };
+      ENTRIES.unshift(entry);
+      try {
+        const prev = JSON.parse(read("sous-blacklist-custom", "[]") || "[]");
+        write("sous-blacklist-custom", JSON.stringify([entry, ...(Array.isArray(prev) ? prev : [])]));
+      } catch {}
+      state.draftAdd = null;
+      state.tab = "all";
+      closeModal();
+      render();
+      toast("Предупреждение отправлено", "Статус: На проверке модератором", "ok");
+    },
+    confirm: (el) => {
+      const id = el.dataset.id;
+      if (needAuth("confirm", id)) return;
+      const e = ENTRIES.find((x) => x.id === id);
+      if (!e || state.confirmed.has(id)) return;
+      state.confirmed.add(id);
+      e.reports += 1;
+      detailModal(id);
+      render();
+      toast("Случай подтверждён", `Всего подтверждений: ${e.reports}`);
+    },
+    dispute: (el) => {
+      const id = el.dataset.id;
+      if (needAuth("dispute", id)) return;
+      disputeModal(id);
+    },
+    "dispute-send": (el) => {
+      const f = $("#mform");
+      if (!f?.reportValidity()) return;
+      const id = el.dataset.id;
+      state.disputed.add(id);
+      closeModal();
+      toast("Апелляция отправлена", "Модератор рассмотрит аргументы в течение суток", "ok");
+    }
   }
 };
+
 start();
 </script>
 </body>
