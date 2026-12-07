@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/sous.css?v=20261206v28">
+<link rel="stylesheet" href="shared/sous.css?v=20261206v29">
 <style>
 .lp-wrap{width:min(1160px,calc(100% - 64px));margin:0 auto}
 
@@ -22,8 +22,8 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 .lp-nav a:hover{color:var(--text);background:var(--fill)}
 .lp-top-acts{display:flex;align-items:center;gap:8px}
 
-/* Первый экран с редакционным фото кузова */
-.lp-hero{position:relative;overflow:clip;background:#0b0604;color:#fff;padding:clamp(64px,8vw,108px) 0 clamp(56px,6vw,84px)}
+/* Первый экран с редакционной фотографией */
+.lp-hero{position:relative;overflow:clip;background:#0b0604;color:#fff;padding:clamp(84px,11vw,148px) 0 clamp(80px,10vw,136px)}
 .lp-hero-media{position:absolute;inset:0;pointer-events:none;user-select:none}
 .lp-hero-media img{position:absolute;top:0;right:0;width:min(1280px,100%);height:100%;object-fit:cover;object-position:80% 34%;display:block}
 .lp-hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0604 0%,#0b0604 34%,rgba(11,6,4,.72) 52%,rgba(11,6,4,.16) 76%,rgba(11,6,4,.04) 100%),linear-gradient(180deg,rgba(11,6,4,.32) 0%,rgba(11,6,4,0) 24%,rgba(11,6,4,.18) 68%,#0b0604 100%)}
@@ -34,19 +34,6 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 .lp-hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:32px}
 .lp-hero-sec{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:500;color:#fff;background:rgba(255,224,204,.08);border:1px solid rgba(255,224,204,.16);transition:background-color .15s var(--ease),border-color .15s var(--ease)}
 .lp-hero-sec:hover{background:rgba(255,224,204,.14);border-color:rgba(255,224,204,.28)}
-
-/* Быстрый поиск по платформе внизу первого экрана */
-.lp-finder{position:relative;z-index:2;margin-top:clamp(44px,5vw,64px);max-width:740px;padding:12px;border-radius:16px;background:rgba(22,13,9,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,224,204,.12);display:grid;gap:10px}
-.lp-finder-modes{display:flex;flex-wrap:wrap;gap:4px}
-.lp-fmode{height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500;color:rgba(217,207,200,.72);background:transparent;transition:color .14s var(--ease),background-color .14s var(--ease)}
-.lp-fmode:hover{color:#fff}
-.lp-fmode[aria-pressed="true"]{color:#fff;background:rgba(255,224,204,.12)}
-.lp-finder-bar{display:flex;align-items:center;gap:8px}
-.lp-finder-inp{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:10px;background:rgba(255,224,204,.06);border:1px solid rgba(255,224,204,.1);color:#fff;font-size:14.5px;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
-.lp-finder-inp::placeholder{color:rgba(217,207,200,.48)}
-.lp-finder-inp:focus{outline:none;border-color:#ff7033;background:rgba(255,224,204,.09)}
-.lp-finder-go{height:44px;padding:0 20px;border-radius:10px;background:var(--accent-fill);box-shadow:var(--accent-ring);color:#fff;font-size:14px;font-weight:600;white-space:nowrap;transition:background .15s var(--ease)}
-.lp-finder-go:hover{background:var(--accent-fill-hover)}
 
 /* Секции */
 .lp-sec{padding:clamp(64px,7vw,96px) 0}
@@ -138,9 +125,8 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 @media (max-width:640px){
   .lp-wrap,.lp-top-in{width:calc(100% - 32px)}
   .lp-top-in{height:56px}
-  .lp-hero{padding:44px 0 48px}
+  .lp-hero{padding:56px 0 60px}
   .lp-hero-cta .btn,.lp-hero-cta .lp-hero-sec,.lp-end-acts .btn{flex:1 1 auto}
-  .lp-finder-bar{flex-direction:column;align-items:stretch}
   .lp-widget{padding:20px;min-height:0}
   .lp-w-metrics{grid-template-columns:minmax(0,1fr)}
 }
@@ -151,7 +137,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 
 <header class="lp-top">
   <div class="lp-top-in">
-    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v28" alt=""><span>СОУС</span></a>
+    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v29" alt=""><span>СОУС</span></a>
     <nav class="lp-nav" aria-label="Разделы платформы">
       <a href="sous-map/">Карты</a>
       <a href="vacancies/">Вакансии</a>
@@ -169,7 +155,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 <main id="app" tabindex="-1">
   <section class="lp-hero">
     <div class="lp-hero-media" aria-hidden="true">
-      <img src="assets/hero-studio.jpg?v=20261206v28" width="1408" height="768" fetchpriority="high" alt="Свет на кузове автомобиля после керамического покрытия в тёмной детейлинг-студии">
+      <img src="assets/hero-studio.jpg?v=20261206v29" width="1408" height="768" fetchpriority="high" alt="Свет на кузове автомобиля после керамического покрытия в тёмной детейлинг-студии">
     </div>
 
     <div class="lp-wrap">
@@ -182,19 +168,6 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
           <a class="lp-hero-sec" href="register/">Создать аккаунт</a>
         </div>
       </div>
-
-      <form class="lp-finder" id="lp-finder" autocomplete="off">
-        <div class="lp-finder-modes" role="group" aria-label="Что ищете">
-          <button type="button" class="lp-fmode" aria-pressed="true" data-fmode="map">Найти студию</button>
-          <button type="button" class="lp-fmode" aria-pressed="false" data-fmode="jobs">Найти работу</button>
-          <button type="button" class="lp-fmode" aria-pressed="false" data-fmode="gigs">Взять смену</button>
-          <button type="button" class="lp-fmode" aria-pressed="false" data-fmode="supply">Закупить химию</button>
-        </div>
-        <div class="lp-finder-bar">
-          <input class="lp-finder-inp" id="lp-finder-inp" type="search" placeholder="Город, услуга или название студии, например Казань или PPF" aria-label="Поиск по платформе">
-          <button type="submit" class="lp-finder-go">Найти</button>
-        </div>
-      </form>
     </div>
   </section>
 
@@ -314,7 +287,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
   <div class="lp-wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v28" alt=""><span>СОУС</span></a>
+        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v29" alt=""><span>СОУС</span></a>
         <p>Профессиональная платформа детейлинга, автосервиса и автомойки</p>
         <div class="footer-contacts"><a class="num" href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
         <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
@@ -345,22 +318,6 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 
 <script>
 const fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-
-/* Быстрый поиск в первом экране */
-const FINDER_MODES = {
-  map: { href: "sous-map/", placeholder: "Город, услуга или название студии, например Казань или PPF" },
-  jobs: { href: "vacancies/", placeholder: "Должность или город, например полировщик или Москва" },
-  gigs: { href: "gigs/", placeholder: "Смена на подмену, например мойщик на выходные" },
-  supply: { href: "suppliers/", placeholder: "Бренд или материал, например Koch Chemie или микрофибра" }
-};
-let finderMode = "map";
-
-document.getElementById("lp-finder")?.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const q = document.getElementById("lp-finder-inp")?.value.trim() || "";
-  const base = FINDER_MODES[finderMode]?.href || "sous-map/";
-  location.href = q ? `${base}?q=${encodeURIComponent(q)}` : base;
-});
 
 /* Интерактивные мини-инструменты по ролям */
 const wState = {
@@ -522,14 +479,6 @@ function renderWidget() {
 }
 
 document.addEventListener("click", (e) => {
-  const fmode = e.target.closest("[data-fmode]");
-  if (fmode) {
-    finderMode = fmode.dataset.fmode;
-    document.querySelectorAll("[data-fmode]").forEach((b) => b.setAttribute("aria-pressed", String(b === fmode)));
-    const inp = document.getElementById("lp-finder-inp");
-    if (inp) inp.placeholder = FINDER_MODES[finderMode]?.placeholder || "";
-    return;
-  }
   const roleBtn = e.target.closest("[data-role]");
   if (roleBtn) {
     wState.role = roleBtn.dataset.role;
