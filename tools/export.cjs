@@ -19,6 +19,17 @@ const logoDataUri = fs.existsSync(logoPath)
   ? "data:image/png;base64," + fs.readFileSync(logoPath).toString("base64")
   : "";
 
+const sousAssets = {};
+const assetFiles = [
+  ["company-mark.png", "image/png"],
+  ...["p1.jpg", "p2.jpg", "p3.jpg", "p4.jpg", "p5.jpg", "p6.jpg", "p7.jpg"].map((f) => [`avatars/${f}`, "image/jpeg"]),
+];
+for (const [rel, mime] of assetFiles) {
+  const full = path.join(DOCS, "assets", rel);
+  if (fs.existsSync(full)) sousAssets[rel] = `data:${mime};base64,` + fs.readFileSync(full).toString("base64");
+}
+const assetsBootstrap = `<script>window.__SOUS_ASSETS__=${JSON.stringify(sousAssets)};</script>`;
+
 const sharedCss = fs.readFileSync(path.join(DOCS, "shared", "sous.css"), "utf8");
 const pagesJs = fs.readFileSync(path.join(DOCS, "shared", "pages.js"), "utf8");
 const sousJs = fs.readFileSync(path.join(DOCS, "shared", "sous.js"), "utf8");
@@ -50,7 +61,7 @@ function inlinePage(pageDir, html) {
   );
   out = out.replace(
     /<script\s+src="(?:\.\.\/)?shared\/sous\.js(?:\?v=[^"]*)?"\s*><\/script>/,
-    () => safeScript(sousJs)
+    () => `${assetsBootstrap}\n${safeScript(sousJs)}`
   );
 
   // Inline logo.png

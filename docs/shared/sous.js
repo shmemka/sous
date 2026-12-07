@@ -1942,7 +1942,9 @@ if (window.visualViewport) {
   syncVV();
 }
 
-const AVATAR_ICONS = ["car", "sparkles", "wrench", "zap", "star", "award", "flame", "droplet", "shield", "briefcase", "user", "apps"];
+const MALE_AVATARS = ["avatars/p1.jpg", "avatars/p3.jpg", "avatars/p4.jpg", "avatars/p6.jpg", "avatars/p7.jpg"];
+const FEMALE_AVATARS = ["avatars/p2.jpg", "avatars/p5.jpg"];
+const assetUrl = (rel) => (window.__SOUS_ASSETS__ && window.__SOUS_ASSETS__[rel]) || `${siteRoot()}assets/${rel}`;
 function avHash(str) {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) {
@@ -1950,6 +1952,10 @@ function avHash(str) {
     h = Math.imul(h, 16777619);
   }
   return h >>> 0;
+}
+function isFemaleName(name) {
+  const first = (name || "").replace(/^Кабинет:\s*/i, "").trim().split(/\s+/)[0].toLowerCase();
+  return /(?:а|я)$/.test(first) && !/^(никита|илья|данила|кузьма|фома|савва|лука)$/.test(first);
 }
 function decorateAvatars(root = document) {
   const els = root.querySelectorAll ? root.querySelectorAll(".tile, .avatar") : [];
@@ -1962,8 +1968,16 @@ function decorateAvatars(root = document) {
       || el.closest(".d-person, .d-org, .resume-mini, .dash-user, .card, .chat-row, .msg-head, .resp-row, .mini, .feed-card")?.querySelector("h1, h3, .c-title, b, .c-name")?.textContent?.trim()
       || raw;
     const h = avHash(ctx + "|" + raw);
-    el.dataset.av = String(h % 10);
-    el.innerHTML = icon(AVATAR_ICONS[(h >>> 4) % AVATAR_ICONS.length]);
+    const isPerson = el.classList.contains("round")
+      || (el.classList.contains("avatar") && ["worker", "client"].includes(state.role));
+    if (isPerson) {
+      const pool = isFemaleName(ctx) ? FEMALE_AVATARS : MALE_AVATARS;
+      el.removeAttribute("data-av");
+      el.innerHTML = `<img src="${esc(assetUrl(pool[h % pool.length]))}" alt="">`;
+    } else {
+      el.dataset.av = String(h % 10);
+      el.innerHTML = `<img class="av-mark" src="${esc(assetUrl("company-mark.png"))}" alt="">`;
+    }
   }
 }
 

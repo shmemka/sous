@@ -378,6 +378,9 @@ html[data-theme="light"] .squish-switch:not([data-on]) .squish-switch__thumb{
 
 .tile{display:grid;place-items:center;flex:0 0 auto;flex-shrink:0;width:48px;height:48px;aspect-ratio:1;border-radius:12px;background:var(--fill-2);font:700 18px/1 var(--font-display);color:var(--text-2);overflow:hidden}
 .tile img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+:is(.tile,.avatar) img.av-mark{width:66%;height:66%;object-fit:contain;filter:invert(1);mix-blend-mode:screen}
+html[data-theme="light"] :is(.tile,.avatar) img.av-mark{filter:none;mix-blend-mode:multiply}
 .tile.round{border-radius:50%;font:600 14px/1 var(--font-sans)}
 .tile[data-av] .icon{width:50%;height:50%;stroke-width:1.9}
 .avatar[data-av] .icon{width:18px;height:18px;stroke-width:1.9}
