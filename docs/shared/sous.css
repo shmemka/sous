@@ -206,7 +206,7 @@ input[type="number"]{-moz-appearance:textfield}
 .l-short{display:none}
 .head-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
 /* Переключатель разделов страницы: segmented control, активный сегмент приподнят заливкой */
-.tabs{position:relative;display:inline-flex;gap:2px;padding:4px;border-radius:12px;background:var(--seg);max-width:100%}
+.tabs{position:relative;display:inline-flex;gap:2px;padding:4px;border-radius:12px;background:var(--seg);width:fit-content;max-width:100%;justify-self:start}
 .field .tabs{display:flex;width:100%}
 .field .tabs .tab{flex:1;justify-content:center;text-align:center}
 .tab{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:9px;white-space:nowrap;color:var(--text-3);font-size:14px;font-weight:600;transition:color .16s var(--ease),background-color .16s var(--ease),transform .14s var(--ease)}
