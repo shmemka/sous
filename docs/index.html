@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/sous.css?v=20261206v29">
+<link rel="stylesheet" href="shared/sous.css?v=20261206v30">
 <style>
 .lp-wrap{width:min(1160px,calc(100% - 64px));margin:0 auto}
 
@@ -81,34 +81,15 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 .lp-w-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--line)}
 .lp-w-acts{display:flex;flex-wrap:wrap;gap:8px}
 
-/* 3 карточки смыслов с реальными мини-модулями (в духе Vizcom) */
+/* 3 карточки смыслов с простыми иконками */
 .lp-pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.lp-pillar{padding:24px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
-.lp-pillar-ui{padding:16px;border-radius:12px;background:var(--sunken);border:1px solid var(--line);display:grid;gap:10px}
+.lp-pillar{padding:28px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.lp-pillar-ico{width:44px;height:44px;border-radius:12px;background:var(--fill);border:1px solid var(--line);color:var(--primary);display:grid;place-items:center}
+.lp-pillar-ico .icon{width:22px;height:22px}
 .lp-pillar h3{font:600 18px/1.25 var(--font-display);letter-spacing:-.01em}
 .lp-pillar p{margin-top:8px;font-size:14px;line-height:1.5;color:var(--text-2)}
 .lp-pillar-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:13.5px;font-weight:500;color:var(--primary)}
 .lp-pillar-link:hover{text-decoration:underline}
-
-/* Интерактивные права мультиаккаунта внутри 1-й карточки */
-.lp-perm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--text-2)}
-.lp-perm-row b{font-weight:500;color:var(--text)}
-.lp-switch{position:relative;width:36px;height:20px;border-radius:999px;background:var(--fill-2);border:1px solid var(--line);transition:background-color .16s var(--ease),border-color .16s var(--ease);flex:none}
-.lp-switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--text-2);transition:transform .16s var(--ease),background-color .16s var(--ease)}
-.lp-switch[aria-checked="true"]{background:var(--primary);border-color:var(--primary)}
-.lp-switch[aria-checked="true"]::after{transform:translateX(16px);background:#fff}
-
-/* Карточка проверки внутри 2-й карточки */
-.lp-v-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.lp-v-name{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--text)}
-.lp-v-ok{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--ok)}
-.lp-v-meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-3);padding-top:8px;border-top:1px solid var(--line)}
-.lp-v-meta b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
-
-/* Быстрые переходы сообщества внутри 3-й карточки */
-.lp-comm-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--text);transition:border-color .14s var(--ease)}
-.lp-comm-item:hover{border-color:var(--line-2)}
-.lp-comm-item span{font-size:12px;color:var(--text-3)}
 
 /* Финальный блок */
 .lp-end{padding:clamp(56px,6vw,84px) 0;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
@@ -137,7 +118,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 
 <header class="lp-top">
   <div class="lp-top-in">
-    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v29" alt=""><span>СОУС</span></a>
+    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v30" alt=""><span>СОУС</span></a>
     <nav class="lp-nav" aria-label="Разделы платформы">
       <a href="sous-map/">Карты</a>
       <a href="vacancies/">Вакансии</a>
@@ -155,7 +136,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 <main id="app" tabindex="-1">
   <section class="lp-hero">
     <div class="lp-hero-media" aria-hidden="true">
-      <img src="assets/hero-studio.jpg?v=20261206v29" width="1408" height="768" fetchpriority="high" alt="Свет на кузове автомобиля после керамического покрытия в тёмной детейлинг-студии">
+      <img src="assets/hero-studio.jpg?v=20261206v30" width="1408" height="768" fetchpriority="high" alt="Свет на кузове автомобиля после керамического покрытия в тёмной детейлинг-студии">
     </div>
 
     <div class="lp-wrap">
@@ -212,19 +193,8 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 
       <div class="lp-pillars">
         <article class="lp-pillar">
-          <div class="lp-pillar-ui" aria-label="Пример настройки прав сотрудника">
-            <div class="lp-perm-row">
-              <b>Ответы на заявки клиентов</b>
-              <button type="button" class="lp-switch" role="switch" aria-checked="true" aria-label="Ответы на заявки клиентов"></button>
-            </div>
-            <div class="lp-perm-row">
-              <b>Сканер QR-кодов на кассе</b>
-              <button type="button" class="lp-switch" role="switch" aria-checked="true" aria-label="Сканер QR-кодов на кассе"></button>
-            </div>
-            <div class="lp-perm-row">
-              <b>Участие в оптовых закупках</b>
-              <button type="button" class="lp-switch" role="switch" aria-checked="false" aria-label="Участие в оптовых закупках"></button>
-            </div>
+          <div class="lp-pillar-ico" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>
           </div>
           <div>
             <h3>Мультиаккаунт для команды</h3>
@@ -234,17 +204,8 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
         </article>
 
         <article class="lp-pillar">
-          <div class="lp-pillar-ui">
-            <div class="lp-v-row">
-              <span class="lp-v-name">Shine&amp;Go</span>
-              <span class="lp-v-ok">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px"><path d="M12 3l2.2 1.7 2.8-.2.9 2.6 2.3 1.5-.9 2.6.9 2.6-2.3 1.5-.9 2.6-2.8-.2L12 21l-2.2-1.7-2.8.2-.9-2.6-2.3-1.5.9-2.6-.9-2.6 2.3-1.5.9-2.6 2.8.2z" fill="currentColor" stroke="none"/><path d="M9 12l2 2 4-4" stroke="#0b0604" stroke-width="2.2" fill="none"/></svg>
-                Проверена
-              </span>
-            </div>
-            <div class="lp-v-meta"><span>Документы ЕГРЮЛ</span><b>Подтверждены</b></div>
-            <div class="lp-v-meta"><span>Рейтинг по отзывам</span><b>10/10</b></div>
-            <div class="lp-v-meta"><span>Сертификат УЦ СОУС</span><b>#0482</b></div>
+          <div class="lp-pillar-ico" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/><path d="M9 12l2 2l4 -4"/></svg>
           </div>
           <div>
             <h3>Проверка и сертификация</h3>
@@ -254,10 +215,8 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
         </article>
 
         <article class="lp-pillar">
-          <div class="lp-pillar-ui">
-            <a class="lp-comm-item" href="chats/"><b>Профессиональные чаты</b><span>624 участника</span></a>
-            <a class="lp-comm-item" href="training/"><b>Учебный центр</b><span>6 курсов</span></a>
-            <a class="lp-comm-item" href="events/"><b>Встречи и мероприятия</b><span>Календарь</span></a>
+          <div class="lp-pillar-ico" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10"/><path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2"/></svg>
           </div>
           <div>
             <h3>Сообщество и обучение</h3>
@@ -287,7 +246,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
   <div class="lp-wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v29" alt=""><span>СОУС</span></a>
+        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261206v30" alt=""><span>СОУС</span></a>
         <p>Профессиональная платформа детейлинга, автосервиса и автомойки</p>
         <div class="footer-contacts"><a class="num" href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
         <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
@@ -496,11 +455,6 @@ document.addEventListener("click", (e) => {
   if (lotBtn) {
     wState.supQty = lotBtn.dataset.wLot === "reset" ? 26 : Math.min(40, wState.supQty + Number(lotBtn.dataset.wLot));
     renderWidget();
-    return;
-  }
-  const sw = e.target.closest(".lp-switch");
-  if (sw) {
-    sw.setAttribute("aria-checked", String(sw.getAttribute("aria-checked") !== "true"));
     return;
   }
   if (e.target.closest("#lp-theme-btn")) {
