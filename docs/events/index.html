@@ -43,19 +43,20 @@
 .consent-check input{margin-top:2px}
 .consent-check a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
 .modal:has(.pay-split){width:min(760px,100%)}
-.pay-split{display:grid;grid-template-columns:250px minmax(0,1fr)}
-.pay-ticket{padding:22px;background:var(--fill);border-right:1px solid var(--line);display:grid;gap:16px;align-content:space-between}
+.pay-split{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px;padding:20px 24px;align-items:start}
+.pay-split .m-body{padding:0}
+.pay-ticket{padding:18px;border-radius:14px;background:var(--fill);border:1px solid var(--line);display:grid;gap:14px}
 .pay-ticket-meta{display:grid;gap:6px}
 .pay-ticket-kind{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--primary)}
-.pay-ticket-title{font:700 17px/1.2 var(--font-display)}
+.pay-ticket-title{font:700 16.5px/1.25 var(--font-display);color:var(--text)}
 .pay-ticket-info{font-size:13px;color:var(--text-2);line-height:1.45}
-.pay-ticket-box{padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;gap:6px}
-.pay-ticket-box .org-line{padding:4px 0;font-size:13px}
+.pay-ticket-box{padding-top:14px;border-top:1px dashed var(--line-2);display:grid;gap:6px}
+.pay-ticket-box .org-line{padding:2px 0;font-size:13px}
 @media (max-width:720px){
   .ev-hero{flex-direction:column;align-items:flex-start;padding:20px}
   .ev-hero-side{justify-items:start;width:100%}
   .posters,.prog-list,.pay-split{grid-template-columns:minmax(0,1fr)}
-  .pay-ticket{border-right:0;border-bottom:1px solid var(--line)}
+  .pay-split{padding:16px;gap:16px}
 }
 </style>
 </head>
