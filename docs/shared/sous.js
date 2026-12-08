@@ -1966,6 +1966,11 @@ function isFemaleName(name) {
   const first = (name || "").replace(/^Кабинет:\s*/i, "").trim().split(/\s+/)[0].toLowerCase();
   return /(?:а|я)$/.test(first) && !/^(никита|илья|данила|кузьма|фома|савва|лука)$/.test(first);
 }
+const WORK_PHOTOS = ["works/w1.jpg", "works/w2.jpg", "works/w3.jpg", "works/w4.jpg", "works/w5.jpg", "works/w6.jpg"];
+function workPhotoUrl(seed = "") {
+  const idx = avHash(String(seed)) % WORK_PHOTOS.length;
+  return assetUrl(WORK_PHOTOS[idx]);
+}
 function decorateAvatars(root = document) {
   const els = root.querySelectorAll ? root.querySelectorAll(".tile, .avatar") : [];
   for (const el of els) {

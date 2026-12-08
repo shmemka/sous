@@ -23,6 +23,7 @@ const sousAssets = {};
 const assetFiles = [
   ["company-mark.png", "image/png"],
   ...["p1.jpg", "p2.jpg", "p3.jpg", "p4.jpg", "p5.jpg", "p6.jpg", "p7.jpg"].map((f) => [`avatars/${f}`, "image/jpeg"]),
+  ...["w1.jpg", "w2.jpg", "w3.jpg", "w4.jpg", "w5.jpg", "w6.jpg"].map((f) => [`works/${f}`, "image/jpeg"]),
 ];
 for (const [rel, mime] of assetFiles) {
   const full = path.join(DOCS, "assets", rel);
