@@ -824,6 +824,7 @@ document.addEventListener("keydown", trapModalTab);
 
 function modalOpen() { return Boolean($("#modal-root")?.firstElementChild); }
 function openModal(html) {
+  unlockPhotoScroll();
   if (!modalPrevFocus || !$("#modal-root .modal")) modalPrevFocus = document.activeElement;
   ["#top", "#app", "#footer", "#proto-root"].forEach((s) => $(s)?.setAttribute("inert", ""));
   $("#modal-root").innerHTML = `<div class="backdrop" data-act="close-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">${html}</div></div>`;
@@ -847,10 +848,26 @@ function closeModal() {
   closeDD();
   $("#modal-root").innerHTML = "";
   document.body.classList.remove("lock");
+  unlockPhotoScroll();
   if (modalPrevFocus && document.contains(modalPrevFocus)) modalPrevFocus.focus({ preventScroll: true });
   modalPrevFocus = null;
 }
 let photoPreview = null;
+let photoPageScroll = null;
+
+function lockPhotoScroll(scrollY) {
+  photoPageScroll = scrollY;
+  document.body.style.setProperty("--lb-page-top", `${-photoPageScroll}px`);
+  document.body.classList.add("lb-scroll-lock");
+}
+
+function unlockPhotoScroll() {
+  if (photoPageScroll === null) return;
+  document.body.classList.remove("lb-scroll-lock");
+  document.body.style.removeProperty("--lb-page-top");
+  window.scrollTo({ top: photoPageScroll, behavior: "instant" });
+  photoPageScroll = null;
+}
 let photoSwipeStart = null;
 
 document.addEventListener("touchstart", (event) => {
@@ -873,6 +890,7 @@ function openPhotoPreview(items, idx = 0) {
   if (!items.length) return;
   photoPreview = { items, idx: items[idx] ? idx : 0 };
   const multi = items.length > 1;
+  const scrollY = window.scrollY;
   openModal(`<div class="lb-box">
     <h2 class="sr-only" id="modal-title">Просмотр фото</h2>
     <div class="lb-top">
@@ -887,6 +905,7 @@ function openPhotoPreview(items, idx = 0) {
     <div class="lb-cap"></div>
   </div>`);
   $("#modal-root .modal").classList.add("lb-modal");
+  lockPhotoScroll(scrollY);
   updatePhotoPreview();
 }
 
