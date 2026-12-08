@@ -692,7 +692,6 @@ a.pp-row:hover{background:var(--fill-2)}
 .m-acc-title .icon{width:20px;height:20px;color:var(--text-3)}
 .m-acc-btn.is-current{color:var(--primary)}
 .m-acc-btn.is-current .icon{color:var(--primary)}
-.m-cur-dot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex:none}
 .m-acc-btn .chev{width:18px;height:18px;color:var(--text-3);transition:transform .28s var(--ease),color .16s var(--ease)}
 .m-acc.open .m-acc-btn .chev{transform:rotate(180deg);color:var(--primary)}
 .m-acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s var(--ease)}

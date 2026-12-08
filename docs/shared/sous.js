@@ -663,7 +663,7 @@ function mobileMenu() {
   const r = state.role, cur = navCurrent();
   /* Все группы в общем меню всегда свёрнуты по умолчанию (включая «Работа»): раскрываются только по клику пользователя */
   const acc = (title, itemsHtml, isCurrent = false, accIcon = "") => `<div class="m-acc">
-    <button type="button" class="m-acc-btn${isCurrent ? " is-current" : ""}" data-act="m-acc" aria-expanded="false"${isCurrent ? ' aria-current="true"' : ""}><span class="m-acc-title">${accIcon ? icon(accIcon) : ""}<span>${title}</span>${isCurrent ? '<span class="m-cur-dot" aria-hidden="true"></span><span class="sr-only"> (текущий раздел)</span>' : ""}</span>${icon("down", "chev")}</button>
+    <button type="button" class="m-acc-btn${isCurrent ? " is-current" : ""}" data-act="m-acc" aria-expanded="false"${isCurrent ? ' aria-current="true"' : ""}><span class="m-acc-title">${accIcon ? icon(accIcon) : ""}<span>${title}</span>${isCurrent ? '<span class="sr-only"> (текущий раздел)</span>' : ""}</span>${icon("down", "chev")}</button>
     <div class="m-acc-body" inert><div class="m-acc-in">${itemsHtml}</div></div>
   </div>`;
   const quickAll = [
