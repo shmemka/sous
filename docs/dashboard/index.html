@@ -42,8 +42,9 @@
 .rail-plan-top h3{font-size:16px;font-weight:700}
 .rail-plan p{font-size:13px;color:var(--text-3);line-height:1.45}
 .att-list,.bill-rows,.blk-list{display:grid;gap:8px}
-.task-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease)}
+.task-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease)}
 .task-row:hover{background:var(--fill-2)}
+.task-go-ico{display:grid;place-items:center;width:24px;height:24px;color:var(--text-3)}
 .task-link{display:grid;gap:2px;min-width:0}
 .task-link b{display:block;font-size:14px;font-weight:600;color:var(--text)}
 .task-link small{display:block;font-size:12px;color:var(--text-3)}
@@ -277,9 +278,9 @@ function overviewTab(d) {
   const pending = (d.tasks || []).filter((t) => !done.has(t.id));
   const tasks = `<section class="panel"><div class="panel-head" style="margin-bottom:10px"><h2>Требует внимания</h2></div>
     ${pending.length ? `<div class="att-list">${pending.map((t) => `<div class="task-row">
-      <a class="task-link" href="${pageHref(t.href)}" data-act="task-go" data-tid="${esc(t.id)}"><b>${esc(t.title)}</b><small class="${t.urgent ? "is-urgent" : ""}">${esc(t.meta)}</small></a>
       <button type="button" class="task-done-btn" data-act="task-done" data-tid="${esc(t.id)}" title="Отметить выполненной" aria-label="Отметить выполненной">${icon("check")}</button>
-      <a href="${pageHref(t.href)}" aria-label="Перейти" style="color:var(--text-3)">${icon("right")}</a>
+      <a class="task-link" href="${pageHref(t.href)}" data-act="task-go" data-tid="${esc(t.id)}"><b>${esc(t.title)}</b><small class="${t.urgent ? "is-urgent" : ""}">${esc(t.meta)}</small></a>
+      <a class="task-go-ico" href="${pageHref(t.href)}" aria-label="Перейти">${icon("right")}</a>
     </div>`).join("")}</div>` : `<p class="prose" style="font-size:14px;color:var(--text-3)">Все задачи выполнены</p>`}
   </section>`;
   const tools = d.tools?.length ? `<section class="panel"><div class="panel-head" style="margin-bottom:10px"><h2>Инструменты партнёра</h2></div>
