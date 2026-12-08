@@ -50,12 +50,6 @@
 .chat-pin-go span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-pin-go b{color:var(--text)}
 .chat-feed{flex:1 1 auto;padding:18px 16px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;min-height:0}
-.chat-intro{padding:16px 14px 18px;margin-bottom:8px;border-bottom:1px solid var(--line);display:grid;gap:6px}
-.chat-intro-top{display:flex;align-items:center;gap:12px}
-.chat-intro-top .tile{width:44px;height:44px;border-radius:12px}
-.chat-intro h2{font:700 18px/1.2 var(--font-display);color:var(--text)}
-.chat-intro p{font-size:13.5px;line-height:1.5;color:var(--text-2)}
-.chat-intro-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-3)}
 .msg{display:flex;align-items:flex-start;gap:12px;padding:9px 12px;border-radius:10px;transition:background-color .14s var(--ease),box-shadow .2s var(--ease)}
 .msg:hover{background:var(--fill)}
 .msg.is-flash{box-shadow:0 0 0 2px var(--primary);background:var(--fill)}
@@ -186,17 +180,7 @@ function renderPage() {
     : `<div class="empty" style="padding:24px 12px"><h3>Каналы не найдены</h3><button type="button" class="btn sm" data-act="reset-q">Показать все</button></div>`;
 
   const isPersonMsg = (name) => /^(Михаил Соколов|Иван Михайлов|Александр Волков|Руслан Галиев|Анна|Елена|Дмитрий|Сергей|Алексей|Артём|Андрей)/i.test(String(name || "").trim());
-  const introHtml = `<div class="chat-intro">
-    <div class="chat-intro-top">
-      <span class="tile">${esc(cur.init)}</span>
-      <div>
-        <h2>${esc(cur.name)}</h2>
-        <div class="chat-intro-meta"><span>${cur.locked ? "Закрытый канал по приглашению" : "Открытый канал"}</span><span>Владелец: ${esc(cur.owner)}</span><span>${fmt(cur.members)} участников</span></div>
-      </div>
-    </div>
-    <p>${esc(cur.rules || cur.topic)}</p>
-  </div>`;
-  const msgsHtml = introHtml + msgs.map((m) => `<article class="msg ${m.mine ? "mine" : ""}" data-cmid="${m.id}">
+  const msgsHtml = msgs.map((m) => `<article class="msg ${m.mine ? "mine" : ""}" data-cmid="${m.id}">
     <span class="tile${isPersonMsg(m.who) ? " round" : ""}">${esc(initials(m.who))}</span>
     <div class="msg-body">
       <div class="msg-top">
