@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v59">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v60">
 <style>
 .map-wrap{padding:20px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
 .map-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0;max-width:100%}
@@ -20,7 +20,6 @@
 .map-cat:hover{background:var(--fill-2);color:var(--text)}
 .map-cat[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);box-shadow:var(--accent-ring),0 6px 20px rgba(235,76,18,.28)}
 .map-cat[aria-pressed="true"]:hover{background:var(--accent-fill-hover);color:var(--on-primary)}
-.map-view-sw{display:inline-flex}
 .map-shell{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:stretch;min-width:0;max-width:100%}
 .map-list{background:var(--surface);border-radius:var(--r-panel);padding:8px;display:grid;gap:4px;align-content:start;max-height:600px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;min-width:0;max-width:100%}
 .map-list::-webkit-scrollbar{display:none}
@@ -54,7 +53,8 @@ html[data-theme="light"] .leaflet-control-attribution{background:rgba(255,255,25
 .map-tools button{width:36px;height:36px;border-radius:10px;background:var(--surface-2);color:var(--text);display:grid;place-items:center;box-shadow:var(--shadow);font-size:16px;font-weight:600}
 .map-tools button:hover{background:var(--surface-hover)}
 .map-card{position:absolute;left:16px;right:16px;bottom:26px;z-index:450;max-width:430px;padding:18px 20px;border-radius:var(--r-card);background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.6);display:grid;gap:12px}
-.map-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.map-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.map-card-head>div{min-width:0}
 .map-card-head h2{font-size:19px;font-weight:600;line-height:1.2}
 .map-card-acts{display:flex;flex-wrap:wrap;gap:8px}
 .map-view-sw{display:none}
@@ -80,8 +80,8 @@ html[data-theme="light"] .leaflet-control-attribution{background:rgba(255,255,25
 <div id="proto-root"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../shared/pages.js?v=20261208v59"></script>
-<script src="../shared/sous.js?v=20261208v59"></script>
+<script src="../shared/pages.js?v=20261208v60"></script>
+<script src="../shared/sous.js?v=20261208v60"></script>
 <script>
 /* =========================================================
    Карта СОУС: реальная карта Leaflet без API-ключей

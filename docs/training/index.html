@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v59">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v60">
 <style>
 .head-row h1{margin:0}
 .theory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -36,6 +36,11 @@
 .cert-owner span{font-size:13px;color:var(--text-3)}
 .cert-actions{display:flex;gap:10px;flex-wrap:wrap;padding-top:4px}
 @media (max-width:860px){.theory-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .grad-row{flex-wrap:wrap}
+  .verify-form .btn{width:100%}
+  .cert-card{padding:20px}
+}
 </style>
 </head>
 <body>
@@ -47,8 +52,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v59"></script>
-<script src="../shared/sous.js?v=20261208v59"></script>
+<script src="../shared/pages.js?v=20261208v60"></script>
+<script src="../shared/sous.js?v=20261208v60"></script>
 <script>
 /* =========================================================
    Учебный центр (/training) и Проверка сертификата (/training/certificate/:id)

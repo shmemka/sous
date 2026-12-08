@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v59">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v60">
 <style>
 .adm-layout{display:grid;grid-template-columns:256px minmax(0,1fr);gap:24px;align-items:start;padding:24px 0 64px}
 .adm-side{position:sticky;top:84px;display:grid;gap:16px;padding:14px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);max-height:calc(100dvh - 108px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
@@ -47,9 +47,9 @@
 .adm-st.muted{background:var(--fill);color:var(--text-2)}
 .adm-form-panel{padding:22px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);display:grid;gap:14px}
 @media (max-width:960px){
-  .adm-layout{grid-template-columns:minmax(0,1fr)}
+  .adm-layout{grid-template-columns:minmax(0,1fr);padding:16px 0 80px}
   .adm-side{display:none}
-  .adm-mob-pick{display:block}
+  .adm-mob-pick,.adm-mob-pick .sec-dd{display:block}
   .adm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:560px){
@@ -66,8 +66,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v59"></script>
-<script src="../shared/sous.js?v=20261208v59"></script>
+<script src="../shared/pages.js?v=20261208v60"></script>
+<script src="../shared/sous.js?v=20261208v60"></script>
 <script>
 /* =========================================================
    Админ-панель (19 разделов) и Жалобы (/admin/reports)
@@ -511,11 +511,11 @@ const PAGE = {
               </div>`).join("")}
           </aside>
           <section class="adm-main">
-            <div class="panel" style="padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--fill)">
+            <div class="adm-mob-pick">${sectionDropdown({ id: "adm-sec", label: "Раздел админки", items: mobItems })}</div>
+            <div class="panel" style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--fill)">
               <span style="font-size:13px;color:var(--text-2)">Демо-режим модератора: в рабочей версии доступ открыт только сотрудникам службы модерации СОУС.</span>
               <span class="chip">Текущая роль: ${esc((ROLES[state.role] || ROLES.guest).label)}</span>
             </div>
-            <div class="adm-mob-pick">${sectionDropdown({ id: "adm-sec", label: "Раздел админки", items: mobItems })}</div>
             ${!["broadcast", "create-post"].includes(state.tab) ? `<div class="adm-toolbar">
               <div class="adm-search">${icon("search")}<input class="input" id="adm-q" type="text" value="${esc(state.q)}" placeholder="Поиск в разделе" aria-label="Поиск в разделе"></div>
             </div>` : ""}
