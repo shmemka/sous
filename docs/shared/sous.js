@@ -840,12 +840,40 @@ function openModal(html) {
   setTimeout(() => ($("#modal-root [autofocus]") || $("#modal-root .modal button, #modal-root .modal input"))?.focus(), 30);
 }
 function closeModal() {
+  photoPreview = null;
   ["#top", "#app", "#footer", "#proto-root"].forEach((s) => $(s)?.removeAttribute("inert"));
   closeDD();
   $("#modal-root").innerHTML = "";
   document.body.classList.remove("lock");
   if (modalPrevFocus && document.contains(modalPrevFocus)) modalPrevFocus.focus({ preventScroll: true });
   modalPrevFocus = null;
+}
+let photoPreview = null;
+function openPhotoPreview(items, idx = 0) {
+  if (!items.length) return;
+  photoPreview = { items, idx };
+  renderPhotoPreview();
+}
+function renderPhotoPreview() {
+  if (!photoPreview) return;
+  const { items, idx } = photoPreview;
+  const cur = items[idx] || items[0];
+  const multi = items.length > 1;
+  openModal(`<div class="lb-box">
+    <div class="lb-top">
+      <span class="lb-cap">${esc(cur.cap || "Фото")}</span>
+      <div class="lb-top-r">
+        ${multi ? `<span class="lb-cnt num">${idx + 1} / ${items.length}</span>` : ""}
+        <button type="button" class="btn sm ghost icon-only" data-act="close" aria-label="Закрыть">${icon("x", "lg")}</button>
+      </div>
+    </div>
+    <div class="lb-stage">
+      ${multi ? `<button type="button" class="btn icon-only lb-nav prev" data-act="lb-prev" aria-label="Предыдущее фото">${icon("back")}</button>` : ""}
+      <img class="lb-img" src="${esc(cur.src)}" alt="${esc(cur.cap)}">
+      ${multi ? `<button type="button" class="btn icon-only lb-nav next" data-act="lb-next" aria-label="Следующее фото">${icon("right")}</button>` : ""}
+    </div>
+  </div>`);
+  $("#modal-root .modal")?.classList.add("lb-modal");
 }
 const mHead = (title, sub = "") => `<div class="m-head"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div><button class="btn sm ghost icon-only" data-act="close" aria-label="Закрыть">${icon("x", "lg")}</button></div>`;
 function reviewsModal({ title = "Отзывы", rating = "", subtitle = "", reviews = [] }) {
@@ -1482,6 +1510,13 @@ function setRole(role) { state.role = role; write("sous-role", role); render(); 
 
 /* ---------- События ---------- */
 document.addEventListener("keydown", (e) => {
+  if (photoPreview && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    e.preventDefault();
+    const n = photoPreview.items.length;
+    photoPreview.idx = (photoPreview.idx + (e.key === "ArrowRight" ? 1 : -1) + n) % n;
+    renderPhotoPreview();
+    return;
+  }
   const tab = e.target.closest?.('[role="tablist"] [role="tab"]');
   if (tab) {
     const list = tab.closest('[role="tablist"]');
@@ -1658,6 +1693,16 @@ const SHARED_ACTIONS = {
   "auth-tab": (el) => { state.authOrg = el.dataset.org === "1"; authModal("register", state.pendingAction?.id); },
   close: closeModal,
   "close-bg": closeModal,
+  "lb-prev": () => {
+    if (!photoPreview) return;
+    photoPreview.idx = (photoPreview.idx - 1 + photoPreview.items.length) % photoPreview.items.length;
+    renderPhotoPreview();
+  },
+  "lb-next": () => {
+    if (!photoPreview) return;
+    photoPreview.idx = (photoPreview.idx + 1) % photoPreview.items.length;
+    renderPhotoPreview();
+  },
   proto: () => { state.protoOpen = !state.protoOpen; state.pagesOpen = false; state.dlOpen = false; renderProto(); },
   "dl-menu": () => { state.dlOpen = !state.dlOpen; state.pagesOpen = false; state.protoOpen = false; renderProto(); },
   "dl-self": () => {
@@ -1765,6 +1810,13 @@ document.addEventListener("mousemove", (e) => {
   o.classList.add("active");
 });
 document.addEventListener("click", (e) => {
+  const fig = e.target.closest(".gallery figure");
+  if (fig && !fig.querySelector(".open, .del") && $("img", fig)) {
+    const figs = $$(".gallery figure", fig.closest(".gallery")).filter((f) => $("img", f));
+    const items = figs.map((f) => ({ src: $("img", f).getAttribute("src"), cap: $("figcaption", f)?.textContent?.trim() || "" }));
+    openPhotoPreview(items, Math.max(0, figs.indexOf(fig)));
+    return;
+  }
   const link = e.target.closest('a[href^="#!"]');
   if (link) { e.preventDefault(); closeDrawer(); closeNav(); soon(link.getAttribute("href").slice(2)); return; }
   const el = e.target.closest("[data-act]");
