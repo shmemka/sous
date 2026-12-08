@@ -11,82 +11,94 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/sous.css?v=20261208v58">
 <style>
-.head-row h1{margin:0}
-.feed-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%}
-.feed-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
-.feed-main{display:grid;gap:14px;min-width:0}
-.feed-topics{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.feed-topic-pill{height:34px;padding:0 13px;border-radius:999px;background:var(--fill);font-size:13px;font-weight:500;color:var(--text-2);transition:background-color .14s var(--ease),color .14s var(--ease)}
-.feed-topic-pill:hover{background:var(--fill-2);color:var(--text)}
-.feed-topic-pill[aria-pressed="true"]{background:var(--seg-on);color:var(--primary)}
-.feed-list{display:grid;gap:12px}
-.post{display:grid;gap:12px;cursor:pointer;transition:border-color .16s var(--ease),background-color .16s var(--ease)}
-.post:hover{border-color:var(--line-2);background:var(--surface-2)}
-.post-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.post-author{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 200px}
-.post-author .tile{flex:0 0 auto;width:40px;height:40px;font-size:14px}
+/* По Unslop Дамира Соколовского (CC BY 4.0), github.com/heydamir/unslop. */
+.feed-page{--feed-rule:color-mix(in srgb,var(--text) 13%,transparent)}
+.feed-page::before{display:none}
+.feed-header{padding-block:28px 16px}
+.feed-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.feed-heading h1{font:600 clamp(24px,3vw,36px)/1.15 var(--font-display)}
+.feed-page .feed-primary{background:var(--text);color:var(--bg);box-shadow:none;padding-inline:12px}
+.feed-page .feed-primary:hover{background:var(--text-2);color:var(--bg)}
+.feed-page .feed-primary::before{display:none}
+.feed-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:40px;align-items:start;padding-bottom:56px}
+.feed-main{min-width:0}
+.feed-controls{display:grid;grid-template-columns:minmax(0,1fr) clamp(176px,24vw,260px);align-items:center;gap:12px;border-bottom:1px solid var(--feed-rule)}
+.feed-views{display:flex;min-width:0;gap:16px;flex-wrap:wrap}
+.feed-views button,.feed-topic{min-height:44px;color:var(--text-2);font-size:14px;font-weight:500;white-space:nowrap}
+.feed-views button{position:relative}
+.feed-views button[aria-pressed="true"]{color:var(--text)}
+.feed-views button[aria-pressed="true"]::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--primary)}
+.feed-search{display:flex;align-items:center;gap:8px;min-width:0;margin-block:4px;padding-inline:12px;border-radius:8px;background:var(--fill);color:var(--text-2)}
+.feed-search input{width:100%;min-width:0;min-height:40px;border:0;background:transparent;padding:0;font-size:14px}
+.feed-search:focus-within{box-shadow:var(--ring)}
+.feed-search input:focus{outline:none}
+.feed-search input::placeholder{color:var(--text-3)}
+.feed-topics{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;padding-block:4px;border-bottom:1px solid var(--feed-rule)}
+.feed-topic[aria-pressed="true"]{color:var(--primary)}
+.feed-views button:hover,.feed-topic:hover{color:var(--text)}
+.post{display:grid;gap:12px;padding:24px 0;border-bottom:1px solid var(--feed-rule);min-width:0}
+.post-top,.pm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.post-author{display:flex;align-items:center;gap:12px;min-width:0}
+.feed-avatar{display:grid;place-items:center;background:var(--fill-2);color:var(--text-2);border-radius:8px;font-size:12px;font-weight:600}
+.post-author .feed-avatar,.feed-ed-author .feed-avatar{flex:none;width:36px;height:36px;font-size:13px;border-radius:8px}
+.post-author .feed-avatar.round,.feed-ed-author .feed-avatar.round{border-radius:50%}
 .post-author>div{min-width:0}
-.post-author b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
-.post-author>div>span{display:block;font-size:12.5px;color:var(--text-3)}
-.post-top-acts{display:flex;align-items:center;gap:4px;flex:none}
-.post-tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:var(--fill);font-size:11.5px;font-weight:500;color:var(--text-2)}
-.post h2{font:600 19px/1.28 var(--font-display);color:var(--text)}
-.post p{font-size:14.5px;color:var(--text-2);line-height:1.55}
-.post-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
-.post-foot-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.post-act{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:8px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease)}
-.post-act:hover{background:var(--fill-2);color:var(--text)}
-.post-act[aria-pressed="true"]{background:var(--seg-on);color:var(--primary)}
-.post-open-hint{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;color:var(--text-3)}
-.post:hover .post-open-hint{color:var(--primary)}
-.feed-side{position:sticky;top:84px;display:grid;gap:14px}
-.feed-side-card{padding:16px 18px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);display:grid;gap:12px}
-.feed-side-card h3{font:600 14.5px/1.2 var(--font-display);color:var(--text)}
-.feed-compose-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;background:var(--fill);color:var(--text-3);font-size:13.5px;text-align:left;transition:background-color .14s var(--ease),color .14s var(--ease)}
-.feed-compose-btn:hover{background:var(--fill-2);color:var(--text)}
-.feed-compose-btn .tile{width:32px;height:32px;font-size:12px;flex:none}
-.feed-side-list{display:grid;gap:8px}
-.feed-side-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px}
-.feed-side-author{display:flex;align-items:center;gap:10px;min-width:0}
-.feed-side-author .tile{width:34px;height:34px;font-size:12px;flex:none}
-.feed-side-author>div{min-width:0}
-.feed-side-author b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.feed-side-author span{display:block;font-size:11.5px;color:var(--text-3)}
-/* Попап открытого поста в духе Circle / Whop */
-.pm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
-.pm-head .post-author .tile{width:42px;height:42px}
-.pm-head-acts{display:flex;align-items:center;gap:6px;flex:none}
-.pm-body{padding:20px;display:grid;gap:16px;overflow-y:auto;max-height:calc(88dvh - 140px)}
-.pm-title{font:700 22px/1.24 var(--font-display);color:var(--text)}
-.pm-text{font-size:15px;line-height:1.65;color:var(--text-2);white-space:pre-line}
-.pm-stats{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.post-author b{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.post-author>div>span,.pm-count{display:block;font-size:12px;color:var(--text-3)}
+.post-author .v-mark{flex:none}
+.post h2,.pm-title{font:600 clamp(18px,2vw,24px)/1.3 var(--font-display);overflow-wrap:anywhere}
+.post h2 button{text-align:start}
+.post h2 button:hover{text-decoration:underline;text-underline-offset:3px}
+.post p,.pm-text{max-width:68ch;color:var(--text-2);font-size:15px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.post-foot,.pm-stats{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.post-act,.feed-quiet{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--text-2);font-size:13px;font-weight:500}
+.post-act:hover,.feed-quiet:hover{color:var(--text)}
+.post-act[aria-pressed="true"],.feed-quiet[aria-pressed="true"]{color:var(--primary)}
+.feed-save,.feed-close{justify-content:center;min-width:44px;border-radius:8px}
+.feed-save:hover,.feed-close:hover{background:var(--fill)}
+.feed-side{position:sticky;top:88px;border-left:1px solid var(--feed-rule);padding:16px 0 0 20px;min-width:0}
+.feed-side h2{font-size:15px;font-weight:600;margin-bottom:8px}
+.feed-side-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:4px}
+.feed-side-author{display:flex;align-items:center;gap:8px;min-width:0}
+.feed-side-author .feed-avatar{width:28px;height:28px;font-size:11px;flex:none}
+.feed-side-author b{font-size:13px;font-weight:500;overflow-wrap:anywhere}
+.feed-side-row button{flex:none}
+.feed-side [aria-pressed="true"]{color:var(--text-3)}
+.feed-empty{display:grid;justify-items:start;gap:8px;padding-block:24px}
+.feed-empty h2{font-size:18px;font-weight:600}
+.feed-empty p{color:var(--text-2)}
+.pm-head,.pm-body,.pm-composer{padding:16px 20px}
+.pm-head,.pm-composer{border-bottom:1px solid var(--feed-rule)}
+.pm-head-acts{display:flex;gap:4px;flex:none}
+.pm-body{display:grid;align-content:start;gap:16px;min-height:0;overflow:auto}
+.pm-stats{border-bottom:1px solid var(--feed-rule)}
 .pm-comments{display:grid;gap:12px}
-.pm-comments-hd{font-size:13px;font-weight:600;color:var(--text-3)}
-.c-item{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;line-height:1.45}
-.c-item .tile{width:32px;height:32px;font-size:11px;flex:none;margin-top:2px}
-.c-bubble{flex:1;min-width:0;padding:10px 13px;border-radius:12px;background:var(--fill)}
-.c-bubble b{display:block;font-weight:600;font-size:13px;margin-bottom:2px;color:var(--text)}
+.c-item{display:flex;align-items:flex-start;gap:8px;font-size:14px}
+.c-item .feed-avatar,.pm-composer .feed-avatar{width:32px;height:32px;font-size:11px;flex:none}
+.c-bubble{min-width:0;overflow-wrap:anywhere}
+.c-bubble b,.feed-ed-author b{display:block;font-size:13px;font-weight:600}
 .c-bubble span{color:var(--text-2)}
-.pm-composer{display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:var(--surface)}
-.pm-composer .tile{width:34px;height:34px;font-size:12px;flex:none}
-.pm-composer .input{flex:1;min-width:0;min-height:40px}
-.feed-ed-author{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--fill)}
-.feed-ed-author .tile{flex:0 0 auto;width:40px;height:40px;font-size:14px}
-.feed-ed-author>div{min-width:0}
-.feed-ed-author b{display:block;font-size:14px;font-weight:600}
+.pm-composer{display:flex;align-items:center;gap:8px;border-top:1px solid var(--feed-rule);border-bottom:0}
+.pm-composer .input{flex:1;min-width:0}
+.feed-ed-author{display:flex;align-items:center;gap:12px}
 .feed-ed-author>div>span{display:block;font-size:12px;color:var(--text-3)}
-.feed-ed-confirm{display:grid;gap:10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
-.feed-ed-confirm p{font-size:13px;color:var(--text-2)}
+.feed-ed-confirm{display:grid;gap:8px;padding:12px;border-radius:8px;background:var(--fill)}
 .feed-ed-confirm>div{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:960px){
-  .feed-grid{grid-template-columns:minmax(0,1fr)}
-  .feed-side{position:static;order:-1}
+  .feed-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+  .feed-side{position:static;border-left:0;padding:0;max-width:360px}
 }
 @media (max-width:640px){
-  .search.feed-search{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:4px 6px}
-  .search.feed-search .s-field:not(.s-city){grid-column:1}
-  .search.feed-search .btn.primary{display:inline-flex;grid-column:2;height:40px;min-height:40px;padding:0 14px}
-  .pm-head,.pm-body,.pm-composer{padding-left:16px;padding-right:16px}
+  .feed-header{padding-block:20px 12px}
+  .feed-controls{grid-template-columns:minmax(0,1fr);gap:0}
+  .feed-search{grid-row:1;margin:0 0 4px}
+  .feed-views{gap:4px 12px}
+  .feed-views button,.feed-topic{font-size:13px}
+  .post{padding-block:16px;gap:8px}
+  .post-foot,.pm-stats{gap:4px 12px}
+  .pm-head,.pm-body,.pm-composer{padding-inline:16px}
+  .pm-composer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .feed-heading .feed-primary{flex:none}
 }
 </style>
 </head>
@@ -119,8 +131,8 @@ let POSTS = [
   },
   {
     id: "post-2", author: "Shine&Go", verified: true, sub: true, topic: "Бизнес", time: "3 часа назад",
-    title: "Как подготовить студию к зимнему сезону без перерасхода",
-    text: "Собрали чек-лист по запасам щёлочи, антибитума и микрофибры. Коллективная закупка с соседними студиями снижает чек почти на четверть.",
+    title: "Что проверить в запасах студии перед зимой",
+    text: "Сверьте остатки щёлочи, антибитума и микрофибры с расходом за прошлый сезон. То, что берут и соседние студии, можно заказать вместе.",
     likes: 24, comments: [{ who: "CleanLab", text: "Поддерживаем, в этом месяце уже сэкономили на закупке паст." }]
   },
   {
@@ -131,7 +143,7 @@ let POSTS = [
   },
   {
     id: "post-4", author: "Михаил Соколов", verified: true, sub: false, topic: "Опыт", time: "2 дня назад",
-    title: "Кейс: восстановление чёрного рояльного лака на стойках",
+    title: "Как убрали царапину на лакированной стойке",
     text: "Работали 30-мм ротором с мягким поролоном и безабразивным финишем, после чего закрыли полиуретаном. Риска ушла полностью за 40 минут.",
     likes: 42, comments: [
       { who: "Shine&Go", text: "Отличный результат, тоже сразу в полиуретан закатываем после полировки." },
@@ -156,18 +168,20 @@ Object.assign(state, {
   liked: loadRoleSet("sous-feed-liked"),
   saved: loadRoleSet("sous-feed-saved"),
   subs: loadRoleSet("sous-feed-subs"),
+  unsubscribed: loadRoleSet("sous-feed-unsubscribed"),
   openPostId: null
 });
 
 const myName = () => ROLES[state.role]?.name || "";
-const isSubAuthor = (p) => state.subs.has(p.author) || p.sub;
+const isSubAuthor = (author) => state.subs.has(author)
+  || (!state.unsubscribed.has(author) && POSTS.some(post => post.author === author && post.sub));
 const isPersonAuthor = (name) => /^(Михаил Соколов|Иван Михайлов|Анна|Елена|Дмитрий|Сергей|Алексей|Артём|Андрей)/i.test(String(name || "").trim());
-const authorTile = (name) => `<span class="tile${isPersonAuthor(name) ? " round" : ""}">${esc(initials(name))}</span>`;
+const authorTile = (name) => `<span class="feed-avatar${isPersonAuthor(name) ? " round" : ""}" aria-hidden="true">${esc(initials(name))}</span>`;
 
 function filtered() {
   const q = state.q.trim().toLowerCase();
   return POSTS.filter((p) => {
-    if (state.tab === "subs" && !isSubAuthor(p)) return false;
+    if (state.tab === "subs" && !isSubAuthor(p.author)) return false;
     if (state.tab === "saved" && !state.saved.has(p.id)) return false;
     if (state.tab === "mine" && p.author !== myName()) return false;
     if (state.topic !== "Все темы" && p.topic !== state.topic) return false;
@@ -176,145 +190,124 @@ function filtered() {
   });
 }
 
-function postCard(p) {
-  const liked = state.liked.has(p.id);
-  const saved = state.saved.has(p.id);
-  const sub = isSubAuthor(p);
+function bookmarkButton(post, saved) {
+  return `<button type="button" class="feed-quiet feed-save" data-act="save" data-id="${esc(post.id)}" aria-pressed="${saved}" aria-label="${saved ? "Убрать из закладок" : "Сохранить в закладки"}">${icon("bookmark")}</button>`;
+}
 
-  return `<article class="panel post" data-act="open-post" data-id="${p.id}">
+function usefulButton(post) {
+  const liked = state.liked.has(post.id);
+  return `<button type="button" class="post-act" data-act="like" data-id="${esc(post.id)}" aria-pressed="${liked}">${icon("star")}Полезно <span class="num">${post.likes + Number(liked)}</span></button>`;
+}
+
+function postAuthor(post) {
+  return `<div class="post-author">
+    ${authorTile(post.author)}
+    <div><b>${esc(post.author)}${post.verified ? verifiedMark(isPersonAuthor(post.author) ? "person" : "company") : ""}</b><span>${esc(post.topic)}, ${esc(post.time.toLowerCase())}</span></div>
+  </div>`;
+}
+
+function postCard(post) {
+  return `<article class="post">
     <div class="post-top">
-      <div class="post-author">
-        ${authorTile(p.author)}
-        <div><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${esc(p.time)}</span></div>
-      </div>
-      <div class="post-top-acts">
-        <span class="post-tag">${esc(p.topic)}</span>
-        ${p.author !== myName() ? `<button type="button" class="btn sm ghost" data-act="sub" data-author="${esc(p.author)}" aria-pressed="${sub}">${sub ? "Вы подписаны" : "Подписаться"}</button>` : ""}
-        <button type="button" class="btn sm ghost icon-only" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="${saved ? "Убрать из закладок" : "Сохранить в закладки"}" title="${saved ? "Убрать из закладок" : "Сохранить"}">${icon("bookmark", "lg")}</button>
-      </div>
+      ${postAuthor(post)}
+      ${bookmarkButton(post, state.saved.has(post.id))}
     </div>
-    ${p.title ? `<h2>${esc(p.title)}</h2>` : ""}
-    <p>${esc(p.text)}</p>
+    ${post.title ? `<h2><button type="button" data-act="open-post" data-id="${esc(post.id)}">${esc(post.title)}</button></h2>` : ""}
+    <p>${esc(post.text)}</p>
     <div class="post-foot">
-      <div class="post-foot-l">
-        <button type="button" class="post-act" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${icon("star")}Полезно<span class="num">${p.likes + (liked ? 1 : 0)}</span></button>
-        <button type="button" class="post-act" data-act="open-post" data-id="${p.id}">${icon("message")}Обсудить${p.comments.length ? `<span class="num">${p.comments.length}</span>` : ""}</button>
-      </div>
-      <span class="post-open-hint">Открыть пост${icon("right")}</span>
+      ${usefulButton(post)}
+      <button type="button" class="post-act" data-act="open-post" data-id="${esc(post.id)}">${icon("message")}Обсудить${post.comments.length ? ` <span class="num">${post.comments.length}</span>` : ""}</button>
     </div>
   </article>`;
 }
 
 function openPostModal(id) {
-  const p = POSTS.find((x) => x.id === id);
-  if (!p) return;
+  const post = POSTS.find(item => item.id === id);
+  if (!post) return;
   state.openPostId = id;
-  const liked = state.liked.has(p.id);
-  const saved = state.saved.has(p.id);
-  const sub = isSubAuthor(p);
   const me = myName() || "Участник СОУС";
   openModal(`
     <div class="pm-head">
-      <div class="post-author">
-        ${authorTile(p.author)}
-        <div><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${esc(p.topic)}, ${esc(p.time)}</span></div>
-      </div>
+      ${postAuthor(post)}
       <div class="pm-head-acts">
-        ${p.author !== myName() ? `<button type="button" class="btn sm ghost" data-act="sub" data-author="${esc(p.author)}" aria-pressed="${sub}">${sub ? "Вы подписаны" : "Подписаться"}</button>` : ""}
-        <button type="button" class="btn sm ghost icon-only" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="${saved ? "Убрать из закладок" : "Сохранить в закладки"}">${icon("bookmark", "lg")}</button>
-        <button type="button" class="btn sm ghost icon-only m-close" data-act="close" aria-label="Закрыть">${icon("x")}</button>
+        ${bookmarkButton(post, state.saved.has(id))}
+        <button type="button" class="feed-quiet feed-close" data-act="close" aria-label="Закрыть">${icon("x")}</button>
       </div>
     </div>
     <div class="pm-body">
-      ${p.title ? `<h2 class="pm-title">${esc(p.title)}</h2>` : ""}
-      <p class="pm-text">${esc(p.text)}</p>
+      <h2 class="pm-title${post.title ? "" : " sr-only"}" id="modal-title">${esc(post.title || "Публикация")}</h2>
+      <p class="pm-text">${esc(post.text)}</p>
       <div class="pm-stats">
-        <button type="button" class="post-act" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${icon("star")}Полезно<span class="num">${p.likes + (liked ? 1 : 0)}</span></button>
-        <span style="font-size:13px;color:var(--text-3)">${plural(p.comments.length, "комментарий", "комментария", "комментариев")}</span>
+        ${usefulButton(post)}
+        ${post.author !== myName() ? subscribeButton(post.author) : ""}
+        <span class="pm-count">${plural(post.comments.length, "комментарий", "комментария", "комментариев")}</span>
       </div>
       <div class="pm-comments">
-        ${p.comments.length
-          ? p.comments.map((c) => `<div class="c-item">${authorTile(c.who)}<div class="c-bubble"><b>${esc(c.who)}</b><span>${esc(c.text)}</span></div></div>`).join("")
-          : `<span style="font-size:13px;color:var(--text-3)">Пока нет комментариев. Будьте первым</span>`}
+        ${post.comments.length
+          ? post.comments.map(comment => `<div class="c-item">${authorTile(comment.who)}<div class="c-bubble"><b>${esc(comment.who)}</b><span>${esc(comment.text)}</span></div></div>`).join("")
+          : `<p class="pm-count">Пока нет комментариев</p>`}
       </div>
     </div>
-    <form class="pm-composer" data-act-submit="comment" data-id="${p.id}">
+    <form class="pm-composer" data-act-submit="comment" data-id="${esc(id)}">
       ${authorTile(me)}
-      <input class="input" name="text" required placeholder="Написать комментарий">
-      <button class="btn sm primary icon-only" type="submit" aria-label="Отправить">${icon("send")}</button>
+      <input class="input" name="text" required aria-label="Комментарий" placeholder="Написать комментарий">
+      <button class="btn primary feed-primary icon-only" type="submit" aria-label="Отправить">${icon("send")}</button>
     </form>`);
 }
 
+function subscribeButton(author) {
+  const subscribed = isSubAuthor(author);
+  return `<button type="button" class="feed-quiet" data-act="sub" data-author="${esc(author)}" aria-pressed="${subscribed}">${subscribed ? "Подписаны" : "Подписаться"}</button>`;
+}
+
 function feedSidebar() {
-  const me = myName() || "Участник СОУС";
   const authors = ["АвтоПрофи", "Shine&Go", "Михаил Соколов", "Учебный центр СОУС"];
-  return `<aside class="feed-side" aria-label="Сообщество">
-    <section class="feed-side-card">
-      <button type="button" class="feed-compose-btn" data-act="create">
-        ${authorTile(me)}
-        <span>Поделиться кейсом или новостью...</span>
-      </button>
-    </section>
-    <section class="feed-side-card">
-      <h3>Авторы и студии</h3>
-      <div class="feed-side-list">
-        ${authors.map((a) => {
-          const isSub = state.subs.has(a) || POSTS.some((p) => p.author === a && p.sub);
-          return `<div class="feed-side-row">
-            <div class="feed-side-author">${authorTile(a)}<div><b>${esc(a)}</b><span>${isPersonAuthor(a) ? "Мастер" : "Студия"}</span></div></div>
-            ${a !== myName() ? `<button type="button" class="btn sm ghost" data-act="sub" data-author="${esc(a)}" aria-pressed="${isSub}">${isSub ? "Подписаны" : "Читать"}</button>` : ""}
-          </div>`;
-        }).join("")}
-      </div>
-    </section>
+  return `<aside class="feed-side" aria-labelledby="feed-authors">
+    <h2 id="feed-authors">Авторы и студии</h2>
+    ${authors.map(author => `<div class="feed-side-row">
+      <div class="feed-side-author">${authorTile(author)}<b>${esc(author)}</b></div>
+      ${author !== myName() ? subscribeButton(author) : ""}
+    </div>`).join("")}
   </aside>`;
 }
 
 function renderPage() {
-  document.body.className = "catalog-page";
-  document.title = "Лента и автоновости · СОУС";
+  document.body.className = "catalog-page feed-page";
   const items = filtered();
-  const ddItems = [
-    { label: "Все посты", act: "tab", data: { tab: "all" }, active: state.tab === "all" },
-    { label: "Подписки", act: "tab", data: { tab: "subs" }, active: state.tab === "subs" },
-    { label: "Сохранённое", act: "tab", data: { tab: "saved" }, active: state.tab === "saved", count: state.saved.size },
-  ];
-  if (state.role !== "guest") ddItems.push({ label: "Мои", act: "tab", data: { tab: "mine" }, active: state.tab === "mine" });
-  const ddMarkup = sectionDropdown({ id: "feed-sec", label: "Лента", items: ddItems });
-  const tabs = `<div class="tabs has-sec-dd" role="tablist" aria-label="Лента">
-    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "all"}" data-act="tab" data-tab="all">Все посты</button>
-    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "subs"}" data-act="tab" data-tab="subs">Подписки</button>
-    <button type="button" class="tab" role="tab" aria-selected="${state.tab === "saved"}" data-act="tab" data-tab="saved">Сохранённое<span class="count">${state.saved.size}</span></button>
-    ${state.role !== "guest" ? `<button type="button" class="tab" role="tab" aria-selected="${state.tab === "mine"}" data-act="tab" data-tab="mine">Мои</button>` : ""}
-  </div>${ddMarkup}`;
-
-  const list = items.length
-    ? `<div class="feed-list">${items.map(postCard).join("")}</div>`
-    : `<div class="empty">${icon("search", "lg")}<h3>Публикаций нет</h3><p>Попробуйте другую тему или сбросьте поиск</p><button class="btn" data-act="reset">Показать все</button></div>`;
-
-  return `<section class="head"><div class="wrap head-in">
-      <div class="head-row">${tabs}<button class="btn primary" data-act="create">${icon("plus")}<span class="l-full">Опубликовать пост</span><span class="l-short">Пост</span></button></div>
-      <h1>Лента и автоновости</h1>
-      <p class="lead">Опыт мастеров, кейсы студий, обучающие разборы и новости рынка</p>
-      <form class="search feed-search" role="search" data-act-submit="search">
-        <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Поиск по ленте и авторам" autocomplete="off"></label>
-        <button class="btn primary" type="submit">Найти</button>
-      </form>
-    </div></section>
-    <div class="wrap catalog">
-      <div class="feed-grid">
-        <div class="feed-main">
-          <div class="toolbar">
-            ${countHtml(items.length, "публикация", "публикации", "публикаций", "Публикаций не найдено")}
-            <div class="feed-topics" role="group" aria-label="Темы">
-              ${TOPICS.map((t) => `<button type="button" class="feed-topic-pill" data-act="topic" data-v="${esc(t)}" aria-pressed="${state.topic === t}">${esc(t)}</button>`).join("")}
-            </div>
-          </div>
-          ${list}
-        </div>
-        ${feedSidebar()}
+  const views = [["all", "Все посты"], ["subs", "Подписки"], ["saved", "Закладки"]];
+  if (state.role !== "guest") views.push(["mine", "Мои"]);
+  const hasFilters = state.q || state.topic !== TOPICS[0];
+  const emptyTitle = hasFilters ? "Публикаций не найдено"
+    : { saved: "Закладок пока нет", subs: "В подписках пока пусто", mine: "У вас пока нет публикаций" }[state.tab] || "Публикаций пока нет";
+  return `<div class="wrap">
+    <header class="feed-header">
+      <div class="feed-heading">
+        <h1>Лента и автоновости</h1>
+        <button class="btn primary feed-primary" type="button" data-act="create">Написать пост</button>
       </div>
-    </div>`;
+    </header>
+    <div class="feed-grid">
+      <section class="feed-main" aria-label="Публикации">
+        <div class="feed-controls">
+          <div class="feed-views" role="group" aria-label="Лента">
+            ${views.map(([key,label]) => `<button type="button" data-act="tab" data-tab="${key}" aria-pressed="${state.tab === key}">${label}</button>`).join("")}
+          </div>
+          <form class="feed-search" role="search" data-act-submit="search">
+            ${icon("search")}<input id="q" type="search" value="${esc(state.q)}" aria-label="Поиск по ленте" placeholder="Поиск по ленте" autocomplete="off">
+          </form>
+        </div>
+        <div class="feed-topics" role="group" aria-label="Темы">
+          ${TOPICS.map(topic => `<button type="button" class="feed-topic" data-act="topic" data-v="${esc(topic)}" aria-pressed="${state.topic === topic}">${esc(topic)}</button>`).join("")}
+        </div>
+        <div class="feed-list" id="feed-results">
+          ${items.length ? items.map(postCard).join("") : `<div class="feed-empty"><h2>${emptyTitle}</h2>
+            ${hasFilters ? '<button class="btn" data-act="reset">Сбросить фильтры</button>' : state.tab === "mine" ? '<button class="btn" data-act="create">Написать пост</button>' : ""}
+          </div>`}
+        </div>
+      </section>
+      ${feedSidebar()}
+    </div>
+  </div>`;
 }
 
 function getPostDraft() {
@@ -330,17 +323,16 @@ function isPostDraftDirty() {
 function createModal(confirmClose = false) {
   const d = getPostDraft();
   const author = myName() || "Участник СОУС";
-  const roleLabel = ROLES[state.role]?.label || "";
   const canPublish = Boolean(d.text.trim());
   openModal(`${mHead("Новый пост")}
     <form class="m-body" id="mform" data-post-editor="1" novalidate>
       <div class="feed-ed-author">
         ${authorTile(author)}
-        <div><b>${esc(author)}</b>${roleLabel ? `<span>${esc(roleLabel)}</span>` : ""}</div>
+        <b>${esc(author)}</b>
       </div>
       <div class="field"><span>Тема</span>${dd({ key: "m-topic", name: "topic", value: d.topic || TOPICS[1], options: TOPICS.slice(1) })}</div>
-      <label class="field"><span>О чём хотите рассказать?</span><textarea class="textarea" name="text" rows="5" required placeholder="Поделитесь опытом, кейсом или новостью..." autofocus>${esc(d.text || "")}</textarea></label>
-      <label class="field"><span>Заголовок (необязательно)</span><input class="input" name="title" placeholder="Короткий заголовок, если нужен" value="${esc(d.title || "")}"></label>
+      <label class="field"><span>О чём хотите рассказать?</span><textarea class="textarea" name="text" rows="5" required autofocus>${esc(d.text || "")}</textarea></label>
+      <label class="field"><span>Заголовок (необязательно)</span><input class="input" name="title" value="${esc(d.title || "")}"></label>
       ${confirmClose ? `<div class="feed-ed-confirm">
         <p>В редакторе остался несохранённый текст. Продолжить редактирование или отказаться от черновика?</p>
         <div>
@@ -349,7 +341,7 @@ function createModal(confirmClose = false) {
         </div>
       </div>` : ""}
     </form>
-    <div class="m-foot"><button type="button" class="btn" data-act="draft-try-close">Отмена</button><button type="button" class="btn primary" id="feed-pub-btn" data-act="publish" ${canPublish ? "" : "disabled"}>Опубликовать</button></div>`);
+    <div class="m-foot"><button type="button" class="btn" data-act="draft-try-close">Отмена</button><button type="button" class="btn primary feed-primary" id="feed-pub-btn" data-act="publish" ${canPublish ? "" : "disabled"}>Опубликовать</button></div>`);
 }
 
 document.addEventListener("input", (e) => {
@@ -383,6 +375,7 @@ document.addEventListener("keydown", (e) => {
 }, true);
 document.addEventListener("submit", (e) => {
   e.preventDefault();
+  if (e.target.dataset.actSubmit === "search") $("#feed-results").scrollIntoView({ block: "nearest" });
   if (e.target.dataset.actSubmit === "comment") {
     if (!e.target.reportValidity()) return;
     if (needAuth("comment", e.target.dataset.id)) return;
@@ -403,10 +396,16 @@ const PAGE = {
     state.liked = loadRoleSet("sous-feed-liked");
     state.saved = loadRoleSet("sous-feed-saved");
     state.subs = loadRoleSet("sous-feed-subs");
+    state.unsubscribed = loadRoleSet("sous-feed-unsubscribed");
+    const control = document.activeElement?.closest(".feed-controls button, .feed-topics button");
     $("#app").innerHTML = renderPage();
+    if (control) {
+      $$(".feed-controls button, .feed-topics button")
+        .find(button => button.dataset.tab === control.dataset.tab && button.dataset.v === control.dataset.v)
+        ?.focus({ preventScroll: true });
+    }
   },
   onDD(key, value) {
-    if (key === "topic") { state.topic = value; render(); return true; }
     if (key === "m-topic") { getPostDraft().topic = value; return true; }
     return false;
   },
@@ -421,13 +420,20 @@ const PAGE = {
   actions: {
     tab: (el) => { state.tab = el.dataset.tab; render(); },
     topic: (el) => { state.topic = el.dataset.v || "Все темы"; render(); },
-    reset: () => { state.tab = "all"; state.topic = "Все темы"; state.q = ""; render(); },
+    reset: () => { state.topic = "Все темы"; state.q = ""; render(); },
     sub: (el) => {
       if (needAuth("comment")) return;
       const a = el.dataset.author;
-      state.subs.has(a) ? state.subs.delete(a) : state.subs.add(a);
+      const subscribed = isSubAuthor(a);
+      if (subscribed) {
+        state.subs.delete(a);
+        state.unsubscribed.add(a);
+      } else {
+        state.subs.add(a);
+        state.unsubscribed.delete(a);
+      }
       saveRoleSet("sous-feed-subs", state.subs);
-      toast(state.subs.has(a) ? "Подписка оформлена" : "Подписка отменена", a);
+      saveRoleSet("sous-feed-unsubscribed", state.unsubscribed);
       render();
       if ($("#modal-root .modal") && state.openPostId) openPostModal(state.openPostId);
     },
@@ -446,10 +452,7 @@ const PAGE = {
       render();
       if ($("#modal-root .modal") && state.openPostId) openPostModal(state.openPostId);
     },
-    "open-post": (el, e) => {
-      if (e.target.closest("button[data-act]:not([data-act='open-post'])")) return;
-      openPostModal(el.dataset.id);
-    },
+    "open-post": (el) => openPostModal(el.dataset.id),
     create: () => {
       if (needAuth("create")) return;
       createModal(false);
