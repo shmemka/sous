@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v58">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v59">
 <style>
 .head-row h1{margin:0}
 .ev-tabs{margin-top:14px}
@@ -69,8 +69,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v56"></script>
-<script src="../shared/sous.js?v=20261208v58"></script>
+<script src="../shared/pages.js?v=20261208v59"></script>
+<script src="../shared/sous.js?v=20261208v59"></script>
 <script>
 /* =========================================================
    Мероприятия: афиши (#/) и подробности с оплатой (#/v/id)
@@ -193,7 +193,7 @@ function catalogView() {
         <div class="meta"><span class="poster-kind">${esc(heroEv.kind)}</span><span>${esc(heroEv.date)}</span><span>${esc(heroEv.city)}</span></div>
         <h2><a href="#/v/${heroEv.id}">${esc(heroEv.title)}</a></h2>
         <p>${esc(heroEv.lead)}</p>
-        <div class="meta"><span>${icon("pin")}${esc(heroEv.place)}</span><span>${heroEv.past ? "Завершено" : `Осталось ${heroEv.seats} мест`}</span></div>
+        <div class="meta"><span>${icon("pin")}${esc(heroEv.place)}</span><span>${heroEv.past ? "Завершено" : `Осталось ${plural(heroEv.seats, "место", "места", "мест")}`}</span></div>
       </div>
       <div class="ev-hero-side">
         <div class="poster-price num">${heroEv.past ? "Материалы" : priceLabel(heroEv.price)}</div>
@@ -217,7 +217,7 @@ function catalogView() {
         <p>${esc(e.lead)}</p>
       </div>
       <div class="poster-foot">
-        <div><div class="poster-price num">${e.past ? "Материалы" : priceLabel(e.price)}</div><span class="poster-seats">${e.past ? "Запись закрыта" : `Осталось ${e.seats} мест`}</span></div>
+        <div><div class="poster-price num">${e.past ? "Материалы" : priceLabel(e.price)}</div><span class="poster-seats">${e.past ? "Запись закрыта" : `Осталось ${plural(e.seats, "место", "места", "мест")}`}</span></div>
         ${e.past ? `<span style="color:var(--text-3)">${icon("right")}</span>` : reg ? `<span class="mine-tag">${icon("done")}Билет готов</span>` : `<span style="color:var(--text-3)">${icon("right")}</span>`}
       </div>
     </article>`;
@@ -261,11 +261,11 @@ function detailView(id) {
         <a class="btn primary block" href="#materials">${icon("pages")}Материалы события</a>
       </section>`
     : `<section class="panel action-card">
-        <div class="money num">${priceLabel(ticket ? ticket.total : e.price)}<small>${ticket ? (ticket.promo ? `промокод ${esc(ticket.promo)}` : "билет оформлен") : `осталось ${e.seats} мест`}</small></div>
+        <div class="money num">${priceLabel(ticket ? ticket.total : e.price)}<small>${ticket ? (ticket.promo ? `промокод ${esc(ticket.promo)}` : "билет оформлен") : `осталось ${plural(e.seats, "место", "места", "мест")}`}</small></div>
         ${reg
           ? `<button type="button" class="btn lg block done" data-act="ticket" data-id="${e.id}">${icon("check")}Посмотреть билет</button>`
           : `<button type="button" class="btn primary lg block" data-act="join" data-id="${e.id}">${icon(e.price > 0 ? "creditCard" : "calendar")}${actLabel}</button>`}
-        <hr style="border:0;border-top:1px solid var(--border);margin:6px 0">
+        <hr style="border:0;border-top:1px solid var(--line);margin:6px 0">
         <span style="font-size:12px;color:var(--text-3)">Для экспертов и владельцев студий</span>
         <button type="button" class="btn block" data-act="speaker">${icon("message")}Подать заявку спикера</button>
       </section>`;
@@ -287,7 +287,7 @@ function detailView(id) {
             <div><b>${esc(e.date)}</b><span>дата и время</span></div>
             <div><b>${esc(e.place)}</b><span>площадка</span></div>
             <div><b class="num">${e.past ? "Архив" : priceLabel(e.price)}</b><span>участие</span></div>
-            <div><b class="num">${e.past ? "Завершено" : `${e.seats} мест`}</b><span>${e.past ? "статус" : "свободно"}</span></div>
+            <div><b class="num">${e.past ? "Завершено" : plural(e.seats, "место", "места", "мест")}</b><span>${e.past ? "статус" : "свободно"}</span></div>
           </div>
         </section>
         <section class="panel"><h2>О событии</h2><p class="prose">${esc(e.lead)}</p></section>
@@ -307,7 +307,7 @@ function detailView(id) {
       </aside>
     </div>
   </div>
-  <div class="mbar"><div class="money num">${e.past ? "Материалы" : priceLabel(e.price)}<small>${e.past ? "запись закрыта" : `осталось ${e.seats} мест`}</small></div>${mbar}</div>`;
+  <div class="mbar"><div class="money num">${e.past ? "Материалы" : priceLabel(e.price)}<small>${e.past ? "запись закрыта" : `осталось ${plural(e.seats, "место", "места", "мест")}`}</small></div>${mbar}</div>`;
 }
 
 function payPrice(e) {
@@ -332,7 +332,7 @@ function payModal(id) {
         </div>
         <div class="pay-ticket-box">
           <div class="org-line"><span>Участник</span><b>1 билет</b></div>
-          <div class="org-line"><span>Свободно</span><b class="num">${e.seats} мест</b></div>
+          <div class="org-line"><span>Свободно</span><b class="num">${plural(e.seats, "место", "места", "мест")}</b></div>
           ${disc > 0 ? `<div class="org-line"><span>Скидка</span><b class="num" style="color:var(--ok)">−${fmt(disc)} ₽</b></div>` : ""}
           <div class="org-line"><span>К оплате</span><b class="num" style="color:var(--primary)">${fmt(total)} ₽</b></div>
         </div>

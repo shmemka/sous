@@ -4,15 +4,58 @@
 <meta charset="utf-8">
 <title>Предложить партию · СОУС</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-</head>
-<body>
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/sous.css?v=20261208v59">
 <script>
 try {
   const role = localStorage.getItem("sous-role") || "guest";
-  location.replace(role === "supplier" ? "../#/new" : "../../suppliers/?tab=purchases#/");
-} catch {
-  location.replace("../../suppliers/?tab=purchases#/");
-}
+  if (role === "supplier") location.replace("../#/new");
+} catch {}
+</script>
+</head>
+<body class="catalog-page">
+<a class="sr-only" href="#app">Перейти к содержимому</a>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer" id="footer"></footer>
+<div id="modal-root"></div>
+<div id="toast-root" class="toasts" aria-live="polite"></div>
+<div id="proto-root"></div>
+<script src="../../shared/pages.js?v=20261208v59"></script>
+<script src="../../shared/sous.js?v=20261208v59"></script>
+<script>
+const PAGE = {
+  section: "/suppliers",
+  currentPath: () => "/purchases/new",
+  render() {
+    if (state.role === "supplier") {
+      location.replace("../#/new");
+      return;
+    }
+    document.title = "Предложить партию · СОУС";
+    $("#app").innerHTML = `<div class="wrap detail" style="max-width:680px">
+      <div class="panel" style="display:grid;gap:14px;padding:24px">
+        <span class="chip">Доступ для поставщиков</span>
+        <h1 style="font-size:26px;line-height:1.2">Создание коллективной партии доступно поставщикам</h1>
+        <p class="prose">Чтобы опубликовать оптовую партию для студий и автомоек, переключитесь на роль «Поставщик» или перейдите к просмотру открытых коллективных закупок.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px">
+          <button type="button" class="btn primary" data-act="as-supplier">Войти как поставщик</button>
+          <a class="btn" href="${pageHref("/suppliers?tab=purchases")}">К коллективным закупкам</a>
+        </div>
+      </div>
+    </div>`;
+  },
+  actions: {
+    "as-supplier": () => {
+      setRole("supplier");
+      location.replace("../#/new");
+    }
+  }
+};
+start();
 </script>
 </body>
 </html>

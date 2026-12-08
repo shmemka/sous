@@ -792,7 +792,8 @@ a.pp-row:hover{background:var(--fill-2)}
   .l-full{display:none}.l-short{display:inline}
   .search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:4px;gap:0}
   .s-field:not(.s-city){grid-column:1;min-width:0}
-  .search:not(:has(.s-filter-btn)) .s-field:not(.s-city){grid-column:1 / -1}
+  .search:not(:has(.s-filter-btn)) .s-field:not(.s-city){grid-column:1}
+  .search:not(:has(.s-filter-btn)) .btn[type="submit"]{grid-column:2;min-height:40px;padding:0 12px;margin:2px;font-size:13px}
   .toolbar{margin:4px 0 10px;min-height:36px;gap:6px 10px}
   .sort-wrap .dd-btn{min-height:36px;padding:0 4px 0 8px;font-size:13px;white-space:nowrap;text-align:left}
   .sort-wrap .dd-val{white-space:nowrap}
@@ -801,7 +802,7 @@ a.pp-row:hover{background:var(--fill-2)}
   .s-city{grid-column:1 / -1;min-width:0;padding-left:0}
   .s-city::before{left:12px;right:12px;top:0;width:auto;height:1px;margin-top:0}
   .s-city .dd-btn{height:44px}
-  .search .btn:not(.s-filter-btn){display:none}
+  .search:has(.s-filter-btn) .btn:not(.s-filter-btn){display:none}
   .search .s-filter-btn{grid-column:2;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;padding:0;margin:2px 2px 2px 6px;border-radius:10px;background:var(--fill);color:var(--text);position:relative}
   .search .s-filter-btn:hover{background:var(--fill-2)}
   .search .s-filter-btn .badge-n{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;font-size:10px}

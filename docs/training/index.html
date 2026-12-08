@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v58">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v59">
 <style>
 .head-row h1{margin:0}
 .theory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -47,8 +47,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v56"></script>
-<script src="../shared/sous.js?v=20261208v58"></script>
+<script src="../shared/pages.js?v=20261208v59"></script>
+<script src="../shared/sous.js?v=20261208v59"></script>
 <script>
 /* =========================================================
    Учебный центр (/training) и Проверка сертификата (/training/certificate/:id)
@@ -68,8 +68,12 @@ const THEORY = [
 
 const CERTS = [
   { id: "UC-2026-001", owner: "Михаил Соколов", city: "Москва", course: "Мастер детейлинга", date: "12.10.2026", valid: true },
-  { id: "PPF-2026-184", owner: "Михаил Соколов", city: "Казань", course: "Установка PPF, Advanced", date: "24.09.2026", valid: true },
-  { id: "UC-2026-002", owner: "Дмитрий Ким", city: "Санкт-Петербург", course: "Химчистка салона PRO", date: "03.11.2026", valid: true }
+  { id: "PPF-2026-184", owner: "Михаил Соколов", city: "Москва", course: "Установка PPF, продвинутый курс", date: "24.09.2026", valid: true },
+  { id: "UC-2026-002", owner: "Дмитрий Ким", city: "Санкт-Петербург", course: "Химчистка салона PRO", date: "03.11.2026", valid: true },
+  { id: "UC-2026-047", owner: "Александр Волков", city: "Казань", course: "Химчистка и уход за кожей", date: "03.06.2026", valid: true },
+  { id: "UC-2026-112", owner: "Руслан Галиев", city: "Казань", course: "Керамические покрытия", date: "18.08.2026", valid: true },
+  { id: "UC-2026-071", owner: "Ильдар Сафин", city: "Санкт-Петербург", course: "Установка PPF, продвинутый курс", date: "10.05.2026", valid: true },
+  { id: "UC-2026-009", owner: "Константин Лебедев", city: "Екатеринбург", course: "Мастер детейлинга", date: "01.03.2026", valid: true }
 ];
 
 function trainEnrollKey() { return `sous-train-enrolled-${state.role || "guest"}`; }
@@ -93,9 +97,9 @@ function coursesMarkup() {
     return `<article class="card">
       <div class="c-main">
         <h2 class="c-title">${esc(c.title)}</h2>
-        <div class="meta"><span>${icon("pin")}${esc(c.city)}</span><span>${icon("clock")}${esc(c.days)}</span><span>Осталось ${c.seats} места</span></div>
+        <div class="meta"><span>${icon("pin")}${esc(c.city)}</span><span>${icon("clock")}${esc(c.days)}</span><span>Осталось ${plural(c.seats, "место", "места", "мест")}</span></div>
         <p class="c-desc">${esc(c.desc)}</p>
-        ${stream ? `<p class="c-desc" style="color:var(--ok);margin-top:6px">Выбранный поток: ${esc(stream)}</p>` : ""}
+        ${stream ? `<div style="font-size:13px;color:var(--ok);margin-top:6px">Выбранный поток: ${esc(stream)}</div>` : ""}
       </div>
       <div class="c-side">
         <div class="money num">${fmt(c.price)} ₽<small>практика и сертификат</small></div>

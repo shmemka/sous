@@ -2097,9 +2097,6 @@ html[data-theme="light"][data-vacancy-design="proto-ref"] .c-side {
   [data-vacancy-design] .spec-showcase > * {
     flex: 0 0 auto;
   }
-  [data-vacancy-design] .toolbar {
-    display: none !important;
-  }
 }
 
 @media (max-width: 480px) {

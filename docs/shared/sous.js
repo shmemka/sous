@@ -43,6 +43,7 @@ const NAV_ICONS = {
   "/orders#/new": "edit",
   "/promos": "star",
   "/companies": "pin",
+  "/sous-map": "pin",
   "/calculator": "apps",
   "/analytics": "info",
   "/feed": "pages",
@@ -57,12 +58,12 @@ const NAV = [
     ["/vacancies", "Вакансии и работа"],
     ["/specialists", "Специалисты и резюме"],
     ["/gigs", "Подработки и подмены"],
-    ["/orders", "Заказы клиентов"],
   ]],
   ["Автовладельцам", [
     ["/orders", "Заявки на услуги"],
     ["/promos", "Акции и кэшбэк"],
     ["/companies", "Мойки, детейлинг, сервисы"],
+    ["/sous-map", "СОУС Карты"],
   ]],
   ["Закупки и поставщики", [
     ["/supply-requests", "Заявки на закупку", "Запросы от бизнеса"],
@@ -106,7 +107,7 @@ function canCreateAt(path, role = state.role) {
   return !allowed || allowed.includes(role);
 }
 const DEMO_CONTACTS = [
-  { id: "worker-001", name: "Михаил Соколов", phone: "+7 999 521-22-51", role: "Специалист, Казань", href: "/specialists/worker-001" },
+  { id: "worker-001", name: "Михаил Соколов", phone: "+7 999 521-22-51", role: "Специалист, Москва", href: "/specialists/worker-001" },
   { id: "worker-002", name: "Александр Волков", phone: "+7 916 440-18-09", role: "Оклейщик PPF, Москва", href: "/specialists/worker-002" },
   { id: "worker-004", name: "Руслан Галиев", phone: "+7 905 312-44-70", role: "Специалист по керамике, Казань", href: "/specialists/worker-004" },
   { id: "company-001", name: "Shine&Go", phone: "+7 843 210-14-25", role: "Детейлинг-центр, Казань", href: "/companies/company-001" },

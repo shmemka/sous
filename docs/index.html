@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/sous.css?v=20261208v58">
+<link rel="stylesheet" href="shared/sous.css?v=20261208v59">
 <style>
 .lp-wrap{width:min(1160px,calc(100% - 64px));margin:0 auto}
 
@@ -21,6 +21,12 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 .lp-nav a{padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-2);transition:color .15s var(--ease),background-color .15s var(--ease)}
 .lp-nav a:hover{color:var(--text);background:var(--fill)}
 .lp-top-acts{display:flex;align-items:center;gap:8px}
+.lp-burger{display:none}
+.lp-drawer{display:none;border-top:1px solid var(--line);background:var(--surface)}
+.lp-drawer.is-open{display:block}
+.lp-drawer-in{width:min(1160px,calc(100% - 32px));margin:0 auto;padding:12px 0 16px;display:grid;gap:4px}
+.lp-drawer-in a{padding:10px 12px;border-radius:10px;font-size:15px;font-weight:500;color:var(--text)}
+.lp-drawer-in a:hover{background:var(--fill)}
 
 /* Первый экран с редакционным фото */
 .lp-hero{position:relative;overflow:clip;background:#0b0604;color:#fff;padding:clamp(88px,11vw,152px) 0 clamp(84px,10vw,136px)}
@@ -70,6 +76,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 
 @media (max-width:960px){
   .lp-nav{display:none}
+  .lp-burger{display:inline-flex}
   .lp-hero-media img{object-position:72% 30%;opacity:.62}
   .lp-about-grid,.lp-perks-grid{grid-template-columns:minmax(0,1fr)}
   .lp-roles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -93,7 +100,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
 
 <header class="lp-top">
   <div class="lp-top-in">
-    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261208v56" alt=""><span>СОУС</span></a>
+    <a class="logo" href="index.html"><img src="assets/logo.png?v=20261208v59" alt=""><span>СОУС</span></a>
     <nav class="lp-nav" aria-label="Разделы платформы">
       <a href="sous-map/">Карты</a>
       <a href="vacancies/">Вакансии</a>
@@ -104,14 +111,24 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
     <div class="lp-top-acts">
       <button type="button" class="btn sm ghost icon-only" id="lp-theme-btn" aria-label="Сменить тему" title="Сменить тему"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008"/></svg></button>
       <a class="btn sm primary" id="home-auth-btn" href="login/">Войти</a>
+      <button type="button" class="btn sm ghost icon-only lp-burger" id="lp-burger-btn" aria-label="Меню" aria-expanded="false" aria-controls="lp-drawer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Zm0 6a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Zm0 6a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1Z"/></svg></button>
     </div>
   </div>
+  <nav class="lp-drawer" id="lp-drawer" aria-label="Мобильное меню">
+    <div class="lp-drawer-in">
+      <a href="sous-map/">Карты</a>
+      <a href="vacancies/">Вакансии</a>
+      <a href="suppliers/">Закупки</a>
+      <a href="calculator/">Калькулятор</a>
+      <a href="feed/">Сообщество</a>
+    </div>
+  </nav>
 </header>
 
 <main id="app" tabindex="-1">
   <section class="lp-hero">
     <div class="lp-hero-media" aria-hidden="true">
-      <img src="assets/hero-studio.jpg?v=20261208v56" width="1408" height="768" fetchpriority="high" alt="Свет на кузове автомобиля после керамического покрытия в тёмной детейлинг-студии">
+      <img src="assets/hero-studio.jpg?v=20261208v59" width="1408" height="768" fetchpriority="high" alt="">
     </div>
     <div class="lp-wrap">
       <div class="lp-hero-copy">
@@ -168,7 +185,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
           <div><b>СОУС Карты и каталог компаний</b><span>Точки по городам, часы работы, реальные отзывы и отметка проверки ЕГРЮЛ</span></div>
         </div>
         <div class="lp-perk">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-3.866 0-7 2.239-7 5v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2c0-2.761-3.134-5-7-5Zm7.5-9.87a4 4 0 0 1 0 7.74 1 1 0 1 0 .48 1.94 6 6 0 0 0 0-11.62 1 1 0 1 0-.48 1.94ZM19 14.3a1 1 0 0 0-.3 1.97C19.5 16.53 20 17.22 20 18v2a1 1 0 1 0 2 0v-2c0-1.78-1.2-3.27-3-3.7Z"/></svg>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6.5 12 11l9-4.5L12 2Zm-9 8.5v3l9 4.5 9-4.5v-3L12 15l-9-4.5Zm0 5v3L12 23l9-4.5v-3L12 20l-9-4.5Z"/></svg>
           <div><b>Мультиаккаунт для команды</b><span>Делегируйте администратору заявки, сканер промокодов и закупки без передачи доступа</span></div>
         </div>
         <div class="lp-perk">
@@ -209,7 +226,7 @@ html[data-theme="light"] .lp-top{background:rgba(255,255,255,.9);border-bottom-c
   <div class="lp-wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261208v56" alt=""><span>СОУС</span></a>
+        <a class="logo" href="index.html"><img src="assets/logo.png?v=20261208v59" alt=""><span>СОУС</span></a>
         <p>Профессиональная платформа детейлинга, автосервиса и автомойки</p>
         <div class="footer-contacts"><a class="num" href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
         <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
@@ -244,6 +261,21 @@ document.addEventListener("click", (e) => {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("sous-design-theme", next); } catch {}
+  }
+  const burger = e.target.closest("#lp-burger-btn");
+  if (burger) {
+    const drawer = document.getElementById("lp-drawer");
+    if (drawer) {
+      const open = drawer.classList.toggle("is-open");
+      burger.setAttribute("aria-expanded", String(open));
+    }
+  } else if (!e.target.closest("#lp-drawer")) {
+    const drawer = document.getElementById("lp-drawer");
+    const b = document.getElementById("lp-burger-btn");
+    if (drawer && drawer.classList.contains("is-open")) {
+      drawer.classList.remove("is-open");
+      if (b) b.setAttribute("aria-expanded", "false");
+    }
   }
 });
 

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v58">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v59">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -41,8 +41,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v56"></script>
-<script src="../shared/sous.js?v=20261208v58"></script>
+<script src="../shared/pages.js?v=20261208v59"></script>
+<script src="../shared/sous.js?v=20261208v59"></script>
 <script>
 /* =========================================================
    Поставщики и закупки: каталог (#/) и профиль поставщика (#/v/id)
@@ -149,10 +149,10 @@ let PURCHASES = [
     desc: "Консолидация заказа на стойки света с регулировкой цветовой температуры 2700–6500K."
   },
   {
-    id: "pur-emp-01", supplierId: "sup-001", supplier: "Shine&Go Детейлинг", cat: "Автохимия", city: "Москва",
+    id: "pur-emp-01", supplierId: "sup-001", supplier: "Shine&Go Детейлинг", cat: "Автохимия", city: "Казань",
     title: "Консервант воска Wet Coat, 30 л", unit: "л", price: 1420, retail: 1890,
     total: 30, current: 18, minPart: 2, daysLeft: 6, studios: 5, authorRole: "employer", closed: false,
-    desc: "Ранее созданная партия студии для совместной отгрузки со склада в Москве."
+    desc: "Ранее созданная партия студии для совместной отгрузки со склада в Казани."
   }
 ];
 try {
@@ -303,15 +303,16 @@ function purchaseCard(p) {
     }
   }
   const statusBadge = closed
-    ? `<span class="chip" style="background:var(--surface-soft)">Сбор закрыт</span>`
+    ? `<span class="chip" style="background:var(--fill)">Сбор закрыт</span>`
     : `<span class="chip">Осталось ${rem} ${p.unit}</span>`;
   return `<article class="card ${mine ? "mine" : ""}">
     <div class="c-main">
-      ${mine ? `<span class="mine-tag">${icon("dot")}Ваша партия</span>` : ""}
+      ${mine ? `<span class="mine-tag">${icon("check")}Ваша партия</span>` : ""}
       <h2 class="c-title"><a href="#/v/${p.supplierId}">${esc(p.title)}</a></h2>
       <div class="c-org"><span>${esc(p.supplier)}</span>${verifiedMark()}${statusBadge}</div>
       <div class="meta"><span>${icon("pin")}${p.city}</span><span>${icon("apps")}${purchasedStudios(p)} студий</span><span>${icon("clock")}${closed ? "Сбор завершён" : `Осталось ${plural(p.daysLeft, "день", "дня", "дней")}`}</span></div>
-      <p class="c-desc">${esc(p.desc)} Общий объём: ${p.total} ${p.unit}, собрано: ${cur} ${p.unit} (${pct}%), осталось: ${rem} ${p.unit}.${joinedQty > 0 ? ` Ваш заказ: ${joinedQty} ${p.unit}.` : ""}</p>
+      <div class="meta"><span>Собрано ${cur} из ${p.total} ${p.unit} (${pct}%)</span>${joinedQty > 0 ? `<span style="color:var(--ok)">Ваш заказ: ${joinedQty} ${p.unit}</span>` : ""}</div>
+      <p class="c-desc">${esc(p.desc)}</p>
     </div>
     <div class="c-side">
       <div class="money num">${fmt(p.price)} ₽<small>за ${p.unit} (розница ${fmt(p.retail)} ₽)</small></div>

@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=Geologica:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Onest:wght@500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Tektur:wght@600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v58">
-<link rel="stylesheet" href="designs.css?v=20261208v56">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v59">
+<link rel="stylesheet" href="designs.css?v=20261208v59">
 </head>
 <body>
 <a class="sr-only" href="#app">Перейти к содержимому</a>
@@ -21,8 +21,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v56"></script>
-<script src="../shared/sous.js?v=20261208v58"></script>
+<script src="../shared/pages.js?v=20261208v59"></script>
+<script src="../shared/sous.js?v=20261208v59"></script>
 <script>
 /* =========================================================
    Вакансии и резюме: данные
@@ -426,11 +426,27 @@ function detailView(id) {
 /* =========================================================
    Окна страницы
    ========================================================= */
+function myResumeSummary() {
+  let name = "Михаил Соколов", role = "Детейлер", years = 6, pct = 87;
+  try {
+    const r = JSON.parse(read("sous-my-resume", "null") || "null");
+    if (r && typeof r === "object") {
+      if (r.name) name = r.name;
+      if (r.role) role = r.role;
+      if (Number.isFinite(Number(r.years))) years = Number(r.years);
+      const checks = [r.name, r.role, r.city, r.salary || r.rate, r.about || r.desc, Array.isArray(r.skills) && r.skills.length, Array.isArray(r.jobs) && r.jobs.length];
+      pct = Math.max(30, Math.round((checks.filter(Boolean).length / checks.length) * 100));
+    }
+  } catch {}
+  const init = name.split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0]).join("").toUpperCase() || "РЗ";
+  return { name, role, years, pct, init };
+}
 function applyModal(id) {
   const v = VACANCIES.find((x) => x.id === id);
+  const me = myResumeSummary();
   openModal(`${mHead("Отклик на вакансию", `${esc(v.title)}, ${esc(v.org)}`)}
     <form class="m-body" id="mform">
-      <div class="resume-mini"><span class="tile round">МС</span><div><b>Михаил Соколов</b><span>Детейлер, опыт 6 лет. Резюме заполнено на 87%</span></div><a class="link" href="${pageHref(`/resume/resume-001/edit`)}" aria-label="Изменить резюме" title="Изменить резюме">${icon("edit")}</a></div>
+      <div class="resume-mini"><span class="tile round">${esc(me.init)}</span><div><b>${esc(me.name)}</b><span>${esc(me.role)}, опыт ${plural(me.years, "год", "года", "лет")}. Резюме заполнено на ${me.pct}%</span></div><a class="link" href="${pageHref(`/resume/resume-001/edit`)}" aria-label="Изменить резюме" title="Изменить резюме">${icon("edit")}</a></div>
       <label class="field"><span>Сообщение работодателю</span><textarea class="textarea" name="msg" placeholder="Коротко о себе и когда готовы выйти" autofocus></textarea></label>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="apply-send" data-id="${id}">${icon("send")}Отправить отклик</button></div>`);

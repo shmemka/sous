@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v58">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v59">
 <style>
 #app{min-width:0;width:100%;overflow-x:clip}
 .an-head-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -97,8 +97,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v56"></script>
-<script src="../shared/sous.js?v=20261208v58"></script>
+<script src="../shared/pages.js?v=20261208v59"></script>
+<script src="../shared/sous.js?v=20261208v59"></script>
 <script>
 const AN_CITIES = CITIES.slice(1);
 const PERIODS = ["Месяц", "Квартал"];
@@ -329,8 +329,8 @@ function renderOverview() {
           <div class="an-dist-list">
             ${DISTRICTS.map((d) => {
               const active = state.district === d.name;
-              const ord = d.noData ? "Нет данных" : `${fmt(Math.round(d.orders * scale * pScale))} заявок`;
-              const srv = d.noData ? "-" : `${fmt(Math.max(1, Math.round(d.competitors * scale)))} студий`;
+              const ord = d.noData ? "Нет данных" : plural(Math.round(d.orders * scale * pScale), "заявка", "заявки", "заявок");
+              const srv = d.noData ? "-" : plural(Math.max(1, Math.round(d.competitors * scale)), "студия", "студии", "студий");
               return `<button type="button" class="an-dist${active ? " is-on" : ""}${d.noData ? " is-nodata" : ""}" data-act="pick-district" data-district="${esc(d.name)}" aria-pressed="${active}">
                 <div class="an-dist-top"><b>${esc(d.name)}</b><span>${ord}</span></div>
                 <div class="an-dist-bar"><i style="width:${d.noData ? 12 : d.score}%"></i></div>

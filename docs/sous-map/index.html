@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v58">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v59">
 <style>
 .map-wrap{padding:20px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
 .map-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0;max-width:100%}
@@ -39,7 +39,10 @@
 .map-canvas-box{position:relative;isolation:isolate;z-index:1;min-height:560px;min-width:0;max-width:100%;border-radius:var(--r-panel);background:#120e0c;overflow:hidden}
 #leafletMap{position:absolute;inset:0;z-index:1;background:#120e0c}
 #leafletMap .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) sepia(14%) saturate(85%)}
+html[data-theme="light"] .map-canvas-box,html[data-theme="light"] #leafletMap{background:var(--fill)}
+html[data-theme="light"] #leafletMap .leaflet-tile-pane{filter:none}
 .leaflet-control-attribution{background:rgba(12,9,8,.65)!important;color:var(--text-3)!important;font-size:10px!important;padding:2px 6px!important}
+html[data-theme="light"] .leaflet-control-attribution{background:rgba(255,255,255,.85)!important;color:var(--text-2)!important}
 .leaflet-control-attribution a{color:var(--text-2)!important}
 .sous-pin-wrap{background:none;border:0}
 .map-pin{display:inline-flex;align-items:center;gap:6px;padding:6px 10px 6px 8px;border-radius:999px;background:var(--surface-2);color:var(--text);font:600 12px/1.2 var(--font-sans);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.5);transform:translate(-50%,-50%);transition:background-color .16s var(--ease),transform .16s var(--ease)}
@@ -54,11 +57,16 @@
 .map-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .map-card-head h2{font-size:19px;font-weight:600;line-height:1.2}
 .map-card-acts{display:flex;flex-wrap:wrap;gap:8px}
+.map-view-sw{display:none}
 @media(max-width:900px){
+  .map-view-sw{display:inline-flex}
   .map-shell{grid-template-columns:minmax(0,1fr)}
-  .map-canvas-box{order:-1;min-height:420px}
-  .map-list{max-height:360px}
-  .map-card{left:10px;right:10px;bottom:14px;padding:14px}
+  .map-shell.mode-map .map-list{display:none}
+  .map-shell.mode-list .map-canvas-box{display:none}
+  .map-canvas-box{order:-1;min-height:auto;display:grid;gap:10px;background:transparent;overflow:visible}
+  #leafletMap{position:relative;height:360px;border-radius:var(--r-panel);overflow:hidden}
+  .map-list{max-height:none}
+  .map-card{position:static;max-width:none;padding:14px;box-shadow:var(--shadow)}
 }
 </style>
 </head>
@@ -72,8 +80,8 @@
 <div id="proto-root"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../shared/pages.js?v=20261208v56"></script>
-<script src="../shared/sous.js?v=20261208v58"></script>
+<script src="../shared/pages.js?v=20261208v59"></script>
+<script src="../shared/sous.js?v=20261208v59"></script>
 <script>
 /* =========================================================
    Карта СОУС: реальная карта Leaflet без API-ключей
@@ -283,6 +291,10 @@ function mapView() {
       <div class="map-bar">
         <div class="map-cats">
           ${jellyRadio({ id: "mapCats", value: state.cat, items: CATS.map(([value, label]) => ({ value, label })), ariaLabel: "Категория" })}
+        </div>
+        <div class="tabs map-view-sw" role="tablist" aria-label="Режим отображения">
+          <button type="button" class="tab" role="tab" aria-selected="${state.view === "map"}" data-act="view" data-v="map">Карта</button>
+          <button type="button" class="tab" role="tab" aria-selected="${state.view === "list"}" data-act="view" data-v="list">Список</button>
         </div>
         <p class="count" id="mapCount"></p>
       </div>
