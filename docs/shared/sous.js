@@ -715,7 +715,6 @@ function mobileMenu() {
         ["/consent", "Согласие на данные"],
       ].map(([path, l]) => `<a href="${pageHref(path)}" class="${navItemHere(path) ? "here" : ""}" data-act="drawer-go"><span>${l}</span>${icon("right")}</a>`).join(""), false, "info")}
       <a class="m-map-link${mapHere ? " here" : ""}"${mapHere ? ' aria-current="page"' : ""} href="${pageHref("/sous-map")}" data-act="drawer-go"><span>СОУС Карты</span>${icon("pin")}</a>
-      <button type="button" class="m-role-link" data-act="drawer-roles"><span>Роль стенда: ${esc(ROLES[r].label)}</span><span>Сменить</span></button>
     </div></aside>`;
   document.body.appendChild(wrap);
   document.body.classList.add("lock");
@@ -1608,7 +1607,6 @@ const SHARED_ACTIONS = {
     }
   },
   "drawer-go": () => { closeDrawer(); },
-  "drawer-roles": () => { closeDrawer(); state.protoOpen = true; state.pagesOpen = false; state.dlOpen = false; renderProto(); },
   verification: (el, e) => {
     e.preventDefault();
     e.stopPropagation();
