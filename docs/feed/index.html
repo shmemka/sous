@@ -39,14 +39,16 @@
 .post-act[aria-pressed="true"]{background:var(--seg-on);color:var(--primary)}
 .post-open-hint{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;color:var(--text-3)}
 .post:hover .post-open-hint{color:var(--primary)}
-.feed-side{position:sticky;top:84px;display:grid;gap:14px}
+.feed-side{position:sticky;top:84px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
 .feed-side-card{padding:16px 18px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);display:grid;gap:12px}
 .feed-side-card h3{font:600 14.5px/1.2 var(--font-display);color:var(--text)}
 .feed-compose-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;background:var(--fill);color:var(--text-3);font-size:13.5px;text-align:left;transition:background-color .14s var(--ease),color .14s var(--ease)}
 .feed-compose-btn:hover{background:var(--fill-2);color:var(--text)}
 .feed-compose-btn .tile{width:32px;height:32px;font-size:12px;flex:none}
 .feed-side-list{display:grid;gap:8px}
-.feed-side-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px}
+.feed-side-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:10px;font-size:13.5px}
+.feed-side-row .feed-sub-btn{width:44px;height:44px}
+.feed-sub-btn[aria-pressed="true"]{color:var(--primary)}
 .feed-side-author{display:flex;align-items:center;gap:10px;min-width:0}
 .feed-side-author .tile{width:34px;height:34px;font-size:12px;flex:none}
 .feed-side-author>div{min-width:0}
@@ -156,18 +158,20 @@ Object.assign(state, {
   liked: loadRoleSet("sous-feed-liked"),
   saved: loadRoleSet("sous-feed-saved"),
   subs: loadRoleSet("sous-feed-subs"),
+  unsubs: loadRoleSet("sous-feed-unsubs"),
   openPostId: null
 });
 
 const myName = () => ROLES[state.role]?.name || "";
-const isSubAuthor = (p) => state.subs.has(p.author) || p.sub;
+const isSubAuthor = (author) => state.subs.has(author)
+  || (!state.unsubs.has(author) && POSTS.some(post => post.author === author && post.sub));
 const isPersonAuthor = (name) => /^(Михаил Соколов|Иван Михайлов|Анна|Елена|Дмитрий|Сергей|Алексей|Артём|Андрей)/i.test(String(name || "").trim());
 const authorTile = (name) => `<span class="tile${isPersonAuthor(name) ? " round" : ""}">${esc(initials(name))}</span>`;
 
 function filtered() {
   const q = state.q.trim().toLowerCase();
   return POSTS.filter((p) => {
-    if (state.tab === "subs" && !isSubAuthor(p)) return false;
+    if (state.tab === "subs" && !isSubAuthor(p.author)) return false;
     if (state.tab === "saved" && !state.saved.has(p.id)) return false;
     if (state.tab === "mine" && p.author !== myName()) return false;
     if (state.topic !== "Все темы" && p.topic !== state.topic) return false;
@@ -179,7 +183,7 @@ function filtered() {
 function postCard(p) {
   const liked = state.liked.has(p.id);
   const saved = state.saved.has(p.id);
-  const sub = isSubAuthor(p);
+  const sub = isSubAuthor(p.author);
 
   return `<article class="panel post" data-act="open-post" data-id="${p.id}">
     <div class="post-top">
@@ -211,7 +215,7 @@ function openPostModal(id) {
   state.openPostId = id;
   const liked = state.liked.has(p.id);
   const saved = state.saved.has(p.id);
-  const sub = isSubAuthor(p);
+  const sub = isSubAuthor(p.author);
   const me = myName() || "Участник СОУС";
   openModal(`
     <div class="pm-head">
@@ -259,10 +263,10 @@ function feedSidebar() {
       <h3>Авторы и студии</h3>
       <div class="feed-side-list">
         ${authors.map((a) => {
-          const isSub = state.subs.has(a) || POSTS.some((p) => p.author === a && p.sub);
+          const isSub = isSubAuthor(a);
           return `<div class="feed-side-row">
             <div class="feed-side-author">${authorTile(a)}<div><b>${esc(a)}</b><span>${isPersonAuthor(a) ? "Мастер" : "Студия"}</span></div></div>
-            ${a !== myName() ? `<button type="button" class="btn sm ghost" data-act="sub" data-author="${esc(a)}" aria-pressed="${isSub}">${isSub ? "Подписаны" : "Читать"}</button>` : ""}
+            ${a !== myName() ? `<button type="button" class="btn ghost icon-only feed-sub-btn" data-act="sub" data-author="${esc(a)}" aria-label="Подписка на ${esc(a)}" aria-pressed="${isSub}" title="${isSub ? "Отписаться" : "Подписаться"}">${icon(isSub ? "check" : "plus")}</button>` : ""}
           </div>`;
         }).join("")}
       </div>
@@ -403,6 +407,7 @@ const PAGE = {
     state.liked = loadRoleSet("sous-feed-liked");
     state.saved = loadRoleSet("sous-feed-saved");
     state.subs = loadRoleSet("sous-feed-subs");
+    state.unsubs = loadRoleSet("sous-feed-unsubs");
     $("#app").innerHTML = renderPage();
   },
   onDD(key, value) {
@@ -425,9 +430,17 @@ const PAGE = {
     sub: (el) => {
       if (needAuth("comment")) return;
       const a = el.dataset.author;
-      state.subs.has(a) ? state.subs.delete(a) : state.subs.add(a);
+      const wasSubscribed = isSubAuthor(a);
+      if (wasSubscribed) {
+        state.subs.delete(a);
+        state.unsubs.add(a);
+      } else {
+        state.subs.add(a);
+        state.unsubs.delete(a);
+      }
       saveRoleSet("sous-feed-subs", state.subs);
-      toast(state.subs.has(a) ? "Подписка оформлена" : "Подписка отменена", a);
+      saveRoleSet("sous-feed-unsubs", state.unsubs);
+      toast(wasSubscribed ? "Подписка отменена" : "Подписка оформлена", a);
       render();
       if ($("#modal-root .modal") && state.openPostId) openPostModal(state.openPostId);
     },
