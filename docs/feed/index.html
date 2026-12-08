@@ -34,9 +34,10 @@
 .post p{font-size:14.5px;color:var(--text-2);line-height:1.55}
 .post-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px}
 .post-foot-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.post-act{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:8px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease)}
-.post-act:hover{background:var(--fill-2);color:var(--text)}
-.post-act[aria-pressed="true"]{background:var(--seg-on);color:var(--primary)}
+.post-act,.post-comment-count{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--text-2);font-size:16px;font-weight:600}
+.post-act .icon,.post-comment-count .icon{width:20px;height:20px}
+.post-act:hover{color:var(--text)}
+.post-act[aria-pressed="true"],.post-act[aria-pressed="true"]:hover{color:var(--primary)}
 .post-open-hint{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;color:var(--text-3)}
 .post:hover .post-open-hint{color:var(--primary)}
 .feed-side{position:sticky;top:84px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
@@ -64,8 +65,6 @@
 .pm-title{font:700 30px/1.2 var(--font-display);letter-spacing:-.015em;color:var(--text)}
 .pm-text{font-size:17px;line-height:1.7;color:var(--text-2);white-space:pre-line}
 .pm-stats{display:flex;align-items:center;gap:20px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.pm-stats .post-act{height:auto;padding:0;background:transparent;font-size:14px}
-.pm-stats .post-act:hover{background:transparent;color:var(--text)}
 .pm-comments{display:grid;gap:0}
 .pm-comments-hd{font-size:13px;font-weight:600;color:var(--text-3);margin-bottom:4px}
 .c-item{display:flex;align-items:flex-start;gap:14px;padding:16px 0;font-size:15px;line-height:1.55}
@@ -189,6 +188,11 @@ function filtered() {
   });
 }
 
+function usefulReaction(post, liked) {
+  const count = post.likes + Number(liked);
+  return `<button type="button" class="post-act" data-act="like" data-id="${post.id}" aria-pressed="${liked}" aria-label="Полезно, ${count}" title="Полезно">${icon("star")}<span class="num">${count}</span></button>`;
+}
+
 function postCard(p) {
   const liked = state.liked.has(p.id);
   const saved = state.saved.has(p.id);
@@ -210,8 +214,8 @@ function postCard(p) {
     <p>${esc(p.text)}</p>
     <div class="post-foot">
       <div class="post-foot-l">
-        <button type="button" class="post-act" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${icon("star")}Полезно<span class="num">${p.likes + (liked ? 1 : 0)}</span></button>
-        <button type="button" class="post-act" data-act="open-post" data-id="${p.id}">${icon("message")}Обсудить${p.comments.length ? `<span class="num">${p.comments.length}</span>` : ""}</button>
+        ${usefulReaction(p, liked)}
+        <button type="button" class="post-act" data-act="open-post" data-id="${p.id}" aria-label="Обсудить, ${plural(p.comments.length, "комментарий", "комментария", "комментариев")}" title="Обсудить">${icon("message")}<span class="num">${p.comments.length}</span></button>
       </div>
       <span class="post-open-hint">Открыть пост${icon("right")}</span>
     </div>
@@ -242,8 +246,8 @@ function openPostModal(id) {
       ${p.title ? `<h2 class="pm-title">${esc(p.title)}</h2>` : ""}
       <p class="pm-text">${esc(p.text)}</p>
       <div class="pm-stats">
-        <button type="button" class="post-act" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${icon("star")}Полезно<span class="num">${p.likes + (liked ? 1 : 0)}</span></button>
-        <span style="font-size:14px;color:var(--text-3)">${plural(p.comments.length, "комментарий", "комментария", "комментариев")}</span>
+        ${usefulReaction(p, liked)}
+        <span class="post-comment-count">${icon("message")}<span class="num" aria-hidden="true">${p.comments.length}</span><span class="sr-only">${plural(p.comments.length, "комментарий", "комментария", "комментариев")}</span></span>
       </div>
       <div class="pm-comments">
         ${p.comments.length
