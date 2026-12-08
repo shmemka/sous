@@ -851,6 +851,16 @@ function closeModal() {
   modalPrevFocus = null;
 }
 let photoPreview = null;
+let lbTouchX = null;
+document.addEventListener("touchstart", (e) => { lbTouchX = photoPreview && e.target.closest(".lb-stage") ? e.touches[0].clientX : null; }, { passive: true });
+document.addEventListener("touchend", (e) => {
+  if (lbTouchX == null || !photoPreview) return;
+  const dx = e.changedTouches[0].clientX - lbTouchX; lbTouchX = null;
+  if (Math.abs(dx) < 48 || photoPreview.items.length < 2) return;
+  const n = photoPreview.items.length;
+  photoPreview.idx = (photoPreview.idx + (dx < 0 ? 1 : -1) + n) % n;
+  renderPhotoPreview();
+}, { passive: true });
 function openPhotoPreview(items, idx = 0) {
   if (!items.length) return;
   photoPreview = { items, idx };
@@ -863,17 +873,15 @@ function renderPhotoPreview() {
   const multi = items.length > 1;
   openModal(`<div class="lb-box">
     <div class="lb-top">
-      <span class="lb-cap">${esc(cur.cap || "Фото")}</span>
-      <div class="lb-top-r">
-        ${multi ? `<span class="lb-cnt num">${idx + 1} / ${items.length}</span>` : ""}
-        <button type="button" class="btn sm ghost icon-only" data-act="close" aria-label="Закрыть">${icon("x", "lg")}</button>
-      </div>
+      <span class="lb-cnt num">${multi ? `${idx + 1} / ${items.length}` : ""}</span>
+      <button type="button" class="btn icon-only lb-close" data-act="close" aria-label="Закрыть">${icon("x", "lg")}</button>
     </div>
     <div class="lb-stage">
       ${multi ? `<button type="button" class="btn icon-only lb-nav prev" data-act="lb-prev" aria-label="Предыдущее фото">${icon("back")}</button>` : ""}
-      <img class="lb-img" src="${esc(cur.src)}" alt="${esc(cur.cap)}">
+      <img class="lb-img" src="${esc(cur.src)}" alt="${esc(cur.cap)}" draggable="false">
       ${multi ? `<button type="button" class="btn icon-only lb-nav next" data-act="lb-next" aria-label="Следующее фото">${icon("right")}</button>` : ""}
     </div>
+    <div class="lb-cap">${esc(cur.cap || "")}</div>
   </div>`);
   $("#modal-root .modal")?.classList.add("lb-modal");
 }
