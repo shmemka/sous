@@ -376,17 +376,14 @@ function billingTab() {
   const price = state.tariff === "Базовый" ? "0 ₽" : state.tariff === "Студия+" ? "5 990 ₽" : "2 990 ₽";
   const hist = allPayments();
   return `<section class="panel">
-      <div class="panel-head"><h2>Подписка и тариф</h2><a class="btn sm" href="${pageHref("/payments")}">${icon("creditCard")}Счета к оплате</a></div>
+      <div class="panel-head"><h2>Подписка</h2><a class="link" href="${pageHref("/payments")}" style="font-size:13px">Счета к оплате</a></div>
       <div class="plan-box">
-        <div><span style="font-size:12px;color:var(--text-3)">Текущий тариф</span><h3>${esc(state.tariff)}</h3><p style="font-size:13px;color:var(--text-2);margin-top:4px">Приоритет в каталоге, отклики без ограничений и аналитика</p></div>
-        <div class="plan-price num">${price}<small style="display:block;font-size:12px;color:var(--text-3);font-weight:500">в месяц</small></div>
+        <div><h3>${esc(state.tariff)}</h3><p style="font-size:13px;color:var(--text-3);margin-top:4px">Следующее списание 15 декабря 2026, Mir 4242</p></div>
+        <div class="plan-price num">${price} <small style="font-size:13px;color:var(--text-3);font-weight:500">/ мес</small></div>
       </div>
-      <div class="org-line" style="margin-top:14px"><span>Следующее списание</span><b>15 декабря 2026</b></div>
-      <div class="org-line"><span>Способ оплаты</span><b>Mir 4242</b></div>
-      <label class="toggle-row" style="margin-top:12px"><span>Автопродление подписки</span><input class="switch" type="checkbox" data-act="toggle-autopay" ${state.autoPay ? "checked" : ""}></label>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px">
+        <label class="toggle-row" style="flex:1;min-width:180px"><span>Автопродление</span><input class="switch" type="checkbox" data-act="toggle-autopay" ${state.autoPay ? "checked" : ""}></label>
         <button class="btn primary" data-act="compare-tariffs">Сменить тариф</button>
-        <a class="btn" href="#/billing/history">История платежей</a>
       </div>
     </section>
     <section class="panel">
