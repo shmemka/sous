@@ -497,7 +497,7 @@ html[data-theme="light"] .squish-switch:not([data-on]) .squish-switch__thumb{
 .status-line .on{color:var(--ok)}
 .d-head .d-status{display:none}
 .skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.skills span{padding:6px 12px;border-radius:999px;background:var(--fill);font-size:13px;color:var(--text-2)}
+.skills span{padding:6px 12px;border-radius:8px;background:var(--fill);font-size:13px;color:var(--text-2)}
 .timeline{display:grid;gap:20px}
 .timeline article{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px}
 .timeline time{font-size:13px;color:var(--text-3);padding-top:2px}
