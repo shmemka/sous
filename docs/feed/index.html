@@ -54,24 +54,29 @@
 .feed-side-author>div{min-width:0}
 .feed-side-author b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed-side-author>div>span{display:block;font-size:11.5px;color:var(--text-3)}
-/* Попап открытого поста в духе Circle / Whop */
-.pm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 12px}
-.pm-head .post-author .tile{width:42px;height:42px}
-.pm-head-acts{display:flex;align-items:center;gap:6px;flex:none}
-.pm-body{padding:12px 20px 20px;display:grid;gap:16px;overflow-y:auto;max-height:calc(88dvh - 140px)}
-.pm-title{font:700 22px/1.24 var(--font-display);color:var(--text)}
-.pm-text{font-size:15px;line-height:1.65;color:var(--text-2);white-space:pre-line}
-.pm-stats{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.pm-comments{display:grid;gap:12px}
-.pm-comments-hd{font-size:13px;font-weight:600;color:var(--text-3)}
-.c-item{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;line-height:1.45}
-.c-item .tile{width:32px;height:32px;font-size:11px;flex:none;margin-top:2px}
-.c-bubble{flex:1;min-width:0;padding:10px 13px;border-radius:12px;background:var(--fill)}
-.c-bubble b{display:block;font-weight:600;font-size:13px;margin-bottom:2px;color:var(--text)}
+/* Открытый пост: просторная читалка с плоскими комментариями */
+.modal.pm-modal{width:min(760px,100%);max-height:min(92dvh,calc(var(--modal-viewport,100dvh) - 24px),960px)}
+.pm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 32px 0}
+.pm-head .post-author{flex:1 1 auto}
+.pm-head .post-author .tile{width:44px;height:44px}
+.pm-head-acts{display:flex;align-items:center;gap:4px;flex:none}
+.pm-body{padding:24px 32px 8px;display:grid;gap:20px;align-content:start;overflow-y:auto;max-height:none}
+.pm-title{font:700 30px/1.2 var(--font-display);letter-spacing:-.015em;color:var(--text)}
+.pm-text{font-size:17px;line-height:1.7;color:var(--text-2);white-space:pre-line}
+.pm-stats{display:flex;align-items:center;gap:20px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pm-stats .post-act{height:auto;padding:0;background:transparent;font-size:14px}
+.pm-stats .post-act:hover{background:transparent;color:var(--text)}
+.pm-comments{display:grid;gap:0}
+.pm-comments-hd{font-size:13px;font-weight:600;color:var(--text-3);margin-bottom:4px}
+.c-item{display:flex;align-items:flex-start;gap:14px;padding:16px 0;font-size:15px;line-height:1.55}
+.c-item+.c-item{border-top:1px solid var(--line)}
+.c-item .tile{width:36px;height:36px;font-size:12px;flex:none}
+.c-bubble{flex:1;min-width:0;padding:0;background:none;border-radius:0}
+.c-bubble b{display:block;font-weight:600;font-size:14px;margin-bottom:3px;color:var(--text)}
 .c-bubble span{color:var(--text-2)}
-.pm-composer{display:flex;align-items:center;gap:8px;padding:12px 20px;background:var(--surface)}
-.pm-composer .tile{width:34px;height:34px;font-size:12px;flex:none}
-.pm-composer .input{flex:1;min-width:0;min-height:40px}
+.pm-composer{display:flex;align-items:center;gap:12px;padding:16px 32px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface-2)}
+.pm-composer .tile{width:36px;height:36px;font-size:12px;flex:none}
+.pm-composer .input{flex:1;min-width:0;min-height:46px}
 .feed-ed-author{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--fill)}
 .feed-ed-author .tile{flex:0 0 auto;width:40px;height:40px;font-size:14px}
 .feed-ed-author>div{min-width:0}
@@ -88,7 +93,11 @@
   .search.feed-search{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:4px 6px}
   .search.feed-search .s-field:not(.s-city){grid-column:1}
   .search.feed-search .btn.primary{display:inline-flex;grid-column:2;height:40px;min-height:40px;padding:0 14px}
-  .pm-head,.pm-body,.pm-composer{padding-left:16px;padding-right:16px}
+  .pm-head{padding:16px 16px 0}
+  .pm-body{padding:18px 16px 4px;gap:16px}
+  .pm-composer{padding-left:16px;padding-right:16px}
+  .pm-title{font-size:24px}
+  .pm-text{font-size:16px}
 }
 </style>
 </head>
@@ -234,7 +243,7 @@ function openPostModal(id) {
       <p class="pm-text">${esc(p.text)}</p>
       <div class="pm-stats">
         <button type="button" class="post-act" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${icon("star")}Полезно<span class="num">${p.likes + (liked ? 1 : 0)}</span></button>
-        <span style="font-size:13px;color:var(--text-3)">${plural(p.comments.length, "комментарий", "комментария", "комментариев")}</span>
+        <span style="font-size:14px;color:var(--text-3)">${plural(p.comments.length, "комментарий", "комментария", "комментариев")}</span>
       </div>
       <div class="pm-comments">
         ${p.comments.length
@@ -245,8 +254,9 @@ function openPostModal(id) {
     <form class="pm-composer" data-act-submit="comment" data-id="${p.id}">
       ${authorTile(me)}
       <input class="input" name="text" required placeholder="Написать комментарий">
-      <button class="btn sm primary icon-only" type="submit" aria-label="Отправить">${icon("send")}</button>
+      <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("send")}</button>
     </form>`);
+  $("#modal-root .modal")?.classList.add("pm-modal");
 }
 
 function feedSidebar() {
