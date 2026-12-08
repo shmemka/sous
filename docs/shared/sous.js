@@ -851,39 +851,61 @@ function closeModal() {
   modalPrevFocus = null;
 }
 let photoPreview = null;
-let lbTouchX = null;
-document.addEventListener("touchstart", (e) => { lbTouchX = photoPreview && e.target.closest(".lb-stage") ? e.touches[0].clientX : null; }, { passive: true });
-document.addEventListener("touchend", (e) => {
-  if (lbTouchX == null || !photoPreview) return;
-  const dx = e.changedTouches[0].clientX - lbTouchX; lbTouchX = null;
-  if (Math.abs(dx) < 48 || photoPreview.items.length < 2) return;
-  const n = photoPreview.items.length;
-  photoPreview.idx = (photoPreview.idx + (dx < 0 ? 1 : -1) + n) % n;
-  renderPhotoPreview();
+let photoSwipeStart = null;
+
+document.addEventListener("touchstart", (event) => {
+  const touch = event.touches[0];
+  photoSwipeStart = photoPreview && event.touches.length === 1 && event.target.closest(".lb-img")
+    ? { x: touch.clientX, y: touch.clientY } : null;
 }, { passive: true });
+document.addEventListener("touchcancel", () => { photoSwipeStart = null; }, { passive: true });
+document.addEventListener("touchend", (event) => {
+  const start = photoSwipeStart;
+  photoSwipeStart = null;
+  if (!start) return;
+  const touch = event.changedTouches[0];
+  const dx = touch.clientX - start.x;
+  const dy = touch.clientY - start.y;
+  if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy)) stepPhotoPreview(dx < 0 ? 1 : -1);
+}, { passive: true });
+
 function openPhotoPreview(items, idx = 0) {
   if (!items.length) return;
-  photoPreview = { items, idx };
-  renderPhotoPreview();
-}
-function renderPhotoPreview() {
-  if (!photoPreview) return;
-  const { items, idx } = photoPreview;
-  const cur = items[idx] || items[0];
+  photoPreview = { items, idx: items[idx] ? idx : 0 };
   const multi = items.length > 1;
   openModal(`<div class="lb-box">
+    <h2 class="sr-only" id="modal-title">Просмотр фото</h2>
     <div class="lb-top">
-      <span class="lb-cnt num">${multi ? `${idx + 1} / ${items.length}` : ""}</span>
-      <button type="button" class="btn icon-only lb-close" data-act="close" aria-label="Закрыть">${icon("x", "lg")}</button>
+      <span class="lb-cnt num" role="status"></span>
+      <button type="button" class="lb-control" data-act="close" aria-label="Закрыть">${icon("x", "lg")}</button>
     </div>
-    <div class="lb-stage">
-      ${multi ? `<button type="button" class="btn icon-only lb-nav prev" data-act="lb-prev" aria-label="Предыдущее фото">${icon("back")}</button>` : ""}
-      <img class="lb-img" src="${esc(cur.src)}" alt="${esc(cur.cap)}" draggable="false">
-      ${multi ? `<button type="button" class="btn icon-only lb-nav next" data-act="lb-next" aria-label="Следующее фото">${icon("right")}</button>` : ""}
+    <div class="lb-stage${multi ? "" : " single"}">
+      ${multi ? `<button type="button" class="lb-control lb-nav prev" data-act="lb-prev" aria-label="Предыдущее фото">${icon("back", "lg")}</button>` : ""}
+      <img class="lb-img" alt="" draggable="false">
+      ${multi ? `<button type="button" class="lb-control lb-nav next" data-act="lb-next" aria-label="Следующее фото">${icon("right", "lg")}</button>` : ""}
     </div>
-    <div class="lb-cap">${esc(cur.cap || "")}</div>
+    <div class="lb-cap"></div>
   </div>`);
-  $("#modal-root .modal")?.classList.add("lb-modal");
+  $("#modal-root .modal").classList.add("lb-modal");
+  updatePhotoPreview();
+}
+
+function updatePhotoPreview() {
+  const { items, idx } = photoPreview;
+  const { src, cap = "" } = items[idx];
+  const dialog = $("#modal-root .lb-modal");
+  const img = $(".lb-img", dialog);
+  img.src = src;
+  img.alt = cap;
+  $(".lb-cnt", dialog).textContent = items.length > 1 ? `${idx + 1} / ${items.length}` : "";
+  $(".lb-cap", dialog).textContent = cap;
+}
+
+function stepPhotoPreview(direction) {
+  if (!photoPreview || photoPreview.items.length < 2 || !$("#modal-root .lb-modal")) return;
+  const count = photoPreview.items.length;
+  photoPreview.idx = (photoPreview.idx + direction + count) % count;
+  updatePhotoPreview();
 }
 const mHead = (title, sub = "") => `<div class="m-head"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div><button class="btn sm ghost icon-only" data-act="close" aria-label="Закрыть">${icon("x", "lg")}</button></div>`;
 function reviewsModal({ title = "Отзывы", rating = "", subtitle = "", reviews = [] }) {
@@ -1522,9 +1544,7 @@ function setRole(role) { state.role = role; write("sous-role", role); render(); 
 document.addEventListener("keydown", (e) => {
   if (photoPreview && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
     e.preventDefault();
-    const n = photoPreview.items.length;
-    photoPreview.idx = (photoPreview.idx + (e.key === "ArrowRight" ? 1 : -1) + n) % n;
-    renderPhotoPreview();
+    stepPhotoPreview(e.key === "ArrowRight" ? 1 : -1);
     return;
   }
   const tab = e.target.closest?.('[role="tablist"] [role="tab"]');
@@ -1703,16 +1723,8 @@ const SHARED_ACTIONS = {
   "auth-tab": (el) => { state.authOrg = el.dataset.org === "1"; authModal("register", state.pendingAction?.id); },
   close: closeModal,
   "close-bg": closeModal,
-  "lb-prev": () => {
-    if (!photoPreview) return;
-    photoPreview.idx = (photoPreview.idx - 1 + photoPreview.items.length) % photoPreview.items.length;
-    renderPhotoPreview();
-  },
-  "lb-next": () => {
-    if (!photoPreview) return;
-    photoPreview.idx = (photoPreview.idx + 1) % photoPreview.items.length;
-    renderPhotoPreview();
-  },
+  "lb-prev": () => stepPhotoPreview(-1),
+  "lb-next": () => stepPhotoPreview(1),
   proto: () => { state.protoOpen = !state.protoOpen; state.pagesOpen = false; state.dlOpen = false; renderProto(); },
   "dl-menu": () => { state.dlOpen = !state.dlOpen; state.pagesOpen = false; state.protoOpen = false; renderProto(); },
   "dl-self": () => {
