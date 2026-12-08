@@ -28,7 +28,7 @@
 .cert-wrap{max-width:720px;margin:0 auto;padding:28px 0 72px;display:grid;gap:16px}
 .cert-card{padding:32px;display:grid;gap:20px}
 .cert-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.cert-issuer{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--text-2)}
+.cert-issuer{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--text-2)}
 .cert-issuer .icon{width:20px;height:20px;color:var(--primary)}
 .cert-num{font-size:13px;font-weight:600;color:var(--text-3);font-variant-numeric:tabular-nums}
 .cert-owner{display:flex;align-items:center;gap:14px}
@@ -195,7 +195,7 @@ function certView(id) {
       <a class="back" href="#/">${icon("back")}В учебный центр</a>
       <section class="panel cert-card">
         <div class="cert-head">
-          <div class="cert-issuer">${icon("award")}<span>Учебный центр СОУС</span>${verifiedMark("cert")}</div>
+          <div class="cert-issuer"><span>Учебный центр СОУС</span>${verifiedMark("cert")}</div>
           <span class="cert-num">№ ${esc(c.id)}</span>
         </div>
         <div>
