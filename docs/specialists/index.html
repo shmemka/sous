@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v54">
+<link rel="stylesheet" href="../shared/sous.css?v=20261208v55">
 <style>
 .meta .on{color:var(--ok)}
 .action-card .status-line{font-size:13px}
@@ -23,8 +23,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v54"></script>
-<script src="../shared/sous.js?v=20261208v54"></script>
+<script src="../shared/pages.js?v=20261208v55"></script>
+<script src="../shared/sous.js?v=20261208v55"></script>
 <script>
 /* =========================================================
    Специалисты: данные
@@ -346,8 +346,8 @@ function detailView(id) {
 
   let card, mbar;
   if (mine) {
-    card = `<section class="panel action-card">
-      <span class="mine-tag">${icon("dot")}Это ваше резюме</span>
+    card = `<section class="panel mine-card"><span class="mine-tag">${icon("dot")}Это ваше резюме</span></section>
+    <section class="panel action-card">
       <div class="status-line">${statusFull(s)}</div>
       <a class="btn primary lg block" href="${pageHref("/resume/resume-001/edit")}">${icon("edit")}Редактировать резюме</a>
       <label class="toggle-row"><span>Показывать в поиске</span><input class="switch" type="checkbox" data-act="visible" ${state.visible ? "checked" : ""}></label>

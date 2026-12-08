@@ -416,6 +416,8 @@ html[data-theme="light"] .squish-switch:not([data-on]) .squish-switch__thumb{
 .meta .icon{width:14px;height:14px}
 .c-desc{margin-top:6px;line-height:1.55;font-size:14px;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:680px}
 .mine-tag{display:inline-flex;align-items:center;gap:6px;margin-bottom:4px;font-size:13px;font-weight:500;color:var(--primary)}
+.panel.mine-card{padding:14px 20px;display:flex;align-items:center}
+.panel.mine-card .mine-tag{margin-bottom:0}
 .urgent{display:inline-flex;align-items:center;gap:6px;margin-bottom:4px;font-size:13px;font-weight:600;color:var(--text)}
 .urgent .icon{width:14px;height:14px;color:var(--primary)}
 /* Отклики на подработку или заявку: список у владельца */
