@@ -812,8 +812,15 @@ a.pp-row:hover{background:var(--fill-2)}
   .m-body{padding:6px 16px 16px;gap:14px}
   .m-foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
   .m-foot .btn{flex:1;min-width:0}
-  .drawer-auth-list{display:grid;gap:8px;margin-bottom:8px}
-  .drawer-auth-list .btn{justify-content:flex-start;width:100%}
+  .drawer-auth-list{display:grid;gap:8px;margin-bottom:10px}
+  .drawer-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .drawer-q-card{display:grid;gap:10px;padding:12px 13px;border-radius:var(--r-control);background:var(--fill);border:1px solid var(--line);color:var(--text);transition:background-color .16s var(--ease),border-color .16s var(--ease)}
+  .drawer-q-card:hover{background:var(--fill-2);border-color:var(--line-2)}
+  .drawer-q-card.is-current{border-color:var(--primary);background:rgba(255,112,51,.1)}
+  .drawer-q-ico{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--fill-2);color:var(--text-2)}
+  .drawer-q-card.is-current .drawer-q-ico{background:rgba(255,112,51,.16);color:var(--primary)}
+  .drawer-q-card b{font-size:13.5px;font-weight:600;line-height:1.2}
+  .drawer-cab{width:100%;justify-content:center}
   .m-role-link{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 0;margin-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--text-2)}
   .m-role-link span:last-child{color:var(--primary);font-weight:600}
 @media (max-height:580px){

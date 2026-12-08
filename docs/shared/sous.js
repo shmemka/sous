@@ -680,11 +680,11 @@ function mobileMenu() {
   const mItems = (items) => items[0]?.group
     ? items.map((g) => `<span class="m-group">${g.group}</span>${g.items.map(([path, l, sub]) => {
         const here = navItemHere(path);
-        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${icon("right")}</a>`;
+        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go"><span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${icon("right")}</a>`;
       }).join("")}`).join("")
     : items.map(([path, l, sub]) => {
         const here = navItemHere(path);
-        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${icon("right")}</a>`;
+        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go"><span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${icon("right")}</a>`;
       }).join("");
   const mapHere = PAGE.section === "/sous-map";
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
@@ -692,9 +692,17 @@ function mobileMenu() {
     <div class="drawer-body">
       ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}">Войти</a><a class="btn primary" href="${pageHref("/register")}">Регистрация</a></div>`
         : `<div class="drawer-auth-list">
-            <a class="btn" href="${pageHref("/messages")}" data-act="drawer-go">${icon("message")}Сообщения</a>
-            <a class="btn" href="${pageHref("/notifications")}" data-act="drawer-go">${icon("bell")}Уведомления</a>
-            <a class="btn primary" href="${pageHref("/dashboard")}" data-act="drawer-go">${icon("user")}Кабинет</a>
+            <div class="drawer-quick">
+              <a class="drawer-q-card${PAGE.section === "/messages" ? " is-current" : ""}" href="${pageHref("/messages")}" data-act="drawer-go">
+                <span class="drawer-q-ico">${icon("message")}</span>
+                <b>Сообщения</b>
+              </a>
+              <a class="drawer-q-card${PAGE.section === "/notifications" ? " is-current" : ""}" href="${pageHref("/notifications")}" data-act="drawer-go">
+                <span class="drawer-q-ico">${icon("bell")}</span>
+                <b>Уведомления</b>
+              </a>
+            </div>
+            <a class="btn primary drawer-cab" href="${pageHref("/dashboard")}" data-act="drawer-go">${icon("user")}Кабинет</a>
           </div>`}
       ${NAV.map(([t, items], i) => typeof items === "string"
         ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}"${items === PAGE.section ? ' aria-current="page"' : ""} href="${pageHref(items)}" data-act="drawer-go"><span>${t}</span>${icon("right")}</a>`
@@ -705,7 +713,7 @@ function mobileMenu() {
         ["/terms", "Оферта"],
         ["/privacy", "Приватность"],
         ["/consent", "Согласие на данные"],
-      ].map(([path, l]) => `<a href="${pageHref(path)}" class="${navItemHere(path) ? "here" : ""}" data-act="drawer-go">${navIcon(path)}<span>${l}</span>${icon("right")}</a>`).join(""), false, "info")}
+      ].map(([path, l]) => `<a href="${pageHref(path)}" class="${navItemHere(path) ? "here" : ""}" data-act="drawer-go"><span>${l}</span>${icon("right")}</a>`).join(""), false, "info")}
       <a class="m-map-link${mapHere ? " here" : ""}"${mapHere ? ' aria-current="page"' : ""} href="${pageHref("/sous-map")}" data-act="drawer-go"><span>СОУС Карты</span>${icon("pin")}</a>
       <button type="button" class="m-role-link" data-act="drawer-roles"><span>Роль стенда: ${esc(ROLES[r].label)}</span><span>Сменить</span></button>
     </div></aside>`;
