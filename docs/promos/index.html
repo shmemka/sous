@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v60">
+<link rel="stylesheet" href="../shared/sous.css?v=20261212v61">
 <style>
 .qr-box{width:176px;height:176px;margin:4px auto 14px;padding:14px;border-radius:14px;background:#fff;display:grid;place-items:center}
 .qr-code{text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:700;letter-spacing:.08em;color:var(--text)}
@@ -54,8 +54,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v60"></script>
-<script src="../shared/sous.js?v=20261208v60"></script>
+<script src="../shared/pages.js?v=20261212v61"></script>
+<script src="../shared/sous.js?v=20261212v61"></script>
 <script>
 /* =========================================================
    Кэшбэк и акции: данные и состояние
@@ -318,7 +318,13 @@ function headAction() {
 
 function roleNote() {
   if (state.role === "supplier") {
-    return `<div class="note">${icon("info")}<p>Здесь размещаются акции и кэшбэк для автовладельцев. Оптовые предложения для студий находятся в <a href="${pageHref("/suppliers")}">Поставщиках и дистрибьюторах</a></p></div>`;
+    return `<div class="note">${icon("info")}<p>Здесь размещаются акции и кэшбэк для автовладельцев. Запросы студий и оптовые предложения находятся в разделах <a href="${pageHref("/supply-requests")}">Заявки на закупку</a> и <a href="${pageHref("/suppliers")}">Каталог поставщиков</a></p></div>`;
+  }
+  if (state.role === "partner" || state.role === "employer") {
+    return `<div class="note">${icon("zap")}<p style="flex:1">Режим бизнеса: запускайте скидки по QR или кэшбэк по чекам и проверяйте купоны клиентов на кассе. <a href="#/scan">Открыть сканер QR-кодов</a></p></div>`;
+  }
+  if (state.role === "client" || state.role === "worker") {
+    return `<div class="note">${icon("info")}<p>Выберите скидку по QR-коду до визита в студию или загрузите чек для кэшбэка. Активированные купоны собраны в <a href="${pageHref("/promos/my")}">Мои промокоды</a></p></div>`;
   }
   return "";
 }
@@ -361,7 +367,7 @@ function promoCard(p) {
     : `<span>${esc(p.left)}</span>`;
   return `<article class="card ${mine ? "mine" : ""}">
     <div class="c-main">
-      ${mine ? `<span class="mine-tag">${icon("dot")}${p.kind === "cashback" ? "Ваш кэшбэк" : "Ваша акция"}</span>` : ""}
+      ${mine ? `<span class="mine-tag">${icon("check")}${p.kind === "cashback" ? "Ваш кэшбэк" : "Ваша акция"}</span>` : ""}
       <h2 class="c-title"><a href="#/v/${p.id}">${esc(p.title)}</a></h2>
       <div class="c-org">${esc(p.org)}${p.verified ? verifiedMark() : ""}</div>
       <div class="meta"><span>${icon("pin")}${p.city}</span><span>${icon("clock")}${esc(p.until)}</span><span>${icon("zap")}${proofLabel}</span>${subInfo}</div>

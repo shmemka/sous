@@ -279,8 +279,8 @@ body:has(.reference-tools) .toolbar .filters-btn{display:none}
 .check{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px;color:var(--text-2);cursor:pointer}
 .checks-row{display:flex;flex-wrap:wrap;gap:6px 14px}
 .check:hover{color:var(--text)}
-.check input{appearance:none;width:18px;height:18px;flex:none;margin:0;border:0;border-radius:5px;background:var(--fill-2);display:grid;place-items:center;transition:background-color .16s var(--ease),border-color .16s var(--ease);cursor:pointer}
-.check input:checked{background:var(--accent-fill);box-shadow:var(--accent-ring)}
+.check input{appearance:none;width:18px;height:18px;flex:none;margin:0;border:1.5px solid var(--text-3);border-radius:5px;background:var(--fill-2);display:grid;place-items:center;transition:background-color .16s var(--ease),border-color .16s var(--ease);cursor:pointer}
+.check input:checked{background:var(--accent-fill);border-color:transparent;box-shadow:var(--accent-ring)}
 .check input:checked::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
 .check .c{margin-left:auto;font-size:12px;color:var(--text-3)}
 .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--text-2);cursor:pointer}
@@ -744,7 +744,7 @@ a.pp-row:hover{background:var(--fill-2)}
 .footer-contacts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
 .footer-contacts a{color:var(--text-2);font-weight:500;transition:color .14s var(--ease)}
 .footer-contacts a:hover{color:var(--text)}
-.footer-copy{margin-top:4px;font-size:12px;color:var(--text-3);opacity:.75}
+.footer-copy{margin-top:4px;font-size:12px;color:var(--text-2)}
 .footer-col{display:grid;gap:8px;align-content:start}
 .footer-col b{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
 .footer-col a{font-size:13px;color:var(--text-2);transition:color .14s var(--ease)}
@@ -1034,11 +1034,17 @@ html[data-theme="light"]:not([data-vacancy-design]) :is(.card,.mini,.btn:not(.pr
 }
 html[data-theme="light"]:not([data-vacancy-design]) .field:not(.is-invalid) :is(.input:not(.s-field *),.textarea,.select),
 html[data-theme="light"]:not([data-vacancy-design]) :is(.input:not(.s-field *),.textarea,.select):not(.field *){
-  box-shadow:inset 0 0 0 1px var(--edge-top);
+  box-shadow:inset 0 0 0 1px rgba(24,26,32,.46);
 }
 html[data-theme="light"]:not([data-vacancy-design]) .field:not(.is-invalid) :is(.input:not(.s-field *),.textarea,.select):hover,
 html[data-theme="light"]:not([data-vacancy-design]) :is(.input:not(.s-field *),.textarea,.select):not(.field *):hover{
-  box-shadow:inset 0 0 0 1px var(--edge-hover-top);
+  box-shadow:inset 0 0 0 1px rgba(24,26,32,.62);
+}
+html[data-theme="light"]:not([data-vacancy-design]) :is(.dd:not(.bare):not(.compact) .dd-btn,.file-pick)::before{
+  background:rgba(24,26,32,.46);
+}
+html[data-theme="light"]:not([data-vacancy-design]) :is(.dd:not(.bare):not(.compact) .dd-btn,.file-pick):hover::before{
+  background:rgba(24,26,32,.62);
 }
 
 :root:not([data-vacancy-design]) .field:not(.is-invalid) .input:not(.s-field *),
@@ -1049,7 +1055,7 @@ html[data-theme="light"]:not([data-vacancy-design]) :is(.input:not(.s-field *),.
 :root:not([data-vacancy-design]) .select:not(.field *){
   border:0;
   background:var(--fill);
-  box-shadow:inset 0 1px 0 var(--edge-top),inset 1px 0 0 var(--edge-mid),inset -1px 0 0 var(--edge-mid);
+  box-shadow:inset 0 0 0 1px rgba(255,214,188,.38);
 }
 :root:not([data-vacancy-design]) .field:not(.is-invalid) .input:not(.s-field *):hover,
 :root:not([data-vacancy-design]) .input:not(.s-field *):not(.field *):hover,
@@ -1058,7 +1064,11 @@ html[data-theme="light"]:not([data-vacancy-design]) :is(.input:not(.s-field *),.
 :root:not([data-vacancy-design]) .field:not(.is-invalid) .select:hover,
 :root:not([data-vacancy-design]) .select:not(.field *):hover{
   background:var(--fill-2);
-  box-shadow:inset 0 1px 0 var(--edge-hover-top),inset 1px 0 0 var(--edge-hover-mid),inset -1px 0 0 var(--edge-hover-mid);
+  box-shadow:inset 0 0 0 1px rgba(255,214,188,.54);
+}
+:root:not([data-vacancy-design]) .auth-card .dd:not(.bare):not(.compact) .dd-btn::before,
+:root:not([data-vacancy-design]) .auth-card .file-pick::before{
+  background:rgba(255,214,188,.38);
 }
 :root:not([data-vacancy-design]) .input:not(.s-field *):focus,
 :root:not([data-vacancy-design]) .textarea:focus,

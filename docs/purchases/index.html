@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v60">
+<link rel="stylesheet" href="../shared/sous.css?v=20261212v61">
 <style>
 .pur-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 .pur-form{display:grid;gap:16px}
@@ -30,8 +30,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v60"></script>
-<script src="../shared/sous.js?v=20261208v60"></script>
+<script src="../shared/pages.js?v=20261212v61"></script>
+<script src="../shared/sous.js?v=20261212v61"></script>
 <script>
 /* =========================================================
    Новая коллективная закупка (/purchases/new)
@@ -119,7 +119,8 @@ function renderPage() {
           ? "Ваши ранее созданные партии доступны для управления в разделе «Коллективные закупки», а потребность в товаре можно оформить через «Запросить товар»."
           : "Войдите в роли поставщика или производителя, чтобы предложить оптовую партию, либо создайте запрос товара в разделе «Заявки на закупку»."}</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
-          <a class="btn primary" href="${pageHref("/suppliers?tab=purchases")}">Коллективные закупки</a>
+          <button type="button" class="btn primary" data-act="as-supplier">Войти как поставщик</button>
+          <a class="btn" href="${pageHref("/suppliers?tab=purchases")}">Коллективные закупки</a>
           <a class="btn" href="${pageHref("/supply-requests#/new")}">Запросить товар</a>
         </div>
       </div>
@@ -224,11 +225,7 @@ document.addEventListener("submit", (e) => {
 const PAGE = {
   section: "/purchases/new",
   currentPath: () => "/purchases/new",
-  onRoute() {
-    if (!canCreateAt("/purchases/new")) location.replace(pageHref("/suppliers?tab=purchases"));
-  },
   render() {
-    if (!canCreateAt("/purchases/new")) return;
     $("#app").innerHTML = renderPage();
   },
   onDD(key, value) {
@@ -255,6 +252,7 @@ const PAGE = {
   },
   actions: {
     "new-again": () => { state.created = null; render(); },
+    "as-supplier": () => { setRole("supplier"); },
   },
 };
 

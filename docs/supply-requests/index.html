@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v60">
+<link rel="stylesheet" href="../shared/sous.css?v=20261212v61">
 <style>
 .head-row h1{margin:0}
 .offer-list{display:grid;gap:10px;margin-top:14px}
@@ -39,8 +39,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v60"></script>
-<script src="../shared/sous.js?v=20261208v60"></script>
+<script src="../shared/pages.js?v=20261212v61"></script>
+<script src="../shared/sous.js?v=20261212v61"></script>
 <script>
 /* =========================================================
    Заявки на закупку: доска (#/), создание (#/new) и тендер (#/v/id)
@@ -163,15 +163,12 @@ function saveOfferForRequest(reqId, offer) {
   } catch {}
 }
 
-Object.assign(state, {
-  tab: "all",
-  q: "",
-  city: "Все города",
-  sort: "new",
-  f: { cat: new Set(), onlyOpen: false },
-  responded: new Set(REQUESTS.filter((r) => r.offers.some((o) => o.byDemoSupplier)).map((r) => r.id)),
-  fav: new Set(),
-  draft: {
+function loadDraft() {
+  try {
+    const o = JSON.parse(sessionStorage.getItem("sous-supply-draft") || "null");
+    if (o && typeof o === "object") return o;
+  } catch {}
+  return {
     title: "",
     cat: CATS[0],
     qty: "2",
@@ -180,7 +177,20 @@ Object.assign(state, {
     targetPrice: "",
     deadline: "2026-12-15",
     desc: ""
-  }
+  };
+}
+function saveDraft() {
+  try { sessionStorage.setItem("sous-supply-draft", JSON.stringify(state.draft)); } catch {}
+}
+Object.assign(state, {
+  tab: "all",
+  q: "",
+  city: "Все города",
+  sort: "new",
+  f: { cat: new Set(), onlyOpen: false },
+  responded: new Set(REQUESTS.filter((r) => r.offers.some((o) => o.byDemoSupplier)).map((r) => r.id)),
+  fav: new Set(),
+  draft: loadDraft()
 });
 
 const isMine = (r) => (state.role === "employer" && (r.org === MY_ORG || r.authorRole === "employer"))
@@ -246,7 +256,7 @@ function requestCard(r) {
   const offersLabel = r.offers.length ? plural(r.offers.length, "предложение", "предложения", "предложений") : "Пока нет предложений";
   return `<article class="card ${mine ? "mine" : ""}">
     <div class="c-main">
-      ${mine ? `<span class="mine-tag">${icon("dot")}Ваша заявка</span>` : ""}
+      ${mine ? `<span class="mine-tag">${icon("check")}Ваша заявка</span>` : ""}
       <h2 class="c-title"><a href="#/v/${r.id}">${esc(r.title)}</a></h2>
       <div class="c-org"><span>${esc(r.org)}</span><span>${esc(r.cat)}</span></div>
       <div class="meta"><span>${icon("pin")}${r.city}</span><span>${icon("clock")}Осталось ${plural(r.daysLeft, "день", "дня", "дней")}</span><span>${chosen ? "Поставщик выбран" : offersLabel}</span></div>
@@ -367,8 +377,8 @@ function detailView(id) {
 
   let card, mbar = "";
   if (mine) {
-    card = `<section class="panel action-card">
-      <span class="mine-tag">${icon("dot")}Ваша заявка</span>
+    card = `<section class="panel action-card mine-card">
+      <span class="mine-tag">${icon("check")}Ваша заявка</span>
       <div class="money num">${r.qty} ${r.unit}<small>${targetStr}</small></div>
       <p class="muted" style="font-size:14px">${chosen ? "Вы выбрали поставщика. Счёт и отгрузка согласуются в сообщениях" : "Сравните предложения ниже и выберите подходящего поставщика"}</p>
       <button class="btn block" data-act="close-req" data-id="${r.id}">${icon("x")}Снять заявку</button>
@@ -504,6 +514,7 @@ function publishDraftFromForm(form) {
   REQUESTS.unshift(item);
   saveCustomRequest(item);
   state.draft = { title: "", cat: CATS[0], qty: "2", unit: "шт.", city: "Москва", targetPrice: "", deadline: "2026-12-15", desc: "" };
+  try { sessionStorage.removeItem("sous-supply-draft"); } catch {}
   location.hash = `#/v/${id}`;
   toast("Запрос опубликован", "Поставщики уже видят ваш запрос");
 }
@@ -511,7 +522,7 @@ function publishDraftFromForm(form) {
 document.addEventListener("input", (e) => {
   if (e.target.id === "q") { state.q = e.target.value; render(); return; }
   const f = $("#new-req-form");
-  if (f && f.contains(e.target) && e.target.name) state.draft[e.target.name] = e.target.value;
+  if (f && f.contains(e.target) && e.target.name) { state.draft[e.target.name] = e.target.value; saveDraft(); }
 });
 document.addEventListener("change", (e) => {
   const k = e.target.dataset.filter;
@@ -528,6 +539,7 @@ document.addEventListener("submit", (e) => {
     ["title", "cat", "city", "qty", "unit", "targetPrice", "deadline", "desc"].forEach((k) => {
       if (fd.has(k)) state.draft[k] = String(fd.get(k) || "");
     });
+    saveDraft();
     if (needAuth("create")) return;
     publishDraftFromForm(e.target);
   }

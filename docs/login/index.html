@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v60">
+<link rel="stylesheet" href="../shared/sous.css?v=20261212v61">
 <style>
 .auth-page main{padding-bottom:0}
 .auth-wrap{width:100%;max-width:440px;margin:0 auto;min-height:calc(100dvh - 72px);display:grid;align-content:center;gap:12px;padding:24px 0}
@@ -19,12 +19,18 @@
 .auth-emp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:0 20px;border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);color:var(--text-2);font-size:14px;font-weight:600;transition:background-color .16s var(--ease),color .16s var(--ease)}
 .auth-emp:hover{background:var(--surface-hover);color:var(--text)}
 .auth-head{display:grid;gap:6px}
+.auth-step-kicker{font-size:12px;font-weight:600;color:var(--primary);letter-spacing:.02em}
 .auth-head h1{font:700 40px/1 var(--font-display)}
 .auth-head p{font-size:14px;color:var(--text-2)}
+.auth-role-banner{padding:12px 14px;border-radius:12px;background:rgba(255,112,51,.1);border:1px solid rgba(255,112,51,.3);display:grid;gap:3px}
+.auth-role-banner b{font-size:15px;font-weight:600;color:var(--text)}
+.auth-role-banner span{font-size:12.5px;color:var(--text-2)}
 .auth-fields{display:grid;gap:14px}
+.field-hint{font-size:12px;line-height:1.4;color:var(--text-3)}
+.field-err{font-size:12.5px;font-weight:500;color:var(--danger)}
 .pw-wrap{position:relative;display:flex;align-items:center}
 .pw-wrap .input{padding-right:44px}
-.pw-toggle{position:absolute;right:6px;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--text-3);transition:color .16s var(--ease),background-color .16s var(--ease)}
+.pw-toggle{position:absolute;right:6px;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--text-2);transition:color .16s var(--ease),background-color .16s var(--ease)}
 .pw-toggle:hover{color:var(--text);background:var(--fill-2)}
 .auth-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
 .auth-alt{justify-self:center;font-size:13px;font-weight:600;color:var(--text-2);transition:color .16s var(--ease)}
@@ -63,7 +69,7 @@
   border-radius:var(--cs-radius);
   overflow:hidden;
   background:var(--cs-slot);
-  box-shadow:inset 0 1px 0 var(--edge-top),inset 1px 0 0 var(--edge-mid),inset -1px 0 0 var(--edge-mid);
+  box-shadow:inset 0 0 0 1px var(--line-2);
   transition:background-color .2s ease,box-shadow .2s ease;
   user-select:none;-webkit-user-select:none;
 }
@@ -190,31 +196,82 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
-<script src="../shared/pages.js?v=20261208v60"></script>
-<script src="../shared/sous.js?v=20261208v60"></script>
+<script src="../shared/pages.js?v=20261212v61"></script>
+<script src="../shared/sous.js?v=20261212v61"></script>
 <script>
 const ROLES_LIST = [
-  ["employer", "Работодатель", "Студия, мойка или автосервис"],
-  ["worker", "Специалист", "Мастер, соискатель, подработка"],
-  ["client", "Автовладелец", "Заявки на услуги и кэшбэк"],
-  ["supplier", "Поставщик", "Товары и коллективные закупки"],
-  ["partner", "Партнёр", "Акции по QR и программы лояльности"],
+  ["", "Выберите роль", "Укажите задачу, чтобы настроить личный кабинет"],
+  ["employer", "Работодатель", "Размещение вакансий, поиск мастеров и смен для студии"],
+  ["worker", "Специалист", "Отклик на вакансии, разовые подмены и создание резюме"],
+  ["client", "Автовладелец", "Заявки на услуги для авто, подбор студии и кэшбэк"],
+  ["supplier", "Поставщик", "Просмотр заявок студий на товары, предложения и партии"],
+  ["partner", "Партнёр", "Запуск акций по QR-кодам и программ лояльности"],
 ];
+const VALID_ROLES = new Set(["employer", "worker", "client", "supplier", "partner"]);
 const ORG_ROLES = new Set(["employer", "supplier", "partner"]);
+
+const ROLE_FIRST_STEP = {
+  employer: "Первый шаг после входа: разместите вакансию или найдите мастера на смену.",
+  worker: "Первый шаг после входа: заполните резюме или откликнитесь на открытую вакансию.",
+  client: "Первый шаг после входа: оставьте заявку на услугу или выберите студию на карте.",
+  supplier: "Первый шаг после входа: откройте заявки студий на материалы и отправьте предложение.",
+  partner: "Первый шаг после входа: создайте акцию по QR-коду или программу кэшбэка.",
+};
 
 const NEXT_BY_ROLE = {
   employer: ["/vacancies", "Перейти к вакансиям"],
   worker: ["/resume/new", "Создать резюме"],
   client: ["/orders", "Создать заявку на услугу"],
-  supplier: ["/purchases/new", "Запустить закупку"],
+  supplier: ["/supply-requests", "Смотреть заявки студий"],
   partner: ["/promos", "Создать акцию"],
 };
 
+function readUrlAuthParams() {
+  const out = { role: "", back: "" };
+  try {
+    const sp1 = new URLSearchParams(location.search);
+    const hashQ = location.hash.includes("?") ? location.hash.slice(location.hash.indexOf("?")) : "";
+    const sp2 = new URLSearchParams(hashQ);
+    const r = (sp2.get("role") || sp1.get("role") || "").trim();
+    const b = (sp2.get("back") || sp1.get("back") || "").trim();
+    if (VALID_ROLES.has(r)) out.role = r;
+    if (b && !b.includes("/login")) out.back = b;
+  } catch {}
+  return out;
+}
+
+function loadRegDraft() {
+  try {
+    const o = JSON.parse(sessionStorage.getItem("sous-reg-draft") || "null");
+    return o && typeof o === "object" ? o : {};
+  } catch { return {}; }
+}
+function saveRegDraft() {
+  try {
+    sessionStorage.setItem("sous-reg-draft", JSON.stringify({
+      regRole: state.regRole || "",
+      phone: state.phone || "",
+      consent: Boolean(state.consent),
+      presetRoleFromLink: Boolean(state.presetRoleFromLink),
+    }));
+  } catch {}
+}
+
+const initParams = readUrlAuthParams();
+const initDraft = loadRegDraft();
+if (initParams.back) {
+  try { sessionStorage.setItem("sous-auth-return", initParams.back); } catch {}
+}
+
+const memSecrets = { password: "", new_password: "" };
+
 Object.assign(state, {
   loginMethod: "sms", // "sms" | "pass"
-  regRole: read("sous-reg-role", "worker"),
-  phone: read("sous-auth-phone", "+7 (999) 521-22-51"),
-  consent: true,
+  regRole: initParams.role || (VALID_ROLES.has(initDraft.regRole) ? initDraft.regRole : ""),
+  presetRoleFromLink: Boolean(initParams.role || initDraft.presetRoleFromLink),
+  regRoleErr: "",
+  phone: typeof initDraft.phone === "string" && initDraft.phone ? initDraft.phone : read("sous-auth-phone", ""),
+  consent: Boolean(initDraft.consent),
   step: "form", // "form" | "code" | "newpass" | "done"
   flow: "login", // "login" | "employee" | "register" | "forgot"
   otp: ["1", "2", "3", "4"],
@@ -251,7 +308,7 @@ function mode() {
 }
 
 function resolveLoginRole(flow) {
-  if (flow === "register") return state.regRole;
+  if (flow === "register") return VALID_ROLES.has(state.regRole) ? state.regRole : "worker";
   if (flow === "employee") return "employer";
   try {
     const acc = JSON.parse(read("sous-demo-account", "null") || "null");
@@ -260,19 +317,21 @@ function resolveLoginRole(flow) {
   return "worker";
 }
 
-function pwField(name, placeholder, autocomplete, defaultVal = "") {
+function pwField(name, placeholder, autocomplete) {
+  const val = memSecrets[name] || "";
   return `<label class="field"><span>${name === "new_password" ? "Новый пароль" : "Пароль"}</span>
     <div class="pw-wrap">
-      <input class="input" type="${state.showPw ? "text" : "password"}" name="${name}" value="${esc(defaultVal)}" placeholder="${placeholder}" required minlength="6" autocomplete="${autocomplete}">
-      <button type="button" class="pw-toggle" data-act="pw-toggle" aria-label="${state.showPw ? "Скрыть пароль" : "Показать пароль"}">${icon(state.showPw ? "eyeOff" : "eye", "line")}</button>
+      <input class="input" type="${state.showPw ? "text" : "password"}" name="${name}" value="${esc(val)}" placeholder="${placeholder}" required minlength="6" autocomplete="${autocomplete}">
+      <button type="button" class="pw-toggle" data-act="pw-toggle" aria-label="${state.showPw ? "Скрыть пароль" : "Показать пароль"}" aria-pressed="${state.showPw}">${icon(state.showPw ? "eyeOff" : "eye", "line")}</button>
     </div>
   </label>`;
 }
 
 function otpView(title) {
+  const isReg = state.flow === "register";
   const errHtml = state.otpErr ? `<p class="auth-err" id="cs-err">${esc(state.otpErr)}</p>` : `<p class="auth-err" id="cs-err" hidden></p>`;
   return `<button type="button" class="auth-back" data-act="step-back">${icon("back")}Изменить номер</button>
-    <div class="auth-head"><h1>${title}</h1><p>Код отправлен на ${esc(state.phone)}</p></div>
+    <div class="auth-head">${isReg ? `<span class="auth-step-kicker">Шаг 2 из 2</span>` : ""}<h1>${title}</h1><p>Код отправлен на ${esc(state.phone)}</p></div>
     <form class="auth-fields" data-act-submit="code-send">
       <div class="code-slots">
         <div class="code-slots__row" id="cs-row" data-status="${state.otpStatus}"${state.otpFocus ? " data-focused" : ""}>
@@ -286,7 +345,7 @@ function otpView(title) {
         </div>
       </div>
       ${errHtml}
-      <button class="btn primary lg block" type="submit">Подтвердить</button>
+      <button class="btn primary lg block" type="submit">${isReg ? "Подтвердить и создать аккаунт" : "Подтвердить"}</button>
       <p class="auth-demo">Демо-код: 1234</p>
     </form>
     <div class="auth-foot">
@@ -325,21 +384,21 @@ function loginView() {
     return `<button type="button" class="auth-back" data-act="forgot-back">${icon("back")}Назад</button>
       <div class="auth-head"><h1>Восстановление</h1></div>
       <form class="auth-fields" data-act-submit="forgot-send">
-        <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
+        <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"></label>
         <button class="btn primary lg block" type="submit">Получить код в СМС</button>
       </form>`;
   }
   const bySms = state.loginMethod === "sms";
   return `<div class="auth-head"><h1>Вход</h1></div>
     ${bySms ? `<form class="auth-fields" data-act-submit="sms-login-send">
-      <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
+      <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"><small class="field-hint">Формат: +7 (999) 000-00-00</small></label>
       <div class="auth-actions">
         <button class="btn primary lg" type="submit">Получить код в СМС</button>
         <button type="button" class="btn lg" data-act="login-method" data-m="pass">По паролю</button>
       </div>
     </form>` : `<form class="auth-fields" data-act-submit="login-send">
-      <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
-      ${pwField("password", "Введите пароль", "current-password", "password")}
+      <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"></label>
+      ${pwField("password", "Введите пароль", "current-password")}
       <div class="auth-row">
         ${checkPick({ name: "remember", label: "Запомнить", checked: true })}
         <button type="button" class="link" data-act="forgot">Забыли пароль?</button>
@@ -360,24 +419,56 @@ function employeeView() {
   return `<a class="auth-back" href="#/">${icon("back")}Обычный вход</a>
     <div class="auth-head"><h1>Вход сотрудника</h1><p>Доступ к рабочим операциям организации без прав владельца на тарифы и оплату</p></div>
     <form class="auth-fields" data-act-submit="employee-send">
-      <label class="field"><span>Рабочий телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
+      <label class="field"><span>Рабочий телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"></label>
       <button class="btn primary lg block" type="submit">Получить код в СМС</button>
     </form>
     <div class="auth-foot"><span>Нет доступа? <a href="#/register">Регистрация</a></span></div>`;
 }
 
+function roleBannerHtml() {
+  if (!state.presetRoleFromLink || !VALID_ROLES.has(state.regRole)) return "";
+  const info = ROLES_LIST.find(([k]) => k === state.regRole);
+  if (!info) return "";
+  return `<div class="auth-role-banner">
+    <b>Регистрация: ${esc(info[1])}</b>
+    <span>${esc(info[2])}. Роль можно изменить в списке ниже.</span>
+  </div>`;
+}
+
+function roleHintHtml() {
+  const hint = ROLE_FIRST_STEP[state.regRole] || "После выбора роли подстроятся нужные поля и раздел после входа.";
+  const err = state.regRoleErr ? `<span class="field-err">${esc(state.regRoleErr)}</span>` : "";
+  return `${err}<small class="field-hint">${esc(hint)}</small>`;
+}
+
+function orgSlotHtml() {
+  if (!ORG_ROLES.has(state.regRole)) return "";
+  return `<label class="field">
+    <span>Выписка из ЕГРЮЛ или ЕГРИП (необязательно на этом шаге)</span>
+    ${filePick({ name: "egrul", accept: ".pdf,.jpg,.png", label: "Прикрепить выписку (PDF, JPG, PNG)" })}
+    <small class="field-hint">Потребуется позже для отметки «Компания проверена». Начать работу можно сразу без файла.</small>
+  </label>`;
+}
+
 function registerView() {
   if (state.step === "done") return doneView();
   if (state.step === "code") return otpView("Подтвердите номер");
-  const isOrg = ORG_ROLES.has(state.regRole);
-  return `<div class="auth-head"><h1>Регистрация</h1></div>
+  return `<div class="auth-head">
+      <span class="auth-step-kicker">Шаг 1 из 2</span>
+      <h1>Регистрация</h1>
+    </div>
+    <div id="reg-role-banner">${roleBannerHtml()}</div>
     <form class="auth-fields" id="reg-form" data-act-submit="reg-send">
-      <label class="field"><span>Роль</span>${dd({ key: "reg-role", value: state.regRole, options: ROLES_LIST, label: "Роль на платформе" })}</label>
-      ${isOrg ? `<label class="field"><span>Выписка из ЕГРЮЛ или ЕГРИП</span>${filePick({ name: "egrul", accept: ".pdf,.jpg,.png", label: "Прикрепить выписку" })}</label>` : ""}
-      <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" required autocomplete="tel"></label>
+      <div class="field">
+        <span>Роль</span>
+        ${dd({ key: "reg-role", value: state.regRole, options: ROLES_LIST, label: "Роль на платформе" })}
+        <div id="reg-role-hint">${roleHintHtml()}</div>
+      </div>
+      <div id="reg-org-slot">${orgSlotHtml()}</div>
+      <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"><small class="field-hint">Формат: +7 (999) 000-00-00. Нужен для подтверждения по СМС</small></label>
       ${pwField("password", "Минимум 6 символов", "new-password")}
-      <label class="check"><input type="checkbox" name="consent" required ${state.consent ? "checked" : ""}><span>Принимаю <a href="${pageHref("/terms")}" data-act="legal-go">условия</a>, <a href="${pageHref("/privacy")}" data-act="legal-go">политику</a> и <a href="${pageHref("/consent")}" data-act="legal-go">согласие на данные</a></span></label>
-      <button class="btn primary lg block" type="submit">Создать аккаунт</button>
+      <label class="check consent-check" style="align-items:flex-start;line-height:1.45"><input type="checkbox" name="consent" required ${state.consent ? "checked" : ""}><span>Принимаю <a href="${pageHref("/terms")}" target="_blank" rel="noopener" data-act="legal-go">условия</a>, <a href="${pageHref("/privacy")}" target="_blank" rel="noopener" data-act="legal-go">политику</a> и <a href="${pageHref("/consent")}" target="_blank" rel="noopener" data-act="legal-go">согласие на данные</a></span></label>
+      <button class="btn primary lg block" type="submit">Перейти к подтверждению</button>
     </form>
     <div class="auth-foot"><span>Уже есть аккаунт? <a href="#/">Войти</a></span></div>`;
 }
@@ -386,16 +477,30 @@ document.addEventListener("input", (e) => {
   if (e.target.name === "phone") {
     state.phone = e.target.value;
     write("sous-auth-phone", state.phone);
+    saveRegDraft();
+  }
+  if (e.target.name === "password" || e.target.name === "new_password") {
+    memSecrets[e.target.name] = e.target.value;
   }
 });
 document.addEventListener("change", (e) => {
-  if (e.target.name === "consent") state.consent = e.target.checked;
+  if (e.target.name === "consent") {
+    state.consent = e.target.checked;
+    saveRegDraft();
+  }
 });
 
 document.addEventListener("submit", (e) => {
   const form = e.target.closest("[data-act-submit]");
   if (!form) return;
   e.preventDefault();
+  if (form.dataset.actSubmit === "reg-send" && !VALID_ROLES.has(state.regRole)) {
+    state.regRoleErr = "Выберите роль, чтобы продолжить регистрацию";
+    const hintBox = $("#reg-role-hint");
+    if (hintBox) hintBox.innerHTML = roleHintHtml();
+    $('[data-dd="reg-role"] .dd-btn')?.focus();
+    return;
+  }
   if (!form.reportValidity()) return;
   PAGE.actions[form.dataset.actSubmit]?.(form, e);
 });
@@ -403,6 +508,9 @@ document.addEventListener("submit", (e) => {
 let redirectId = null;
 function finishAuth(role) {
   clearTimeout(redirectId);
+  try { sessionStorage.removeItem("sous-reg-draft"); } catch {}
+  memSecrets.password = "";
+  memSecrets.new_password = "";
   state.role = role;
   write("sous-role", role);
   write("sous-employee-mode", state.flow === "employee" ? "1" : "0");
@@ -577,10 +685,36 @@ const PAGE = {
     state.step = "form";
     const r = route();
     state.flow = r.startsWith("/recover") ? "forgot" : mode();
+    const params = readUrlAuthParams();
+    if (params.role) {
+      state.regRole = params.role;
+      state.presetRoleFromLink = true;
+      state.regRoleErr = "";
+    }
+    if (params.back) {
+      try { sessionStorage.setItem("sous-auth-return", params.back); } catch {}
+    }
     state.otpErr = "";
     clearInterval(timerId);
   },
-  onDD(key, v) { if (key === "reg-role") { state.regRole = v; write("sous-reg-role", v); render(); return true; } },
+  onDD(key, v) {
+    if (key === "reg-role") {
+      state.regRole = v;
+      state.regRoleErr = "";
+      saveRegDraft();
+      const orgSlot = $("#reg-org-slot");
+      if (orgSlot) {
+        const hadOrg = orgSlot.childElementCount > 0;
+        const needOrg = ORG_ROLES.has(v);
+        if (hadOrg !== needOrg) orgSlot.innerHTML = orgSlotHtml();
+      }
+      const bannerEl = $("#reg-role-banner");
+      if (bannerEl) bannerEl.innerHTML = roleBannerHtml();
+      const hintEl = $("#reg-role-hint");
+      if (hintEl) hintEl.innerHTML = roleHintHtml();
+      return true;
+    }
+  },
   render() {
     const m = mode();
     document.body.className = "auth-page";
@@ -592,14 +726,34 @@ const PAGE = {
     $("#app").innerHTML = `<div class="wrap"><div class="auth-wrap"><section class="auth-card">${body}</section>${below}</div></div>`;
   },
   actions: {
-    "pw-toggle": () => { state.showPw = !state.showPw; render(); },
+    "pw-toggle": (btn) => {
+      state.showPw = !state.showPw;
+      const wrap = btn.closest(".pw-wrap");
+      const inp = wrap?.querySelector("input");
+      if (inp) {
+        let start = null, end = null;
+        const focused = document.activeElement === inp;
+        try { start = inp.selectionStart; end = inp.selectionEnd; } catch {}
+        inp.type = state.showPw ? "text" : "password";
+        btn.innerHTML = icon(state.showPw ? "eyeOff" : "eye", "line");
+        btn.setAttribute("aria-label", state.showPw ? "Скрыть пароль" : "Показать пароль");
+        btn.setAttribute("aria-pressed", String(state.showPw));
+        inp.focus();
+        if (start != null && end != null) {
+          try { inp.setSelectionRange(start, end); } catch {}
+        } else if (!focused) {
+          const len = inp.value.length;
+          try { inp.setSelectionRange(len, len); } catch {}
+        }
+      }
+    },
     "login-method": (el) => { state.loginMethod = el.dataset.m; render(); },
     forgot: () => { state.flow = "forgot"; state.step = "form"; render(); },
     "forgot-back": () => { state.flow = "login"; state.step = "form"; render(); },
     "forgot-send": (el) => goOtp("forgot", el.phone.value),
     "sms-login-send": (el) => goOtp("login", el.phone.value),
     "employee-send": (el) => goOtp("employee", el.phone.value),
-    "reg-send": (el) => goOtp("register", el.phone.value),
+    "reg-send": (el) => { saveRegDraft(); goOtp("register", el.phone.value); },
     "login-send": (el) => {
       state.phone = el.phone.value || state.phone;
       state.flow = "login";

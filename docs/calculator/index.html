@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v60">
+<link rel="stylesheet" href="../shared/sous.css?v=20261212v61">
 <style>
 .head-row h1{margin:0}
 .prog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:var(--r-control);background:var(--fill);min-width:0}
@@ -117,8 +117,8 @@ html[data-theme="light"] .body-card[aria-checked="true"] .body-img-wrap img{opac
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v60"></script>
-<script src="../shared/sous.js?v=20261208v60"></script>
+<script src="../shared/pages.js?v=20261212v61"></script>
+<script src="../shared/sous.js?v=20261212v61"></script>
 <script>
 /* =========================================================
    Калькулятор расхода автохимии (/calculator)
@@ -271,17 +271,17 @@ function resultCardHtml() {
 
   const breakdown = isSingle
     ? res.rows.map((r) => `<div class="res-row">
-        <span><b>${esc(r.p.name)}</b><small>${r.ml} мл раствора${r.p.solution === "conc" ? `, ${r.ratio.join(":")}` : ""}</small></span>
+        <span><b>${esc(r.p.name)}</b><small>${r.p.solution === "conc" ? `раствор ${r.ml} мл (${r.ratio.join(":")}), из канистры` : "готовый состав"}</small></span>
         <strong class="num">${Math.round(r.concMl)} мл</strong>
       </div>`).join("")
     : `<div class="res-row"><span><b>Готовый раствор</b><small>На весь период</small></span><strong class="num">${(res.totalMl / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 2 })} л</strong></div>
-       <div class="res-row"><span><b>${esc(res.p.name)}</b><small>${res.p.solution === "conc" ? `Пропорция 1:${state.ratioWater}` : "Готовый продукт"}</small></span><strong class="num">${(res.concMl / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 2 })} л</strong></div>
+       <div class="res-row"><span><b>${esc(res.p.name)} (концентрат)</b><small>${res.p.solution === "conc" ? `Пропорция 1:${state.ratioWater}` : "Готовый продукт"}</small></span><strong class="num">${(res.concMl / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 2 })} л</strong></div>
        <div class="res-row"><span><b>Канистры по 5 л</b><small>С запасом на упаковку</small></span><strong class="num">${res.canisters} шт.</strong></div>`;
 
   return `<section class="panel action-card" id="calc-res">
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
-      <div><div class="res-big num">${numStr} ${unitStr}</div><small style="color:var(--text-3)">${isSingle ? "расход материала" : "потребуется концентрата"}</small></div>
-      <div class="money num" style="text-align:right">${fmt(Math.round(res.cost))} ₽<small>ориентир</small></div>
+      <div><div class="res-big num">${numStr} ${unitStr}</div><small style="color:var(--text-3)">${isSingle ? "концентрата на 1 авто" : "концентрата на закупку"}</small></div>
+      <div class="money num" style="text-align:right">${fmt(Math.round(res.cost))} ₽<small>себестоимость</small></div>
     </div>
     <p style="font-size:13px;color:var(--text-2)">${sub}</p>
     <div class="res-rows">${breakdown || `<span style="font-size:13px;color:var(--text-3)">Выберите хотя бы один продукт</span>`}</div>
@@ -319,8 +319,8 @@ function singleForm() {
 
   const currentProg = state.activePreset && PRESETS[state.activePreset] ? PRESETS[state.activePreset].name : "Свой набор";
   const progRowHtml = `<div class="prog-row">
-    <div><span class="prog-lbl">Программа мойки</span><b class="prog-val">${esc(currentProg)}</b></div>
-    <button type="button" class="btn sm" data-act="prog-open">Изменить</button>
+    <div><span class="prog-lbl">Готовая программа</span><b class="prog-val">${esc(currentProg)}</b><span style="font-size:12px;color:var(--text-3)">Автоматически выберет нужные зоны и составы</span></div>
+    <button type="button" class="btn sm" data-act="prog-open">Выбрать программу</button>
   </div>`;
 
   const zoneGrp = (grp, title) => `<div class="zone-group"><h3>${title}</h3><div class="zone-grid">${ZONES.filter((z) => z[4] === grp).map(([id, name, area]) => `
@@ -345,9 +345,9 @@ function singleForm() {
     <b>${name}</b><small>Пропорция ${ratio}</small>
   </button>`).join("");
 
-  return `<section class="panel"><h2>1. Тип кузова</h2><div class="body-grid" role="radiogroup" aria-label="Тип кузова">${bodies}</div>${progRowHtml}</section>
-    <section class="panel"><h2>2. Зоны обработки</h2>${zoneGrp("ext", "Экстерьер")}${zoneGrp("int", "Интерьер")}</section>
-    <section class="panel"><h2>3. Продукты</h2><div class="prod-grid">${prods}</div>
+  return `<section class="panel"><h2>1. Тип кузова</h2><p style="font-size:13px;color:var(--text-3);margin:-6px 0 12px">Площадь кузова задаёт базовый объём раствора</p><div class="body-grid" role="radiogroup" aria-label="Тип кузова">${bodies}</div>${progRowHtml}</section>
+    <section class="panel"><h2>2. Зоны обработки</h2><p style="font-size:13px;color:var(--text-3);margin:-6px 0 12px">Отметьте, какие участки обрабатываете на этом заказе</p>${zoneGrp("ext", "Экстерьер")}${zoneGrp("int", "Интерьер")}</section>
+    <section class="panel"><h2>3. Составы и пропорции</h2><p style="font-size:13px;color:var(--text-3);margin:-6px 0 12px">Выберите химию, а нормы и разведение 1:${state.ratioWater} при необходимости настройте ниже</p><div class="prod-grid">${prods}</div>
       <details class="calc-acc" id="calc-norms" style="margin-top:12px"${state.normsOpen ? " open" : ""}>
         <summary class="calc-acc-sum">
           <span class="calc-acc-sum-main"><span>Нормы расхода, оборудование и разведение</span><span class="preset-hint">1:${state.ratioWater}</span></span>

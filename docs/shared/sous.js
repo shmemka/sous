@@ -62,13 +62,13 @@ const NAV = [
   ["Автовладельцам", [
     ["/orders", "Заявки на услуги"],
     ["/promos", "Акции и кэшбэк"],
-    ["/companies", "Мойки, детейлинг, сервисы"],
+    ["/companies", "Каталог студий"],
     ["/sous-map", "СОУС Карты"],
   ]],
   ["Закупки и поставщики", [
-    ["/supply-requests", "Заявки на закупку", "Запросы от бизнеса"],
+    ["/supply-requests", "Заявки на закупку", "Запросы студий на товары"],
     ["/suppliers?tab=purchases", "Коллективные закупки", "Партии от поставщиков"],
-    ["/suppliers", "Поставщики и дистрибьюторы", "Каталог и прайсы"],
+    ["/suppliers", "Каталог поставщиков", "Прайсы и дистрибьюторы"],
   ]],
   ["Сервисы", [
     ["/calculator", "Калькулятор расхода химии"],
@@ -290,7 +290,7 @@ const companyHref = (org) => pageHref(`/companies/${COMPANY_IDS[org] || "company
 
 /* Отметка проверки в карточке списка: иконка с подсказкой вместо слова «Проверена» */
 const VERIFIED = {
-  company: ["Компания проверена", "Модерация СОУС сверила документы компании с данными ЕГРЮЛ"],
+  company: ["Проверено по ЕГРЮЛ", "Подтверждена только регистрация компании или ИП в ФНС (ЕГРЮЛ). Отзывы о качестве услуг приведены отдельно"],
   person: ["Документы проверены", "Модерация СОУС проверила документы специалиста"],
   cert: ["Подлинность подтверждена", "Сертификат выдан Учебным центром СОУС, номер есть в реестре"],
 };
@@ -786,12 +786,13 @@ function renderFooter() {
       <b>Профессионалам</b>
       <a href="${pageHref("/vacancies")}">Вакансии и работа</a>
       <a href="${pageHref("/specialists")}">Специалисты и резюме</a>
-      <a href="${pageHref("/supply-requests")}">Закупки и поставщики</a>
+      <a href="${pageHref("/supply-requests")}">Запросы студий на товары</a>
+      <a href="${pageHref("/suppliers")}">Каталог поставщиков</a>
       <a href="${pageHref("/calculator")}">Калькулятор расхода химии</a>
     </nav>
     <nav class="footer-col" aria-label="Автовладельцам и сообщество">
       <b>Сервисы и сообщество</b>
-      <a href="${pageHref("/companies")}">Мойки, детейлинг, сервисы</a>
+      <a href="${pageHref("/companies")}">Каталог студий</a>
       <a href="${pageHref("/orders")}">Заявки на услуги</a>
       <a href="${pageHref("/feed")}">Лента новостей</a>
       <a href="${pageHref("/blacklist")}">Чёрные списки</a>
@@ -949,6 +950,8 @@ function authModal(kind, id) {
   const org = state.authOrg === true;
   const savedPhone = read("sous-auth-phone", "");
   state.pendingAction = { kind, id };
+  const roleHint = PAGE.loginRole?.(state.pendingAction) || "";
+  const regHref = `${pageHref("/login/#/register")}${roleHint ? `?role=${encodeURIComponent(roleHint)}` : ""}`;
   openModal(`${mHead(text[0], text[1])}
     <div class="m-body">
       ${isReg ? `<div class="auth-tabs" role="tablist">
@@ -962,6 +965,7 @@ function authModal(kind, id) {
       </form>
       <p class="hint">${icon("info")}Смотреть разделы и заполнять черновик можно без регистрации. Вход нужен только в момент публикации или отклика</p>
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px">
+        <a class="link" href="${regHref}" data-act="auth-full">Полная регистрация</a>
         <a class="link" href="${pageHref("/login/#/employee")}" data-act="auth-full">Вход сотрудника</a>
         <a class="link" href="${pageHref("/login/#/recover")}" data-act="auth-full">Забыли пароль?</a>
       </div>

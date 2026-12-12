@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261208v60">
+<link rel="stylesheet" href="../shared/sous.css?v=20261212v61">
 <style>
 #app{min-width:0;width:100%;overflow-x:clip}
 .an-head-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -97,8 +97,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261208v60"></script>
-<script src="../shared/sous.js?v=20261208v60"></script>
+<script src="../shared/pages.js?v=20261212v61"></script>
+<script src="../shared/sous.js?v=20261212v61"></script>
 <script>
 const AN_CITIES = CITIES.slice(1);
 const PERIODS = ["Месяц", "Квартал"];
@@ -288,6 +288,11 @@ function renderOverview() {
     </div></section>
 
     <div class="wrap an-wrap">
+      ${state.role === "supplier"
+        ? `<div class="note" style="margin:0">${icon("info")}<p>Режим поставщика: отслеживайте спрос на химчистку, полировку и мойку по городам, чтобы отвечать на <a href="${pageHref("/supply-requests")}">заявки на закупку</a></p></div>`
+        : hasOrg
+          ? `<div class="note" style="margin:0">${icon("zap")}<p>Режим руководителя: видны спрос по району, средний чек, конкуренты и расчёт окупаемости точки.</p></div>`
+          : `<div class="note" style="margin:0">${icon("info")}<p>Обзор рынка автоуслуг по городам и районам: заявки клиентов, средний чек и загрузка студий.</p></div>`}
       <section class="an-kpis" aria-label="Ключевые показатели">
         <div class="an-kpi">
           <div class="an-kpi-top"><span class="an-kpi-lbl">Заявки на услуги</span>${!cur.noData ? `<span class="an-badge ok">${esc(cur.chemGrowth)}</span>` : `<span class="an-badge muted">Нет данных</span>`}</div>
