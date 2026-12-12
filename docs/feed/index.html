@@ -9,94 +9,155 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v62">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v63">
 <style>
 .head-row h1{margin:0}
-.feed-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%}
-.feed-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
-.feed-main{display:grid;gap:14px;min-width:0}
-.feed-topics{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.feed-topic-pill{height:34px;padding:0 13px;border-radius:999px;background:var(--fill);font-size:13px;font-weight:500;color:var(--text-2);transition:background-color .14s var(--ease),color .14s var(--ease)}
-.feed-topic-pill:hover{background:var(--fill-2);color:var(--text)}
-.feed-topic-pill[aria-pressed="true"]{background:var(--seg-on);color:var(--primary)}
+section.head:has(.feed-search-wrap){overflow:visible;z-index:20}
+.feed-search-wrap{position:relative;width:100%;z-index:20}
+.search.feed-search{display:flex;align-items:center;gap:6px;width:100%}
+.feed-search .s-field{flex:1;min-width:0}
+.feed-filter-btn{position:relative;display:inline-flex;align-items:center;gap:7px;height:40px;min-height:40px;padding:0 12px;border-radius:10px;background:var(--fill);color:var(--text-2);font-size:13.5px;font-weight:500;white-space:nowrap;flex:none;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.feed-filter-btn:hover,.feed-filter-btn[aria-expanded="true"]{background:var(--fill-2);color:var(--text)}
+.feed-filter-btn.is-active{color:var(--primary)}
+.feed-filter-btn .icon{width:16px;height:16px}
+.feed-filter-btn .badge-n{display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent-fill);color:#fff;font-size:11px;font-weight:600;box-shadow:var(--accent-ring)}
+.feed-filter-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:60;width:min(240px,calc(100vw - 32px));padding:6px;border-radius:14px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);display:grid;gap:2px;animation:rise .14s var(--ease)}
+.feed-filter-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:38px;padding:0 12px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--text-2);text-align:left;transition:background-color .12s var(--ease),color .12s var(--ease)}
+.feed-filter-opt:hover{background:var(--fill);color:var(--text)}
+.feed-filter-opt[aria-checked="true"]{background:var(--fill-2);color:var(--primary);font-weight:600}
+.feed-filter-opt .icon{width:15px;height:15px;opacity:0}
+.feed-filter-opt[aria-checked="true"] .icon{opacity:1}
+.feed-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start;width:100%;min-width:0}
+.feed-grid>*{min-width:0;max-width:100%}
+.feed-main{display:grid;gap:12px;min-width:0;max-width:100%}
+.feed-main>*{min-width:0;max-width:100%}
+.feed-compose-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);cursor:pointer;text-align:left;width:100%;min-width:0;max-width:100%;overflow:hidden;transition:border-color .16s var(--ease),background-color .16s var(--ease)}
+.feed-compose-card:hover{border-color:var(--line-2);background:var(--surface-2)}
+.feed-compose-l{display:flex;align-items:center;gap:12px;min-width:0;max-width:100%;overflow:hidden}
+.feed-compose-l .tile{width:38px;height:38px;font-size:13px;flex:none}
+.feed-compose-ph{display:block;min-width:0;flex:1;font-size:14.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-compose-card:hover .feed-compose-ph{color:var(--text-2)}
+.feed-compose-cta{flex:none;white-space:nowrap}
+.feed-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:32px}
 .feed-list{display:grid;gap:12px}
 .post{display:grid;gap:12px;cursor:pointer;transition:border-color .16s var(--ease),background-color .16s var(--ease)}
 .post:hover{border-color:var(--line-2);background:var(--surface-2)}
 .post-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.post-author{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 200px}
+.post-author{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 200px}
 .post-author .tile{flex:0 0 auto;width:40px;height:40px;font-size:14px}
-.post-author>div{min-width:0}
-.post-author b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
-.post-author>div>span{display:block;font-size:12.5px;color:var(--text-3)}
+.post-author-meta{min-width:0}
+.post-author-meta b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+.post-author-meta>span{display:block;font-size:12.5px;color:var(--text-3)}
+.feed-sub-btn{width:34px;height:34px;min-height:34px;flex:none;border-radius:999px;color:var(--text-2);background:var(--fill);display:inline-grid;place-items:center;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.feed-sub-btn:hover{background:var(--fill-2);color:var(--text)}
+.feed-sub-btn[aria-pressed="true"]{background:var(--seg-on);color:var(--primary)}
+.feed-sub-btn .icon{width:15px;height:15px}
 .post-top-acts{display:flex;align-items:center;gap:4px;flex:none}
-.post-tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:var(--fill);font-size:11.5px;font-weight:500;color:var(--text-2)}
+.post-tag{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:6px;background:var(--fill);font-size:12px;font-weight:500;color:var(--text-2)}
 .post h2{font:600 19px/1.28 var(--font-display);color:var(--text)}
 .post p{font-size:14.5px;color:var(--text-2);line-height:1.55}
-.post-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px}
+.post-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:2px}
 .post-foot-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.post-act,.post-comment-count{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--text-2);font-size:16px;font-weight:600}
-.post-act .icon,.post-comment-count .icon{width:20px;height:20px}
-.post-act:hover{color:var(--text)}
+.post-act,.post-comment-count{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 8px;border-radius:10px;color:var(--text-2);font-size:15px;font-weight:600;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.post-act .icon,.post-comment-count .icon{width:19px;height:19px}
+.post-act:hover{background:var(--fill);color:var(--text)}
 .post-act[aria-pressed="true"],.post-act[aria-pressed="true"]:hover{color:var(--primary)}
-.post-open-hint{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;color:var(--text-3)}
-.post:hover .post-open-hint{color:var(--primary)}
 .feed-side{position:sticky;top:84px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
 .feed-side-card{padding:16px 18px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);display:grid;gap:12px}
 .feed-side-card h3{font:600 14.5px/1.2 var(--font-display);color:var(--text)}
-.feed-compose-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;background:var(--fill);color:var(--text-3);font-size:13.5px;text-align:left;transition:background-color .14s var(--ease),color .14s var(--ease)}
-.feed-compose-btn:hover{background:var(--fill-2);color:var(--text)}
-.feed-compose-btn .tile{width:32px;height:32px;font-size:12px;flex:none}
 .feed-side-list{display:grid;gap:8px}
-.feed-side-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:10px;font-size:13.5px}
-.feed-side-row .feed-sub-btn{width:44px;height:44px}
-.feed-sub-btn[aria-pressed="true"]{color:var(--primary)}
+.feed-side-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;font-size:13.5px}
+.feed-side-row .feed-sub-btn{width:38px;height:38px}
 .feed-side-author{display:flex;align-items:center;gap:10px;min-width:0}
 .feed-side-author .tile{width:34px;height:34px;font-size:12px;flex:none}
 .feed-side-author>div{min-width:0}
 .feed-side-author b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed-side-author>div>span{display:block;font-size:11.5px;color:var(--text-3)}
-/* Открытый пост: просторная читалка с плоскими комментариями */
-.modal.pm-modal{width:min(760px,100%);max-height:min(92dvh,calc(var(--modal-viewport,100dvh) - 24px),960px)}
-.pm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 32px 0}
-.pm-head .post-author{flex:1 1 auto}
-.pm-head .post-author .tile{width:44px;height:44px}
+/* Открытый пост (структура Whop + Contra + Productboard) */
+.modal.pm-modal{width:min(700px,100%);max-height:min(90dvh,calc(var(--modal-viewport,100dvh) - 24px),900px)}
+.pm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line)}
+.pm-head-l{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.pm-time{font-size:13px;color:var(--text-3)}
 .pm-head-acts{display:flex;align-items:center;gap:4px;flex:none}
-.pm-body{min-height:0;overscroll-behavior:contain;padding:24px 32px 16px;display:grid;gap:20px;align-content:start;overflow-y:auto;max-height:none}
-.pm-title{font:700 30px/1.2 var(--font-display);letter-spacing:-.015em;color:var(--text)}
-.pm-text{font-size:17px;line-height:1.7;color:var(--text-2);white-space:pre-line}
-.pm-stats{display:flex;align-items:center;gap:20px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.pm-comments{display:grid;gap:0}
-.pm-comments-hd{font-size:13px;font-weight:600;color:var(--text-3);margin-bottom:4px}
-.c-item{display:flex;align-items:flex-start;gap:14px;padding:16px 0;font-size:15px;line-height:1.55}
+.pm-body{min-height:0;overscroll-behavior:contain;padding:22px 26px 18px;display:grid;gap:18px;align-content:start;overflow-y:auto}
+.pm-author-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pm-author-bar .post-author{flex:1 1 auto}
+.pm-author-bar .post-author .tile{width:42px;height:42px}
+.pm-article{display:grid;gap:10px}
+.pm-title{font:700 24px/1.25 var(--font-display);letter-spacing:-.01em;color:var(--text)}
+.pm-text{font-size:15.5px;line-height:1.68;color:var(--text-2);white-space:pre-line}
+.pm-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pm-actions-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pm-react-pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:var(--fill);color:var(--text-2);font-size:14px;font-weight:600;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.pm-react-pill .icon{width:16px;height:16px}
+.pm-react-pill:hover{background:var(--fill-2);color:var(--text)}
+.pm-react-pill[aria-pressed="true"]{background:var(--seg-on);color:var(--primary)}
+.pm-c-stat{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--text-3)}
+.pm-c-stat .icon{width:16px;height:16px}
+.pm-comments{display:grid;gap:2px}
+.pm-comments-hd{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px}
+.pm-c-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--fill);font-size:12px;color:var(--text-2)}
+.c-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;font-size:14.5px;line-height:1.55}
 .c-item+.c-item{border-top:1px solid var(--line)}
-.c-item .tile{width:36px;height:36px;font-size:12px;flex:none}
-.c-bubble{flex:1;min-width:0;padding:0;background:none;border-radius:0}
-.c-bubble b{display:block;font-weight:600;font-size:14px;margin-bottom:3px;color:var(--text)}
+.c-item .tile{width:34px;height:34px;font-size:11.5px;flex:none}
+.c-bubble{flex:1;min-width:0}
+.c-bubble b{display:block;font-weight:600;font-size:13.5px;margin-bottom:2px;color:var(--text)}
 .c-bubble span{color:var(--text-2)}
-.pm-composer{display:flex;align-items:center;gap:12px;padding:16px 32px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface-2)}
-.pm-composer .tile{width:36px;height:36px;font-size:12px;flex:none}
-.pm-composer .input{flex:1;min-width:0;min-height:46px}
-.feed-ed-author{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--fill)}
-.feed-ed-author .tile{flex:0 0 auto;width:40px;height:40px;font-size:14px}
-.feed-ed-author>div{min-width:0}
-.feed-ed-author b{display:block;font-size:14px;font-weight:600}
-.feed-ed-author>div>span{display:block;font-size:12px;color:var(--text-3)}
-.feed-ed-confirm{display:grid;gap:10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
-.feed-ed-confirm p{font-size:13px;color:var(--text-2)}
-.feed-ed-confirm>div{display:flex;gap:8px;flex-wrap:wrap}
+.pm-composer{display:flex;align-items:center;gap:10px;padding:12px 24px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface-2)}
+.pm-composer .tile{width:34px;height:34px;font-size:11.5px;flex:none}
+.pm-reply-pill{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:4px 4px 4px 16px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .14s var(--ease),background-color .14s var(--ease)}
+.pm-reply-pill:focus-within{background:var(--fill-2);box-shadow:var(--ring)}
+.pm-reply-in{flex:1;min-width:0;height:36px;border:0;background:transparent;color:var(--text);font-size:14.5px;outline:none}
+.pm-reply-in::placeholder{color:var(--text-3)}
+.pm-reply-send{width:36px;height:36px;min-height:36px;padding:0;border-radius:999px;flex:none}
+/* Экран нового поста (структура Braintrust + Featurebase + Peerlist + Threads) */
+.modal.pc-modal{width:min(640px,100%);max-height:min(90dvh,calc(var(--modal-viewport,100dvh) - 24px),820px)}
+.pc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.pc-author{display:flex;align-items:center;gap:10px;min-width:0}
+.pc-author .tile{width:38px;height:38px;font-size:13px;flex:none}
+.pc-author>div{min-width:0}
+.pc-author b{display:block;font-size:14.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-author span{display:block;font-size:12px;color:var(--text-3)}
+.pc-body{min-height:0;overscroll-behavior:contain;overflow-y:auto;padding:20px 24px 18px;display:grid;gap:12px;align-content:start}
+.pc-title-in{width:100%;border:0;background:transparent;padding:0;font:700 22px/1.25 var(--font-display);color:var(--text);outline:none}
+.pc-title-in::placeholder{color:var(--text-3);opacity:.7}
+.pc-text-in{width:100%;min-height:170px;resize:none;border:0;background:transparent;padding:0;font:400 15.5px/1.65 var(--font-sans);color:var(--text);outline:none}
+.pc-text-in::placeholder{color:var(--text-3)}
+.pc-draft-confirm{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--fill);border:1px solid var(--line)}
+.pc-draft-confirm p{font-size:13px;color:var(--text-2);flex:1 1 220px}
+.pc-draft-confirm>div{display:flex;gap:8px;flex:none}
+.pc-foot{display:grid;gap:12px;padding:14px 24px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface-2)}
+.pc-topics-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pc-topics{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pc-topic-pill{height:30px;padding:0 12px;border-radius:999px;background:var(--fill);font-size:12.5px;font-weight:500;color:var(--text-2);transition:background-color .14s var(--ease),color .14s var(--ease)}
+.pc-topic-pill:hover{background:var(--fill-2);color:var(--text)}
+.pc-topic-pill[aria-checked="true"]{background:var(--seg-on);color:var(--primary);font-weight:600}
+.pc-chars{font-size:12px;color:var(--text-3)}
+.pc-acts{display:flex;align-items:center;justify-content:flex-end;gap:10px}
 @media (max-width:960px){
   .feed-grid{grid-template-columns:minmax(0,1fr)}
-  .feed-side{position:static;order:-1}
+  .feed-side{position:static}
 }
 @media (max-width:640px){
-  .search.feed-search{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:4px 6px}
-  .search.feed-search .s-field:not(.s-city){grid-column:1}
-  .search.feed-search .btn.primary{display:inline-flex;grid-column:2;height:40px;min-height:40px;padding:0 14px}
-  .pm-head{padding:16px 16px 0}
-  .pm-body{padding:18px 16px 12px;gap:16px}
-  .pm-composer{padding-left:16px;padding-right:16px}
-  .pm-title{font-size:24px}
-  .pm-text{font-size:16px}
+  body.catalog-page section.head .head-in > .feed-search-wrap{order:4}
+  .search.feed-search{display:flex;align-items:center;gap:4px;padding:4px 5px}
+  .search.feed-search .s-field:not(.s-city){flex:1;min-width:0;border-bottom:0;padding-bottom:0}
+  .search.feed-search .feed-filter-btn{height:38px;min-height:38px;padding:0 10px;font-size:13px}
+  .search.feed-search .feed-filter-btn span.feed-filter-lbl{display:none}
+  .search.feed-search .btn.primary{display:inline-flex;height:38px;min-height:38px;padding:0 14px;flex:none;font-size:13px}
+  .feed-compose-card{padding:12px 14px;gap:10px}
+  .feed-compose-cta{padding:0 12px;min-height:34px;font-size:13px}
+  .feed-compose-ph{font-size:13.5px}
+  .pm-head{padding:12px 16px}
+  .pm-body{padding:16px 16px 14px;gap:14px}
+  .pm-title{font-size:20px}
+  .pm-text{font-size:15px}
+  .pm-composer{padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+  .pc-head{padding:14px 16px}
+  .pc-body{padding:16px 16px 14px}
+  .pc-title-in{font-size:19px}
+  .pc-text-in{min-height:140px;font-size:15px}
+  .pc-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
 }
 </style>
 </head>
@@ -109,8 +170,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v62"></script>
-<script src="../shared/sous.js?v=20261213v62"></script>
+<script src="../shared/pages.js?v=20261213v63"></script>
+<script src="../shared/sous.js?v=20261213v63"></script>
 <script>
 /* =========================================================
    Лента и автоновости (/feed)
@@ -163,6 +224,7 @@ Object.assign(state, {
   tab: "all",
   q: "",
   topic: "Все темы",
+  filtersOpen: false,
   liked: loadRoleSet("sous-feed-liked"),
   saved: loadRoleSet("sous-feed-saved"),
   subs: loadRoleSet("sous-feed-subs"),
@@ -197,16 +259,19 @@ function postCard(p) {
   const liked = state.liked.has(p.id);
   const saved = state.saved.has(p.id);
   const sub = isSubAuthor(p.author);
+  const subBtn = p.author !== myName()
+    ? `<button type="button" class="feed-sub-btn" data-act="sub" data-author="${esc(p.author)}" aria-pressed="${sub}" aria-label="${sub ? "Отписаться от " : "Подписаться на "}${esc(p.author)}" title="${sub ? "Отписаться" : "Подписаться"}">${icon(sub ? "check" : "plus")}</button>`
+    : "";
 
   return `<article class="panel post" data-act="open-post" data-id="${p.id}">
     <div class="post-top">
       <div class="post-author">
         ${authorTile(p.author)}
-        <div><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${esc(p.time)}</span></div>
+        <div class="post-author-meta"><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${esc(p.time)}</span></div>
+        ${subBtn}
       </div>
       <div class="post-top-acts">
         <span class="post-tag">${esc(p.topic)}</span>
-        ${p.author !== myName() ? `<button type="button" class="btn sm ghost" data-act="sub" data-author="${esc(p.author)}" aria-pressed="${sub}">${sub ? "Вы подписаны" : "Подписаться"}</button>` : ""}
         <button type="button" class="btn sm ghost icon-only" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="${saved ? "Убрать из закладок" : "Сохранить в закладки"}" title="${saved ? "Убрать из закладок" : "Сохранить"}">${icon("bookmark", "lg")}</button>
       </div>
     </div>
@@ -217,7 +282,6 @@ function postCard(p) {
         ${usefulReaction(p, liked)}
         <button type="button" class="post-act" data-act="open-post" data-id="${p.id}" aria-label="Обсудить, ${plural(p.comments.length, "комментарий", "комментария", "комментариев")}" title="Обсудить">${icon("message")}<span class="num">${p.comments.length}</span></button>
       </div>
-      <span class="post-open-hint">Открыть пост${icon("right")}</span>
     </div>
   </article>`;
 }
@@ -229,50 +293,61 @@ function openPostModal(id) {
   const liked = state.liked.has(p.id);
   const saved = state.saved.has(p.id);
   const sub = isSubAuthor(p.author);
+  const likesCount = p.likes + Number(liked);
   const me = myName() || "Участник СОУС";
+  const roleDesc = isPersonAuthor(p.author) ? "Мастер" : "Студия";
+  const subBtn = p.author !== myName()
+    ? `<button type="button" class="feed-sub-btn" data-act="sub" data-author="${esc(p.author)}" aria-pressed="${sub}" aria-label="${sub ? "Отписаться от " : "Подписаться на "}${esc(p.author)}" title="${sub ? "Отписаться" : "Подписаться"}">${icon(sub ? "check" : "plus")}</button>`
+    : "";
   openModal(`
     <div class="pm-head">
-      <div class="post-author">
-        ${authorTile(p.author)}
-        <div><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${esc(p.topic)}, ${esc(p.time)}</span></div>
+      <div class="pm-head-l">
+        <span class="post-tag">${esc(p.topic)}</span>
+        <span class="pm-time">${esc(p.time)}</span>
       </div>
       <div class="pm-head-acts">
-        ${p.author !== myName() ? `<button type="button" class="btn sm ghost" data-act="sub" data-author="${esc(p.author)}" aria-pressed="${sub}">${sub ? "Вы подписаны" : "Подписаться"}</button>` : ""}
         <button type="button" class="btn sm ghost icon-only" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="${saved ? "Убрать из закладок" : "Сохранить в закладки"}">${icon("bookmark", "lg")}</button>
         <button type="button" class="btn sm ghost icon-only m-close" data-act="close" aria-label="Закрыть" autofocus>${icon("x")}</button>
       </div>
     </div>
     <div class="pm-body">
-      ${p.title ? `<h2 class="pm-title">${esc(p.title)}</h2>` : ""}
-      <p class="pm-text">${esc(p.text)}</p>
-      <div class="pm-stats">
-        ${usefulReaction(p, liked)}
-        <span class="post-comment-count">${icon("message")}<span class="num" aria-hidden="true">${p.comments.length}</span><span class="sr-only">${plural(p.comments.length, "комментарий", "комментария", "комментариев")}</span></span>
+      <div class="pm-author-bar">
+        <div class="post-author">
+          ${authorTile(p.author)}
+          <div class="post-author-meta"><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${roleDesc}</span></div>
+          ${subBtn}
+        </div>
+      </div>
+      <div class="pm-article">
+        ${p.title ? `<h2 class="pm-title">${esc(p.title)}</h2>` : ""}
+        <p class="pm-text">${esc(p.text)}</p>
+      </div>
+      <div class="pm-actions">
+        <div class="pm-actions-l">
+          <button type="button" class="pm-react-pill" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${icon("star")}<span>Полезно</span><span class="num">${likesCount}</span></button>
+          <span class="pm-c-stat">${icon("message")}<span class="num">${plural(p.comments.length, "комментарий", "комментария", "комментариев")}</span></span>
+        </div>
       </div>
       <div class="pm-comments">
+        <div class="pm-comments-hd"><span>Обсуждение</span><span class="pm-c-count num">${p.comments.length}</span></div>
         ${p.comments.length
           ? p.comments.map((c) => `<div class="c-item">${authorTile(c.who)}<div class="c-bubble"><b>${esc(c.who)}</b><span>${esc(c.text)}</span></div></div>`).join("")
-          : `<span style="font-size:13px;color:var(--text-3)">Пока нет комментариев. Будьте первым</span>`}
+          : `<span style="font-size:13.5px;color:var(--text-3);padding:8px 0">Пока нет комментариев. Начните обсуждение</span>`}
       </div>
     </div>
     <form class="pm-composer" data-act-submit="comment" data-id="${p.id}">
       ${authorTile(me)}
-      <input class="input" name="text" required placeholder="Написать комментарий">
-      <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("send")}</button>
+      <div class="pm-reply-pill">
+        <input class="pm-reply-in" name="text" required placeholder="Написать комментарий">
+        <button class="btn primary icon-only pm-reply-send" type="submit" aria-label="Отправить">${icon("send")}</button>
+      </div>
     </form>`);
   $("#modal-root .modal")?.classList.add("pm-modal");
 }
 
 function feedSidebar() {
-  const me = myName() || "Участник СОУС";
   const authors = ["АвтоПрофи", "Shine&Go", "Михаил Соколов", "Учебный центр СОУС"];
-  return `<aside class="feed-side" aria-label="Сообщество">
-    <section class="feed-side-card">
-      <button type="button" class="feed-compose-btn" data-act="create">
-        ${authorTile(me)}
-        <span>Поделиться кейсом или новостью...</span>
-      </button>
-    </section>
+  return `<aside class="feed-side" aria-label="Авторы и студии">
     <section class="feed-side-card">
       <h3>Авторы и студии</h3>
       <div class="feed-side-list">
@@ -280,7 +355,7 @@ function feedSidebar() {
           const isSub = isSubAuthor(a);
           return `<div class="feed-side-row">
             <div class="feed-side-author">${authorTile(a)}<div><b>${esc(a)}</b><span>${isPersonAuthor(a) ? "Мастер" : "Студия"}</span></div></div>
-            ${a !== myName() ? `<button type="button" class="btn ghost icon-only feed-sub-btn" data-act="sub" data-author="${esc(a)}" aria-label="Подписка на ${esc(a)}" aria-pressed="${isSub}" title="${isSub ? "Отписаться" : "Подписаться"}">${icon(isSub ? "check" : "plus")}</button>` : ""}
+            ${a !== myName() ? `<button type="button" class="feed-sub-btn" data-act="sub" data-author="${esc(a)}" aria-label="${isSub ? "Отписаться от " : "Подписаться на "}${esc(a)}" aria-pressed="${isSub}" title="${isSub ? "Отписаться" : "Подписаться"}">${icon(isSub ? "check" : "plus")}</button>` : ""}
           </div>`;
         }).join("")}
       </div>
@@ -291,7 +366,9 @@ function feedSidebar() {
 function renderPage() {
   document.body.className = "catalog-page";
   document.title = "Лента и автоновости · СОУС";
+  const me = myName() || "Участник СОУС";
   const items = filtered();
+  const hasTopicFilter = state.topic !== "Все темы";
   const ddItems = [
     { label: "Все посты", act: "tab", data: { tab: "all" }, active: state.tab === "all" },
     { label: "Подписки", act: "tab", data: { tab: "subs" }, active: state.tab === "subs" },
@@ -310,23 +387,46 @@ function renderPage() {
     ? `<div class="feed-list">${items.map(postCard).join("")}</div>`
     : `<div class="empty">${icon("search", "lg")}<h3>Публикаций нет</h3><p>Попробуйте другую тему или сбросьте поиск</p><button class="btn" data-act="reset">Показать все</button></div>`;
 
+  const filterPop = state.filtersOpen
+    ? `<div class="feed-filter-pop" role="menu" aria-label="Темы ленты">
+        ${TOPICS.map((t) => `<button type="button" class="feed-filter-opt" role="menuitemradio" data-act="topic" data-v="${esc(t)}" aria-checked="${state.topic === t}"><span>${esc(t)}</span>${icon("check")}</button>`).join("")}
+      </div>`
+    : "";
+
+  const activeChip = hasTopicFilter
+    ? `<div class="chips"><button type="button" class="chip" data-act="clear-topic">${esc(state.topic)}${icon("x")}</button></div>`
+    : "";
+
   return `<section class="head"><div class="wrap head-in">
-      <div class="head-row">${tabs}<button class="btn primary" data-act="create">${icon("plus")}<span class="l-full">Опубликовать пост</span><span class="l-short">Пост</span></button></div>
+      <div class="head-row">${tabs}</div>
       <h1>Лента и автоновости</h1>
       <p class="lead">Опыт мастеров, кейсы студий, обучающие разборы и новости рынка</p>
-      <form class="search feed-search" role="search" data-act-submit="search">
-        <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Поиск по ленте и авторам" autocomplete="off"></label>
-        <button class="btn primary" type="submit">Найти</button>
-      </form>
+      <div class="feed-search-wrap">
+        <form class="search feed-search" role="search" data-act-submit="search">
+          <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Поиск по ленте и авторам" autocomplete="off"></label>
+          <button type="button" class="feed-filter-btn${hasTopicFilter ? " is-active" : ""}" data-act="toggle-filters" aria-label="Фильтры по темам" aria-expanded="${Boolean(state.filtersOpen)}" aria-haspopup="menu">
+            ${icon("sliders")}
+            <span class="feed-filter-lbl">${hasTopicFilter ? esc(state.topic) : "Фильтры"}</span>
+            ${hasTopicFilter ? `<span class="badge-n num">1</span>` : ""}
+          </button>
+          <button class="btn primary" type="submit">Найти</button>
+        </form>
+        ${filterPop}
+      </div>
     </div></section>
     <div class="wrap catalog">
       <div class="feed-grid">
         <div class="feed-main">
-          <div class="toolbar">
+          <button type="button" class="feed-compose-card" data-act="create">
+            <span class="feed-compose-l">
+              ${authorTile(me)}
+              <span class="feed-compose-ph">Поделиться кейсом, вопросом или новостью...</span>
+            </span>
+            <span class="btn sm primary feed-compose-cta">${icon("plus")}Новый пост</span>
+          </button>
+          <div class="feed-toolbar">
             ${countHtml(items.length, "публикация", "публикации", "публикаций", "Публикаций не найдено")}
-            <div class="feed-topics" role="group" aria-label="Темы">
-              ${TOPICS.map((t) => `<button type="button" class="feed-topic-pill" data-act="topic" data-v="${esc(t)}" aria-pressed="${state.topic === t}">${esc(t)}</button>`).join("")}
-            </div>
+            ${activeChip}
           </div>
           ${list}
         </div>
@@ -350,24 +450,39 @@ function createModal(confirmClose = false) {
   const author = myName() || "Участник СОУС";
   const roleLabel = ROLES[state.role]?.label || "";
   const canPublish = Boolean(d.text.trim());
-  openModal(`${mHead("Новый пост")}
-    <form class="m-body" id="mform" data-post-editor="1" novalidate>
-      <div class="feed-ed-author">
+  const chars = d.text.length;
+  openModal(`
+    <div class="pc-head">
+      <div class="pc-author">
         ${authorTile(author)}
-        <div><b>${esc(author)}</b>${roleLabel ? `<span>${esc(roleLabel)}</span>` : ""}</div>
+        <div><b>${esc(author)}</b><span>${roleLabel ? esc(roleLabel) : "Новая публикация"}</span></div>
       </div>
-      <div class="field"><span>Тема</span>${dd({ key: "m-topic", name: "topic", value: d.topic || TOPICS[1], options: TOPICS.slice(1) })}</div>
-      <label class="field"><span>О чём хотите рассказать?</span><textarea class="textarea" name="text" rows="5" required placeholder="Поделитесь опытом, кейсом или новостью..." autofocus>${esc(d.text || "")}</textarea></label>
-      <label class="field"><span>Заголовок (необязательно)</span><input class="input" name="title" placeholder="Короткий заголовок, если нужен" value="${esc(d.title || "")}"></label>
-      ${confirmClose ? `<div class="feed-ed-confirm">
-        <p>В редакторе остался несохранённый текст. Продолжить редактирование или отказаться от черновика?</p>
+      <button type="button" class="btn sm ghost icon-only m-close" data-act="draft-try-close" aria-label="Закрыть">${icon("x")}</button>
+    </div>
+    <form class="pc-body" id="mform" data-post-editor="1" novalidate>
+      <input class="pc-title-in" name="title" maxlength="120" placeholder="Заголовок (необязательно)" value="${esc(d.title || "")}">
+      <textarea class="pc-text-in" name="text" rows="6" maxlength="2000" required placeholder="Поделитесь опытом, разбором или новостью..." autofocus>${esc(d.text || "")}</textarea>
+      ${confirmClose ? `<div class="pc-draft-confirm">
+        <p>В редакторе остался текст. Продолжить или удалить черновик?</p>
         <div>
           <button type="button" class="btn sm primary" data-act="draft-keep">Продолжить</button>
-          <button type="button" class="btn sm" data-act="draft-discard">Отказаться от черновика</button>
+          <button type="button" class="btn sm" data-act="draft-discard">Удалить</button>
         </div>
       </div>` : ""}
     </form>
-    <div class="m-foot"><button type="button" class="btn" data-act="draft-try-close">Отмена</button><button type="button" class="btn primary" id="feed-pub-btn" data-act="publish" ${canPublish ? "" : "disabled"}>Опубликовать</button></div>`);
+    <div class="pc-foot">
+      <div class="pc-topics-row">
+        <div class="pc-topics" role="radiogroup" aria-label="Тема публикации">
+          ${TOPICS.slice(1).map((t) => `<button type="button" class="pc-topic-pill" role="radio" data-act="pick-topic" data-v="${esc(t)}" aria-checked="${(d.topic || TOPICS[1]) === t}">${esc(t)}</button>`).join("")}
+        </div>
+        <span class="pc-chars num" id="pc-chars">${chars} / 2000</span>
+      </div>
+      <div class="pc-acts">
+        <button type="button" class="btn" data-act="draft-try-close">Отмена</button>
+        <button type="button" class="btn primary" id="feed-pub-btn" data-act="publish" ${canPublish ? "" : "disabled"}>Опубликовать</button>
+      </div>
+    </div>`);
+  $("#modal-root .modal")?.classList.add("pc-modal");
 }
 
 document.addEventListener("input", (e) => {
@@ -375,12 +490,20 @@ document.addEventListener("input", (e) => {
   const f = e.target.closest("#mform[data-post-editor]");
   if (!f) return;
   const d = getPostDraft();
-  if (e.target.name === "text") d.text = e.target.value;
+  if (e.target.name === "text") {
+    d.text = e.target.value;
+    const cc = $("#pc-chars");
+    if (cc) cc.textContent = `${d.text.length} / 2000`;
+  }
   if (e.target.name === "title") d.title = e.target.value;
   const btn = $("#feed-pub-btn");
   if (btn) btn.disabled = !d.text.trim();
 });
 document.addEventListener("click", (e) => {
+  if (state.filtersOpen && !e.target.closest(".feed-search-wrap")) {
+    state.filtersOpen = false;
+    render();
+  }
   const ed = $("#mform[data-post-editor]");
   if (!ed) return;
   const closeBtn = e.target.closest(".m-close, .backdrop");
@@ -392,6 +515,11 @@ document.addEventListener("click", (e) => {
 }, true);
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
+  if (state.filtersOpen) {
+    state.filtersOpen = false;
+    render();
+    return;
+  }
   const ed = $("#mform[data-post-editor]");
   if (ed && isPostDraftDirty()) {
     e.preventDefault();
@@ -438,9 +566,16 @@ const PAGE = {
     if (pending.kind === "create") createModal();
   },
   actions: {
-    tab: (el) => { state.tab = el.dataset.tab; render(); },
-    topic: (el) => { state.topic = el.dataset.v || "Все темы"; render(); },
-    reset: () => { state.tab = "all"; state.topic = "Все темы"; state.q = ""; render(); },
+    tab: (el) => { state.tab = el.dataset.tab; state.filtersOpen = false; render(); },
+    "toggle-filters": () => { state.filtersOpen = !state.filtersOpen; render(); },
+    topic: (el) => { state.topic = el.dataset.v || "Все темы"; state.filtersOpen = false; render(); },
+    "clear-topic": () => { state.topic = "Все темы"; state.filtersOpen = false; render(); },
+    "pick-topic": (el) => {
+      const val = el.dataset.v || TOPICS[1];
+      getPostDraft().topic = val;
+      el.closest(".pc-topics")?.querySelectorAll(".pc-topic-pill").forEach((b) => b.setAttribute("aria-checked", String(b === el)));
+    },
+    reset: () => { state.tab = "all"; state.topic = "Все темы"; state.q = ""; state.filtersOpen = false; render(); },
     sub: (el) => {
       if (needAuth("comment")) return;
       const a = el.dataset.author;
