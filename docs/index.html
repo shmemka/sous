@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>СОУС | Экосистема для автомоек, детейлинга и автосервисов</title>
 <meta name="description" content="Заявки на услуги, вакансии и смены, оптовые закупки и проверенные студии на карте. Экосистема для автовладельцев, студий, мастеров и поставщиков.">
-<link rel="icon" type="image/png" href="assets/logo.png?v=20261213v75">
+<link rel="icon" type="image/png" href="assets/logo.png?v=20261213v76">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -92,7 +92,7 @@ html[data-theme="light"]{
   --shadow-sm:0 4px 14px rgba(26,20,17,.05);
 }
 
-@keyframes panelIn{from{opacity:0;translate:0 6px}}
+@keyframes panelIn{from{opacity:0;translate:0 10px}}
 @keyframes popIn{from{opacity:0;transform:translateY(-2px) scale(.99)}}
 
 *{box-sizing:border-box}
@@ -113,13 +113,14 @@ ul{margin:0;padding:0;list-style:none}
 .wrap{width:min(1240px,calc(100% - 64px));margin:0 auto}
 
 /* Buttons */
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--r-sm);background:var(--fill);font-size:14px;font-weight:600;white-space:nowrap;transition:background-color .3s var(--ease-out),color .3s var(--ease-out),transform .3s var(--ease-out),box-shadow .34s var(--ease-out)}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--r-sm);background:var(--fill);font-size:14px;font-weight:600;white-space:nowrap;transition:background-color .3s var(--ease-out),color .3s var(--ease-out),transform .3s var(--ease-out),box-shadow .34s var(--ease-out),filter .26s var(--ease-out)}
 .btn:hover{background:var(--fill-2)}
 .btn:active{transform:scale(.985)}
 .btn.primary{background:var(--accent-fill);color:var(--on-primary);box-shadow:var(--accent-ring),0 8px 24px rgba(228,73,18,.28)}
 .btn.primary:hover{background:var(--accent-fill-hover)}
 @media (hover:hover) and (pointer:fine){
-  .btn.primary:hover{transform:translateY(-1px);box-shadow:var(--accent-ring),0 12px 30px rgba(228,73,18,.36)}
+  .btn.primary:hover{background:var(--accent-fill-hover);transform:scale(1.02);filter:brightness(1.05);box-shadow:var(--accent-ring),0 12px 30px rgba(228,73,18,.42)}
+  .btn.primary:active{transform:scale(.985);filter:brightness(.98)}
 }
 .btn.outline{background:transparent}
 .btn.outline:hover{background:var(--fill)}
@@ -275,7 +276,7 @@ html[data-theme="light"] .act.lead-act:hover{background:linear-gradient(105deg,r
 .reviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .rev{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:26px;border-radius:var(--r-lg);background:var(--surface);transition:transform .34s var(--ease-out)}
 @media (hover:hover) and (pointer:fine){
-  .rev:hover{transform:translateY(-2px)}
+  .rev:hover{transform:scale(1.01)}
 }
 .rev blockquote{font-size:15px;line-height:1.62;color:var(--text-2)}
 .rev-meta{display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
@@ -451,7 +452,7 @@ html[data-theme="light"] .role-tile[aria-selected="true"]::before{
 
 <header class="top">
   <div class="top-in">
-    <a class="logo" href="./"><img src="assets/logo.png?v=20261213v75" alt="" width="26" height="26"><span>СОУС</span></a>
+    <a class="logo" href="./"><img src="assets/logo.png?v=20261213v76" alt="" width="26" height="26"><span>СОУС</span></a>
     <nav class="nav" aria-label="Разделы платформы">
       <div class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="m-work">Работа<svg class="icon"><use href="#i-down"/></svg></button>
         <div class="dd-menu" id="m-work" role="menu" hidden><a role="menuitem" href="vacancies/"><svg class="icon"><use href="#i-brief"/></svg><span>Вакансии и работа</span></a><a role="menuitem" href="specialists/"><svg class="icon"><use href="#i-users"/></svg><span>Специалисты и резюме</span></a><a role="menuitem" href="gigs/"><svg class="icon"><use href="#i-clock"/></svg><span>Подработки и подмены</span></a></div></div>
@@ -475,7 +476,7 @@ html[data-theme="light"] .role-tile[aria-selected="true"]::before{
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-label="Меню">
   <div class="drawer-in">
-    <div class="drawer-top"><a class="logo" href="./"><img src="assets/logo.png?v=20261213v75" alt="" width="26" height="26"><span>СОУС</span></a><button type="button" class="btn sm ghost icon-only" id="drawer-close" aria-label="Закрыть меню"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="drawer-top"><a class="logo" href="./"><img src="assets/logo.png?v=20261213v76" alt="" width="26" height="26"><span>СОУС</span></a><button type="button" class="btn sm ghost icon-only" id="drawer-close" aria-label="Закрыть меню"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="drawer-auth" id="drawer-auth"><a class="btn" href="login/">Войти</a><a class="btn primary" href="login/#/register">Регистрация</a></div>
     <nav aria-label="Мобильное меню">
       <details class="dg"><summary><svg class="icon"><use href="#i-brief"/></svg>Работа<svg class="icon dg-chev"><use href="#i-down"/></svg></summary><div class="dg-list"><a href="vacancies/"><svg class="icon"><use href="#i-brief"/></svg><span>Вакансии и работа</span></a><a href="specialists/"><svg class="icon"><use href="#i-users"/></svg><span>Специалисты и резюме</span></a><a href="gigs/"><svg class="icon"><use href="#i-clock"/></svg><span>Подработки и подмены</span></a></div></details>
@@ -707,8 +708,8 @@ html[data-theme="light"] .role-tile[aria-selected="true"]::before{
       </div>
 
       <div class="trust-foot">
-        <div class="org-pill"><img src="assets/logo.png?v=20261213v75" alt="" width="32" height="32"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
-        <div class="org-pill"><img src="assets/logo.png?v=20261213v75" alt="" width="32" height="32"><span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
+        <div class="org-pill"><img src="assets/logo.png?v=20261213v76" alt="" width="32" height="32"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
+        <div class="org-pill"><img src="assets/logo.png?v=20261213v76" alt="" width="32" height="32"><span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
       </div>
 
       <details class="manifest">
@@ -732,21 +733,21 @@ html[data-theme="light"] .role-tile[aria-selected="true"]::before{
         <article class="rev">
           <blockquote>«Нашла проверенную студию в пяти минутах от дома, записалась онлайн и получила скидку 20% по партнёрскому промокоду. Итоговый чек совпал с предварительной калькуляцией.»</blockquote>
           <div class="rev-meta">
-            <img src="assets/avatars/p2.jpg?v=20261213v75" alt="Марина Литвин" width="42" height="42" loading="lazy">
+            <img src="assets/avatars/p2.jpg?v=20261213v76" alt="Марина Литвин" width="42" height="42" loading="lazy">
             <div><b>Марина Литвин</b><small>Автовладелец, Москва</small></div>
           </div>
         </article>
         <article class="rev">
           <blockquote>«За первый квартал закрыли четыре вакансии, которые ранее оставались открытыми по полугоду. Приходят мастера с подтверждённым опытом, портфолио и рекомендациями.»</blockquote>
           <div class="rev-meta">
-            <img src="assets/avatars/p1.jpg?v=20261213v75" alt="Андрей Волков" width="42" height="42" loading="lazy">
+            <img src="assets/avatars/p1.jpg?v=20261213v76" alt="Андрей Волков" width="42" height="42" loading="lazy">
             <div><b>Андрей Волков</b><small>Детейлинг-студия «Блеск», Москва</small></div>
           </div>
         </article>
         <article class="rev">
           <blockquote>«После сертификационной программы по керамике средний чек по моим заказам вырос почти вдвое. Работодатели отвечают на отклик в тот же день, а не через неделю.»</blockquote>
           <div class="rev-meta">
-            <img src="assets/avatars/p4.jpg?v=20261213v75" alt="Илья Князев" width="42" height="42" loading="lazy">
+            <img src="assets/avatars/p4.jpg?v=20261213v76" alt="Илья Князев" width="42" height="42" loading="lazy">
             <div><b>Илья Князев</b><small>Старший детейлер, 7 лет в индустрии</small></div>
           </div>
         </article>
@@ -801,7 +802,7 @@ html[data-theme="light"] .role-tile[aria-selected="true"]::before{
 <footer class="footer">
   <div class="wrap f-grid">
     <div class="f-brand">
-      <a class="logo" href="./"><img src="assets/logo.png?v=20261213v75" alt="" width="24" height="24"><span>СОУС</span></a>
+      <a class="logo" href="./"><img src="assets/logo.png?v=20261213v76" alt="" width="24" height="24"><span>СОУС</span></a>
       <p>Система объединений услуг и специалистов для автомоек, детейлинга и автосервисов</p>
       <div class="f-contacts"><a href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
       <span class="f-copy">© 2026 СОУС, демонстрационный стенд</span>

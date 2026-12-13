@@ -56,14 +56,14 @@ ul{margin:0;padding:0;list-style:none}
 .num{font-variant-numeric:tabular-nums}
 
 /* ---------- Кнопки и поля ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--r-control);border:0;background:var(--fill);color:var(--text);font-size:14px;font-weight:600;white-space:nowrap;transition:background-color .3s var(--ease-out),border-color .3s var(--ease-out),color .3s var(--ease-out),box-shadow .34s var(--ease-out),transform .3s var(--ease-out)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--r-control);border:0;background:var(--fill);color:var(--text);font-size:14px;font-weight:600;white-space:nowrap;transition:background-color .3s var(--ease-out),border-color .3s var(--ease-out),color .3s var(--ease-out),box-shadow .34s var(--ease-out),transform .3s var(--ease-out),filter .26s var(--ease-out)}
 .btn:hover{background:var(--fill-2)}
 .btn:active{transform:scale(.985)}
 .btn.primary{background:var(--accent-fill);color:var(--on-primary);box-shadow:var(--accent-ring),0 6px 20px rgba(235,76,18,.30)}
 .btn.primary:hover{background:var(--accent-fill-hover)}
 @media (hover:hover) and (pointer:fine){
-  .btn.primary:hover{transform:translateY(-1px);box-shadow:var(--accent-ring),0 10px 26px rgba(235,76,18,.36)}
-  .btn.primary:active{transform:translateY(0) scale(.985)}
+  .btn.primary:hover{background:var(--accent-fill-hover);transform:scale(1.02);filter:brightness(1.05);box-shadow:var(--accent-ring),0 10px 28px rgba(235,76,18,.42)}
+  .btn.primary:active{transform:scale(.985);filter:brightness(.98)}
 }
 .btn.ghost{background:transparent}
 .btn.ghost:hover{background:var(--fill)}
@@ -149,6 +149,9 @@ input[type="number"]{-moz-appearance:textfield}
 .dd-opt-l{display:flex;align-items:center;gap:10px;min-width:0}
 .dd-opt-l .icon,.dd-btn .dd-ico .icon{width:18px;height:18px;color:var(--text-2);flex:none}
 .dd-opt[aria-selected="true"] .dd-opt-l .icon{color:var(--text)}
+.dd-act-wrap{margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}
+.dd-act-btn{color:var(--primary);font-weight:600}
+.dd-act-btn .icon{visibility:visible;color:var(--primary)}
 .dd-btn .dd-ico{display:inline-flex;align-items:center;flex:none}
 .icon.icon-brand{stroke:none}
 .dp-pop{width:296px;max-height:none;padding:12px}
@@ -565,7 +568,7 @@ body.lb-scroll-lock{position:fixed;inset:var(--lb-page-top) 0 auto}
 .related h2{font:700 32px/1 var(--font-display);margin-bottom:16px}
 .related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .mini{position:relative;display:grid;gap:4px;padding:20px;border-radius:var(--r-card);background:var(--surface);transition:background-color .24s var(--ease-out),transform .34s var(--ease-out),box-shadow .34s var(--ease-out)}
-.mini:hover{background:var(--surface-hover);transform:translateY(-2px);box-shadow:var(--shadow)}
+.mini:hover{background:var(--surface-hover);transform:scale(1.01);box-shadow:var(--shadow)}
 .mini b{font-size:16px;font-weight:600}
 .mini span{font-size:13px;color:var(--text-3)}
 .mini .money{font-size:24px;margin-top:8px}
@@ -778,8 +781,8 @@ a.pp-row:hover{background:var(--fill-2)}
 @keyframes checkPop{from{opacity:0;transform:translateY(-1px) rotate(-45deg) scale(.7)}}
 @keyframes slide{from{transform:translateX(16px);opacity:0}}
 @keyframes slideOut{to{transform:translateX(16px);opacity:0}}
-@keyframes sousEnter{from{opacity:0;translate:0 5px}}
-@keyframes cardIn{from{opacity:0;translate:0 5px}}
+@keyframes sousEnter{from{opacity:0;translate:0 12px}}
+@keyframes cardIn{from{opacity:0;translate:0 10px;scale:.992}}
 .fav .icon{transition:transform .38s var(--ease-out),color .26s var(--ease-out)}
 .fav[aria-pressed="true"] .icon{animation:okPop .44s var(--ease-out)}
 .meter>i,.an-dist-bar>i{transition:width .72s var(--ease-out)}
@@ -790,17 +793,20 @@ a.pp-row:hover{background:var(--fill-2)}
   #app.is-entering .dash-wrap,
   #app.is-entering .adm-layout,
   #app.is-entering .an-wrap,
+  #app.is-entering .chat-shell,
+  #app.is-entering .calc-grid,
+  #app.is-entering .ev-hero,
   #app.is-entering .pay-card,
-  #app.is-entering .empty{animation:sousEnter .52s var(--ease-out) both}
+  #app.is-entering .empty{animation:sousEnter .56s var(--ease-out) both}
   #app.is-entering .aside{animation-delay:.06s}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(1){animation:cardIn .48s var(--ease-out) .02s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(2){animation:cardIn .48s var(--ease-out) .06s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(3){animation:cardIn .48s var(--ease-out) .10s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(4){animation:cardIn .48s var(--ease-out) .14s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(5){animation:cardIn .48s var(--ease-out) .18s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(6){animation:cardIn .48s var(--ease-out) .22s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(7){animation:cardIn .48s var(--ease-out) .26s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(n+8){animation:cardIn .46s var(--ease-out) .28s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(1){animation:cardIn .52s var(--ease-out) .03s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(2){animation:cardIn .52s var(--ease-out) .07s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(3){animation:cardIn .52s var(--ease-out) .11s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(4){animation:cardIn .52s var(--ease-out) .15s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(5){animation:cardIn .52s var(--ease-out) .19s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(6){animation:cardIn .52s var(--ease-out) .23s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(7){animation:cardIn .52s var(--ease-out) .27s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(n+8){animation:cardIn .50s var(--ease-out) .30s both}
   [data-reveal="wait"]{opacity:0;translate:0 8px}
   [data-reveal="in"]{opacity:1;translate:0 0;transition:opacity .65s var(--ease-out),translate .68s var(--ease-out)}
 }

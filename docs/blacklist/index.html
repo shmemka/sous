@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v75">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v76">
 <style>
 .bl-head-in{padding:14px 0 8px;gap:10px}
 .bl-head-in h1{margin:0;font-size:clamp(28px,3.6vw,42px)}
@@ -70,8 +70,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v75"></script>
-<script src="../shared/sous.js?v=20261213v75"></script>
+<script src="../shared/pages.js?v=20261213v76"></script>
+<script src="../shared/sous.js?v=20261213v76"></script>
 <script>
 const BL_ROLES = [
   ["all", "Все нарушители"],
@@ -313,7 +313,7 @@ function detailModal(id) {
     </div>
     <div class="m-foot">
       <button type="button" class="btn" data-act="dispute" data-id="${esc(e.id)}" ${disp ? "disabled" : ""}>${disp ? "Оспорено" : "Оспорить"}</button>
-      <button type="button" class="btn ${conf ? "done" : "primary"}" data-act="confirm" data-id="${esc(e.id)}" ${conf ? "disabled" : ""}>${conf ? `${icon("check")}Подтверждено` : "Подтвердить случай (+1)"}</button>
+      <button type="button" class="btn ${conf ? "done" : "primary"}" data-act="confirm" data-id="${esc(e.id)}" ${conf ? "disabled" : ""}>${conf ? `${icon("check")}Подтверждено` : "Подтвердить случай"}</button>
     </div>`);
 }
 

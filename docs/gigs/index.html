@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v75">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v76">
 <style>
 .when-line{display:flex;align-items:center;gap:12px;color:var(--text-2);font-size:15px;margin-top:12px}
 .when-line .icon{color:var(--text-3)}
@@ -24,8 +24,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v75"></script>
-<script src="../shared/sous.js?v=20261213v75"></script>
+<script src="../shared/pages.js?v=20261213v76"></script>
+<script src="../shared/sous.js?v=20261213v76"></script>
 <script>
 /* =========================================================
    Подработки и подмены: данные
@@ -548,7 +548,7 @@ function offerModal(id, selectedGigId) {
   const curId = selectedGigId && mine.some((g) => g.id === selectedGigId) ? selectedGigId : mine[0].id;
   openModal(`${mHead("Предложить смену", `${esc(w.name)}. ${esc(w.role)}, от ${fmt(w.rate)} ₽ за смену`)}
     <form class="m-body" id="mform">
-      <div class="field"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Подработка</span><button type="button" class="btn sm" data-act="offer-new-gig" data-id="${id}">${icon("plus")}Новая подработка</button></div>${dd({ key: "f-gig", name: "gig", value: curId, options: mine.map((g) => [g.id, g.title, `${g.when.split(",")[0]}, ${fmt(g.pay)} ₽`]) })}</div>
+      <div class="field"><span>Подработка</span>${dd({ key: "f-gig", name: "gig", value: curId, options: mine.map((g) => [g.id, g.title, `${g.when.split(",")[0]}, ${fmt(g.pay)} ₽`]), action: { act: "offer-new-gig", id, label: "Новая подработка" } })}</div>
       <label class="field"><span>Сообщение</span><textarea class="textarea" placeholder="Когда и куда выйти, что важно знать" autofocus></textarea></label>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="offer-send" data-id="${id}">Предложить</button></div>`);

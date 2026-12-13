@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v75">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v76">
 <style>
 .head-row h1{margin:0}
 .prog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:var(--r-control);background:var(--fill);min-width:0}
@@ -82,14 +82,20 @@ html[data-theme="light"] .body-card[aria-checked="true"] .body-img-wrap img{opac
 .fleet-row small{font-size:12px;color:var(--text-3)}
 .calc-aside-foot{padding-bottom:64px}
 .res-big{font:700 42px/1 var(--font-display);font-variant-numeric:tabular-nums}
-.res-rows{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.res-rows{display:grid;gap:10px;padding:12px 14px;border-radius:12px;background:var(--sunken);border:1px solid var(--line)}
+html[data-theme="light"] .res-rows{background:var(--fill)}
 .res-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px}
+.res-row+.res-row{padding-top:10px;border-top:1px solid var(--line)}
 .res-row span{color:var(--text-2);min-width:0}
 .res-row small{display:block;font-size:12px;color:var(--text-3)}
 .res-row strong{font-weight:600;white-space:nowrap}
 .saved-list{display:grid;gap:8px}
-.saved-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:var(--fill);font-size:13px;text-align:left}
+.saved-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;border-radius:10px;background:var(--fill);font-size:13px;transition:background-color .18s var(--ease)}
 .saved-item:hover{background:var(--fill-2)}
+.saved-item-go{flex:1;min-width:0;display:grid;gap:2px;padding:4px 0;text-align:left}
+.saved-item-go small{color:var(--text-3);font-size:12px}
+.saved-item-del{flex:none;color:var(--text-3)}
+.saved-item-del:hover{color:var(--text);background:var(--fill-2)}
 @media (max-width:960px){.calc-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
   .body-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -117,8 +123,8 @@ html[data-theme="light"] .body-card[aria-checked="true"] .body-img-wrap img{opac
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v75"></script>
-<script src="../shared/sous.js?v=20261213v75"></script>
+<script src="../shared/pages.js?v=20261213v76"></script>
+<script src="../shared/sous.js?v=20261213v76"></script>
 <script>
 /* =========================================================
    Калькулятор расхода автохимии (/calculator)
@@ -395,7 +401,7 @@ function savedPanel() {
       const bodyLabel = BODY_TYPES.find((b) => b.id === s.body)?.name || "";
       const modeLabel = s.mode === "fleet" ? "Парк машин" : "Одна машина";
       const meta = s.mode === "fleet" ? modeLabel : [bodyLabel, modeLabel].filter(Boolean).join(", ");
-      return `<div style="display:flex;align-items:center;gap:6px"><button type="button" class="saved-item" style="flex:1;min-width:0" data-act="apply-saved" data-idx="${i}"><span><b>${esc(s.name)}</b><br><small style="color:var(--text-3)">${esc(meta)}</small></span></button><button type="button" class="btn sm ghost icon-only" data-act="del-saved" data-idx="${i}" aria-label="Удалить расчёт">${icon("x")}</button></div>`;
+      return `<div class="saved-item"><button type="button" class="saved-item-go" data-act="apply-saved" data-idx="${i}"><b>${esc(s.name)}</b><small>${esc(meta)}</small></button><button type="button" class="btn sm ghost icon-only saved-item-del" data-act="del-saved" data-idx="${i}" aria-label="Удалить расчёт">${icon("x")}</button></div>`;
     }).join("")}</div>
   </section>`;
 }

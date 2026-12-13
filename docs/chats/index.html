@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v75">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v76">
 <style>
 .chat-wrap{padding:16px 0 32px}
 .chat-shell{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;height:calc(100dvh - 116px);min-height:460px;max-height:780px}
@@ -38,7 +38,6 @@
 .chat-item-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-verified{display:inline-flex;align-items:center;flex:none;color:var(--ok)}
 .chat-verified .icon{width:14px;height:14px}
-.chat-kind-tag{flex:none;padding:1px 6px;border-radius:6px;background:var(--fill-2);font-size:10.5px;font-weight:500;color:var(--text-3)}
 .chat-item-body p{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .chat-unread{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent-fill);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;box-shadow:var(--accent-ring)}
 .chat-main{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-panel);display:flex;flex-direction:column;overflow:hidden;min-height:0;min-width:0;max-width:100%}
@@ -151,8 +150,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v75"></script>
-<script src="../shared/sous.js?v=20261213v75"></script>
+<script src="../shared/pages.js?v=20261213v76"></script>
+<script src="../shared/sous.js?v=20261213v76"></script>
 <script>
 /* =========================================================
    Единый раздел общения (/chats):
@@ -396,7 +395,7 @@ function renderSidebarItems(curKind, curId) {
       <button type="button" class="chat-item-open" data-act="open-chat" data-kind="channel" data-id="${item.id}" aria-current="${active ? "page" : "false"}">
         <span class="tile">${esc(item.init)}</span>
         <span class="chat-item-body">
-          <b><span class="chat-item-name">${esc(item.name)}</span>${state.chatFilter === "all" ? `<span class="chat-kind-tag">Канал</span>` : ""}</b>
+          <b><span class="chat-item-name">${esc(item.name)}</span></b>
           <p>${esc(item.last)}</p>
         </span>
         ${item.unread ? `<span class="chat-unread num">${item.unread}</span>` : ""}
@@ -489,7 +488,7 @@ function renderChannelPane(cur) {
     compose = `<div class="chat-locked"><span>Вы вышли из этого канала</span><button type="button" class="btn sm primary" data-act="ch-join">Вступить</button></div>`;
   } else {
     compose = `<form class="chat-compose" data-act-submit="send">
-      <input class="input" id="c-msg" name="text" required placeholder="Сообщение в «${esc(cur.name)}»" value="${esc(state.draftMsg || "")}" autocomplete="off">
+      <input class="input" id="c-msg" name="text" required placeholder="Написать сообщение" value="${esc(state.draftMsg || "")}" autocomplete="off">
       <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("arrowUp")}</button>
     </form>`;
   }

@@ -346,11 +346,13 @@ function soon(path) {
 
 /* ---------- Кастомный выпадающий список ---------- */
 const DD = {};
+const DD_ACT = {};
 const SBP_SVG = `<svg class="icon icon-brand" viewBox="0 0 98 120" aria-hidden="true"><path d="M0 26.12l14.532 25.975v15.844L.017 93.863 0 26.12z" fill="#5B57A2"/><path d="M55.797 42.643l13.617-8.346 27.868-.026-41.485 25.414V42.643z" fill="#D90751"/><path d="M55.72 25.967l.077 34.39-14.566-8.95V0l14.49 25.967z" fill="#FAB718"/><path d="M97.282 34.271l-27.869.026-13.693-8.33L41.231 0l56.05 34.271z" fill="#ED6F26"/><path d="M55.797 94.007V77.322l-14.566-8.78.008 51.458 14.558-25.993z" fill="#63B22F"/><path d="M69.38 85.737L14.531 52.095 0 26.12l97.223 59.583-27.843.034z" fill="#00AEEF"/></svg>`;
 const ddOptIcon = (k) => !k ? "" : k === "sbp" ? SBP_SVG : icon(k);
-function dd({ key, name = key, value, options, variant = "", iconName = "", label = "" }) {
+function dd({ key, name = key, value, options, variant = "", iconName = "", label = "", action = null }) {
   const opts = options.map((o) => Array.isArray(o) ? o : [o, o]);
   DD[key] = opts;
+  DD_ACT[key] = action || null;
   const cur = opts.find(([v]) => v === value) || opts[0];
   const leadIco = cur[3] ? `<span class="dd-ico">${ddOptIcon(cur[3])}</span>` : (iconName ? icon(iconName, "lg") : "");
   return `<div class="dd ${variant}" data-dd="${key}" data-value="${esc(cur[0])}">
@@ -384,6 +386,13 @@ function openDD(el) {
     });
   } else {
     pop.innerHTML = ddOptsHtml(opts, el.dataset.value);
+  }
+  const act = DD_ACT[el.dataset.dd];
+  if (act) {
+    const wrap = document.createElement("div");
+    wrap.className = "dd-act-wrap";
+    wrap.innerHTML = `<button type="button" class="dd-opt dd-act-btn" data-act="${esc(act.act)}"${act.id != null ? ` data-id="${esc(act.id)}"` : ""}><span class="dd-opt-l">${icon("plus")}<span>${esc(act.label)}</span></span></button>`;
+    pop.appendChild(wrap);
   }
   document.body.appendChild(pop);
   el.classList.add("open"); btn.setAttribute("aria-expanded", "true");
@@ -833,6 +842,7 @@ document.addEventListener("keydown", trapModalTab);
 
 function modalOpen() { return Boolean($("#modal-root > .backdrop:not(.is-closing)")); }
 function openModal(html) {
+  closeDD();
   unlockPhotoScroll();
   const root = $("#modal-root");
   if (!root) return;
