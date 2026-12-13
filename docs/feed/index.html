@@ -24,7 +24,6 @@
 .feed-compose-ph{display:block;min-width:0;flex:1;font-size:14.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed-compose-card:hover .feed-compose-ph{color:var(--text-2)}
 .feed-compose-cta{flex:none;white-space:nowrap}
-.feed-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:32px}
 .feed-list{display:grid;gap:12px}
 .post{display:grid;gap:12px;cursor:pointer;transition:border-color .16s var(--ease),background-color .16s var(--ease)}
 .post:hover{border-color:var(--line-2);background:var(--surface-2)}
@@ -375,9 +374,6 @@ function renderPage() {
             </span>
             <span class="btn sm primary feed-compose-cta">${icon("plus")}Новый пост</span>
           </button>
-          <div class="feed-toolbar">
-            ${countHtml(items.length, "публикация", "публикации", "публикаций", "Публикаций не найдено")}
-          </div>
           ${list}
         </div>
         ${feedSidebar()}
