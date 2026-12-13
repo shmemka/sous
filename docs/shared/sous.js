@@ -682,11 +682,11 @@ function mobileMenu() {
   const mItems = (items) => items[0]?.group
     ? items.map((g) => `<span class="m-group">${g.group}</span>${g.items.map(([path, l, sub]) => {
         const here = navItemHere(path);
-        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go"><span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span></a>`;
+        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span></a>`;
       }).join("")}`).join("")
     : items.map(([path, l, sub]) => {
         const here = navItemHere(path);
-        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go"><span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span></a>`;
+        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span></a>`;
       }).join("");
   const mapHere = PAGE.section === "/sous-map";
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
@@ -715,7 +715,7 @@ function mobileMenu() {
         ["/privacy", "Приватность"],
         ["/consent", "Согласие на данные"],
       ].map(([path, l]) => `<a href="${pageHref(path)}" class="${navItemHere(path) ? "here" : ""}" data-act="drawer-go"><span>${l}</span></a>`).join(""), false, "info")}
-      <a class="m-map-link${mapHere ? " here" : ""}"${mapHere ? ' aria-current="page"' : ""} href="${pageHref("/sous-map")}" data-act="drawer-go"><span>СОУС Карты</span>${icon("pin")}</a>
+      <a class="m-map-link${mapHere ? " here" : ""}"${mapHere ? ' aria-current="page"' : ""} href="${pageHref("/sous-map")}" data-act="drawer-go"><span class="m-acc-title">${icon("pin")}<span>СОУС Карты</span></span></a>
     </div></aside>`;
   document.body.appendChild(wrap);
   document.body.classList.add("lock");
