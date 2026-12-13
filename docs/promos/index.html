@@ -9,11 +9,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v63">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v64">
 <style>
-.qr-box{width:176px;height:176px;margin:4px auto 14px;padding:14px;border-radius:14px;background:#fff;display:grid;place-items:center}
-.qr-code{text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:700;letter-spacing:.08em;color:var(--text)}
-.qr-sub{text-align:center;font-size:13px;color:var(--text-3);margin-top:6px}
+.qr-box{width:208px;height:208px;margin:4px auto 12px;padding:12px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow)}
+.qr-box svg{width:100%;height:100%;display:block}
+.qr-code-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.qr-code{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:10px;background:var(--fill);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15.5px;font-weight:700;letter-spacing:.08em;color:var(--text);user-select:all}
+.qr-acts{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.qr-sub{text-align:center;font-size:13px;color:var(--text-3);margin-top:8px;line-height:1.45}
+.promo-preview-qr{display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid var(--line)}
+.promo-preview-qr .qr-mini{width:64px;height:64px;padding:4px;border-radius:8px;background:#fff;flex:none}
+.promo-preview-qr .qr-mini svg{width:100%;height:100%;display:block}
+.gen-code-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.gen-preview-card{display:grid;justify-items:center;gap:10px;text-align:center}
+.gen-batch-list{display:grid;gap:8px;margin-top:12px}
+.gen-batch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;background:var(--fill)}
+.gen-batch-l{display:flex;align-items:center;gap:10px;min-width:0}
+.gen-batch-mini{width:44px;height:44px;padding:3px;border-radius:6px;background:#fff;flex:none}
+.gen-batch-mini svg{width:100%;height:100%;display:block}
+.gen-batch-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;font-weight:700;letter-spacing:.05em;color:var(--text)}
+.gen-batch-acts{display:flex;align-items:center;gap:6px;flex:none}
 .promo-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border-radius:var(--r-control);background:var(--fill)}
 .promo-facts div{display:grid;gap:2px}
 .promo-facts span{font-size:11px;color:var(--text-3)}
@@ -42,7 +57,7 @@
 .promo-preview-val{font:700 18px/1.1 var(--font-display);color:var(--primary);white-space:nowrap}
 .promo-preview-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--text-2)}
 .promo-preview-cond{font-size:13px;color:var(--text-2)}
-@media(max-width:520px){.promo-facts{grid-template-columns:minmax(0,1fr)}.receipt-row,.promo-preview-top{flex-wrap:wrap}}
+@media(max-width:520px){.promo-facts,.gen-code-row{grid-template-columns:minmax(0,1fr)}.receipt-row,.promo-preview-top,.gen-batch-row{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -54,8 +69,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v63"></script>
-<script src="../shared/sous.js?v=20261213v63"></script>
+<script src="../shared/pages.js?v=20261213v64"></script>
+<script src="../shared/sous.js?v=20261213v64"></script>
 <script>
 /* =========================================================
    Кэшбэк и акции: данные и состояние
@@ -262,6 +277,11 @@ Object.assign(state, {
     try { const h = JSON.parse(read("sous-scan-history", "null") || "null"); return Array.isArray(h) ? h : DEFAULT_SCAN_HISTORY; } catch { return DEFAULT_SCAN_HISTORY; }
   })(),
   payoutBank: "Сбербанк",
+  userCodes: loadMap("sous-promo-codes", {}),
+  customCodes: (() => {
+    try { const a = JSON.parse(read("sous-gen-codes", "[]") || "[]"); return Array.isArray(a) ? a : []; } catch { return []; }
+  })(),
+  genDraft: { promoId: "promo-002", code: "SOUS-2026-8F42", note: "Скидка 20% на керамическое покрытие", batch: [] },
 });
 
 function getReceipts(id) {
@@ -274,6 +294,44 @@ function addReceipt(id, entry) {
   saveMap("sous-cb-receipts", state.receiptsById);
 }
 function saveActivated() { saveSet("sous-promo-activated", state.activated); }
+function makePromoCode(prefix = "SOUS") {
+  const cleanPrefix = String(prefix || "SOUS").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "SOUS";
+  const alpha = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const seg = (n) => Array.from({ length: n }, () => alpha[Math.floor(Math.random() * alpha.length)]).join("");
+  return `${cleanPrefix}-${seg(4)}-${seg(4)}`;
+}
+function getPromoCode(p) {
+  return (p && state.userCodes?.[p.id]) || p?.code || makePromoCode("SOUS");
+}
+function setUserPromoCode(id, code) {
+  if (!state.userCodes || typeof state.userCodes !== "object") state.userCodes = {};
+  state.userCodes[id] = code;
+  saveMap("sous-promo-codes", state.userCodes);
+}
+function findPromoByCode(raw) {
+  const code = String(raw || "").trim().toUpperCase();
+  if (!code) return null;
+  for (const p of PROMOS) {
+    if ((p.code || "").toUpperCase() === code) return { promo: p, code };
+    if ((state.userCodes?.[p.id] || "").toUpperCase() === code) return { promo: p, code };
+  }
+  const gen = (state.customCodes || []).find((x) => String(x.code || "").toUpperCase() === code);
+  if (gen) {
+    const linked = PROMOS.find((p) => p.id === gen.promoId);
+    return {
+      promo: linked || {
+        id: "gen",
+        title: gen.note || "Пользовательский промокод",
+        kind: "promo",
+        org: ROLES[state.role]?.name || "Партнёр СОУС",
+        benefit: "по коду",
+      },
+      code,
+      customNote: gen.note || "",
+    };
+  }
+  return null;
+}
 
 const isMine = (p) => (state.role === "partner" && (p.org === MY_ORG || p.authorRole === "partner"))
   || (state.role === "employer" && (p.org === ROLES.employer.name || p.authorRole === "employer"));
@@ -321,12 +379,12 @@ function roleNote() {
     return `<div class="note">${icon("info")}<p>Здесь размещаются акции и кэшбэк для автовладельцев. Запросы студий и оптовые предложения находятся в разделах <a href="${pageHref("/supply-requests")}">Заявки на закупку</a> и <a href="${pageHref("/suppliers")}">Каталог поставщиков</a></p></div>`;
   }
   if (state.role === "partner" || state.role === "employer") {
-    return `<div class="note">${icon("zap")}<p style="flex:1">Режим бизнеса: запускайте скидки по QR или кэшбэк по чекам и проверяйте купоны клиентов на кассе. <a href="#/scan">Открыть сканер QR-кодов</a></p></div>`;
+    return `<div class="note">${icon("zap")}<p style="flex:1">Режим бизнеса: запускайте скидки по QR или кэшбэк по чекам, создавайте коды и проверяйте купоны на кассе. <a href="#/generator">Генератор промокодов</a>, <a href="#/scan">Сканер QR-кодов</a></p></div>`;
   }
   if (state.role === "client" || state.role === "worker") {
-    return `<div class="note">${icon("info")}<p>Выберите скидку по QR-коду до визита в студию или загрузите чек для кэшбэка. Активированные купоны собраны в <a href="${pageHref("/promos/my")}">Мои промокоды</a></p></div>`;
+    return `<div class="note">${icon("info")}<p>Выберите скидку по QR-коду до визита в студию или загрузите чек для кэшбэка. Активированные купоны собраны в <a href="${pageHref("/promos/my")}">Мои промокоды</a>, а свой код можно сделать в <a href="#/generator">Генераторе QR</a></p></div>`;
   }
-  return "";
+  return `<div class="note">${icon("zap")}<p>Для каждой акции формируется рабочий QR-код и промокод. Партнёры также могут выпускать коды в <a href="#/generator">Генераторе промокодов</a></p></div>`;
 }
 
 function filtersMarkup() {
@@ -529,7 +587,7 @@ function myPromosView() {
     expired: "Срок действия истёк, можно перевыпустить",
   };
   return `<section class="head"><div class="wrap head-in">
-      <div class="head-row">${tabs}<a class="btn" href="#/">${icon("back")}Все предложения</a></div>
+      <div class="head-row">${tabs}<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="btn" href="#/generator">${icon("zap")}Генератор кодов</a><a class="btn" href="#/">${icon("back")}Все предложения</a></div></div>
       <h1>Мои промокоды</h1>
       <p class="lead">Активированные QR-коды и программы кэшбэка</p>
     </div></section>
@@ -565,9 +623,10 @@ function scanView() {
   if (state.role !== "partner" && state.role !== "employer") {
     return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty">${icon("info", "lg")}<h3>Доступно партнёрам</h3><p>Этот раздел нужен для проверки QR-кодов клиентов на кассе. Ваши скидки находятся в разделе «Мои промокоды»</p><a class="btn primary" href="${pageHref("/promos/my")}">Мои промокоды</a></div></div>`;
   }
-  const tabs = `<div class="tabs" role="tablist" aria-label="Режим проверки">
+  const tabs = `<div class="tabs" role="tablist" aria-label="Режим работы с кодами">
     <button type="button" class="tab" role="tab" aria-selected="${state.scanMode === "manual"}" data-act="scanmode" data-mode="manual">Ввод кода</button>
     <button type="button" class="tab" role="tab" aria-selected="${state.scanMode === "camera"}" data-act="scanmode" data-mode="camera">Камера</button>
+    <a class="tab" role="tab" aria-selected="false" href="#/generator">Генератор кодов</a>
   </div>`;
   const res = state.scanResult;
   return `<div class="wrap detail">
@@ -667,19 +726,188 @@ function cashbackView(id) {
   </div>`;
 }
 
-function qrSvgMarkup(code) {
-  let cells = "";
-  let seed = [...code].reduce((a, c) => a + c.charCodeAt(0), 17);
-  for (let y = 0; y < 9; y++) {
-    for (let x = 0; x < 9; x++) {
-      const corner = (x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5);
-      seed = (seed * 37 + x * 13 + y * 7) % 97;
-      if (corner || seed % 2 === 0) {
-        cells += `<rect x="${x * 16}" y="${y * 16}" width="14" height="14" rx="2" fill="#121214"/>`;
+/* Чистый ISO/IEC 18004 QR-генератор (Byte mode, ECC Level M, версии 1..6) */
+const QR_SPEC = [
+  [1, 21, 16, 10, 1, []],
+  [2, 25, 28, 16, 1, [6, 18]],
+  [3, 29, 44, 26, 1, [6, 22]],
+  [4, 33, 64, 18, 2, [6, 26]],
+  [5, 37, 86, 24, 2, [6, 30]],
+  [6, 41, 108, 16, 4, [6, 34]]
+];
+const GF_EXP = new Uint8Array(512);
+const GF_LOG = new Uint8Array(256);
+for (let i = 0, v = 1; i < 255; i++) {
+  GF_EXP[i] = GF_EXP[i + 255] = v;
+  GF_LOG[v] = i;
+  v = (v << 1) ^ (v & 0x80 ? 0x11d : 0);
+}
+function gfMul(a, b) {
+  return (!a || !b) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+}
+function rsRem(data, ec) {
+  let g = [1];
+  for (let i = 0; i < ec; i++) {
+    const ng = new Array(g.length + 1).fill(0);
+    for (let j = 0; j < g.length; j++) {
+      ng[j] ^= g[j];
+      ng[j + 1] ^= gfMul(g[j], GF_EXP[i]);
+    }
+    g = ng;
+  }
+  const res = new Uint8Array(data.length + ec);
+  res.set(data);
+  for (let i = 0; i < data.length; i++) {
+    const f = res[i];
+    if (f) for (let j = 0; j < g.length; j++) res[i + j] ^= gfMul(g[j], f);
+  }
+  return Array.from(res.slice(data.length));
+}
+function encodeQRMatrix(text) {
+  const rawBytes = Array.from(new TextEncoder().encode(String(text || "SOUS")));
+  const spec = QR_SPEC.find(([, , dc]) => rawBytes.length + 2 <= dc) || QR_SPEC[QR_SPEC.length - 1];
+  const [ver, N, totalData, ecPer, nBlk, align] = spec;
+  const bytes = rawBytes.slice(0, totalData - 2);
+  const bits = [];
+  const push = (v, l) => { for (let i = l - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+  push(4, 4);
+  push(bytes.length, 8);
+  bytes.forEach((b) => push(b, 8));
+  for (let i = 0; i < 4 && bits.length < totalData * 8; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let c = 0;
+    for (let j = 0; j < 8; j++) c = (c << 1) | bits[i + j];
+    cw.push(c);
+  }
+  for (let p = 0; cw.length < totalData; p++) cw.push(p % 2 ? 0x11 : 0xec);
+  const base = Math.floor(totalData / nBlk);
+  const rem = totalData % nBlk;
+  const dB = [], eB = [];
+  for (let b = 0, off = 0; b < nBlk; b++) {
+    const len = base + (b >= nBlk - rem ? 1 : 0);
+    const blk = cw.slice(off, off + len);
+    off += len;
+    dB.push(blk);
+    eB.push(rsRem(blk, ecPer));
+  }
+  const stream = [];
+  for (let i = 0; i < base + (rem ? 1 : 0); i++) for (let b = 0; b < nBlk; b++) if (i < dB[b].length) stream.push(dB[b][i]);
+  for (let i = 0; i < ecPer; i++) for (let b = 0; b < nBlk; b++) stream.push(eB[b][i]);
+  const bs = [];
+  stream.forEach((c) => { for (let i = 7; i >= 0; i--) bs.push((c >> i) & 1); });
+
+  const fn = Array.from({ length: N }, () => new Int8Array(N));
+  const mod = Array.from({ length: N }, () => new Int8Array(N));
+  const sf = (r, c, v) => { if (r >= 0 && r < N && c >= 0 && c < N) { fn[r][c] = 1; mod[r][c] = v ? 1 : 0; } };
+  [[0, 0], [0, N - 7], [N - 7, 0]].forEach(([r0, c0]) => {
+    for (let dr = -1; dr <= 7; dr++) {
+      for (let dc = -1; dc <= 7; dc++) {
+        const in7 = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+        sf(r0 + dr, c0 + dc, in7 && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)));
       }
     }
+  });
+  align.forEach((r0) => align.forEach((c0) => {
+    if (fn[r0][c0]) return;
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) sf(r0 + dr, c0 + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+  }));
+  for (let i = 8; i < N - 8; i++) {
+    if (!fn[6][i]) sf(6, i, i % 2 === 0);
+    if (!fn[i][6]) sf(i, 6, i % 2 === 0);
   }
-  return `<svg width="144" height="144" viewBox="0 0 144 144" aria-hidden="true">${cells}</svg>`;
+  sf(4 * ver + 9, 8, 1);
+  for (let i = 0; i < 9; i++) if (i !== 6) fn[8][i] = fn[i][8] = 1;
+  for (let i = 0; i < 8; i++) { fn[8][N - 1 - i] = 1; if (i < 7) fn[N - 1 - i][8] = 1; }
+
+  let bi = 0;
+  for (let rCol = N - 1; rCol >= 1; rCol -= 2) {
+    if (rCol === 6) rCol = 5;
+    const up = (((N - 1 - rCol) >> 1) % 2) === 0;
+    for (let s = 0; s < N; s++) {
+      const r = up ? N - 1 - s : s;
+      for (const c of [rCol, rCol - 1]) if (!fn[r][c]) mod[r][c] = bi < bs.length ? bs[bi++] : 0;
+    }
+  }
+
+  const MASKS = [
+    (r, c) => (r + c) % 2 === 0,
+    (r) => r % 2 === 0,
+    (_, c) => c % 3 === 0,
+    (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+    (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+    (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0,
+  ];
+  const penalty = (g) => {
+    let sc = 0;
+    for (let r = 0; r < N; r++) {
+      let r1 = 1, c1 = 1;
+      for (let c = 1; c < N; c++) {
+        if (g[r][c] === g[r][c - 1]) r1++; else { if (r1 >= 5) sc += 3 + (r1 - 5); r1 = 1; }
+        if (g[c][r] === g[c - 1][r]) c1++; else { if (c1 >= 5) sc += 3 + (c1 - 5); c1 = 1; }
+      }
+      if (r1 >= 5) sc += 3 + (r1 - 5);
+      if (c1 >= 5) sc += 3 + (c1 - 5);
+    }
+    for (let r = 0; r < N - 1; r++) for (let c = 0; c < N - 1; c++) {
+      const s = g[r][c] + g[r][c + 1] + g[r + 1][c] + g[r + 1][c + 1];
+      if (s === 0 || s === 4) sc += 3;
+    }
+    let dark = 0;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) dark += g[r][c];
+    return sc + Math.floor(Math.abs((dark * 100) / (N * N) - 50) / 5) * 10;
+  };
+  let best = null, bestSc = Infinity;
+  for (let m = 0; m < 8; m++) {
+    const g = mod.map((row, r) => row.map((v, c) => fn[r][c] ? v : v ^ (MASKS[m](r, c) ? 1 : 0)));
+    let rm = m << 10;
+    for (let i = 14; i >= 10; i--) if ((rm >> i) & 1) rm ^= (0x537 << (i - 10));
+    const fmt = ((m << 10) | rm) ^ 0x5412;
+    for (let i = 0; i <= 5; i++) g[8][i] = (fmt >> (14 - i)) & 1;
+    g[8][7] = (fmt >> 8) & 1; g[8][8] = (fmt >> 7) & 1; g[7][8] = (fmt >> 6) & 1;
+    for (let i = 9; i <= 14; i++) g[14 - i][8] = (fmt >> (14 - i)) & 1;
+    for (let i = 0; i < 7; i++) g[N - 1 - i][8] = (fmt >> (14 - i)) & 1;
+    for (let i = 0; i < 8; i++) g[8][N - 8 + i] = (fmt >> (7 - i)) & 1;
+    const sc = penalty(g);
+    if (sc < bestSc) { bestSc = sc; best = g; }
+  }
+  return best;
+}
+
+function qrSvgMarkup(code, size = 184) {
+  const g = encodeQRMatrix(code);
+  const N = g.length;
+  let path = "";
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (g[r][c]) path += `M${c} ${r}h1v1h-1z`;
+    }
+  }
+  const vb = `-3 -3 ${N + 6} ${N + 6}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${vb}" shape-rendering="crispEdges" role="img" aria-label="QR-код для ${esc(code)}"><rect x="-3" y="-3" width="${N + 6}" height="${N + 6}" fill="#ffffff"/><path d="${path}" fill="#121214"/></svg>`;
+}
+
+function downloadQrSvg(code) {
+  const svg = qrSvgMarkup(code, 512);
+  const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+  const a = document.createElement("a");
+  const safe = String(code || "sous-promo").replace(/[^a-zA-Z0-9_-]/g, "_");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${safe}.svg`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+}
+
+function copyText(text, label = "Скопировано") {
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast(label, text, "ok")).catch(() => toast("Код готов", text));
+  } else {
+    toast("Код", text);
+  }
 }
 
 function detailsModal(id) {
@@ -707,13 +935,91 @@ function detailsModal(id) {
 function qrModal(id) {
   const p = PROMOS.find((x) => x.id === id);
   if (!p) return;
-  openModal(`${mHead("Покажите QR-код сотруднику", `${esc(p.title)}, ${esc(p.org)}`)}
+  const code = getPromoCode(p);
+  openModal(`${mHead("Ваш промокод и QR-код", `${esc(p.title)}, ${esc(p.org)}`)}
     <div class="m-body">
-      <div class="qr-box">${qrSvgMarkup(p.code)}</div>
-      <div class="qr-code">${esc(p.code)}</div>
-      <p class="qr-sub">${p.kind === "cashback" ? "После сканирования партнёр подтвердит визит для начисления кэшбэка." : "Действует до оплаты услуги."} <a class="link accent" href="#/scan?code=${encodeURIComponent(p.code)}" data-act="close">Проверить в сканере партнёра</a></p>
+      <div class="qr-box">${qrSvgMarkup(code)}</div>
+      <div class="qr-code-row">
+        <span class="qr-code">${esc(code)}</span>
+        <button type="button" class="btn sm" data-act="copy-code" data-code="${esc(code)}">${icon("copy")}Скопировать</button>
+      </div>
+      <div class="qr-acts">
+        <button type="button" class="btn sm" data-act="regen-qr" data-id="${p.id}">${icon("refresh")}Новый код</button>
+        <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(code)}">${icon("download")}Скачать QR</button>
+      </div>
+      <p class="qr-sub">${p.kind === "cashback" ? "Настоящий QR-код с данными промокода: после сканирования партнёр подтвердит визит." : "Настоящий QR-код читается любой камерой. Действует до оплаты услуги."} <a class="link accent" href="#/scan?code=${encodeURIComponent(code)}" data-act="close">Проверить в сканере партнёра</a></p>
     </div>
     <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref("/promos/my")}">Мои промокоды</a></div>`);
+}
+
+function generatorView() {
+  document.body.className = "detail-page";
+  document.title = "Генератор промокодов · СОУС";
+  const gd = state.genDraft;
+  const promoOpts = [
+    ["custom", "Произвольный код / текст"],
+    ...PROMOS.map((p) => [p.id, `${p.title} (${p.org})`])
+  ];
+  const code = String(gd.code || "SOUS-2026-8F42").trim() || "SOUS-2026-8F42";
+  const batchHtml = gd.batch?.length
+    ? `<section class="panel" style="margin-top:16px">
+        <div class="panel-head"><h2>Выпущенная серия кодов</h2><button type="button" class="btn sm" data-act="gen-clear-batch">Очистить</button></div>
+        <div class="gen-batch-list">
+          ${gd.batch.map((item) => `<div class="gen-batch-row">
+            <div class="gen-batch-l">
+              <div class="gen-batch-mini">${qrSvgMarkup(item.code, 44)}</div>
+              <div><div class="gen-batch-code">${esc(item.code)}</div><div style="font-size:12px;color:var(--text-3)">${esc(item.note || "Готов к проверке в сканере")}</div></div>
+            </div>
+            <div class="gen-batch-acts">
+              <button type="button" class="btn sm" data-act="copy-code" data-code="${esc(item.code)}" aria-label="Скопировать">${icon("copy")}</button>
+              <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(item.code)}" aria-label="Скачать QR">${icon("download")}</button>
+              <a class="btn sm" href="#/scan?code=${encodeURIComponent(item.code)}">Сканер</a>
+            </div>
+          </div>`).join("")}
+        </div>
+      </section>`
+    : "";
+
+  return `<div class="wrap detail">
+    <a class="back" href="#/">${icon("back")}Все предложения</a>
+    <div class="d-grid">
+      <div class="d-main">
+        <section class="panel">
+          <div class="head-row" style="margin-bottom:14px">
+            <h1 style="font-size:clamp(28px,4vw,38px)">Генератор промокодов</h1>
+            <a class="btn sm" href="#/scan">Открыть сканер</a>
+          </div>
+          <form class="m-body" style="padding:0" id="genform" data-act-submit="gen-save">
+            <div class="field"><span>Акция или основание</span>${dd({ key: "gen-promo", value: gd.promoId || "custom", options: promoOpts })}</div>
+            <label class="field"><span>Промокод или данные для QR</span>
+              <div class="gen-code-row">
+                <input class="input" id="genCodeIn" name="code" required maxlength="64" value="${esc(code)}" placeholder="Например, SOUS-2026-8F42">
+                <button type="button" class="btn" data-act="gen-rand">${icon("refresh")}Случайный</button>
+              </div>
+            </label>
+            <label class="field"><span>Комментарий к серии (необязательно)</span><input class="input" id="genNoteIn" name="note" maxlength="90" value="${esc(gd.note || "")}" placeholder="Например, Скидка 20% новым клиентам"></label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="submit" class="btn primary">${icon("check")}Активировать в сканере</button>
+              <button type="button" class="btn" data-act="gen-batch">${icon("plus")}Серия из 5 кодов</button>
+            </div>
+          </form>
+        </section>
+        ${batchHtml}
+      </div>
+      <aside class="aside">
+        <section class="panel gen-preview-card" id="genQrCard">
+          <h2>Живой QR-код</h2>
+          <div class="qr-box" id="genQrBox">${qrSvgMarkup(code, 184)}</div>
+          <div class="qr-code" id="genQrText">${esc(code)}</div>
+          <div class="qr-acts" style="width:100%">
+            <button type="button" class="btn sm" data-act="copy-code" data-code="${esc(code)}" id="genCopyBtn">${icon("copy")}Копировать</button>
+            <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(code)}" id="genDlBtn">${icon("download")}Скачать SVG</button>
+          </div>
+          <a class="link accent" id="genScanLink" style="font-size:13px" href="#/scan?code=${encodeURIComponent(code)}">Проверить в сканере партнёра</a>
+        </section>
+      </aside>
+    </div>
+  </div>`;
 }
 
 function defaultPromoDraft(kindOverride) {
@@ -738,6 +1044,7 @@ function defaultPromoDraft(kindOverride) {
     payoutUnit: "days",
     unlimited: false,
     limitNum: 50,
+    customCode: makePromoCode(k === "cashback" ? "CB" : "SOUS"),
     conditions: "",
   };
 }
@@ -827,6 +1134,7 @@ function buildPromoSpec(d) {
 
 function previewHtml(d) {
   const s = buildPromoSpec(d);
+  const pCode = String(d.customCode || "").trim() || makePromoCode(s.kind === "cashback" ? "CB" : "SOUS");
   return `<div class="promo-preview" id="promo-preview">
     <span class="promo-preview-lbl">Превью карточки</span>
     <div class="promo-preview-top">
@@ -835,6 +1143,10 @@ function previewHtml(d) {
     </div>
     <div class="promo-preview-meta">${s.previewMeta.map((m) => `<span>${esc(m)}</span>`).join("")}</div>
     ${s.conditions ? `<p class="promo-preview-cond">${esc(s.conditions)}</p>` : ""}
+    ${s.proof === "qr" ? `<div class="promo-preview-qr">
+      <div class="qr-mini">${qrSvgMarkup(pCode, 60)}</div>
+      <div style="min-width:0"><div style="font-size:11.5px;color:var(--text-3)">Рабочий QR-промокод</div><b style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px">${esc(pCode)}</b></div>
+    </div>` : ""}
   </div>`;
 }
 
@@ -978,6 +1290,12 @@ function createModal() {
       <div class="promo-collapse${d.unlimited ? " is-hidden" : ""}" id="pm-limit-row"><div>
         <div class="field" style="max-width:240px"><span>Лимит применений</span>${numPick({ name: "limitNum", value: d.limitNum || 50, min: 1, max: 100000, step: 10, label: "Лимит применений" })}</div>
       </div></div>
+      <label class="field"><span>Промокод акции</span>
+        <div class="gen-code-row">
+          <input class="input" name="customCode" maxlength="32" value="${esc(d.customCode || "")}" placeholder="Например, SOUS-2026-8F42">
+          <button type="button" class="btn" data-act="p-code-rand">${icon("refresh")}Новый код</button>
+        </div>
+      </label>
       <label class="field"><span>Особые условия (необязательно)</span><textarea class="textarea" name="conditions" rows="2" placeholder="Например, по предварительной записи в будни">${esc(d.conditions || "")}</textarea></label>
       ${previewHtml(d)}
     </form>
@@ -1002,12 +1320,25 @@ function resetFilters() {
 
 document.addEventListener("input", (e) => {
   if (e.target.id === "q") { state.q = e.target.value; render(); return; }
+  if (e.target.id === "genCodeIn" || e.target.id === "genNoteIn") {
+    const gd = state.genDraft;
+    if (e.target.id === "genCodeIn") gd.code = e.target.value;
+    if (e.target.id === "genNoteIn") gd.note = e.target.value;
+    const val = String(gd.code || "").trim() || "SOUS";
+    const box = $("#genQrBox"); if (box) box.innerHTML = qrSvgMarkup(val, 184);
+    const txt = $("#genQrText"); if (txt) txt.textContent = val;
+    const cp = $("#genCopyBtn"); if (cp) cp.dataset.code = val;
+    const dl = $("#genDlBtn"); if (dl) dl.dataset.code = val;
+    const lnk = $("#genScanLink"); if (lnk) lnk.href = `#/scan?code=${encodeURIComponent(val)}`;
+    return;
+  }
   const form = e.target.closest("#mform");
   if (!form) return;
   const d = getPromoDraft();
   const n = e.target.name;
   if (n === "giftName") d.giftName = e.target.value;
   else if (n === "customCategory") d.customCategory = e.target.value;
+  else if (n === "customCode") d.customCode = e.target.value;
   else if (n === "conditions") d.conditions = e.target.value;
   else if (n === "amount") d.amount = e.target.value === "" ? 0 : Math.max(0, Number(String(e.target.value).replace(/[^\d]/g, "")) || 0);
   else if (n === "visits") d.visits = Math.max(1, Number(String(e.target.value).replace(/[^\d]/g, "")) || 1);
@@ -1033,10 +1364,21 @@ document.addEventListener("submit", (e) => {
     $("#results")?.scrollIntoView({ behavior: "smooth", block: "start" });
   } else if (e.target.dataset.actSubmit === "scan-check") {
     const code = ($("#scanCode")?.value || "").trim().toUpperCase();
-    const found = PROMOS.find((p) => p.code.toUpperCase() === code);
-    state.scanResult = found
-      ? { ok: true, promo: found, text: `${found.title} (${found.kind === "cashback" ? "Кэшбэк" : "Акция"}), ${found.org} (${found.benefit})` }
-      : { ok: false, text: "Код не найден. Проверьте ввод или попросите клиента обновить QR-код" };
+    const hit = findPromoByCode(code);
+    state.scanResult = hit
+      ? { ok: true, promo: hit.promo, text: `${hit.promo.title} (${hit.promo.kind === "cashback" ? "Кэшбэк" : "Акция"}), ${hit.promo.org} (${hit.promo.benefit})` }
+      : { ok: false, text: "Код не найден. Проверьте ввод или выпустите код в «Генераторе промокодов»" };
+    render();
+  } else if (e.target.dataset.actSubmit === "gen-save") {
+    const gd = state.genDraft;
+    const code = String(gd.code || "").trim().toUpperCase();
+    if (!code) return;
+    gd.code = code;
+    const prev = (state.customCodes || []).filter((x) => String(x.code || "").toUpperCase() !== code);
+    state.customCodes = [{ code, promoId: gd.promoId, note: gd.note || "" }, ...prev].slice(0, 40);
+    write("sous-gen-codes", JSON.stringify(state.customCodes));
+    state.scanCodePrefill = code;
+    toast("Промокод активирован", `${code} готов к проверке в сканере`, "ok");
     render();
   } else if (e.target.dataset.actSubmit === "receipt-send") {
     const id = e.target.dataset.id || "promo-001";
@@ -1060,21 +1402,24 @@ document.addEventListener("submit", (e) => {
 const PAGE = {
   section: "/promos",
   currentPath: () => {
-    const r = route();
+    const r = route().split("?")[0];
     if (r === "/my") return "/promos/my";
     if (r === "/scan") return "/promos/scan";
+    if (r === "/generator") return "/promos/scan";
     if (r === "/new") return "/promos";
     if (r.startsWith("/cashback/")) return "/promos/cashback/:id";
     if (r.startsWith("/v/")) return "/promos/:id";
     return "/promos";
   },
   onRoute() {
-    const q = location.hash.split("?")[1] || "";
+    const raw = route();
+    const r = raw.split("?")[0];
+    const q = raw.split("?")[1] || "";
     const params = new URLSearchParams(q);
-    if (route() === "/scan" && params.get("code")) {
+    if (r === "/scan" && params.get("code")) {
       state.scanCodePrefill = params.get("code");
     }
-    if (route() === "/new") {
+    if (r === "/new") {
       if (state.role !== "guest" && !canCreateAt("/promos#/new")) {
         history.replaceState(null, "", "#/");
         return;
@@ -1084,9 +1429,10 @@ const PAGE = {
     }
   },
   render() {
-    const r = route();
+    const r = route().split("?")[0];
     if (r === "/my") { $("#app").innerHTML = myPromosView(); return; }
     if (r === "/scan") { $("#app").innerHTML = scanView(); return; }
+    if (r === "/generator") { $("#app").innerHTML = generatorView(); return; }
     const cb = r.match(/^\/cashback\/([\w-]+)/);
     if (cb) { $("#app").innerHTML = cashbackView(cb[1]); return; }
     const m = r.match(/^\/v\/([\w-]+)/);
@@ -1096,6 +1442,16 @@ const PAGE = {
     if (key === "search-city" || key === "sheet-city") { state.city = v; render(); return true; }
     if (key === "sort") { state.sort = v; render(); return true; }
     if (key === "payout-bank") { state.payoutBank = v; return true; }
+    if (key === "gen-promo") {
+      const p = PROMOS.find((x) => x.id === v);
+      state.genDraft.promoId = v;
+      if (p) {
+        state.genDraft.code = makePromoCode("SOUS");
+        state.genDraft.note = p.title;
+      }
+      render();
+      return true;
+    }
     const d = getPromoDraft();
     if (key === "f-cat") {
       d.category = v;
@@ -1128,10 +1484,13 @@ const PAGE = {
   afterLogin(p) {
     if (p.kind === "create") { setTimeout(createModal, 120); return; }
     if (p.kind === "activate" && p.id) {
+      const promo = PROMOS.find((x) => x.id === p.id);
+      if (promo?.proof === "qr" && !state.userCodes?.[p.id]) {
+        setUserPromoCode(p.id, makePromoCode(promo.kind === "cashback" ? "CB" : "SOUS"));
+      }
       state.activated.add(p.id);
       saveActivated();
       render();
-      const promo = PROMOS.find((x) => x.id === p.id);
       if (promo?.proof === "qr") setTimeout(() => qrModal(p.id), 200);
       else location.hash = `#/cashback/${p.id}`;
     }
@@ -1152,7 +1511,8 @@ const PAGE = {
     scanmode: (el) => { state.scanMode = el.dataset.mode; state.scanResult = null; render(); },
     "scan-demo": () => {
       const targetCode = state.scanCodePrefill;
-      const p = (targetCode && PROMOS.find((x) => x.code.toUpperCase() === targetCode.toUpperCase())) || PROMOS.find((x) => x.proof === "qr") || PROMOS[1];
+      const hit = targetCode ? findPromoByCode(targetCode) : null;
+      const p = hit?.promo || PROMOS.find((x) => x.proof === "qr") || PROMOS[1];
       state.scanResult = { ok: true, promo: p, text: `${p.title} (${p.kind === "cashback" ? "Кэшбэк" : "Акция"}), ${p.org} (${p.benefit})` };
       render();
     },
@@ -1176,13 +1536,61 @@ const PAGE = {
     "login-scan": () => needAuth("scan"),
     "login-cb": (el, e, id) => needAuth("activate", id),
     reissue: (el, e, id) => {
+      const fresh = makePromoCode("SOUS");
+      setUserPromoCode(id, fresh);
       state.expiredIds.delete(id);
       saveSet("sous-promo-expired", state.expiredIds);
       state.activated.add(id);
       saveActivated();
       state.myTab = "active";
       render();
-      toast("QR-код перевыпущен", "Код готов к показу сотруднику");
+      qrModal(id);
+      toast("Новый промокод выпущен", `${fresh} готов к показу сотруднику`, "ok");
+    },
+    "copy-code": (el) => {
+      const c = el.dataset.code || "";
+      if (c) copyText(c, "Промокод скопирован");
+    },
+    "dl-qr": (el) => {
+      const c = el.dataset.code || "SOUS";
+      downloadQrSvg(c);
+      toast("QR-код скачан", `${c}.svg`);
+    },
+    "regen-qr": (el, e, id) => {
+      const targetId = el.dataset.id || id;
+      const p = PROMOS.find((x) => x.id === targetId);
+      if (!p) return;
+      const fresh = makePromoCode(p.kind === "cashback" ? "CB" : "SOUS");
+      setUserPromoCode(targetId, fresh);
+      qrModal(targetId);
+      toast("Сгенерирован новый код", fresh, "ok");
+    },
+    "gen-rand": () => {
+      const code = makePromoCode("SOUS");
+      state.genDraft.code = code;
+      render();
+    },
+    "gen-batch": () => {
+      const gd = state.genDraft;
+      const note = gd.note || PROMOS.find((p) => p.id === gd.promoId)?.title || "Акционный купон";
+      const list = Array.from({ length: 5 }, () => ({ code: makePromoCode("SOUS"), promoId: gd.promoId, note }));
+      gd.batch = list;
+      state.customCodes = [...list, ...(state.customCodes || [])].slice(0, 60);
+      write("sous-gen-codes", JSON.stringify(state.customCodes));
+      render();
+      toast("Создано 5 промокодов", "Все коды активны в сканере", "ok");
+    },
+    "gen-clear-batch": () => {
+      state.genDraft.batch = [];
+      render();
+    },
+    "p-code-rand": () => {
+      const d = getPromoDraft();
+      const fresh = makePromoCode(d.kind === "cashback" ? "CB" : "SOUS");
+      d.customCode = fresh;
+      const inp = $('#mform input[name="customCode"]');
+      if (inp) inp.value = fresh;
+      updatePreview();
     },
     unchip: (el) => {
       const { k, v } = el.dataset;
@@ -1196,10 +1604,13 @@ const PAGE = {
     qr: (el, e, id) => qrModal(id),
     activate: (el, e, id) => {
       if (needAuth("activate", id)) return;
+      const p = PROMOS.find((x) => x.id === id);
+      if (p?.proof === "qr" && !state.userCodes?.[id]) {
+        setUserPromoCode(id, makePromoCode(p.kind === "cashback" ? "CB" : "SOUS"));
+      }
       state.activated.add(id);
       saveActivated();
       render();
-      const p = PROMOS.find((x) => x.id === id);
       if (p?.proof === "receipt") {
         closeModal();
         location.hash = `#/cashback/${id}`;
@@ -1268,6 +1679,8 @@ const PAGE = {
       if (limInp) d.limitNum = Number(String(limInp.value).replace(/[^\d]/g, "")) || 0;
       const condInp = f.querySelector('textarea[name="conditions"]');
       if (condInp) d.conditions = condInp.value.trim();
+      const customCodeInp = f.querySelector('input[name="customCode"]');
+      if (customCodeInp) d.customCode = customCodeInp.value.trim().toUpperCase();
       const customCatInp = f.querySelector('input[name="customCategory"]');
       if (customCatInp) d.customCategory = customCatInp.value.trim();
 
@@ -1325,7 +1738,7 @@ const PAGE = {
         unlimited: Boolean(d.unlimited),
         limitCount: d.unlimited ? null : d.limitNum,
         left: spec.leftText,
-        code: codePrefix + Math.floor(1000 + Math.random() * 8999),
+        code: (String(d.customCode || "").trim().toUpperCase()) || (codePrefix + Math.floor(1000 + Math.random() * 8999)),
         desc: spec.conditions || spec.summaryRule,
         terms: [
           spec.proof === "qr" ? "Покажите QR-код сотруднику до оплаты услуги" : "Загрузите фото или PDF чека в карточке программы",
