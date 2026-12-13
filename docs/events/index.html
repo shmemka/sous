@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
 <style>
 .head-row h1{margin:0}
 .ev-tabs{margin-top:14px}
@@ -69,8 +69,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 /* =========================================================
    Мероприятия: афиши (#/) и подробности с оплатой (#/v/id)
@@ -218,7 +218,7 @@ function catalogView() {
       </div>
       <div class="poster-foot">
         <div><div class="poster-price num">${e.past ? "Материалы" : priceLabel(e.price)}</div><span class="poster-seats">${e.past ? "Запись закрыта" : `Осталось ${plural(e.seats, "место", "места", "мест")}`}</span></div>
-        ${e.past ? `<span style="color:var(--text-3)">${icon("right")}</span>` : reg ? `<span class="mine-tag">${icon("done")}Билет готов</span>` : `<span style="color:var(--text-3)">${icon("right")}</span>`}
+        ${reg && !e.past ? `<span class="verified">${icon("done")}Билет</span>` : ""}
       </div>
     </article>`;
   }).join("");
@@ -228,8 +228,8 @@ function catalogView() {
   </div>`;
 
   return `<section class="head"><div class="wrap head-in">
-      <div class="head-row"><h1>Мероприятия и события</h1><button class="btn" data-act="speaker">${icon("message")}Выступить спикером</button></div>
-      <p class="lead">Афиша форумов, практикумов и встреч. Выберите событие, чтобы открыть программу и оформить участие</p>
+      <div class="head-row"><h1>Мероприятия и события</h1><button class="btn" data-act="speaker">${icon("message")}Спикерам</button></div>
+      <p class="lead">Афиша форумов, практикумов и встреч</p>
       ${tabs}
     </div></section>
     <div class="wrap catalog">${heroHtml}${posters ? `<div class="posters">${posters}</div>` : ""}</div>`;
@@ -257,23 +257,20 @@ function detailView(id) {
   const card = e.past
     ? `<section class="panel action-card">
         <div class="money num">Завершено<small>регистрация закрыта</small></div>
-        <span class="btn block" style="pointer-events:none;opacity:.75">${icon("clock")}Мероприятие прошло</span>
-        <a class="btn primary block" href="#materials">${icon("pages")}Материалы события</a>
+        <a class="btn primary block" href="#materials">Материалы события</a>
       </section>`
     : `<section class="panel action-card">
         <div class="money num">${priceLabel(ticket ? ticket.total : e.price)}<small>${ticket ? (ticket.promo ? `промокод ${esc(ticket.promo)}` : "билет оформлен") : `осталось ${plural(e.seats, "место", "места", "мест")}`}</small></div>
         ${reg
-          ? `<button type="button" class="btn lg block done" data-act="ticket" data-id="${e.id}">${icon("check")}Посмотреть билет</button>`
-          : `<button type="button" class="btn primary lg block" data-act="join" data-id="${e.id}">${icon(e.price > 0 ? "creditCard" : "calendar")}${actLabel}</button>`}
-        <hr style="border:0;border-top:1px solid var(--line);margin:6px 0">
-        <span style="font-size:12px;color:var(--text-3)">Для экспертов и владельцев студий</span>
-        <button type="button" class="btn block" data-act="speaker">${icon("message")}Подать заявку спикера</button>
+          ? `<button type="button" class="btn lg block" data-act="ticket" data-id="${e.id}">${icon("check")}Билет</button>`
+          : `<button type="button" class="btn primary lg block" data-act="join" data-id="${e.id}">${actLabel}</button>`}
+        <button type="button" class="btn ghost block" data-act="speaker">${icon("message")}Стать спикером</button>
       </section>`;
 
   const mbar = e.past
     ? `<a class="btn" href="#materials">Материалы</a>`
     : reg
-      ? `<button type="button" class="btn done" data-act="ticket" data-id="${e.id}">${icon("check")}Билет</button>`
+      ? `<button type="button" class="btn" data-act="ticket" data-id="${e.id}">${icon("check")}Билет</button>`
       : `<button type="button" class="btn primary" data-act="join" data-id="${e.id}">${actLabel}</button>`;
 
   return `<div class="wrap detail">
@@ -298,13 +295,7 @@ function detailView(id) {
           <div class="prog-list">${e.program.map(([t, d], i) => `<div class="prog-row"><span class="prog-num">0${i + 1}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`).join("")}</div>
         </section>
       </div>
-      <aside class="aside">
-        ${card}
-        <section class="panel org-card">
-          <b>Кого приглашаем</b>
-          <p class="prose" style="font-size:13px">Специалистов, мастеров детейлинга и руководителей автомоек, студий и автосервисов.</p>
-        </section>
-      </aside>
+      <aside class="aside">${card}</aside>
     </div>
   </div>
   <div class="mbar"><div class="money num">${e.past ? "Материалы" : priceLabel(e.price)}<small>${e.past ? "запись закрыта" : `осталось ${plural(e.seats, "место", "места", "мест")}`}</small></div>${mbar}</div>`;
@@ -372,7 +363,7 @@ function ticketModal(id) {
           ${t.promo ? `<div class="org-line"><span>Промокод</span><b>${esc(t.promo)}</b></div>` : ""}
         </div>
       </div>
-      <div class="note" style="margin:12px 0 0">${icon("info")}<p>Билет и адрес площадки сохранены. Вы можете показать этот экран на регистрации.</p></div>
+      <p class="muted" style="font-size:13px">Покажите этот экран при регистрации на площадке.</p>
     </div>
     <div class="m-foot"><button class="btn primary" data-act="close">Готово</button></div>`);
 }

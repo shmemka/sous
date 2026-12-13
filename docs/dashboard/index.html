@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
 <style>
 .dash-wrap{padding:24px 0 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-width:0}
@@ -101,8 +101,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 /* =========================================================
    Личный кабинет (/dashboard, /dashboard/blocked, /dashboard/billing/history)
@@ -251,7 +251,7 @@ function dashHeader(d) {
     </div>
     <div class="dash-acts">
       <button type="button" class="btn ghost icon-only" data-act="share-profile" aria-label="Поделиться профилем" title="Поделиться профилем">${icon("link")}</button>
-      <a class="btn" href="${pageHref(d.publicHref)}">${icon("eye")}Мой профиль</a>
+      <a class="btn" href="${pageHref(d.publicHref)}">${icon("eye")}Профиль</a>
       <a class="btn primary" href="${pageHref(d.primaryHref)}">${icon("plus")}${esc(d.primaryLabel)}</a>
     </div>
   </div>`;
@@ -263,7 +263,7 @@ function dashSidebar(d) {
   const nav = [
     ["overview", "Обзор", "pages"],
     ["items", d.itemsTab, "briefcase"],
-    ...(isBiz && !isEmp ? [["team", "Команда и филиалы", "apps"]] : []),
+    ...(isBiz && !isEmp ? [["team", "Команда", "apps"]] : []),
     ["profile", "Профиль", "user"],
     ...(isEmp ? [] : [["billing", "Подписка", "creditCard"]]),
     ["privacy", "Безопасность", "flag"]
@@ -288,7 +288,6 @@ function overviewTab(d) {
     ${pending.length ? `<div class="att-list">${pending.map((t) => `<div class="task-row">
       <button type="button" class="task-done-btn" data-act="task-done" data-tid="${esc(t.id)}" title="Отметить выполненной" aria-label="Отметить выполненной">${icon("check")}</button>
       <a class="task-link" href="${pageHref(t.href)}" data-act="task-go" data-tid="${esc(t.id)}"><b>${esc(t.title)}</b><small class="${t.urgent ? "is-urgent" : ""}">${esc(t.meta)}</small></a>
-      <a class="task-go-ico" href="${pageHref(t.href)}" aria-label="Перейти">${icon("right")}</a>
     </div>`).join("")}</div>` : `<p class="prose" style="font-size:14px;color:var(--text-3)">Все задачи выполнены</p>`}
   </section>`;
   const tools = d.tools?.length ? `<section class="panel"><div class="panel-head" style="margin-bottom:10px"><h2>Инструменты партнёра</h2></div>
@@ -351,7 +350,7 @@ function itemsTab(d) {
 function profileTab(d) {
   const u = roleAccountProfile(state.role);
   return `<section class="panel">
-    <div class="panel-head"><h2>Данные профиля</h2><a class="btn sm" href="${pageHref(d.publicHref)}">${icon("eye")}Открыть публичный</a></div>
+    <div class="panel-head"><h2>Данные профиля</h2><a class="btn sm" href="${pageHref(d.publicHref)}">Открыть профиль</a></div>
     <form class="m-body" style="padding:0" data-act-submit="save-profile">
       <div class="grid2">
         <label class="field"><span>Имя или название</span><input class="input" name="name" required value="${esc(u.name || "")}"></label>
@@ -363,7 +362,7 @@ function profileTab(d) {
       </div>
       <label class="field"><span>О профиле</span><textarea class="textarea" name="bio">Работаем по понятным стандартам качества и быстро отвечаем на обращения.</textarea></label>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px">
-        <button class="btn primary" type="submit">Сохранить изменения</button>
+        <button class="btn primary" type="submit">Сохранить</button>
       </div>
     </form>
   </section>`;
@@ -376,7 +375,7 @@ function billingTab() {
   const price = state.tariff === "Базовый" ? "0 ₽" : state.tariff === "Студия+" ? "5 990 ₽" : "2 990 ₽";
   const hist = allPayments();
   return `<section class="panel">
-      <div class="panel-head"><h2>Подписка</h2><a class="link" href="${pageHref("/payments")}" style="font-size:13px">Счета к оплате</a></div>
+      <div class="panel-head"><h2>Подписка</h2><a class="link" href="${pageHref("/payments")}" style="font-size:13px">Счета</a></div>
       <div class="plan-box">
         <div><h3>${esc(state.tariff)}</h3><p style="font-size:13px;color:var(--text-3);margin-top:4px">Следующее списание 15 декабря 2026, Mir 4242</p></div>
         <div class="plan-price num">${price} <small style="font-size:13px;color:var(--text-3);font-weight:500">/ мес</small></div>
@@ -474,10 +473,10 @@ function teamTab() {
   return `
     <section class="panel">
       <div class="panel-head">
-        <h2>Команда и мультиаккаунт</h2>
+        <h2>Команда</h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn sm" data-act="team-roles">Матрица ролей</button>
-          <button type="button" class="btn sm primary" data-act="team-invite">${icon("plus")}Пригласить сотрудника</button>
+          <button type="button" class="btn sm" data-act="team-roles">Роли</button>
+          <button type="button" class="btn sm primary" data-act="team-invite">${icon("plus")}Пригласить</button>
         </div>
       </div>
       <div style="display:grid;gap:10px;margin-top:12px">${TEAM_MEMBERS.map((m) => `
@@ -489,7 +488,7 @@ function teamTab() {
     <section class="panel">
       <div class="panel-head">
         <h2>Филиалы</h2>
-        <button type="button" class="btn sm primary" data-act="branch-create">${icon("plus")}Добавить филиал</button>
+        <button type="button" class="btn sm primary" data-act="branch-create">${icon("plus")}Филиал</button>
       </div>
       <div style="display:grid;gap:10px;margin-top:12px">${BRANCHES.map((b) => `
         <div class="item-row">
@@ -499,8 +498,8 @@ function teamTab() {
     </section>
     <section class="panel">
       <div class="panel-head">
-        <h2>Портфолио работ</h2>
-        <button type="button" class="btn sm primary" data-act="work-create">${icon("plus")}Добавить работу</button>
+        <h2>Портфолио</h2>
+        <button type="button" class="btn sm primary" data-act="work-create">${icon("plus")}Работа</button>
       </div>
       <div style="display:grid;gap:10px;margin-top:12px">${WORKS.map((w) => `
         <div class="item-row">
@@ -534,7 +533,7 @@ function tariffsModal() {
     <div class="m-body"><div class="tariffs">${plans.map(([name, price, desc]) => `<div class="tariff ${state.tariff === name ? "is-cur" : ""}">
       <div><b>${name}</b><span style="display:block;font-size:12px;color:var(--text-3)">${desc}</span></div>
       <div style="display:flex;align-items:center;gap:10px"><strong class="num" style="white-space:nowrap">${price}</strong>
-        ${state.tariff === name ? `<span class="btn sm done">${icon("check")}Текущий</span>` : `<button class="btn sm primary" data-act="pick-tariff" data-name="${name}">Выбрать</button>`}
+        ${state.tariff === name ? `<span class="verified">${icon("check")}Текущий</span>` : `<button class="btn sm primary" data-act="pick-tariff" data-name="${name}">Выбрать</button>`}
       </div>
     </div>`).join("")}</div></div>
     <div class="m-foot"><button class="btn" data-act="close">Закрыть</button></div>`);

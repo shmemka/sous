@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
 <style>
 .msg-wrap{padding:16px 0 28px}
 .msg-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;height:calc(100dvh - 116px);min-height:460px;max-height:780px}
@@ -111,8 +111,8 @@ html[data-theme="light"] .msg-search .input:hover,html[data-theme="light"] .msg-
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 /* =========================================================
    Личные сообщения (/messages)
@@ -273,8 +273,8 @@ function renderPage() {
   return `<div class="wrap msg-wrap">
     <div class="msg-shell ${state.mobileThread ? "is-thread" : ""}">
       <aside class="msg-side">
-        <div class="msg-side-head"><h1>Сообщения</h1><button class="btn sm" data-act="new-dlg">${icon("plus")}Новый диалог</button></div>
-        <div class="msg-search">${icon("search")}<input class="input" id="mq" type="search" value="${esc(state.q)}" placeholder="Поиск по диалогам">${state.q ? `<button type="button" class="msg-search-clear" data-act="clear-search" aria-label="Закрыть поиск">${icon("x")}</button>` : ""}</div>
+        <div class="msg-side-head"><h1>Сообщения</h1><button class="btn sm icon-only" data-act="new-dlg" aria-label="Новый диалог" title="Новый диалог">${icon("plus")}</button></div>
+        <div class="msg-search">${icon("search")}<input class="input" id="mq" type="search" value="${esc(state.q)}" placeholder="Поиск">${state.q ? `<button type="button" class="msg-search-clear" data-act="clear-search" aria-label="Закрыть поиск">${icon("x")}</button>` : ""}</div>
         <div class="msg-items" id="msgItems">${itemsHtml}</div>
       </aside>
       <section class="msg-main">
@@ -282,9 +282,9 @@ function renderPage() {
           <div class="msg-head-l">
             <button type="button" class="btn sm ghost icon-only msg-back" data-act="back-list" aria-label="Назад">${icon("back")}</button>
             <span class="tile round">${esc(cur.init)}</span>
-            <div><b>${esc(cur.name)}${cur.verified ? verifiedMark() : ""}</b><small>${esc(cur.topic ? `${cur.topic}, ${statusText}` : statusText)}</small></div>
+            <div><b>${esc(cur.name)}${cur.verified ? verifiedMark() : ""}</b><small>${esc(cur.topic || statusText)}</small></div>
           </div>
-          <a class="btn sm" href="${esc(backTarget)}">${icon("user")}${esc(cur.backLabel || "Профиль")}</a>
+          <a class="btn sm" href="${esc(backTarget)}">${esc(cur.backLabel || "Профиль")}</a>
         </header>
         <div class="msg-feed">${msgsHtml}</div>
         ${editMsg ? `<div class="msg-edit-bar"><span><b>Изменение</b>${esc(editMsg.text)}</span><button type="button" class="btn sm ghost icon-only" data-act="cancel-edit" aria-label="Отменить редактирование">${icon("x")}</button></div>` : ""}

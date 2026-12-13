@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
 <style>
 .pur-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 .pur-form{display:grid;gap:16px}
@@ -30,8 +30,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 /* =========================================================
    Новая коллективная закупка (/purchases/new)
@@ -58,11 +58,7 @@ Object.assign(state, {
 });
 
 function roleNote() {
-  if (state.role === "supplier") return "";
-  if (state.role === "employer") {
-    return `<div class="note">${icon("info")}<p>Публикация новых партий открыта для поставщиков и производителей. Ваши ранее созданные партии и участие доступны в разделе <a href="${pageHref("/suppliers?tab=purchases")}">Коллективные закупки</a></p></div>`;
-  }
-  return `<div class="note">${icon("info")}<p>Коллективные закупки запускают поставщики и производители. Чтобы запросить нужный товар от имени автовладельца или студии, перейдите в <a href="${pageHref("/supply-requests#/new")}">Заявки на закупку</a></p></div>`;
+  return "";
 }
 
 function previewCard() {
@@ -162,12 +158,6 @@ function renderPage() {
       </section>
       <aside class="aside">
         ${previewCard()}
-        <section class="panel org-card">
-          <b>Как работает сбор</b>
-          <div class="org-line"><span>1. Старт</span><span>Студии бронируют объём</span></div>
-          <div class="org-line"><span>2. Набор</span><span>Оплата только после 100%</span></div>
-          <div class="org-line"><span>3. Отгрузка</span><span>Поставщик развозит заказ</span></div>
-        </section>
       </aside>
     </div>
   </div>`;

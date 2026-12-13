@@ -66,9 +66,9 @@ const NAV = [
     ["/sous-map", "СОУС Карты"],
   ]],
   ["Закупки и поставщики", [
-    ["/supply-requests", "Заявки на закупку", "Запросы студий на товары"],
-    ["/suppliers?tab=purchases", "Коллективные закупки", "Партии от поставщиков"],
-    ["/suppliers", "Каталог поставщиков", "Прайсы и дистрибьюторы"],
+    ["/supply-requests", "Заявки на закупку"],
+    ["/suppliers?tab=purchases", "Коллективные закупки"],
+    ["/suppliers", "Каталог поставщиков"],
   ]],
   ["Сервисы", [
     ["/calculator", "Калькулятор расхода химии"],
@@ -636,7 +636,7 @@ function renderHeader() {
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}" aria-label="Личный кабинет: ${esc(user.name)}">${user.initials}</a>`;
   const menuHtml = (items) => `<div class="menu" role="menu">${items.map(([path, label, sub]) => {
     const here = navItemHere(path);
-    return `<a role="menuitem" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} href="${pageHref(path)}">${navIcon(path)}<span class="menu-txt"><b>${label}</b>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : ""}</a>`;
+    return `<a role="menuitem" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} href="${pageHref(path)}"><span class="menu-txt"><b>${label}</b>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : ""}</a>`;
   }).join("")}</div>`;
   $("#top").innerHTML = `<div class="top-in">
     <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
@@ -670,25 +670,14 @@ function mobileMenu() {
     <button type="button" class="m-acc-btn${isCurrent ? " is-current" : ""}" data-act="m-acc" aria-expanded="false"${isCurrent ? ' aria-current="true"' : ""}><span class="m-acc-title">${accIcon ? icon(accIcon) : ""}<span>${title}</span>${isCurrent ? '<span class="sr-only"> (текущий раздел)</span>' : ""}</span>${icon("down", "chev")}</button>
     <div class="m-acc-body" inert><div class="m-acc-in">${itemsHtml}</div></div>
   </div>`;
-  const quickAll = [
-    ["/vacancies#/new", "Создать вакансию"],
-    ["/gigs#/new", "Разместить подработку"],
-    ["/resume/new", "Создать резюме"],
-    ["/orders#/new", "Создать заявку на услугу"],
-    ["/supply-requests#/new", "Запросить товар"],
-    ["/purchases/#/new", "Предложить партию"],
-    ["/promos#/new", "Создать акцию"],
-  ];
-  const quickLinks = quickAll.filter(([path]) => canCreateAt(path, r))
-    .map(([path, label]) => `<a href="${pageHref(path)}" data-act="drawer-go">${label}${icon("plus")}</a>`).join("");
   const mItems = (items) => items[0]?.group
     ? items.map((g) => `<span class="m-group">${g.group}</span>${g.items.map(([path, l, sub]) => {
         const here = navItemHere(path);
-        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go"><span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${icon("right")}</a>`;
+        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go"><span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span></a>`;
       }).join("")}`).join("")
     : items.map(([path, l, sub]) => {
         const here = navItemHere(path);
-        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go"><span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${icon("right")}</a>`;
+        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go"><span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span></a>`;
       }).join("");
   const mapHere = PAGE.section === "/sous-map";
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
@@ -706,18 +695,17 @@ function mobileMenu() {
                 <b>Уведомления</b>
               </a>
             </div>
-            <a class="btn primary drawer-cab" href="${pageHref("/dashboard")}" data-act="drawer-go">${icon("user")}Кабинет</a>
+            <a class="btn primary drawer-cab" href="${pageHref("/dashboard")}" data-act="drawer-go">Кабинет</a>
           </div>`}
       ${NAV.map(([t, items], i) => typeof items === "string"
-        ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}"${items === PAGE.section ? ' aria-current="page"' : ""} href="${pageHref(items)}" data-act="drawer-go"><span>${t}</span>${icon("right")}</a>`
+        ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}"${items === PAGE.section ? ' aria-current="page"' : ""} href="${pageHref(items)}" data-act="drawer-go"><span>${t}</span></a>`
         : acc(t, mItems(items), i === cur, NAV_GROUP_ICONS[i] || "")).join("")}
-      ${quickLinks ? acc("Быстрое размещение", quickLinks, false, "plus") : ""}
       ${acc("Информация", [
         ["/contacts", "Контакты"],
         ["/terms", "Оферта"],
         ["/privacy", "Приватность"],
         ["/consent", "Согласие на данные"],
-      ].map(([path, l]) => `<a href="${pageHref(path)}" class="${navItemHere(path) ? "here" : ""}" data-act="drawer-go"><span>${l}</span>${icon("right")}</a>`).join(""), false, "info")}
+      ].map(([path, l]) => `<a href="${pageHref(path)}" class="${navItemHere(path) ? "here" : ""}" data-act="drawer-go"><span>${l}</span></a>`).join(""), false, "info")}
       <a class="m-map-link${mapHere ? " here" : ""}"${mapHere ? ' aria-current="page"' : ""} href="${pageHref("/sous-map")}" data-act="drawer-go"><span>СОУС Карты</span>${icon("pin")}</a>
     </div></aside>`;
   document.body.appendChild(wrap);
@@ -964,7 +952,6 @@ function authModal(kind, id) {
         <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(savedPhone)}" placeholder="+7 (999) 000-00-00" autocomplete="tel"></label>
         <label class="field"><span>Пароль</span><input class="input" type="password" name="password" placeholder="Придумайте или введите пароль" autocomplete="${isReg ? "new-password" : "current-password"}"></label>
       </form>
-      <p class="hint">${icon("info")}Смотреть разделы и заполнять черновик можно без регистрации. Вход нужен только в момент публикации или отклика</p>
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px">
         <a class="link" href="${regHref}" data-act="auth-full">Полная регистрация</a>
         <a class="link" href="${pageHref("/login/#/employee")}" data-act="auth-full">Вход сотрудника</a>

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
 <style>
 .c-car{font-size:13px;font-weight:500;color:var(--text-2);margin-top:2px}
 .offer-list{display:grid;gap:10px;margin-top:14px}
@@ -37,8 +37,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 /* =========================================================
    Заявки автовладельцев: данные и состояние
@@ -246,17 +246,13 @@ function activeChips() {
 
 function headAction() {
   if (state.role === "client" || state.role === "guest") {
-    return `<button class="btn primary" data-act="create">${icon("plus")}<span class="l-full">Создать заявку на услугу</span><span class="l-short">Создать заявку</span></button>`;
+    return `<button class="btn primary" data-act="create">${icon("plus")}Новая заявка</button>`;
   }
   return "";
 }
 
 function roleNote() {
-  const notes = {
-    supplier: `Здесь автовладельцы ищут мастеров и студии. Запросы студий на материалы находятся в <a href="${pageHref("/supply-requests")}">заявках на закупку</a>`,
-    partner: `Здесь автовладельцы ищут мастеров и студии. Акции и кэшбэк настраиваются в <a href="${pageHref("/promos")}">Акциях и кэшбэке</a>`,
-  };
-  return notes[state.role] ? `<div class="note">${icon("info")}<p>${notes[state.role]}</p></div>` : "";
+  return "";
 }
 
 function filtersMarkup() {
@@ -274,24 +270,23 @@ function orderCard(o) {
   const canRespond = state.role === "worker" || state.role === "employer" || state.role === "guest";
   let action = "";
   if (mine) {
-    action = `<a class="btn sm" href="#/v/${o.id}">${icon("message")}Предложения<span class="count">${o.offers.length}</span></a>`;
+    action = `<a class="btn sm" href="#/v/${o.id}">Предложения<span class="count">${o.offers.length}</span></a>`;
   } else if (canRespond) {
     action = responded
-      ? `<span class="btn sm done">${icon("check")}Предложение отправлено</span>`
-      : `<button class="btn sm" data-act="respond" data-id="${o.id}">Предложить услуги</button>`;
+      ? `<span class="verified" style="color:var(--ok);font-weight:600">${icon("check")}Отправлено</span>`
+      : `<button class="btn sm" data-act="respond" data-id="${o.id}">Предложить</button>`;
   }
   const fav = mine ? "" : `<button class="btn sm ghost icon-only fav" data-act="fav" data-id="${o.id}" aria-pressed="${state.fav.has(o.id)}" aria-label="В избранное">${icon("bookmark", "lg")}</button>`;
-  const offersLabel = o.offers.length ? plural(o.offers.length, "предложение", "предложения", "предложений") : "Пока нет предложений";
+  const offersLabel = o.offers.length ? plural(o.offers.length, "предложение", "предложения", "предложений") : "";
   return `<article class="card ${mine ? "mine" : ""}">
     <div class="c-main">
-      ${mine ? `<span class="mine-tag">${icon("dot")}Ваша заявка</span>` : ""}
       <h2 class="c-title"><a href="#/v/${o.id}">${esc(o.title)}</a></h2>
       <div class="c-car">${esc(o.car)}, ${esc(o.carType.toLowerCase())}</div>
-      <div class="meta"><span>${icon("pin")}${o.city}, ${esc(o.area)}</span><span>${icon("clock")}${esc(o.when)}</span><span>${offersLabel}</span></div>
+      <div class="meta"><span>${icon("pin")}${o.city}, ${esc(o.area)}</span><span>${icon("clock")}${esc(o.when)}</span>${offersLabel && !mine ? `<span>${offersLabel}</span>` : ""}</div>
       <p class="c-desc">${esc(o.desc)}</p>
     </div>
     <div class="c-side">
-      <div class="money num">${budgetText(o)}<small>бюджет</small></div>
+      <div class="money num">${budgetText(o)}</div>
       <div class="c-actions">${fav}${action}</div>
     </div>
   </article>`;
@@ -314,7 +309,7 @@ function catalogView() {
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">${tabs || "<span></span>"}${headAction()}</div>
       <h1>Заявки автовладельцев</h1>
-      <p class="lead">Опишите задачу по автомобилю и сравните предложения мастеров и студий по цене и срокам</p>
+      <p class="lead">Сравните предложения мастеров и студий по цене и срокам</p>
       <div class="reference-tools">
         <form class="search" role="search" data-act-submit="search">
           <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Услуга, автомобиль или район" autocomplete="off"></label>
@@ -341,7 +336,7 @@ function catalogView() {
 function detailView(id) {
   document.body.className = "detail-page";
   const o = ORDERS.find((x) => x.id === id);
-  if (!o) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все заявки</a><div class="empty"><h3>Заявка снята с публикации</h3><p>Посмотрите другие заявки автовладельцев</p><a class="btn" href="#/">К заявкам</a></div></div>`;
+  if (!o) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Назад</a><div class="empty"><h3>Заявка снята с публикации</h3><a class="btn" href="#/">К заявкам</a></div></div>`;
   document.title = `${o.title} · СОУС`;
   const mine = isMine(o);
   const responded = state.responded.has(o.id);
@@ -357,8 +352,8 @@ function detailView(id) {
     </section>`;
   } else if (canRespond) {
     const btn = responded
-      ? `<span class="btn lg block done">${icon("check")}Предложение отправлено</span>`
-      : `<button class="btn primary lg block" data-act="respond" data-id="${o.id}">Предложить услуги</button>`;
+      ? `<span class="btn lg block done">${icon("check")}Отправлено</span>`
+      : `<button class="btn primary lg block" data-act="respond" data-id="${o.id}">Предложить</button>`;
     card = `<section class="panel action-card">
       <div class="money num">${budgetText(o)}<small>бюджет</small></div>
       ${btn}
@@ -368,14 +363,14 @@ function detailView(id) {
   } else {
     card = `<section class="panel action-card">
       <div class="money num">${budgetText(o)}<small>бюджет</small></div>
-      <p class="hint">${icon("info")}Откликаться на заявки могут мастера и студии</p>
-      ${state.role === "client" ? `<button class="btn primary block" data-act="create">${icon("plus")}Создать заявку на услугу</button>` : ""}
+      <p class="hint">Откликаться могут мастера и студии</p>
+      ${state.role === "client" ? `<button class="btn primary block" data-act="create">${icon("plus")}Новая заявка</button>` : ""}
     </section>`;
-    if (state.role === "client") mbar = `<button class="btn primary" data-act="create">Создать заявку на услугу</button>`;
+    if (state.role === "client") mbar = `<button class="btn primary" data-act="create">Новая заявка</button>`;
   }
 
   const offersBlock = mine ? `<section class="panel">
-    <h2>Предложения исполнителей</h2>
+    <h2>Предложения</h2>
     ${o.offers.length ? `<div class="offer-list">${o.offers.map((of) => `<div class="offer-row">
       <div class="offer-main">
         <b>${esc(of.name)}</b>
@@ -384,27 +379,26 @@ function detailView(id) {
       </div>
       <div class="offer-side">
         <span class="offer-price num">${fmt(of.price)} ₽</span>
-        ${of.chosen ? `<span class="offer-chosen">${icon("check")}Исполнитель выбран</span>` : `<button class="btn sm primary" data-act="choose" data-id="${o.id}" data-offer="${of.id}">Выбрать</button>`}
+        ${of.chosen ? `<span class="offer-chosen">${icon("check")}Выбран</span>` : `<button class="btn sm primary" data-act="choose" data-id="${o.id}" data-offer="${of.id}">Выбрать</button>`}
       </div>
-    </div>`).join("")}</div>` : `<p class="prose" style="color:var(--text-3)">Пока никто не откликнулся. Как только мастера или студии предложат цену, они появятся здесь</p>`}
+    </div>`).join("")}</div>` : `<p class="prose" style="color:var(--text-3)">Пока нет предложений</p>`}
   </section>` : "";
 
   const addressText = responded || mine
     ? `${esc(o.place)}, точный адрес: ${esc(o.exactAddress || "уточняется в диалоге")}`
-    : `${esc(o.place)}. Точный адрес виден исполнителю после отклика`;
+    : `${esc(o.place)}`;
 
   return `<div class="wrap detail">
-    <a class="back" href="#/">${icon("back")}Все заявки</a>
+    <a class="back" href="#/">${icon("back")}Назад</a>
     <div class="d-grid">
       <div class="d-main">
         <section class="panel d-head">
           <h1>${esc(o.title)}</h1>
           <div class="d-org"><div><b>${esc(o.author)}</b><span class="parts"><span>${esc(o.car)}</span><span>${esc(o.carType)}</span></span></div></div>
           <div class="facts">
-            <div><b class="num">${budgetText(o)}</b><span>бюджет</span></div>
-            <div><b>${esc(o.when)}</b><span>желаемый срок</span></div>
+            <div><b>${esc(o.when)}</b><span>срок</span></div>
             <div><b>${esc(o.service)}</b><span>услуга</span></div>
-            <div><b>${o.days === 0 ? "Сегодня" : ago(o.days)}</b><span>опубликована</span></div>
+            <div><b>${o.days === 0 ? "Сегодня" : ago(o.days)}</b><span>создана</span></div>
           </div>
         </section>
         ${offersBlock}
@@ -414,7 +408,7 @@ function detailView(id) {
           ${o.media.length ? `<div class="media-chips">${o.media.map((m) => `<span class="media-chip">${icon("camera")}${esc(m)}</span>`).join("")}</div>` : ""}
         </section>
         <section class="panel"><h2>Где и когда</h2><p class="place">${icon("pin", "lg")}<span>${addressText}</span></p></section>
-        <button class="report" data-act="report">${icon("flag")}Пожаловаться на заявку</button>
+        <button class="report" data-act="report">${icon("flag")}Пожаловаться</button>
       </div>
       <aside class="aside">
         ${card}
@@ -443,13 +437,13 @@ function respondModal(id) {
       </div>
       <label class="field"><span>Что входит в стоимость</span><textarea class="textarea" name="msg" required placeholder="Опишите этапы работ, материалы и гарантию"></textarea></label>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="respond-send" data-id="${id}">${icon("send")}Отправить предложение</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="respond-send" data-id="${id}">Отправить</button></div>`);
 }
 
 function createModal() {
   const guest = state.role === "guest", dr = state.createDraft;
   const minD = isoDate(new Date()), defD = dr?.date || addDays(minD, 3);
-  openModal(`${mHead("Новая заявка", guest ? "Заполните без регистрации: черновик сохранится, а опубликовать можно после входа" : "Исполнители предложат стоимость и сроки")}
+  openModal(`${mHead("Новая заявка")}
     <form class="m-body" id="mform">
       <div class="grid2">
         <div class="field"><span>Услуга</span>${dd({ key: "f-service", name: "service", value: dr?.service || SERVICES[0], options: SERVICES })}</div>
@@ -465,9 +459,9 @@ function createModal() {
         <label class="field"><span>Бюджет до, ₽</span><input class="input num" name="budget" inputmode="numeric" placeholder="18 000" value="${esc(dr?.budget || "")}"></label>
       </div>
       <label class="field"><span>Описание задачи</span><textarea class="textarea" name="desc" required placeholder="Что нужно сделать и в каком состоянии автомобиль">${esc(dr?.desc || "")}</textarea></label>
-      <div class="field"><span>Фото или видео (до 3 фото или 1 видео)</span>${filePick({ name: "media", accept: "image/*,video/*", multiple: true, label: dr?.media?.length ? `Выбрано: ${dr.media.join(", ")}` : "Выбрать фото или видео" })}</div>
+      <div class="field"><span>Фото или видео</span>${filePick({ name: "media", accept: "image/*,video/*", multiple: true, label: dr?.media?.length ? `Выбрано: ${dr.media.join(", ")}` : "Выбрать файлы" })}</div>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">${guest ? "Сохранить и войти" : "Опубликовать заявку"}</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">${guest ? "Войти и создать" : "Опубликовать"}</button></div>`);
 }
 
 function filtersSheet() {

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
 <style>
 .qr-box{width:208px;height:208px;margin:4px auto 12px;padding:12px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow)}
 .qr-box svg{width:100%;height:100%;display:block}
@@ -69,8 +69,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 /* =========================================================
    Кэшбэк и акции: данные и состояние
@@ -365,26 +365,20 @@ function activeChips() {
 function headAction() {
   if (state.role === "partner" || state.role === "employer") {
     const isCb = state.tab === "cashback";
-    return `<button class="btn primary" data-act="create">${icon("plus")}<span class="l-full">${isCb ? "Создать кэшбэк" : "Создать акцию"}</span><span class="l-short">Создать</span></button>`;
+    return `<button class="btn primary" data-act="create">${icon("plus")}${isCb ? "Новый кэшбэк" : "Новая акция"}</button>`;
   }
   if (state.role === "client" || state.role === "worker") {
-    return `<a class="btn" href="${pageHref("/promos/my")}">${icon("zap")}<span class="l-full">Мои промокоды</span><span class="l-short">Промокоды</span></a>`;
+    return `<a class="btn" href="${pageHref("/promos/my")}">${icon("zap")}Мои коды</a>`;
   }
   if (state.role === "supplier") return "";
-  return `<button class="btn" data-act="create">${icon("plus")}<span class="l-full">Создать предложение</span><span class="l-short">Создать</span></button>`;
+  return `<button class="btn" data-act="create">${icon("plus")}Создать</button>`;
 }
 
 function roleNote() {
-  if (state.role === "supplier") {
-    return `<div class="note">${icon("info")}<p>Здесь размещаются акции и кэшбэк для автовладельцев. Запросы студий и оптовые предложения находятся в разделах <a href="${pageHref("/supply-requests")}">Заявки на закупку</a> и <a href="${pageHref("/suppliers")}">Каталог поставщиков</a></p></div>`;
-  }
   if (state.role === "partner" || state.role === "employer") {
-    return `<div class="note">${icon("zap")}<p style="flex:1">Режим бизнеса: запускайте скидки по QR или кэшбэк по чекам, создавайте коды и проверяйте купоны на кассе. <a href="#/generator">Генератор промокодов</a>, <a href="#/scan">Сканер QR-кодов</a></p></div>`;
+    return `<div class="note">${icon("zap")}<p><a href="#/generator">Генератор промокодов</a> и <a href="#/scan">сканер QR</a></p></div>`;
   }
-  if (state.role === "client" || state.role === "worker") {
-    return `<div class="note">${icon("info")}<p>Выберите скидку по QR-коду до визита в студию или загрузите чек для кэшбэка. Активированные купоны собраны в <a href="${pageHref("/promos/my")}">Мои промокоды</a>, а свой код можно сделать в <a href="#/generator">Генераторе QR</a></p></div>`;
-  }
-  return `<div class="note">${icon("zap")}<p>Для каждой акции формируется рабочий QR-код и промокод. Партнёры также могут выпускать коды в <a href="#/generator">Генераторе промокодов</a></p></div>`;
+  return "";
 }
 
 function filtersMarkup() {
@@ -402,33 +396,31 @@ function filtersMarkup() {
 function promoActionMarkup(p) {
   const active = state.activated.has(p.id);
   if (isMine(p)) {
-    return `<a class="btn sm" href="#/v/${p.id}">Условия и статистика</a>`;
+    return `<a class="btn sm" href="#/v/${p.id}">Статистика</a>`;
   }
   if (p.proof === "qr") {
     return active
-      ? `<button class="btn sm" data-act="qr" data-id="${p.id}">Показать QR-код</button>`
-      : `<button class="btn sm primary" data-act="activate" data-id="${p.id}">Получить QR-код</button>`;
+      ? `<button class="btn sm" data-act="qr" data-id="${p.id}">QR-код</button>`
+      : `<button class="btn sm primary" data-act="activate" data-id="${p.id}">Получить QR</button>`;
   }
-  return `<a class="btn sm primary" href="#/cashback/${p.id}">Загрузить чек</a>`;
+  return `<a class="btn sm primary" href="#/cashback/${p.id}">Чек</a>`;
 }
 
 function promoCard(p) {
   const mine = isMine(p);
   const fav = mine ? "" : `<button class="btn sm ghost icon-only fav" data-act="fav" data-id="${p.id}" aria-pressed="${state.fav.has(p.id)}" aria-label="В избранное">${icon("bookmark", "lg")}</button>`;
   const proofLabel = p.proof === "qr" ? "По QR-коду" : "По чеку";
-  const line = p.kind === "cashback"
-    ? `Возврат ${esc(p.benefit)}: ${esc(p.purchaseRule || p.desc)}. Срок начисления: ${esc(p.payoutTerm || p.until)}.`
-    : `${esc(p.purchaseRule || p.desc)}`;
+  const line = `${esc(p.purchaseRule || p.desc)}`;
   const recsCount = getReceipts(p.id).length;
   const subInfo = p.kind === "cashback" && p.proof === "receipt" && recsCount
-    ? `<span>Чеков по программе: ${recsCount}</span>`
+    ? `<span>Чеков: ${recsCount}</span>`
     : `<span>${esc(p.left)}</span>`;
   return `<article class="card ${mine ? "mine" : ""}">
     <div class="c-main">
       ${mine ? `<span class="mine-tag">${icon("check")}${p.kind === "cashback" ? "Ваш кэшбэк" : "Ваша акция"}</span>` : ""}
       <h2 class="c-title"><a href="#/v/${p.id}">${esc(p.title)}</a></h2>
       <div class="c-org">${esc(p.org)}${p.verified ? verifiedMark() : ""}</div>
-      <div class="meta"><span>${icon("pin")}${p.city}</span><span>${icon("clock")}${esc(p.until)}</span><span>${icon("zap")}${proofLabel}</span>${subInfo}</div>
+      <div class="meta"><span>${icon("pin")}${p.city}</span><span>${icon("clock")}${esc(p.until)}</span><span>${proofLabel}</span>${subInfo}</div>
       <p class="c-desc">${line}</p>
     </div>
     <div class="c-side">
@@ -454,7 +446,7 @@ function catalogView() {
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">${tabs}${headAction()}</div>
       <h1>Акции и кэшбэк</h1>
-      <p class="lead">${state.tab === "cashback" ? "Возврат части оплаты на карту после подтверждения визита по QR-коду или чеку" : "Прямые выгоды, скидки и подарки от проверенных студий и партнёров"}</p>
+      <p class="lead">${state.tab === "cashback" ? "Возврат части оплаты после подтверждения визита по чеку или QR-коду" : "Скидки и подарки от проверенных студий и партнёров"}</p>
       <div class="reference-tools">
         <form class="search" role="search" data-act-submit="search">
           <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Услуга, акция или студия" autocomplete="off"></label>
@@ -533,17 +525,16 @@ function detailView(id) {
         <section class="panel"><h2>${p.kind === "cashback" ? "Как начисляется кэшбэк" : "Выгода и описание"}</h2><p class="prose">${esc(p.desc)}${p.purchaseRule ? ` Условие: ${esc(p.purchaseRule)}.` : ""}${p.payoutTerm ? ` Начисление или применение: ${esc(p.payoutTerm)}.` : ""}</p></section>
         <section class="panel"><h2>Условия и как воспользоваться</h2><ul class="bullets">${p.terms.map((t) => `<li>${icon("check")}<span>${esc(t)}</span></li>`).join("")}</ul></section>
         <section class="panel"><h2>Где действует</h2><p class="place">${icon("pin", "lg")}<span>${esc(p.city)}. ${p.proof === "receipt" ? `После оплаты загрузите чек в разделе программы <a class="link accent" href="#/cashback/${p.id}">«${esc(p.title)}»</a>` : "Покажите QR-код сотруднику до оплаты услуги"}</span></p></section>
-        <button class="report" data-act="report">${icon("flag")}Пожаловаться на акцию</button>
+        <button class="report" data-act="report">${icon("flag")}Пожаловаться</button>
       </div>
       <aside class="aside">
         ${card}
         <section class="panel org-card">
           <div class="d-org"><span class="tile">${initials(p.org)}</span><div><b>${esc(p.org)}</b><span>${p.city}</span></div></div>
-          <div class="org-line"><span>Рейтинг</span><b class="num">${p.verified ? "10/10" : "Пока нет отзывов"}</b></div>
-          <div class="org-line"><span>Предложений партнёра</span><b class="num">${PROMOS.filter((x) => x.org === p.org).length}</b></div>
+          <div class="org-line"><span>Рейтинг</span><b class="num">${p.verified ? "10/10" : "Нет отзывов"}</b></div>
+          <div class="org-line"><span>Акций партнёра</span><b class="num">${PROMOS.filter((x) => x.org === p.org).length}</b></div>
           <a class="btn block" href="${pageHref("/companies/company-001")}">Профиль партнёра</a>
         </section>
-        ${p.proof === "receipt" ? `<section class="panel"><h2>Загрузка чеков</h2><p class="prose" style="font-size:13px;color:var(--text-2);margin-bottom:12px">Чеки и статусы проверки привязаны именно к этой программе.</p><a class="btn block" href="#/cashback/${p.id}">Открыть страницу чеков</a></section>` : ""}
       </aside>
     </div>
     <section class="related">
@@ -587,24 +578,23 @@ function myPromosView() {
     expired: "Срок действия истёк, можно перевыпустить",
   };
   return `<section class="head"><div class="wrap head-in">
-      <div class="head-row">${tabs}<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="btn" href="#/generator">${icon("zap")}Генератор кодов</a><a class="btn" href="#/">${icon("back")}Все предложения</a></div></div>
+      <div class="head-row">${tabs}<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="btn" href="#/generator">${icon("zap")}Генератор</a><a class="btn" href="#/">Все акции</a></div></div>
       <h1>Мои промокоды</h1>
-      <p class="lead">Активированные QR-коды и программы кэшбэка</p>
     </div></section>
     <div class="wrap detail" style="padding-top:24px">
       ${items.length ? `<div class="list">${items.map((p) => `<article class="card">
         <div class="c-main">
           <h2 class="c-title"><a href="#/v/${p.id}">${esc(p.title)}</a></h2>
           <div class="c-org">${esc(p.org)}${p.verified ? verifiedMark() : ""}</div>
-          <div class="meta"><span>${icon("pin")}${p.city}</span><span>${noteByTab[state.myTab]}</span></div>
+          <div class="meta"><span>${icon("pin")}${p.city}</span><span>${esc(p.until)}</span></div>
         </div>
         <div class="c-side">
           <div class="money num">${esc(p.benefit)}<small>${esc(p.benefitSub)}</small></div>
           <div class="c-actions">
             ${state.myTab === "active"
               ? (p.proof === "receipt"
-                ? `<a class="btn sm primary" href="#/cashback/${p.id}">Загрузить чек</a>`
-                : `<button class="btn sm primary" data-act="qr" data-id="${p.id}">Показать QR-код</button>`)
+                ? `<a class="btn sm primary" href="#/cashback/${p.id}">Чек</a>`
+                : `<button class="btn sm primary" data-act="qr" data-id="${p.id}">QR-код</button>`)
               : state.myTab === "expired"
                 ? `<button class="btn sm" data-act="reissue" data-id="${p.id}">Перевыпустить</button>`
                 : `<a class="btn sm" href="#/v/${p.id}">Условия</a>`}
@@ -941,13 +931,13 @@ function qrModal(id) {
       <div class="qr-box">${qrSvgMarkup(code)}</div>
       <div class="qr-code-row">
         <span class="qr-code">${esc(code)}</span>
-        <button type="button" class="btn sm" data-act="copy-code" data-code="${esc(code)}">${icon("copy")}Скопировать</button>
+        <button type="button" class="btn sm icon-only" data-act="copy-code" data-code="${esc(code)}" aria-label="Скопировать код" title="Скопировать">${icon("copy")}</button>
       </div>
       <div class="qr-acts">
-        <button type="button" class="btn sm" data-act="regen-qr" data-id="${p.id}">${icon("refresh")}Новый код</button>
-        <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(code)}">${icon("download")}Скачать QR</button>
+        <button type="button" class="btn sm" data-act="regen-qr" data-id="${p.id}">${icon("refresh")}Новый</button>
+        <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(code)}">${icon("download")}SVG</button>
       </div>
-      <p class="qr-sub">${p.kind === "cashback" ? "Настоящий QR-код с данными промокода: после сканирования партнёр подтвердит визит." : "Настоящий QR-код читается любой камерой. Действует до оплаты услуги."} <a class="link accent" href="#/scan?code=${encodeURIComponent(code)}" data-act="close">Проверить в сканере партнёра</a></p>
+      <p class="qr-sub">Покажите QR-код сотруднику до оплаты. <a class="link accent" href="#/scan?code=${encodeURIComponent(code)}" data-act="close">Проверить в сканере</a></p>
     </div>
     <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref("/promos/my")}">Мои промокоды</a></div>`);
 }
@@ -968,11 +958,11 @@ function generatorView() {
           ${gd.batch.map((item) => `<div class="gen-batch-row">
             <div class="gen-batch-l">
               <div class="gen-batch-mini">${qrSvgMarkup(item.code, 44)}</div>
-              <div><div class="gen-batch-code">${esc(item.code)}</div><div style="font-size:12px;color:var(--text-3)">${esc(item.note || "Готов к проверке в сканере")}</div></div>
+              <div><div class="gen-batch-code">${esc(item.code)}</div>${item.note ? `<div style="font-size:12px;color:var(--text-3)">${esc(item.note)}</div>` : ""}</div>
             </div>
             <div class="gen-batch-acts">
-              <button type="button" class="btn sm" data-act="copy-code" data-code="${esc(item.code)}" aria-label="Скопировать">${icon("copy")}</button>
-              <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(item.code)}" aria-label="Скачать QR">${icon("download")}</button>
+              <button type="button" class="btn sm icon-only" data-act="copy-code" data-code="${esc(item.code)}" aria-label="Скопировать">${icon("copy")}</button>
+              <button type="button" class="btn sm icon-only" data-act="dl-qr" data-code="${esc(item.code)}" aria-label="Скачать QR">${icon("download")}</button>
               <a class="btn sm" href="#/scan?code=${encodeURIComponent(item.code)}">Сканер</a>
             </div>
           </div>`).join("")}
@@ -994,13 +984,13 @@ function generatorView() {
             <label class="field"><span>Промокод или данные для QR</span>
               <div class="gen-code-row">
                 <input class="input" id="genCodeIn" name="code" required maxlength="64" value="${esc(code)}" placeholder="Например, SOUS-2026-8F42">
-                <button type="button" class="btn" data-act="gen-rand">${icon("refresh")}Случайный</button>
+                <button type="button" class="btn icon-only" data-act="gen-rand" aria-label="Случайный код" title="Случайный код">${icon("refresh")}</button>
               </div>
             </label>
-            <label class="field"><span>Комментарий к серии (необязательно)</span><input class="input" id="genNoteIn" name="note" maxlength="90" value="${esc(gd.note || "")}" placeholder="Например, Скидка 20% новым клиентам"></label>
+            <label class="field"><span>Комментарий к серии</span><input class="input" id="genNoteIn" name="note" maxlength="90" value="${esc(gd.note || "")}" placeholder="Например, Скидка 20% новым клиентам"></label>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="submit" class="btn primary">${icon("check")}Активировать в сканере</button>
-              <button type="button" class="btn" data-act="gen-batch">${icon("plus")}Серия из 5 кодов</button>
+              <button type="submit" class="btn primary">Сохранить код</button>
+              <button type="button" class="btn" data-act="gen-batch">+ 5 кодов</button>
             </div>
           </form>
         </section>
@@ -1008,14 +998,14 @@ function generatorView() {
       </div>
       <aside class="aside">
         <section class="panel gen-preview-card" id="genQrCard">
-          <h2>Живой QR-код</h2>
+          <h2>QR-код</h2>
           <div class="qr-box" id="genQrBox">${qrSvgMarkup(code, 184)}</div>
           <div class="qr-code" id="genQrText">${esc(code)}</div>
           <div class="qr-acts" style="width:100%">
             <button type="button" class="btn sm" data-act="copy-code" data-code="${esc(code)}" id="genCopyBtn">${icon("copy")}Копировать</button>
-            <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(code)}" id="genDlBtn">${icon("download")}Скачать SVG</button>
+            <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(code)}" id="genDlBtn">${icon("download")}SVG</button>
           </div>
-          <a class="link accent" id="genScanLink" style="font-size:13px" href="#/scan?code=${encodeURIComponent(code)}">Проверить в сканере партнёра</a>
+          <a class="link accent" id="genScanLink" style="font-size:13px" href="#/scan?code=${encodeURIComponent(code)}">Проверить в сканере</a>
         </section>
       </aside>
     </div>
@@ -1246,7 +1236,7 @@ function createModal() {
   const fromMin = d.fromDate && d.fromDate < todayIso ? d.fromDate : todayIso;
   const modalTitle = isCb ? "Создать кэшбэк" : "Создать акцию";
 
-  openModal(`${mHead(modalTitle, guest ? "Заполните параметры: опубликовать можно после входа" : "Параметры сохраняются раздельно и видны в превью")}
+  openModal(`${mHead(modalTitle, guest ? "Войдите при публикации" : "")}
     <form class="m-body" id="mform" novalidate>
       <div class="field"><span>Тип предложения</span>
         <div class="promo-seg" id="pm-kind-seg" style="--seg-i:${isCb ? 1 : 0}" role="group" aria-label="Тип предложения">

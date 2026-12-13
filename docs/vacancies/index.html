@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=Geologica:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Onest:wght@500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Tektur:wght@600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
-<link rel="stylesheet" href="designs.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
+<link rel="stylesheet" href="designs.css?v=20261213v66">
 </head>
 <body>
 <a class="sr-only" href="#app">Перейти к содержимому</a>
@@ -21,8 +21,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 /* =========================================================
    Вакансии и резюме: данные
@@ -139,20 +139,14 @@ function activeChips() {
 
 function headAction() {
   const r = state.role;
-  if (r === "employer") return `<button class="btn primary" data-act="create">${icon("plus")}<span class="l-full">Разместить вакансию</span><span class="l-short">Вакансия</span></button>`;
-  if (r === "worker") return `<a class="btn" href="${pageHref("/specialists/worker-001")}">${icon("edit")}<span class="l-full">Моё резюме</span><span class="l-short">Резюме</span></a>`;
-  if (r === "guest") return `<button class="btn" data-act="create">${icon("plus")}<span class="l-full">Разместить вакансию</span><span class="l-short">Вакансия</span></button>`;
+  if (r === "employer") return `<button class="btn primary" data-act="create">${icon("plus")}Вакансия</button>`;
+  if (r === "worker") return `<a class="btn" href="${pageHref("/specialists/worker-001")}">Резюме</a>`;
+  if (r === "guest") return `<button class="btn" data-act="create">${icon("plus")}Вакансия</button>`;
   return "";
 }
 
 function roleNote() {
-  const notes = {
-    employer: `Ищете сотрудника сами? В разделе <a href="${pageHref("/specialists")}">Специалисты</a> резюме мастеров, которые ищут работу, их можно пригласить на вакансию`,
-    client: `Здесь ищут работу и сотрудников. Чтобы найти мастера для своего автомобиля, <a href="${pageHref(`/orders`)}">оставьте заявку автовладельца</a>`,
-    supplier: `Здесь ищут работу и сотрудников. Чтобы предложить товары студиям, откройте <a href="${pageHref(`/supply-requests`)}">заявки на закупку</a>`,
-    partner: `Здесь ищут работу и сотрудников. Акции и кэшбэк для клиентов настраиваются в <a href="${pageHref(`/promos`)}">разделе акций</a>`,
-  };
-  return notes[state.role] ? `<div class="note">${icon("info")}<p>${notes[state.role]}</p></div>` : "";
+  return "";
 }
 
 function filtersMarkup(prefix = "") {
@@ -170,21 +164,21 @@ function filtersMarkup(prefix = "") {
 function vacancyCard(v) {
   const r = state.role, mine = isMine(v);
   let action = "";
-  if (mine) action = `<a class="btn sm" href="#/v/${v.id}">${icon("message")}Отклики<span class="count">${v.responses}</span></a>`;
+  if (mine) action = `<a class="btn sm" href="#/v/${v.id}">Отклики<span class="count">${v.responses}</span></a>`;
   else if (r === "guest" || r === "worker") action = state.applied.has(v.id)
-    ? `<span class="btn sm done">${icon("check")}Отклик отправлен</span>`
+    ? `<span class="verified" style="color:var(--ok);font-weight:600">${icon("check")}Отправлен</span>`
     : `<button class="btn sm" data-act="apply" data-id="${v.id}">Откликнуться</button>`;
   const fav = mine ? "" : `<button class="btn sm ghost icon-only fav" data-act="fav" data-id="${v.id}" aria-pressed="${state.fav.has(v.id)}" aria-label="В избранное">${icon("bookmark", "lg")}</button>`;
   return `<article class="card ${mine ? "mine" : ""}">
     <div class="c-main">
-      ${mine ? `<span class="mine-tag">${icon("dot")}Ваша вакансия${v.fresh ? `: ${plural(v.fresh, "новый отклик", "новых отклика", "новых откликов")}` : ""}</span>` : ""}
+      ${mine && v.fresh ? `<span class="mine-tag">${icon("dot")}${plural(v.fresh, "новый отклик", "новых отклика", "новых откликов")}</span>` : ""}
       <h2 class="c-title"><a href="#/v/${v.id}">${esc(v.title)}</a></h2>
       <div class="c-org">${esc(v.org)}${v.verified ? `${verifiedMark()}` : ""}</div>
       <div class="meta"><span>${icon("pin")}${v.city}</span><span>${icon("clock")}${v.schedule}</span><span>${icon("briefcase")}${v.exp}</span><span>${v.days === 0 ? "Сегодня" : ago(v.days)}</span></div>
       <p class="c-desc">${esc(v.desc)}</p>
     </div>
     <div class="c-side">
-      <div class="money num">${salary(v.from, v.to)}<small>в месяц на руки</small></div>
+      <div class="money num">${salary(v.from, v.to)}</div>
       <div class="c-actions">${fav}${action}</div>
     </div>
   </article>`;
@@ -222,10 +216,10 @@ function spotlightPreview(items) {
   let action = `<a class="btn primary" href="#/v/${v.id}">Открыть вакансию</a>`;
   if (!mine && (r === "guest" || r === "worker")) {
     action = applied
-      ? `<span class="btn done">${icon("check")}Отклик отправлен</span>`
+      ? `<span class="verified" style="color:var(--ok);font-weight:600">${icon("check")}Отправлен</span>`
       : `<button class="btn primary" data-act="apply" data-id="${v.id}">Откликнуться</button>`;
   } else if (mine) {
-    action = `<a class="btn primary" href="#/v/${v.id}">${icon("message")}Отклики<span class="count">${v.responses}</span></a>`;
+    action = `<a class="btn primary" href="#/v/${v.id}">Отклики<span class="count">${v.responses}</span></a>`;
   }
   return `<aside class="spotlight" aria-label="Предпросмотр вакансии">
     <div class="spotlight-head">
@@ -247,7 +241,6 @@ function spotlightPreview(items) {
     </div>
     <div class="spotlight-actions">
       ${action}
-      <a class="btn" href="#/v/${v.id}">Подробнее${icon("right")}</a>
     </div>
   </aside>`;
 }
@@ -325,8 +318,8 @@ function catalogView() {
   document.title = "Вакансии · СОУС";
   const design = vacancyDesign();
   const lead = design && design !== "sous-fresh"
-    ? `<p class="lead">Работа в автомойках, детейлинг-студиях и автосервисах</p>`
-    : `<p class="lead">Постоянная работа в автомойках, детейлинг-студиях и автосервисах. Разовые смены ищите в разделе <a class="link accent" href="${pageHref("/gigs")}">Подработки</a></p>`;
+    ? ""
+    : `<p class="lead">Постоянная работа. Разовые смены в разделе <a class="link accent" href="${pageHref("/gigs")}">Подработки</a></p>`;
   const isOrigRef = design === "original-html" || design === "proto-ref";
   const heading = `<div class="head-row">${design === "proto-ref" ? `<div><div class="proto-eyebrow">Работа</div><h1>Вакансии и резюме</h1></div>` : `<h1>${isOrigRef ? "Вакансии и резюме" : "Вакансии"}</h1>`}${isOrigRef ? "" : headAction()}</div>`;
   const results = `<section id="results" aria-live="polite">${resultsMarkup()}</section>`;
@@ -350,9 +343,9 @@ function detailView(id) {
   const catalogHref = state.vacancyCatalogHref || "#/";
   document.body.className = "detail-page";
   const v = VACANCIES.find((x) => x.id === id);
-  if (!v) return `<div class="wrap detail"><a class="back" href="${catalogHref}">${icon("back")}Все вакансии</a><div class="empty"><h3>Вакансия не найдена</h3><p>Посмотрите похожие предложения в каталоге</p><a class="btn" href="${catalogHref}">К вакансиям</a></div></div>`;
+  if (!v) return `<div class="wrap detail"><a class="back" href="${catalogHref}">${icon("back")}Назад</a><div class="empty"><h3>Вакансия не найдена</h3><a class="btn" href="${catalogHref}">К вакансиям</a></div></div>`;
   const r = state.role, mine = isMine(v), applied = state.applied.has(v.id);
-  if (v.paused && !mine) return `<div class="wrap detail"><a class="back" href="${catalogHref}">${icon("back")}Все вакансии</a><div class="empty"><h3>Вакансия снята с публикации</h3><p>Посмотрите похожие предложения в каталоге</p><a class="btn" href="${catalogHref}">К вакансиям</a></div></div>`;
+  if (v.paused && !mine) return `<div class="wrap detail"><a class="back" href="${catalogHref}">${icon("back")}Назад</a><div class="empty"><h3>Вакансия снята с публикации</h3><a class="btn" href="${catalogHref}">К вакансиям</a></div></div>`;
   document.title = `${v.title} · ${v.org} · СОУС`;
   const related = VACANCIES.filter((x) => x.id !== v.id && !x.paused && (x.spec === v.spec || x.city === v.city)).slice(0, 3);
   while (related.length < 3) { const extra = VACANCIES.find((x) => x.id !== v.id && !x.paused && !related.includes(x)); if (!extra) break; related.push(extra); }
@@ -362,12 +355,12 @@ function detailView(id) {
     card = `<section class="panel action-card">
       <span class="mine-tag">${icon("dot")}${v.paused ? "Снята с публикации" : "Ваша вакансия"}</span>
       <div class="stat-row"><div><b class="num">${v.responses || 0}</b><span>откликов</span></div><div><b class="num">${v.fresh || 0}</b><span>новых</span></div></div>
-      <a class="btn primary lg block" href="${pageHref(`/dashboard/#/items`)}">Смотреть отклики</a>
-      <div class="grid2"><a class="btn" href="#" data-act="create" data-edit="${v.id}">${icon("edit")}Изменить</a>${v.paused ? `<button class="btn" data-act="restore" data-id="${v.id}">Восстановить</button>` : `<button class="btn" data-act="unpublish" data-id="${v.id}">Снять</button>`}</div>
+      <a class="btn primary lg block" href="${pageHref(`/dashboard/#/items`)}">Отклики</a>
+      <div class="grid2"><a class="btn" href="#" data-act="create" data-edit="${v.id}">Изменить</a>${v.paused ? `<button class="btn" data-act="restore" data-id="${v.id}">Восстановить</button>` : `<button class="btn" data-act="unpublish" data-id="${v.id}">Снять</button>`}</div>
     </section>`;
     mbar = `<a class="btn primary" href="${pageHref(`/dashboard/#/items`)}">Отклики<span class="count">${v.responses || 0}</span></a>`;
   } else if (r === "guest" || r === "worker") {
-    const btn = applied ? `<span class="btn lg block done">${icon("check")}Отклик отправлен</span>` : `<button class="btn primary lg block" data-act="apply" data-id="${v.id}">Откликнуться</button>`;
+    const btn = applied ? `<span class="btn lg block done">${icon("check")}Отправлен</span>` : `<button class="btn primary lg block" data-act="apply" data-id="${v.id}">Откликнуться</button>`;
     card = `<section class="panel action-card">
       <div class="money num">${salary(v.from, v.to)}<small>в месяц на руки</small></div>
       ${btn}
@@ -375,24 +368,23 @@ function detailView(id) {
     </section>`;
     mbar = applied ? `<span class="btn done">${icon("check")}Отправлен</span>` : `<button class="btn primary" data-act="apply" data-id="${v.id}">Откликнуться</button>`;
   } else {
-    const why = r === "employer" ? "Работодатели не откликаются на вакансии. Ваши вакансии и отклики находятся в кабинете" : "Откликаться на вакансии могут специалисты";
+    const why = r === "employer" ? "Ваши вакансии и отклики находятся в кабинете" : "Откликаться могут специалисты";
     card = `<section class="panel action-card">
       <div class="money num">${salary(v.from, v.to)}<small>в месяц на руки</small></div>
-      <p class="hint">${icon("info")}${why}</p>
-      ${r === "employer" ? `<button class="btn primary block" data-act="create">${icon("plus")}Разместить свою вакансию</button>` : ""}
+      <p class="hint">${why}</p>
+      ${r === "employer" ? `<button class="btn primary block" data-act="create">${icon("plus")}Вакансия</button>` : ""}
     </section>`;
-    mbar = r === "employer" ? `<button class="btn primary" data-act="create">Разместить вакансию</button>` : "";
+    mbar = r === "employer" ? `<button class="btn primary" data-act="create">Вакансия</button>` : "";
   }
 
   return `<div class="wrap detail">
-    <a class="back" href="${catalogHref}">${icon("back")}Все вакансии</a>
+    <a class="back" href="${catalogHref}">${icon("back")}Назад</a>
     <div class="d-grid">
       <div class="d-main">
         <section class="panel d-head">
           <h1>${esc(v.title)}</h1>
-          <div class="d-org"><div><b>${esc(v.org)}</b><span class="parts">${v.verified ? `<span class="verified">${icon("badge")}Документы проверены</span>` : ""}<span>${v.city}</span></span></div></div>
+          <div class="d-org"><div><b>${esc(v.org)}</b><span class="parts">${v.verified ? `<span class="verified">${icon("badge")}Проверена</span>` : ""}<span>${v.city}</span></span></div></div>
           <div class="facts">
-            <div><b class="num">${salary(v.from, v.to)}</b><span>в месяц на руки</span></div>
             <div><b>${v.schedule}</b><span>график</span></div>
             <div><b>${v.exp}</b><span>опыт</span></div>
             <div><b>${ago(v.days)}</b><span>опубликована</span></div>
@@ -401,16 +393,16 @@ function detailView(id) {
         <section class="panel"><h2>О работе</h2><p class="prose">${esc(v.desc)}</p></section>
         <section class="panel"><h2>Что делать</h2><ul class="bullets">${v.duties.map((d) => `<li>${icon("right")}<span>${esc(d)}</span></li>`).join("")}</ul></section>
         <section class="panel"><h2>Условия</h2><ul class="bullets">${v.terms.map((d) => `<li>${icon("check")}<span>${esc(d)}</span></li>`).join("")}</ul></section>
-        <section class="panel"><h2>Где работать</h2><p class="place">${icon("pin", "lg")}<span>${esc(v.place)}. Точный адрес работодатель пришлёт после отклика</span></p></section>
-        <button class="report" data-act="report">${icon("flag")}Пожаловаться на вакансию</button>
+        <section class="panel"><h2>Где работать</h2><p class="place">${icon("pin", "lg")}<span>${esc(v.place)}</span></p></section>
+        <button class="report" data-act="report">${icon("flag")}Пожаловаться</button>
       </div>
       <aside class="aside">
         ${card}
         <section class="panel org-card">
           <div class="d-org"><span class="tile">${initials(v.org)}</span><div><b>${esc(v.org)}</b><span>${v.city}</span></div></div>
-          <div class="org-line"><span>Рейтинг</span><b class="num">${v.verified ? "10/10" : "Пока нет отзывов"}</b></div>
-          <div class="org-line"><span>Открытых вакансий</span><b class="num">${VACANCIES.filter((x) => x.org === v.org).length}</b></div>
-          <a class="btn block" href="${companyHref(v.org)}">Профиль компании</a>
+          <div class="org-line"><span>Рейтинг</span><b class="num">${v.verified ? "10/10" : "Нет"}</b></div>
+          <div class="org-line"><span>Вакансий</span><b class="num">${VACANCIES.filter((x) => x.org === v.org).length}</b></div>
+          <a class="btn block" href="${companyHref(v.org)}">Профиль</a>
         </section>
       </aside>
     </div>
@@ -446,10 +438,10 @@ function applyModal(id) {
   const me = myResumeSummary();
   openModal(`${mHead("Отклик на вакансию", `${esc(v.title)}, ${esc(v.org)}`)}
     <form class="m-body" id="mform">
-      <div class="resume-mini"><span class="tile round">${esc(me.init)}</span><div><b>${esc(me.name)}</b><span>${esc(me.role)}, опыт ${plural(me.years, "год", "года", "лет")}. Резюме заполнено на ${me.pct}%</span></div><a class="link" href="${pageHref(`/resume/resume-001/edit`)}" aria-label="Изменить резюме" title="Изменить резюме">${icon("edit")}</a></div>
-      <label class="field"><span>Сообщение работодателю</span><textarea class="textarea" name="msg" placeholder="Коротко о себе и когда готовы выйти" autofocus></textarea></label>
+      <div class="resume-mini"><span class="tile round">${esc(me.init)}</span><div><b>${esc(me.name)}</b><span>${esc(me.role)}, опыт ${plural(me.years, "год", "года", "лет")}</span></div><a class="link" href="${pageHref(`/resume/resume-001/edit`)}" aria-label="Изменить резюме" title="Изменить резюме">${icon("edit")}</a></div>
+      <label class="field"><span>Сообщение</span><textarea class="textarea" name="msg" placeholder="Коротко о себе и когда готовы выйти" autofocus></textarea></label>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="apply-send" data-id="${id}">${icon("send")}Отправить отклик</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="apply-send" data-id="${id}">Отправить</button></div>`);
 }
 
 function applySuccess(id) {
@@ -461,8 +453,8 @@ function applySuccess(id) {
     back: "/vacancies/#/v/" + v.id,
     backLabel: v.title,
   }).toString()}`);
-  $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>Отклик отправлен</h3><p>Вакансия «${esc(v.title)}» (${esc(v.org)}): резюме доставлено в диалог с работодателем.</p></div></div>
-    <div class="m-foot"><button class="btn" data-act="close">К вакансиям</button><a class="btn primary" href="${msgHref}">Открыть сообщения</a></div>`;
+  $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>Отклик отправлен</h3><p>${esc(v.org)}</p></div></div>
+    <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${msgHref}">Сообщения</a></div>`;
 }
 
 function createModal(editId) {
@@ -470,7 +462,7 @@ function createModal(editId) {
   const v = editId ? VACANCIES.find((x) => x.id === editId) : null;
   const dr = !v ? state.createDraft : null;
   const defCity = v?.city || dr?.city || roleAccountProfile("employer").city || "Москва";
-  openModal(`${mHead(v ? "Изменить вакансию" : "Новая вакансия", guest ? "Заполните без регистрации: черновик сохранится, а опубликовать можно после входа" : "Вакансия появится в каталоге сразу после публикации")}
+  openModal(`${mHead(v ? "Изменить вакансию" : "Новая вакансия")}
     <form class="m-body" id="mform">
       <label class="field"><span>Должность</span><input class="input" name="title" required placeholder="Например, детейлер-полировщик" value="${v ? esc(v.title) : esc(dr?.title || "")}" autofocus></label>
       <div class="grid2">
@@ -493,7 +485,7 @@ function createModal(editId) {
 
 function unpublishModal(id) {
   const v = VACANCIES.find((x) => x.id === id);
-  openModal(`${mHead("Снять вакансию с публикации?", `«${esc(v.title)}» исчезнет из каталога. Отклики сохранятся в кабинете, вакансию можно вернуть`)}
+  openModal(`${mHead("Снять вакансию?", esc(v.title))}
     <div class="m-foot"><button class="btn" data-act="close" autofocus>Отмена</button><button class="btn primary" data-act="unpublish-send" data-id="${id}">Снять</button></div>`);
 }
 

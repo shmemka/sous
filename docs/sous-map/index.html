@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
 <style>
 .map-wrap{padding:20px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
 .map-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0;max-width:100%}
@@ -80,8 +80,8 @@ html[data-theme="light"] .leaflet-control-attribution{background:rgba(255,255,25
 <div id="proto-root"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 /* =========================================================
    Карта СОУС: реальная карта Leaflet без API-ключей
@@ -179,7 +179,7 @@ function cardHtml(cur) {
       ${cur.directory ? `<span style="font-size:12px;color:var(--text-3)">Открытый реестр</span>` : `<b class="num" style="font-size:20px">${cur.rating}/10</b>`}
     </div>
     <div class="map-card-acts">
-      <a class="btn sm primary" href="${mapCompanyHref(cur)}">Профиль компании</a>
+      <a class="btn sm primary" href="${mapCompanyHref(cur)}">Открыть</a>
       <button type="button" class="btn sm" data-act="phone" data-id="${cur.id}">${icon("phone")}${state.phones.has(cur.id) ? (MAP_PHONES[cur.id] || "+7 (843) 210-14-25") : "Телефон"}</button>
     </div>
   </article>`;
@@ -274,9 +274,9 @@ function mapView() {
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">
         <h1>СОУС Карты</h1>
-        <a class="btn" href="${pageHref("/companies")}">Каталог компаний</a>
+        <a class="btn" href="${pageHref("/companies")}">Каталог</a>
       </div>
-      <p class="lead">Автомойки, детейлинг-центры и автосервисы на карте города</p>
+      <p class="lead">Мойки, студии и сервисы на карте</p>
       <div class="reference-tools">
         <form class="search" role="search" data-act-submit="search">
           <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Название, услуга или адрес" autocomplete="off"></label>

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
 <style>
 .head-row h1{margin:0}
 .prog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:var(--r-control);background:var(--fill);min-width:0}
@@ -117,8 +117,8 @@ html[data-theme="light"] .body-card[aria-checked="true"] .body-img-wrap img{opac
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 /* =========================================================
    Калькулятор расхода автохимии (/calculator)
@@ -287,7 +287,6 @@ function resultCardHtml() {
     <div class="res-rows">${breakdown || `<span style="font-size:13px;color:var(--text-3)">Выберите хотя бы один продукт</span>`}</div>
     <a class="btn primary lg block" href="${pageHref("/supply-requests#/new")}">${icon("plus")}Заказать у поставщиков</a>
     <button class="btn block" data-act="save-open">${icon("bookmark")}Сохранить расчёт</button>
-    <a class="btn ghost block" href="${pageHref("/suppliers")}">Перейти к поставщикам</a>
   </section>`;
 }
 
@@ -319,7 +318,7 @@ function singleForm() {
 
   const currentProg = state.activePreset && PRESETS[state.activePreset] ? PRESETS[state.activePreset].name : "Свой набор";
   const progRowHtml = `<div class="prog-row">
-    <div><span class="prog-lbl">Готовая программа</span><b class="prog-val">${esc(currentProg)}</b><span style="font-size:12px;color:var(--text-3)">Автоматически выберет нужные зоны и составы</span></div>
+    <div><span class="prog-lbl">Готовая программа</span><b class="prog-val">${esc(currentProg)}</b></div>
     <button type="button" class="btn sm" data-act="prog-open">Выбрать программу</button>
   </div>`;
 
@@ -336,7 +335,7 @@ function singleForm() {
   const extraNorms = PRODUCTS.filter((p) => state.products.has(p.id)).map((p) => {
     const rate = state.rates[p.id] ?? p.rate;
     return `<div class="prod-row is-on">
-      <div><b>${p.name}</b><br><small style="color:var(--text-3)">${p.sub}</small></div>
+      <div><b>${p.name}</b></div>
       <div class="prod-rate"><span>${p.unitLabel}</span>${numPick({ name: `rate-${p.id}`, value: rate, min: 0, max: 500, label: `Норма ${p.name}` })}</div>
     </div>`;
   }).join("");
@@ -345,9 +344,9 @@ function singleForm() {
     <b>${name}</b><small>Пропорция ${ratio}</small>
   </button>`).join("");
 
-  return `<section class="panel"><h2>1. Тип кузова</h2><p style="font-size:13px;color:var(--text-3);margin:-6px 0 12px">Площадь кузова задаёт базовый объём раствора</p><div class="body-grid" role="radiogroup" aria-label="Тип кузова">${bodies}</div>${progRowHtml}</section>
-    <section class="panel"><h2>2. Зоны обработки</h2><p style="font-size:13px;color:var(--text-3);margin:-6px 0 12px">Отметьте, какие участки обрабатываете на этом заказе</p>${zoneGrp("ext", "Экстерьер")}${zoneGrp("int", "Интерьер")}</section>
-    <section class="panel"><h2>3. Составы и пропорции</h2><p style="font-size:13px;color:var(--text-3);margin:-6px 0 12px">Выберите химию, а нормы и разведение 1:${state.ratioWater} при необходимости настройте ниже</p><div class="prod-grid">${prods}</div>
+  return `<section class="panel"><h2>1. Тип кузова</h2><div class="body-grid" role="radiogroup" aria-label="Тип кузова">${bodies}</div>${progRowHtml}</section>
+    <section class="panel"><h2>2. Зоны обработки</h2>${zoneGrp("ext", "Экстерьер")}${zoneGrp("int", "Интерьер")}</section>
+    <section class="panel"><h2>3. Составы и пропорции</h2><div class="prod-grid">${prods}</div>
       <details class="calc-acc" id="calc-norms" style="margin-top:12px"${state.normsOpen ? " open" : ""}>
         <summary class="calc-acc-sum">
           <span class="calc-acc-sum-main"><span>Нормы расхода, оборудование и разведение</span><span class="preset-hint">1:${state.ratioWater}</span></span>
@@ -389,7 +388,7 @@ function savedPanel() {
       const bodyLabel = BODY_TYPES.find((b) => b.id === s.body)?.name || "";
       const modeLabel = s.mode === "fleet" ? "Парк машин" : "Одна машина";
       const meta = s.mode === "fleet" ? modeLabel : [bodyLabel, modeLabel].filter(Boolean).join(", ");
-      return `<button type="button" class="saved-item" data-act="apply-saved" data-idx="${i}"><span><b>${esc(s.name)}</b><br><small style="color:var(--text-3)">${esc(meta)}</small></span>${icon("right")}</button>`;
+      return `<button type="button" class="saved-item" data-act="apply-saved" data-idx="${i}"><span><b>${esc(s.name)}</b><br><small style="color:var(--text-3)">${esc(meta)}</small></span></button>`;
     }).join("")}</div>
   </section>`;
 }
@@ -409,7 +408,7 @@ function renderPage() {
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">${tabs}<button type="button" class="btn" data-act="reset-calc">Сбросить</button></div>
       <h1>Калькулятор расхода химии</h1>
-      <p class="lead">Расчёт объёма автохимии и ориентировочной стоимости на одну машину или парк</p>
+      <p class="lead">Расчёт расхода и себестоимости автохимии на авто или парк</p>
     </div></section>
     <div class="wrap catalog">
       <div class="calc-grid">

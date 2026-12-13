@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
 <style>
 .n-wrap{max-width:860px;padding:28px 0 72px;display:grid;gap:16px}
 .n-list{display:grid;gap:10px}
@@ -43,8 +43,8 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 const ITEMS_BY_ROLE = {
   employer: [
@@ -107,7 +107,6 @@ function rowHtml(n) {
       <span class="n-text">${esc(n.text)}</span>
       <span class="n-time">${esc(n.time)}</span>
     </span>
-    <span class="n-act">${icon("right")}</span>
   </button>`;
 }
 
@@ -136,15 +135,14 @@ const PAGE = {
         <h1>Уведомления</h1>
         <div class="tabs" role="tablist" aria-label="Фильтр уведомлений">
           <button type="button" class="tab" role="tab" aria-selected="${state.tab === "all"}" data-act="tab" data-tab="all">Все</button>
-          <button type="button" class="tab" role="tab" aria-selected="${state.tab === "unread"}" data-act="tab" data-tab="unread">Непрочитанные${unreadCount ? ` <small class="num">${unreadCount}</small>` : ""}</button>
+          <button type="button" class="tab" role="tab" aria-selected="${state.tab === "unread"}" data-act="tab" data-tab="unread">Непрочитанные${unreadCount ? `<span class="count num">${unreadCount}</span>` : ""}</button>
         </div>
       </div></section>
       <div class="wrap"><div class="n-wrap">
-        <section class="panel" style="display:grid;gap:10px">
-          <label class="toggle-row"><span>Уведомления: ${state.push ? "Включены" : "Выключены"}</span><input class="switch" type="checkbox" data-act="push" ${state.push ? "checked" : ""}></label>
-          ${!state.push ? `<p style="font-size:13px;color:var(--text-3)">Уведомления отключены в настройках устройства. Новые события видны только внутри этого списка.</p>` : ""}
+        <section class="panel">
+          <label class="toggle-row"><span>Уведомления</span><input class="switch" type="checkbox" data-act="push" ${state.push ? "checked" : ""}></label>
         </section>
-        ${unreadCount ? `<div class="n-toolbar"><span>Непрочитанных: <b class="num">${unreadCount}</b></span><button type="button" class="btn sm primary" data-act="read-all">${icon("check")}Отметить все прочитанными</button></div>` : ""}
+        ${unreadCount ? `<div class="n-toolbar"><span>Непрочитанных: <b class="num">${unreadCount}</b></span><button type="button" class="btn sm" data-act="read-all">Прочитать все</button></div>` : ""}
         ${listHtml}
       </div></div>`;
   },

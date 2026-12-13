@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
 <style>
 .head-row h1{margin:0}
 .theory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -52,8 +52,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 /* =========================================================
    Учебный центр (/training) и Проверка сертификата (/training/certificate/:id)
@@ -107,8 +107,8 @@ function coursesMarkup() {
         ${stream ? `<div style="font-size:13px;color:var(--ok);margin-top:6px">Выбранный поток: ${esc(stream)}</div>` : ""}
       </div>
       <div class="c-side">
-        <div class="money num">${fmt(c.price)} ₽<small>практика и сертификат</small></div>
-        <div class="c-actions">${stream ? `<span class="btn sm done">${icon("check")}Заявка отправлена</span>` : `<button class="btn sm primary" data-act="enroll" data-id="${c.id}">Записаться</button>`}</div>
+        <div class="money num">${fmt(c.price)} ₽</div>
+        <div class="c-actions">${stream ? `<span class="verified">${icon("check")}Заявка отправлена</span>` : `<button class="btn sm primary" data-act="enroll" data-id="${c.id}">Записаться</button>`}</div>
       </div>
     </article>`;
   }).join("")}</div>`;
@@ -119,15 +119,15 @@ function theoryMarkup() {
     <span class="tile">${icon("pages", "lg")}</span>
     <b>${esc(t.title)}</b>
     <p>${esc(t.desc)}</p>
-    <small>${esc(t.count)}, вводный обзор бесплатно</small>
+    <small>${esc(t.count)}</small>
   </button>`).join("")}</div>`;
 }
 
 function graduatesMarkup() {
-  return `<section class="panel"><h2 style="margin-bottom:12px">Выпускники с подтверждённым сертификатом</h2>
+  return `<section class="panel"><h2 style="margin-bottom:12px">Выпускники</h2>
     <div class="grad-list">${CERTS.map((c) => `<div class="grad-row">
-      <div><b>${esc(c.owner)}</b><span>${esc(c.course)}, ${esc(c.city)}, выдан ${esc(c.date)}</span></div>
-      <a class="btn sm" href="#/cert/${c.id}">${esc(c.id)}${icon("right")}</a>
+      <div><b>${esc(c.owner)}</b><span>${esc(c.course)}, ${esc(c.city)}, ${esc(c.date)}</span></div>
+      <a class="btn sm" href="#/cert/${c.id}">${esc(c.id)}</a>
     </div>`).join("")}</div>
   </section>`;
 }
@@ -136,11 +136,11 @@ function verifyMarkup() {
   const q = state.certQuery.trim().toUpperCase();
   const found = CERTS.find((c) => c.id.toUpperCase() === q);
   return `<section class="panel verify-box">
-    <h2>Проверить подлинность сертификата</h2>
-    <p class="prose" style="font-size:14px">Введите номер сертификата в формате UC-YYYY-NNN. Проверка открыта без входа.</p>
+    <h2>Проверка сертификата</h2>
+    <p class="prose" style="font-size:14px">Введите номер формата UC-YYYY-NNN</p>
     <form class="verify-form" data-act-submit="verify">
       <input class="input" name="code" required placeholder="UC-2026-001" value="${esc(state.certQuery)}">
-      <button class="btn primary" type="submit">${icon("search")}Проверить</button>
+      <button class="btn primary" type="submit">Проверить</button>
     </form>
     ${found ? `<div class="note" style="margin:0">${icon("done")}<p>Сертификат <b>${esc(found.id)}</b> подтверждён: ${esc(found.owner)}, «${esc(found.course)}» (${esc(found.date)}). <a href="#/cert/${found.id}">Открыть бланк</a></p></div>` : `<div class="note" style="margin:0">${icon("info")}<p>Сертификат с номером «${esc(state.certQuery)}» не найден. Проверьте номер в базе выпускников.</p></div>`}
   </section>`;
@@ -282,7 +282,7 @@ const PAGE = {
     material: (el) => {
       const t = THEORY.find((x) => x.id === el.dataset.id);
       if (!t) return;
-      openModal(`${mHead(t.title, `${t.count}, ознакомительный обзор`)}<div class="m-body"><p class="prose">${esc(t.desc)}</p><div class="note" style="margin:0">${icon("info")}<p>Ознакомительный фрагмент открыт бесплатно. Полная библиотека видеоуроков и технологических карт доступна слушателям курсов Учебного центра.</p></div></div><div class="m-foot"><button class="btn primary" data-act="close">Понятно</button></div>`);
+      openModal(`${mHead(t.title, `${t.count}`)}<div class="m-body"><p class="prose">${esc(t.desc)}</p><p class="muted" style="font-size:13px">Полная библиотека видеоуроков и техкарт доступна слушателям курсов.</p></div><div class="m-foot"><button class="btn primary" data-act="close">Понятно</button></div>`);
     },
     "copy-cert": async () => {
       try { await navigator.clipboard.writeText(location.href); toast("Ссылка скопирована", ""); }

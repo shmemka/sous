@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
 <style>
 .when-line{display:flex;align-items:center;gap:12px;color:var(--text-2);font-size:15px;margin-top:12px}
 .when-line .icon{color:var(--text-3)}
@@ -24,8 +24,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 /* =========================================================
    Подработки и подмены: данные
@@ -208,25 +208,19 @@ function activeChips() {
 
 function headAction() {
   const r = state.role;
-  if (r === "employer") return `<button class="btn primary" data-act="create" aria-label="Опубликовать подработку">${icon("plus")}<span class="l-full">Опубликовать подработку</span><span class="l-short">Подработка</span></button>`;
+  if (r === "employer") return `<button class="btn primary" data-act="create" aria-label="Создать подработку">${icon("plus")}Подработка</button>`;
   if (r === "worker") return state.ready
-    ? `<button class="btn" data-act="ready" aria-label="Вы в списке исполнителей">${icon("check")}<span class="l-full">Вы в списке исполнителей</span><span class="l-short">В списке</span></button>`
-    : `<button class="btn primary" data-act="ready" aria-label="Готов к подработке">${icon("zap")}<span class="l-full">Готов к подработке</span><span class="l-short">Готов</span></button>`;
+    ? `<button class="btn" data-act="ready" aria-label="Вы в списке">${icon("check")}В списке</button>`
+    : `<button class="btn primary" data-act="ready">${icon("zap")}Готов</button>`;
   if (r === "guest") return isGigs()
-    ? `<button class="btn" data-act="create" aria-label="Опубликовать подработку">${icon("plus")}<span class="l-full">Опубликовать подработку</span><span class="l-short">Подработка</span></button>`
-    : `<button class="btn" data-act="ready" aria-label="Стать исполнителем">${icon("zap")}<span class="l-full">Стать исполнителем</span><span class="l-short">Исполнитель</span></button>`;
+    ? `<button class="btn" data-act="create">${icon("plus")}Подработка</button>`
+    : `<button class="btn" data-act="ready">${icon("zap")}Исполнитель</button>`;
   return "";
 }
 
 function roleNote() {
-  const notes = {
-    client: `Здесь студии ищут мастеров на смену. Чтобы найти исполнителя для своего автомобиля, <a href="${pageHref("/orders")}">оставьте заявку автовладельца</a>`,
-    supplier: `Здесь студии ищут мастеров на смену. Чтобы предложить товары студиям, откройте <a href="${pageHref("/supply-requests")}">заявки на закупку</a>`,
-    partner: `Здесь студии ищут мастеров на смену. Акции и кэшбэк для клиентов настраиваются в <a href="${pageHref("/promos")}">разделе акций</a>`,
-  };
-  if (state.role === "employer" && isGigs()) return `<div class="note">${icon("info")}<p>Нужен человек прямо сейчас? Во вкладке <a href="#/workers">Исполнители</a> мастера, которые свободны сегодня и на выходных</p></div>`;
-  if (state.role === "worker" && !isGigs() && !state.ready) return `<div class="note">${icon("info")}<p>Вас нет в этом списке. Отметьте <a href="#" data-act="ready">«Готов к подработке»</a>, и студии смогут сами предложить вам смену</p></div>`;
-  return notes[state.role] ? `<div class="note">${icon("info")}<p>${notes[state.role]}</p></div>` : "";
+  if (state.role === "worker" && !isGigs() && !state.ready) return `<div class="note">${icon("info")}<p>Вас нет в списке. Включите <a href="#" data-act="ready">«Готов к подработке»</a></p></div>`;
+  return "";
 }
 
 function filtersMarkup() {
@@ -245,16 +239,16 @@ function filtersMarkup() {
 function gigCard(g) {
   const r = state.role, mine = isMine(g);
   let action = "";
-  if (mine) action = `<a class="btn sm" href="#/v/${g.id}">${icon("message")}Отклики<span class="count">${g.responses}</span></a>`;
+  if (mine) action = `<a class="btn sm" href="#/v/${g.id}">Отклики<span class="count">${g.responses}</span></a>`;
   else if (r === "guest" || r === "worker") action = state.applied.has(g.id)
-    ? `<span class="btn sm done">${icon("check")}Отклик отправлен</span>`
+    ? `<span class="verified" style="color:var(--ok);font-weight:600">${icon("check")}Отправлен</span>`
     : `<button class="btn sm" data-act="apply" data-id="${g.id}">Откликнуться</button>`;
   const fav = mine || !["guest", "worker"].includes(r) ? "" : `<button class="btn sm ghost icon-only fav" data-act="fav" data-id="${g.id}" aria-pressed="${state.fav.has(g.id)}" aria-label="В избранное">${icon("bookmark", "lg")}</button>`;
   const chosen = state.chosen[g.id];
   let tag = "";
-  if (mine) {
+  if (mine && (chosen || responses(g).some((x) => x.fresh))) {
     const fresh = responses(g).filter((x) => x.fresh).length;
-    tag = `<span class="mine-tag">${icon("dot")}Ваша подработка${chosen ? ": исполнитель выбран" : fresh ? `: ${plural(fresh, "новый отклик", "новых отклика", "новых откликов")}` : ""}</span>`;
+    tag = `<span class="mine-tag">${icon("dot")}${chosen ? "Исполнитель выбран" : plural(fresh, "новый отклик", "новых отклика", "новых откликов")}</span>`;
   } else if (g.urgent) tag = `<span class="urgent">${icon("zap")}Срочно</span>`;
   return `<article class="card ${mine ? "mine" : ""}">
     <div class="c-main">
@@ -274,20 +268,20 @@ function gigCard(g) {
 function workerCard(w) {
   const r = state.role, mine = w.me && r === "worker";
   let action = "";
-  if (mine) action = `<button class="btn sm" data-act="ready">${icon("edit")}Изменить</button>`;
+  if (mine) action = `<button class="btn sm ghost icon-only" data-act="ready" aria-label="Изменить" title="Изменить">${icon("edit")}</button>`;
   else if (r === "guest" || r === "employer") action = state.offered.has(w.id)
-    ? `<span class="btn sm done">${icon("check")}Смена предложена</span>`
+    ? `<span class="verified" style="color:var(--ok);font-weight:600">${icon("check")}Предложена</span>`
     : `<button class="btn sm" data-act="offer" data-id="${w.id}">Предложить смену</button>`;
   return `<article class="card person ${mine ? "mine" : ""}">
     <span class="tile round" aria-hidden="true">${initials(w.name)}</span>
     <div class="c-main">
-      ${mine ? `<span class="mine-tag">${icon("dot")}Вас видят студии</span>` : ""}
+      ${mine ? `<span class="mine-tag">${icon("dot")}Вас видно</span>` : ""}
       <h2 class="c-title"><a href="${pageHref(`/specialists/${w.id}`)}">${esc(w.name)}</a></h2>
       <div class="c-org">${esc(w.role)}${w.verified ? `${verifiedMark("person")}` : ""}</div>
       <div class="meta"><span class="ready-on">${icon("zap")}${w.freeText}</span><span>${icon("pin")}${w.city}</span><span>${icon("star")}${w.rating}/10</span><span>${icon("check")}${plural(w.shifts, "смена", "смены", "смен")}</span></div>
     </div>
     <div class="c-side">
-      <div class="money num">от ${fmt(w.rate)} ₽<small>желаемая ставка за смену</small></div>
+      <div class="money num">от ${fmt(w.rate)} ₽<small>за смену</small></div>
       <div class="c-actions">${action}</div>
     </div>
   </article>`;
@@ -330,7 +324,7 @@ function catalogView() {
         ${headAction()}
       </div>
       <h1>${g ? "Подработки и подмены" : "Готовы к подработке"}</h1>
-      <p class="lead">${g ? `Разовые смены на 2–12 часов и срочные подмены в мойках и детейлинг-студиях. Постоянная работа в разделе <a class="link accent" href="${pageHref("/vacancies")}">Вакансии</a>` : "Мастера, которые свободны в ближайшие дни. Предложите смену, исполнитель ответит в сообщениях"}</p>
+      <p class="lead">${g ? `Смены на 2–12 часов. Постоянная работа в <a class="link accent" href="${pageHref("/vacancies")}">Вакансиях</a>` : "Мастера, свободные в ближайшие дни"}</p>
       <div class="reference-tools">
         <form class="search" role="search" data-act-submit="search">
           <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="${g ? "Например, полировка или мойщик" : "Специализация или имя"}" autocomplete="off"></label>
@@ -351,26 +345,26 @@ function catalogView() {
    ========================================================= */
 function respMarkup(g) {
   const list = responses(g), chosen = state.chosen[g.id];
-  if (!list.length) return `<section class="panel"><h2>Отклики</h2><p class="hint">${icon("info")}Пока никто не откликнулся. Предложите смену исполнителям, которые свободны в этот день</p><a class="btn" href="#/workers" style="margin-top:12px">${icon("user")}Исполнители</a></section>`;
+  if (!list.length) return `<section class="panel"><h2>Отклики</h2><p class="hint">Пока нет откликов</p><a class="btn" href="#/workers" style="margin-top:12px">Исполнители</a></section>`;
   return `<section class="panel" id="resp"><h2>Отклики<span class="count">${list.length}</span></h2><div class="resp">${list.map((x) => `
     <div class="resp-row">
       <span class="tile round" aria-hidden="true">${initials(x.name)}</span>
-      <div><b>${esc(x.name)}</b><div class="sub"><span>${esc(x.role)}</span><span>${icon("star")}${x.rating}/10</span><span>${plural(x.shifts, "смена", "смены", "смен")} на СОУС</span>${x.fresh && !chosen ? `<span class="mine-tag" style="margin:0">новый</span>` : ""}</div><p>${esc(x.msg)}</p></div>
+      <div><b>${esc(x.name)}</b><div class="sub"><span>${esc(x.role)}</span><span>${icon("star")}${x.rating}/10</span><span>${plural(x.shifts, "смена", "смены", "смен")}</span>${x.fresh && !chosen ? `<span class="mine-tag" style="margin:0">новый</span>` : ""}</div><p>${esc(x.msg)}</p></div>
       <div class="resp-side">
         <div class="money num">${fmt(x.rate)} ₽</div>
         <div class="row">${chosen === x.id
-          ? `<a class="btn sm done" href="${gigMsgHref(x.id, x.name, g)}">${icon("check")}Выбран, написать</a>`
-          : `<a class="btn sm ghost" href="${gigMsgHref(x.id, x.name, g)}">${icon("message")}Написать</a>${chosen || g.closed ? "" : `<button class="btn sm" data-act="choose" data-id="${g.id}" data-w="${x.id}">Выбрать</button>`}`}</div>
+          ? `<a class="btn sm done" href="${gigMsgHref(x.id, x.name, g)}">${icon("check")}Написать</a>`
+          : `<a class="btn sm ghost icon-only" href="${gigMsgHref(x.id, x.name, g)}" aria-label="Написать" title="Написать">${icon("message")}</a>${chosen || g.closed ? "" : `<button class="btn sm" data-act="choose" data-id="${g.id}" data-w="${x.id}">Выбрать</button>`}`}</div>
       </div>
     </div>`).join("")}</div></section>`;
 }
 
 function detailView(id) {
   const g = GIGS.find((x) => x.id === id);
-  if (!g) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все подработки</a><div class="empty"><h3>Подработка не найдена</h3><p>Посмотрите другие смены рядом</p><a class="btn" href="#/">К подработкам</a></div></div>`;
+  if (!g) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Назад</a><div class="empty"><h3>Подработка не найдена</h3><a class="btn" href="#/">К подработкам</a></div></div>`;
   const r = state.role, mine = isMine(g), applied = state.applied.has(g.id), chosen = state.chosen[g.id];
   const isParticipant = mine || applied || Boolean(chosen);
-  if (g.closed && !isParticipant) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все подработки</a><div class="empty"><h3>Подработка закрыта</h3><p>Смену уже взяли или заказчик снял её с публикации. Посмотрите другие смены рядом</p><a class="btn" href="#/">К подработкам</a></div></div>`;
+  if (g.closed && !isParticipant) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Назад</a><div class="empty"><h3>Подработка закрыта</h3><a class="btn" href="#/">К подработкам</a></div></div>`;
   document.body.className = "detail-page";
   document.title = `${g.title} · ${g.org} · СОУС`;
   const related = GIGS.filter((x) => x.id !== g.id && !x.closed && (x.city === g.city || x.spec === g.spec)).slice(0, 3);
@@ -383,69 +377,68 @@ function detailView(id) {
     const who = chosen && list.find((x) => x.id === chosen);
     card = who
       ? `<section class="panel action-card">
-          <span class="mine-tag">${icon("dot")}${g.closed ? "Смена закрыта" : "Исполнитель выбран"}</span>
+          <span class="mine-tag">${icon("dot")}${g.closed ? "Закрыта" : "Исполнитель выбран"}</span>
           <div class="resume-mini"><span class="tile round">${initials(who.name)}</span><div><b>${esc(who.name)}</b><span>${fmt(who.rate)} ₽, ${g.when}</span></div></div>
-          <a class="btn primary lg block" href="${gigMsgHref(who.id, who.name, g)}">${icon("message")}Написать исполнителю</a>
+          <a class="btn primary lg block" href="${gigMsgHref(who.id, who.name, g)}">Написать</a>
         </section>`
       : `<section class="panel action-card">
-          <span class="mine-tag">${icon("dot")}${g.closed ? "Смена закрыта" : "Ваша подработка"}</span>
-          <div class="stat-row"><div><b class="num">${list.length}</b><span>${plural(list.length, "отклик", "отклика", "откликов").split(" ")[1]}</span></div><div><b class="num">${fresh}</b><span>новых</span></div></div>
-          ${list.length ? `<button class="btn primary lg block" data-act="to-resp">Выбрать исполнителя</button>` : `<a class="btn primary lg block" href="#/workers">Найти исполнителя</a>`}
-          ${g.closed ? "" : `<div class="grid2"><button class="btn" data-act="create" data-edit="${g.id}">${icon("edit")}Изменить</button><button class="btn" data-act="close-gig" data-id="${g.id}">Закрыть</button></div>`}
+          <span class="mine-tag">${icon("dot")}${g.closed ? "Закрыта" : "Ваша подработка"}</span>
+          <div class="stat-row"><div><b class="num">${list.length}</b><span>откликов</span></div><div><b class="num">${fresh}</b><span>новых</span></div></div>
+          ${list.length ? `<button class="btn primary lg block" data-act="to-resp">Выбрать</button>` : `<a class="btn primary lg block" href="#/workers">Найти</a>`}
+          ${g.closed ? "" : `<div class="grid2"><button class="btn" data-act="create" data-edit="${g.id}">Изменить</button><button class="btn" data-act="close-gig" data-id="${g.id}">Закрыть</button></div>`}
         </section>`;
     mbar = who ? `<a class="btn primary" href="${gigMsgHref(who.id, who.name, g)}">Написать</a>` : list.length ? `<button class="btn primary" data-act="to-resp">Отклики<span class="count">${list.length}</span></button>` : `<a class="btn primary" href="#/workers">Исполнители</a>`;
   } else if (r === "guest" || r === "worker") {
     const btn = (g.closed || chosen)
-      ? `<span class="btn lg block done">Смена закрыта, отклик недоступен</span>${applied ? `<a class="btn block" href="${gigMsgHref("org-" + g.org, g.org, g)}">${icon("message")}Перейти к диалогу</a>` : ""}`
+      ? `<span class="verified" style="color:var(--text-3);font-weight:600">Смена закрыта</span>${applied ? `<a class="btn block" href="${gigMsgHref("org-" + g.org, g.org, g)}">Диалог</a>` : ""}`
       : applied
-        ? `<span class="btn lg block done">${icon("check")}Отклик отправлен</span><a class="btn block" href="${gigMsgHref("org-" + g.org, g.org, g)}">${icon("message")}Перейти к диалогу</a>`
+        ? `<span class="btn lg block done">${icon("check")}Отправлен</span><a class="btn block" href="${gigMsgHref("org-" + g.org, g.org, g)}">Диалог</a>`
         : `<button class="btn primary lg block" data-act="apply" data-id="${g.id}">Откликнуться</button><button class="btn block fav" data-act="fav" data-id="${g.id}" aria-pressed="${state.fav.has(g.id)}">${icon("bookmark")}${state.fav.has(g.id) ? "В избранном" : "Сохранить"}</button>`;
     card = `<section class="panel action-card">
       ${money}
       ${btn}
     </section>`;
-    mbar = (g.closed || chosen) ? `<span class="btn done">Смена закрыта</span>` : applied ? `<span class="btn done">${icon("check")}Отправлен</span>` : `<button class="btn primary" data-act="apply" data-id="${g.id}">Откликнуться</button>`;
+    mbar = (g.closed || chosen) ? `<span class="btn done">Закрыта</span>` : applied ? `<span class="btn done">${icon("check")}Отправлен</span>` : `<button class="btn primary" data-act="apply" data-id="${g.id}">Откликнуться</button>`;
   } else {
-    const why = r === "employer" ? "На подработки откликаются специалисты. Чтобы найти человека на свою смену, опубликуйте подработку" : "Откликаться на подработки могут специалисты";
+    const why = r === "employer" ? "Опубликуйте свою смену в каталоге" : "Откликаться могут специалисты";
     card = `<section class="panel action-card">
       ${money}
-      <p class="hint">${icon("info")}${why}</p>
-      ${r === "employer" ? `<button class="btn primary block" data-act="create">${icon("plus")}Опубликовать подработку</button>` : ""}
+      <p class="hint">${why}</p>
+      ${r === "employer" ? `<button class="btn primary block" data-act="create">${icon("plus")}Подработка</button>` : ""}
     </section>`;
-    mbar = r === "employer" ? `<button class="btn primary" data-act="create">Опубликовать</button>` : "";
+    mbar = r === "employer" ? `<button class="btn primary" data-act="create">Подработка</button>` : "";
   }
 
   return `<div class="wrap detail">
-    <a class="back" href="#/">${icon("back")}Все подработки</a>
+    <a class="back" href="#/">${icon("back")}Назад</a>
     <div class="d-grid">
       <div class="d-main">
         <section class="panel d-head">
           ${g.urgent && !mine ? `<span class="urgent">${icon("zap")}Срочно</span>` : ""}
           <h1>${esc(g.title)}</h1>
-          <div class="d-org"><div><b>${esc(g.org)}</b><span class="parts">${g.verified ? `<span class="verified">${icon("badge")}Документы проверены</span>` : ""}<span>${g.city}</span></span></div></div>
+          <div class="d-org"><div><b>${esc(g.org)}</b><span class="parts">${g.verified ? `<span class="verified">${icon("badge")}Проверена</span>` : ""}<span>${g.city}</span></span></div></div>
           <div class="facts">
-            <div><b class="num">${fmt(g.pay)} ₽</b><span>${g.unit}</span></div>
             <div><b>${g.when.split(",")[0]}</b><span>${g.time}</span></div>
             <div><b class="num">${g.hours} ч</b><span>${fmt(perHour(g))} ₽ в час</span></div>
-            <div><b>${respWord(g.responses)}</b><span>${g.responses ? "уже откликнулись" : "не откликнулся"}</span></div>
+            <div><b>${respWord(g.responses)}</b><span>откликов</span></div>
           </div>
         </section>
         ${mine ? respMarkup(g) : ""}
         <section class="panel"><h2>Что нужно сделать</h2><p class="prose">${esc(g.desc)}</p><ul class="bullets" style="margin-top:16px">${g.tasks.map((d) => `<li>${icon("right")}<span>${esc(d)}</span></li>`).join("")}</ul></section>
         <section class="panel"><h2>Требования и что взять</h2><ul class="bullets">${g.bring.map((d) => `<li>${icon("check")}<span>${esc(d)}</span></li>`).join("")}</ul></section>
         <section class="panel"><h2>Где и когда</h2>
-          <p class="place">${icon("pin", "lg")}<span>${esc(g.place)}. Точный адрес и контакт придут, когда заказчик подтвердит смену</span></p>
-          <p class="when-line">${icon("calendar", "lg")}<span>${g.when}, ${g.time}. Оплата ${g.payout}</span></p>
+          <p class="place">${icon("pin", "lg")}<span>${esc(g.place)}</span></p>
+          <p class="when-line">${icon("calendar", "lg")}<span>${g.when}, ${g.time}, ${g.payout}</span></p>
         </section>
-        ${mine ? "" : `<button class="report" data-act="report">${icon("flag")}Пожаловаться на подработку</button>`}
+        ${mine ? "" : `<button class="report" data-act="report">${icon("flag")}Пожаловаться</button>`}
       </div>
       <aside class="aside">
         ${card}
         <section class="panel org-card">
           <div class="d-org"><span class="tile">${initials(g.org)}</span><div><b>${esc(g.org)}</b><span>${g.city}</span></div></div>
-          <div class="org-line"><span>Рейтинг заказчика</span><b class="num">${g.verified ? "10/10" : "Пока нет отзывов"}</b></div>
-          <div class="org-line"><span>Открытых подработок</span><b class="num">${GIGS.filter((x) => x.org === g.org).length}</b></div>
-          <a class="btn block" href="${companyHref(g.org)}">Профиль компании</a>
+          <div class="org-line"><span>Рейтинг</span><b class="num">${g.verified ? "10/10" : "Нет"}</b></div>
+          <div class="org-line"><span>Подработок</span><b class="num">${GIGS.filter((x) => x.org === g.org).length}</b></div>
+          <a class="btn block" href="${companyHref(g.org)}">Профиль</a>
         </section>
       </aside>
     </div>
@@ -468,13 +461,13 @@ function applyModal(id) {
       <label class="field"><span>Ваша ставка за смену, ₽</span><input class="input num" name="rate" inputmode="numeric" value="${fmt(g.pay)}"></label>
       <label class="field"><span>Сообщение заказчику</span><textarea class="textarea" name="msg" placeholder="Расскажите о себе и почему вы подходите" autofocus></textarea></label>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="apply-send" data-id="${id}">${icon("send")}Отправить отклик</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="apply-send" data-id="${id}">Отправить</button></div>`);
 }
 
 function applySuccess(id) {
   const g = GIGS.find((x) => x.id === id);
-  $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>Отклик отправлен</h3><p>Заявка на смену «${esc(g.title)}» передана в диалог с ${esc(g.org)}.</p></div></div>
-    <div class="m-foot"><button class="btn" data-act="close">К подработкам</button><a class="btn primary" href="${gigMsgHref("org-" + g.org, g.org, g)}">Перейти к диалогу</a></div>`;
+  $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>Отклик отправлен</h3><p>${esc(g.org)}</p></div></div>
+    <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${gigMsgHref("org-" + g.org, g.org, g)}">Сообщения</a></div>`;
 }
 
 function createModal(editId) {
@@ -482,7 +475,7 @@ function createModal(editId) {
   const g = editId ? GIGS.find((x) => x.id === editId) : null;
   const dr = !g ? state.createDraft : null;
   const minD = isoDate(new Date()), defD = dr?.date || addDays(minD, 1);
-  openModal(`${mHead(g ? "Изменить подработку" : "Новая подработка", guest ? "Заполните без регистрации: черновик сохранится, а опубликовать можно после входа" : "Подработка появится в каталоге сразу, отклики придут сюда и в «Сообщения»")}
+  openModal(`${mHead(g ? "Изменить подработку" : "Новая подработка")}
     <form class="m-body" id="mform">
       <label class="field"><span>Что нужно сделать</span><input class="input" name="title" required placeholder="Например, полировщик на 1 день" value="${g ? esc(g.title) : esc(dr?.title || "")}" autofocus></label>
       <div class="grid2">
@@ -520,20 +513,18 @@ function offerModal(id) {
       <div class="field"><span>Подработка</span>${dd({ key: "f-gig", name: "gig", value: mine[0].id, options: mine.map((g) => [g.id, g.title, `${g.when.split(",")[0]}, ${fmt(g.pay)} ₽`]) })}</div>
       <label class="field"><span>Сообщение</span><textarea class="textarea" placeholder="Когда и куда выйти, что важно знать" autofocus></textarea></label>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="offer-send" data-id="${id}">${icon("send")}Предложить</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="offer-send" data-id="${id}">Предложить</button></div>`);
 }
 
 function chooseModal(gid, wid) {
   const g = GIGS.find((x) => x.id === gid), x = responses(g).find((y) => y.id === wid);
-  const others = responses(g).length - 1;
-  openModal(`${mHead(`Выбрать ${esc(x.name)}?`, `${esc(g.title)}, ${g.when}, ${g.time}. Ставка ${fmt(x.rate)} ₽`)}
-    <div class="m-body"><p class="hint">${icon("info")}Исполнитель получит адрес филиала и контакт руководителя смены.${others ? ` ${plural(others, "откликнувшемуся", "откликнувшимся", "откликнувшимся")} придёт уведомление, что смена занята` : ""}</p></div>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="choose-send" data-id="${gid}" data-w="${wid}" autofocus>Подтвердить смену</button></div>`);
+  openModal(`${mHead(`Выбрать ${esc(x.name)}?`, `${esc(g.title)}, ${g.when}, ${g.time}, ${fmt(x.rate)} ₽`)}
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="choose-send" data-id="${gid}" data-w="${wid}" autofocus>Выбрать</button></div>`);
 }
 
 function closeGigModal(id) {
   const g = GIGS.find((x) => x.id === id);
-  openModal(`${mHead("Закрыть подработку?", `«${esc(g.title)}» исчезнет из каталога. Откликнувшимся придёт уведомление, вернуть подработку можно в кабинете`)}
+  openModal(`${mHead("Закрыть подработку?", esc(g.title))}
     <div class="m-foot"><button class="btn" data-act="close" autofocus>Отмена</button><button class="btn primary" data-act="close-gig-send" data-id="${id}">Закрыть</button></div>`);
 }
 

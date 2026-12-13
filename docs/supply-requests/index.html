@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
 <style>
 .head-row h1{margin:0}
 .offer-list{display:grid;gap:10px;margin-top:14px}
@@ -39,8 +39,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 /* =========================================================
    Заявки на закупку: доска (#/), создание (#/new) и тендер (#/v/id)
@@ -227,17 +227,13 @@ function activeChips() {
 
 function headAction() {
   if (["employer", "client", "guest"].includes(state.role)) {
-    return `<a class="btn primary" href="#/new">${icon("plus")}<span class="l-full">Запросить товар</span><span class="l-short">Запросить</span></a>`;
+    return `<a class="btn primary" href="#/new">${icon("plus")}Новая заявка</a>`;
   }
   return "";
 }
 
 function roleNote() {
-  const notes = {
-    worker: `Здесь студии и автовладельцы запрашивают товары у поставщиков. Вакансии и подработки смотрите в разделе <a href="${pageHref("/vacancies")}">Вакансии</a>`,
-    partner: `Здесь размещаются заявки на товары для закупки. Акции и кэшбэк настраиваются в <a href="${pageHref("/promos")}">Акциях и кэшбэке</a>`
-  };
-  return notes[state.role] ? `<div class="note">${icon("info")}<p>${notes[state.role]}</p></div>` : "";
+  return "";
 }
 
 function requestCard(r) {
@@ -247,19 +243,19 @@ function requestCard(r) {
   const fav = mine ? "" : `<button class="btn sm ghost icon-only fav" data-act="fav" data-id="${r.id}" aria-pressed="${state.fav.has(r.id)}" aria-label="В избранное">${icon("bookmark", "lg")}</button>`;
   let action = "";
   if (mine) {
-    action = `<a class="btn sm" href="#/v/${r.id}">${icon("message")}Предложения<span class="count">${r.offers.length}</span></a>`;
+    action = `<a class="btn sm" href="#/v/${r.id}">Предложения<span class="count">${r.offers.length}</span></a>`;
   } else if (state.role === "supplier" || state.role === "guest") {
     action = responded
-      ? `<span class="btn sm done">${icon("check")}Условия предложены</span>`
-      : `<button class="btn sm" data-act="respond" data-id="${r.id}">Предложить условия</button>`;
+      ? `<span class="verified">${icon("check")}Предложено</span>`
+      : `<button class="btn sm" data-act="respond" data-id="${r.id}">Предложить</button>`;
   }
-  const offersLabel = r.offers.length ? plural(r.offers.length, "предложение", "предложения", "предложений") : "Пока нет предложений";
+  const offersLabel = r.offers.length ? plural(r.offers.length, "предложение", "предложения", "предложений") : "";
   return `<article class="card ${mine ? "mine" : ""}">
     <div class="c-main">
       ${mine ? `<span class="mine-tag">${icon("check")}Ваша заявка</span>` : ""}
       <h2 class="c-title"><a href="#/v/${r.id}">${esc(r.title)}</a></h2>
       <div class="c-org"><span>${esc(r.org)}</span><span>${esc(r.cat)}</span></div>
-      <div class="meta"><span>${icon("pin")}${r.city}</span><span>${icon("clock")}Осталось ${plural(r.daysLeft, "день", "дня", "дней")}</span><span>${chosen ? "Поставщик выбран" : offersLabel}</span></div>
+      <div class="meta"><span>${icon("pin")}${r.city}</span><span>${icon("clock")}${plural(r.daysLeft, "день", "дня", "дней")}</span>${chosen ? `<span>Поставщик выбран</span>` : offersLabel ? `<span>${offersLabel}</span>` : ""}</div>
       <p class="c-desc">${esc(r.desc)}</p>
     </div>
     <div class="c-side">
@@ -307,7 +303,7 @@ function catalogView() {
   const chips = activeChips();
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row"><h1>Заявки на закупку</h1>${headAction()}</div>
-      <p class="lead">Опишите нужный товар и объём, а <a class="link accent" href="${pageHref("/suppliers")}">поставщики</a> предложат условия и цену. Нужна услуга для авто: <a class="link accent" href="${pageHref("/orders#/new")}">создать заявку на услугу</a></p>
+      <p class="lead">Укажите нужный товар и объём, а <a class="link accent" href="${pageHref("/suppliers")}">поставщики</a> предложат цену.</p>
       <div class="reference-tools">
         ${searchForm(chips.length)}
         <button class="btn" data-act="sheet">${icon("sliders")}Фильтры${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
@@ -380,20 +376,20 @@ function detailView(id) {
     card = `<section class="panel action-card mine-card">
       <span class="mine-tag">${icon("check")}Ваша заявка</span>
       <div class="money num">${r.qty} ${r.unit}<small>${targetStr}</small></div>
-      <p class="muted" style="font-size:14px">${chosen ? "Вы выбрали поставщика. Счёт и отгрузка согласуются в сообщениях" : "Сравните предложения ниже и выберите подходящего поставщика"}</p>
-      <button class="btn block" data-act="close-req" data-id="${r.id}">${icon("x")}Снять заявку</button>
+      <p class="muted" style="font-size:14px">${chosen ? "Поставщик выбран. Отгрузка согласуется в чате" : "Сравните предложения и выберите поставщика"}</p>
+      <button class="btn block" data-act="close-req" data-id="${r.id}">Снять заявку</button>
     </section>`;
   } else if (state.role === "supplier" || state.role === "guest") {
     const actBtn = responded
-      ? `<span class="btn lg block done">${icon("check")}Условия предложены</span>`
-      : `<button class="btn primary lg block" data-act="respond" data-id="${r.id}">${icon("send")}Предложить условия</button>`;
+      ? `<span class="verified" style="justify-content:center">${icon("check")}Условия предложены</span>`
+      : `<button class="btn primary lg block" data-act="respond" data-id="${r.id}">Предложить условия</button>`;
     card = `<section class="panel action-card">
       <div class="money num">${r.qty} ${r.unit}<small>${targetStr}</small></div>
       ${actBtn}
-      <button class="btn block" data-act="msg" data-id="${r.id}">${icon("message")}Написать заказчику</button>
+      <button class="btn block" data-act="msg" data-id="${r.id}">${icon("message")}Написать</button>
     </section>`;
     mbar = responded
-      ? `<span class="btn done">${icon("check")}Отправлено</span>`
+      ? `<span class="verified">${icon("check")}Отправлено</span>`
       : `<button class="btn primary" data-act="respond" data-id="${r.id}">Предложить условия</button>`;
   } else {
     card = `<section class="panel action-card">
@@ -425,16 +421,15 @@ function detailView(id) {
           <div class="d-org"><b>${esc(r.org)}</b><span>${esc(r.cat)}</span></div>
           <div class="facts">
             <div><b class="num">${r.qty} ${r.unit}</b><span>объём</span></div>
-            <div><b class="num">${targetStr}</b><span>ориентир цены</span></div>
             <div><b>${r.daysLeft} ${plural(r.daysLeft, "день", "дня", "дней").split(" ").slice(1).join(" ")}</b><span>до закрытия</span></div>
             <div><b>${r.daysAgo === 0 ? "Сегодня" : ago(r.daysAgo)}</b><span>размещена</span></div>
           </div>
         </section>
 
-        <section class="panel"><h2>Предложения поставщиков (${r.offers.length})</h2>${offersList}</section>
-        <section class="panel"><h2>Условия закупки</h2><p class="prose">${esc(r.desc)}</p></section>
-        <section class="panel"><h2>Доставка</h2><p class="place">${icon("pin", "lg")}<span>${esc(r.city)}${r.area ? `, ${esc(r.area)}` : ""}. Точный адрес склада или бокса передаётся после выбора поставщика</span></p></section>
-        <button class="report" data-act="report">${icon("flag")}Пожаловаться на заявку</button>
+        <section class="panel"><h2>Предложения (${r.offers.length})</h2>${offersList}</section>
+        <section class="panel"><h2>Условия</h2><p class="prose">${esc(r.desc)}</p></section>
+        <section class="panel"><h2>Доставка</h2><p class="place">${icon("pin", "lg")}<span>${esc(r.city)}${r.area ? `, ${esc(r.area)}` : ""}</span></p></section>
+        <button class="report" data-act="report">${icon("flag")}Пожаловаться</button>
       </div>
       <aside class="aside">
         ${card}

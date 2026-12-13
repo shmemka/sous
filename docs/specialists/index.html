@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v65">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v66">
 <style>
 .meta .on{color:var(--ok)}
 .action-card .status-line{font-size:13px}
@@ -23,8 +23,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v65"></script>
-<script src="../shared/sous.js?v=20261213v65"></script>
+<script src="../shared/pages.js?v=20261213v66"></script>
+<script src="../shared/sous.js?v=20261213v66"></script>
 <script>
 /* =========================================================
    Специалисты: данные
@@ -220,20 +220,15 @@ function activeChips() {
 
 function headAction() {
   const r = state.role;
-  if (r === "worker") return `<a class="btn" href="#/v/${ME}" aria-label="Моё резюме">${icon("edit")}<span class="l-full">Моё резюме</span><span class="l-short">Резюме</span></a>`;
-  if (r === "guest") return `<a class="btn" href="${pageHref("/resume/new")}" aria-label="Создать резюме">${icon("plus")}<span class="l-full">Создать резюме</span><span class="l-short">Резюме</span></a>`;
-  if (r === "employer") return `<a class="btn" href="${pageHref("/vacancies")}" aria-label="Мои вакансии">${icon("briefcase")}<span class="l-full">Мои вакансии</span><span class="l-short">Вакансии</span></a>`;
+  if (r === "worker") return `<a class="btn" href="#/v/${ME}" aria-label="Моё резюме">Резюме</a>`;
+  if (r === "guest") return `<a class="btn" href="${pageHref("/resume/new")}">${icon("plus")}Резюме</a>`;
+  if (r === "employer") return `<a class="btn" href="${pageHref("/vacancies")}">Вакансии</a>`;
   return "";
 }
 
 function roleNote() {
-  const notes = {
-    client: `Здесь студии ищут сотрудников. Чтобы найти мастера для своего автомобиля, <a href="${pageHref("/orders")}">оставьте заявку автовладельца</a>, исполнители откликнутся сами`,
-    supplier: `Здесь студии ищут сотрудников. Чтобы предложить товары студиям, откройте <a href="${pageHref("/supply-requests")}">заявки на закупку</a>`,
-    partner: `Здесь студии ищут сотрудников. Акции и кэшбэк для клиентов настраиваются в <a href="${pageHref("/promos")}">разделе акций</a>`,
-  };
-  if (state.role === "worker" && !state.visible) return `<div class="note">${icon("info")}<p>Ваше резюме скрыто из поиска, работодатели его не видят. <a href="#/v/${ME}">Вернуть в поиск</a></p></div>`;
-  return notes[state.role] ? `<div class="note">${icon("info")}<p>${notes[state.role]}</p></div>` : "";
+  if (state.role === "worker" && !state.visible) return `<div class="note">${icon("info")}<p>Резюме скрыто из поиска. <a href="#/v/${ME}">Вернуть</a></p></div>`;
+  return "";
 }
 
 function filtersMarkup() {
@@ -250,19 +245,19 @@ function filtersMarkup() {
 function card(s) {
   const mine = isMe(s);
   let action = "";
-  if (mine) action = `<a class="btn sm" href="${pageHref("/resume/resume-001/edit")}">${icon("edit")}Редактировать</a>`;
+  if (mine) action = `<a class="btn sm ghost icon-only" href="${pageHref("/resume/resume-001/edit")}" aria-label="Редактировать" title="Редактировать">${icon("edit")}</a>`;
   else if (hires()) {
     const a = mainAction(s), done = a === "invite" ? state.invited.has(s.id) : a === "offer" ? state.offered.has(s.id) : false;
-    action = done ? `<span class="btn sm done">${icon("check")}${a === "invite" ? "Приглашение отправлено" : "Смена предложена"}</span>`
+    action = done ? `<span class="verified" style="color:var(--ok);font-weight:600">${icon("check")}${a === "invite" ? "Приглашён" : "Предложена"}</span>`
       : `<button class="btn sm" data-act="${a}" data-id="${s.id}">${ACTION_LABEL[a]}</button>`;
   }
   return `<article class="card person ${mine ? "mine" : ""}">
     <span class="tile round" aria-hidden="true">${initials(s.name)}</span>
     <div class="c-main">
-      ${mine ? `<span class="mine-tag">${icon("dot")}${state.visible ? "Ваше резюме: так его видят работодатели" : "Ваше резюме скрыто из поиска"}</span>` : ""}
+      ${mine && !state.visible ? `<span class="mine-tag">${icon("dot")}Скрыто из поиска</span>` : ""}
       <h2 class="c-title"><a href="#/v/${s.id}">${esc(s.name)}</a></h2>
-      <div class="c-org">${esc(s.role)}${s.verified ? verifiedMark("person") : `<span style="color:var(--text-3);font-size:12px">Документы не проверены</span>`}</div>
-      <div class="meta">${statusMarkup(s)}<span>${icon("pin")}${s.city}</span><span>${icon("briefcase")}Опыт ${yearsText(s.years)}</span><span>${icon("star")}${s.reviews ? `${s.rating}/10, ${plural(s.reviews, "отзыв", "отзыва", "отзывов")}` : "Пока нет отзывов"}</span></div>
+      <div class="c-org">${esc(s.role)}${s.verified ? verifiedMark("person") : ""}</div>
+      <div class="meta">${statusMarkup(s)}<span>${icon("pin")}${s.city}</span><span>${icon("briefcase")}Опыт ${yearsText(s.years)}</span>${s.reviews ? `<span>${icon("star")}${s.rating}/10 (${plural(s.reviews, "отзыв", "отзыва", "отзывов")})</span>` : ""}</div>
       <p class="c-desc">${esc(s.desc)}</p>
     </div>
     <div class="c-side">
@@ -292,9 +287,9 @@ const SORTS = [["rating", "Выше рейтинг"], ["exp", "Сначала о
 function catalogView() {
   document.body.className = "catalog-page";
   const lead = {
-    all: "Мастера автомоек и детейлинга: опыт, портфолио и отзывы работодателей. Пригласите на вакансию или предложите разовую смену",
-    job: "Резюме мастеров, которые ищут постоянную работу",
-    gig: "Мастера, которые готовы выйти на разовую смену или подмену",
+    all: "Мастера автомоек и детейлинга с опытом и отзывами",
+    job: "Поиск постоянной работы",
+    gig: "Свободны для разовых смен",
   }[state.tab];
   const chipsCount = activeChips().length;
   document.title = `${state.tab === "job" ? "Резюме специалистов" : state.tab === "gig" ? "Специалисты на подработку" : "Специалисты"} · СОУС`;
@@ -337,7 +332,7 @@ function catalogView() {
    ========================================================= */
 function detailView(id) {
   const s = visibleAll().find((x) => x.id === id);
-  if (!s) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все специалисты</a><div class="empty"><h3>Профиль скрыт</h3><p>Специалист скрыл резюме из поиска или удалил профиль</p><a class="btn" href="#/">К специалистам</a></div></div>`;
+  if (!s) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Назад</a><div class="empty"><h3>Профиль скрыт</h3><a class="btn" href="#/">К специалистам</a></div></div>`;
   document.body.className = "detail-page";
   document.title = `${s.name} · ${s.role} · СОУС`;
   const r = state.role, mine = isMe(s), a = mainAction(s);
@@ -348,20 +343,18 @@ function detailView(id) {
   if (mine) {
     card = `<section class="panel mine-card"><span class="mine-tag">${icon("check")}Это ваше резюме</span></section>
     <section class="panel action-card">
-      <div class="status-line">${statusFull(s)}</div>
-      <a class="btn primary lg block" href="${pageHref("/resume/resume-001/edit")}">${icon("edit")}Редактировать резюме</a>
+      <a class="btn primary lg block" href="${pageHref("/resume/resume-001/edit")}">Редактировать</a>
       <label class="toggle-row"><span>Показывать в поиске</span><input class="switch" type="checkbox" data-act="visible" ${state.visible ? "checked" : ""}></label>
     </section>`;
     mbar = `<a class="btn primary" href="${pageHref("/resume/resume-001/edit")}">Редактировать</a>`;
   } else if (hires()) {
     const done = a === "invite" ? state.invited.has(s.id) : a === "offer" ? state.offered.has(s.id) : false;
-    const primary = done ? `<span class="btn lg block done">${icon("check")}${a === "invite" ? "Приглашение отправлено" : "Смена предложена"}</span>`
-      : `<button class="btn primary lg block" data-act="${a}" data-id="${s.id}">${a === "invite" ? "Пригласить на вакансию" : ACTION_LABEL[a]}</button>`;
-    const offerBtn = `<button class="btn${a === "invite" ? "" : " block"}" data-act="offer" data-id="${s.id}">${state.offered.has(s.id) ? icon("check") + "Смена предложена" : "Предложить смену"}</button>`;
-    const writeBtn = (block) => `<button class="btn${block ? " block" : ""}" data-act="write" data-id="${s.id}">${icon("message")}Написать</button>`;
+    const primary = done ? `<span class="btn lg block done">${icon("check")}${a === "invite" ? "Приглашён" : "Предложена"}</span>`
+      : `<button class="btn primary lg block" data-act="${a}" data-id="${s.id}">${a === "invite" ? "Пригласить" : ACTION_LABEL[a]}</button>`;
+    const offerBtn = `<button class="btn${a === "invite" ? "" : " block"}" data-act="offer" data-id="${s.id}">${state.offered.has(s.id) ? icon("check") + "Предложена" : "Смена"}</button>`;
+    const writeBtn = (block) => `<button class="btn${block ? " block" : ""}" data-act="write" data-id="${s.id}">Написать</button>`;
     const second = a === "invite" && s.status.includes("gig") ? `<div class="grid2">${offerBtn}${writeBtn(false)}</div>` : a === "write" ? "" : writeBtn(true);
     card = `<section class="panel action-card">
-      <div class="status-line">${statusFull(s)}</div>
       <div class="money num">${moneyMarkup(s)}</div>
       ${primary}
       ${second}
@@ -369,45 +362,41 @@ function detailView(id) {
     </section>`;
     mbar = done ? `<span class="btn done">${icon("check")}Отправлено</span>` : `<button class="btn primary" data-act="${a}" data-id="${s.id}">${ACTION_LABEL[a]}</button>`;
   } else {
-    const why = r === "worker" ? "Приглашать специалистов и видеть их контакты могут работодатели" : r === "client" ? `Пригласить мастера в штат могут работодатели. Чтобы найти исполнителя для автомобиля, <a class="link accent" href="${pageHref("/orders")}">оставьте заявку</a>` : "Приглашать специалистов могут работодатели";
+    const why = r === "client" ? `<a class="link accent" href="${pageHref("/orders")}">Оставить заявку</a> на услугу` : "Приглашать могут работодатели";
     card = `<section class="panel action-card">
-      <div class="status-line">${statusFull(s)}</div>
       <div class="money num">${moneyMarkup(s)}</div>
-      <p class="hint">${icon("info")}<span>${why}</span></p>
+      <p class="hint"><span>${why}</span></p>
     </section>`;
     mbar = "";
   }
 
-  const fact1 = s.status.includes("job") ? [`от ${fmt(s.salary)} ₽`, "ожидания в месяц"] : s.status.includes("gig") ? [`от ${fmt(s.gigRate)} ₽`, "за смену"] : [`${s.works}`, "работ в портфолио"];
+  const fact1 = s.status.includes("job") ? [`от ${fmt(s.salary)} ₽`, "в месяц"] : s.status.includes("gig") ? [`от ${fmt(s.gigRate)} ₽`, "за смену"] : [`${s.works}`, "работ в портфолио"];
   const gallery = (GALLERY[s.spec] || []).filter(Boolean);
   return `<div class="wrap detail">
-    <a class="back" href="#/">${icon("back")}Все специалисты</a>
+    <a class="back" href="#/">${icon("back")}Назад</a>
     <div class="d-grid">
       <div class="d-main">
         <section class="panel d-head">
           <div class="d-person"><span class="tile round" aria-hidden="true">${initials(s.name)}</span><div>
             <h1>${esc(s.name)}</h1>
             <p>${esc(s.role)}</p>
-            <div class="sub">${s.verified ? `<span class="verified">${icon("badge")}Документы проверены</span>` : `<span>Документы не проверены</span>`}<span>${s.city}</span><span>На СОУС с марта 2026</span></div>
-          </div><button type="button" class="btn sm ghost icon-only d-share" data-act="share-profile" data-id="${s.id}" aria-label="Поделиться профилем" title="Поделиться профилем">${icon("link")}</button></div>
+            <div class="sub">${s.verified ? `<span class="verified">${icon("badge")}Проверен</span>` : ""}<span>${s.city}</span></div>
+          </div><button type="button" class="btn sm ghost icon-only d-share" data-act="share-profile" data-id="${s.id}" aria-label="Поделиться" title="Поделиться">${icon("link")}</button></div>
           <div class="status-line d-status">${statusFull(s)}</div>
           <div class="facts">
-            <div><b class="num">${fact1[0]}</b><span>${fact1[1]}</span></div>
-            <div><b>${yearsText(s.years)}</b><span>опыт работы</span></div>
+            <div><b>${yearsText(s.years)}</b><span>опыт</span></div>
             <div><b>${s.schedule}</b><span>график</span></div>
-            <div><b class="num">${s.reviews ? `${s.rating}/10` : "Пока нет отзывов"}</b><span>${s.reviews ? plural(s.reviews, "отзыв", "отзыва", "отзывов") : "отзывы"}</span></div>
+            ${s.reviews ? `<div><b class="num">${s.rating}/10</b><span>${plural(s.reviews, "отзыв", "отзыва", "отзывов")}</span></div>` : ""}
           </div>
         </section>
         <section class="panel"><h2>О себе</h2><p class="prose">${esc(s.desc)}</p><div class="skills">${s.skills.map((k) => `<span>${esc(k)}</span>`).join("")}</div></section>
         <section class="panel"><h2>Опыт работы</h2><div class="timeline">${s.jobs.map(([p, t, o, d]) => `<article><time>${p}</time><div><b>${esc(t)}</b><span>${esc(o)}</span><p>${esc(d)}</p></div></article>`).join("")}</div></section>
         ${s.works && gallery.length ? `<section class="panel"><h2>Портфолио<span class="count">${s.works}</span></h2><div class="gallery">${gallery.map((c) => `<figure><img src="${esc(workPhotoUrl(`${s.id}|${c}`))}" alt="${esc(c)}" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join("")}</div></section>` : ""}
         ${s.certs.length ? `<section class="panel"><h2>Сертификаты</h2>${s.certs.map(([n, by, d, num]) => `<div class="cert">${icon("certificate")}<div><b>${esc(n)}${by.includes("СОУС") ? verifiedMark("cert") : ""}</b><span class="parts"><span>${by}, ${d}</span><span class="num">№ ${num}</span></span></div>${by.includes("СОУС") ? `<a class="btn sm" href="${pageHref(`/training/certificate/${num}`)}">Проверить</a>` : `<span></span>`}</div>`).join("")}</section>` : ""}
-        <section class="panel"><div class="panel-head"><h2>Отзывы работодателей</h2>${s.reviews ? `<button class="btn sm ghost" type="button" data-act="all-reviews" data-id="${s.id}">Смотреть все</button>` : ""}</div>
-          ${s.reviews ? `<div class="rating-sum"><b class="num">${s.rating}/10</b><span>${plural(s.reviews, "отзыв", "отзыва", "отзывов")}<br>${s.positive}% положительных</span></div>
-          <div class="reviews">${reviewsOf(s).map(([au, d, t]) => `<article class="review"><p>${esc(t)}</p><footer><b>${esc(au)}</b><span>${d}</span></footer></article>`).join("")}</div>` : `<p class="hint" style="margin-top:8px">Пока нет отзывов работодателей</p>`}
+        <section class="panel"><div class="panel-head"><h2>Отзывы</h2>${s.reviews ? `<button class="btn sm ghost" type="button" data-act="all-reviews" data-id="${s.id}">Все</button>` : ""}</div>
+          ${s.reviews ? `<div class="reviews">${reviewsOf(s).map(([au, d, t]) => `<article class="review"><p>${esc(t)}</p><footer><b>${esc(au)}</b><span>${d}</span></footer></article>`).join("")}</div>` : `<p class="hint">Пока нет отзывов</p>`}
         </section>
-        <section class="panel"><h2>Дополнительно</h2><div class="lines">${extraOf(s).map(([k, v]) => `<div class="org-line"><span>${k}</span><b>${v}</b></div>`).join("")}</div></section>
-        ${mine ? "" : `<button class="report" data-act="report">${icon("flag")}Пожаловаться на профиль</button>`}
+        ${mine ? "" : `<button class="report" data-act="report">${icon("flag")}Пожаловаться</button>`}
       </div>
       <aside class="aside">${card}</aside>
     </div>
@@ -431,7 +420,7 @@ function inviteModal(id) {
       <div class="field"><span>Вакансия</span>${dd({ key: "f-vacancy", name: "vacancy", value: MY_VACANCIES[0][0], options: MY_VACANCIES.map(([v, t, m]) => [v, t, m]) })}</div>
       <label class="field"><span>Сообщение</span><textarea class="textarea" placeholder="Добавьте пару слов: почему зовёте именно этого специалиста" autofocus></textarea></label>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="invite-send" data-id="${id}">${icon("send")}Отправить приглашение</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="invite-send" data-id="${id}">Отправить</button></div>`);
 }
 
 function offerModal(id) {
@@ -441,19 +430,19 @@ function offerModal(id) {
       <div class="field"><span>Подработка</span>${dd({ key: "f-gig", name: "gig", value: MY_GIGS[0][0], options: MY_GIGS.map(([g, t, w, m]) => [g, t, `${w}, ${m}`]) })}</div>
       <label class="field"><span>Сообщение</span><textarea class="textarea" placeholder="Когда и куда выйти, что важно знать" autofocus></textarea></label>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="offer-send" data-id="${id}">${icon("send")}Предложить</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="offer-send" data-id="${id}">Предложить</button></div>`);
 }
 
 function sentSuccess(id, kind) {
   const s = byId(id);
-  $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>${kind === "invite" ? "Приглашение отправлено" : "Смена предложена"}</h3><p>${esc(s.name)} получит его в личных сообщениях и уведомлением. Продолжите общение в диалоге, чтобы обсудить детали</p></div></div>
-    <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref(`/messages#/open?${new URLSearchParams({ to: s.id, name: s.name, topic: (kind === "invite" ? "Приглашение: " : "Смена: ") + s.role, back: "/specialists/#/v/" + s.id, backLabel: s.name }).toString()}`)}">Перейти к диалогу</a></div>`;
+  $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>${kind === "invite" ? "Приглашение отправлено" : "Смена предложена"}</h3><p>${esc(s.name)}</p></div></div>
+    <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref(`/messages#/open?${new URLSearchParams({ to: s.id, name: s.name, topic: (kind === "invite" ? "Приглашение: " : "Смена: ") + s.role, back: "/specialists/#/v/" + s.id, backLabel: s.name }).toString()}`)}">Сообщения</a></div>`;
 }
 
 function contactsModal() {
-  openModal(`${mHead("Прямые контакты", "Телефон, email и Telegram специалистов открываются работодателям с подпиской")}
-    <div class="m-body"><p class="hint">${icon("info")}Без подписки связаться можно приглашением на вакансию или в чате: отклик и переписка останутся на платформе. Просмотр контактов фиксируется</p></div>
-    <div class="m-foot"><button class="btn" data-act="close">Позже</button><a class="btn primary" href="${pageHref("/dashboard/#/billing")}">Сравнить тарифы</a></div>`);
+  openModal(`${mHead("Прямые контакты", "Телефон и мессенджеры открываются по подписке")}
+    <div class="m-body"><p class="hint">Без подписки можно связаться в чате или через отклик.</p></div>
+    <div class="m-foot"><button class="btn" data-act="close">Позже</button><a class="btn primary" href="${pageHref("/dashboard/#/billing")}">Тарифы</a></div>`);
 }
 
 function reportModal() {
