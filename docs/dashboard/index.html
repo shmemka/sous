@@ -381,7 +381,7 @@ function billingTab() {
         <div class="plan-price num">${price} <small style="font-size:13px;color:var(--text-3);font-weight:500">/ мес</small></div>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px">
-        <label class="toggle-row" style="flex:1;min-width:180px"><span>Автопродление</span><input class="switch" type="checkbox" data-act="toggle-autopay" ${state.autoPay ? "checked" : ""}></label>
+        <label class="toggle-row" style="justify-content:flex-start"><span>Автопродление</span><input class="switch" type="checkbox" data-act="toggle-autopay" ${state.autoPay ? "checked" : ""}></label>
         <button class="btn primary" data-act="compare-tariffs">Сменить тариф</button>
       </div>
     </section>
