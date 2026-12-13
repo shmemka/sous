@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>СОУС | Экосистема для автомоек, детейлинга и автосервисов</title>
 <meta name="description" content="Заявки на услуги, вакансии и смены, оптовые закупки и проверенные студии на карте. Экосистема для автовладельцев, студий, мастеров и поставщиков.">
-<link rel="icon" type="image/png" href="assets/logo.png?v=20261213v74">
+<link rel="icon" type="image/png" href="assets/logo.png?v=20261213v75">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -22,16 +22,20 @@
   --accent-fill-hover:linear-gradient(180deg,#f0531b 0%,#cc3a07 100%);
   --accent-ring:inset 0 1px 0 rgba(255,230,205,.42),inset 0 0 0 1px rgba(255,195,155,.22);
 
-  --bg:#090605;
+  --bg:#0b0604;
   --bg-elev:#120b08;
-  --surface:#140d0a;
-  --surface-2:#1a110d;
-  --surface-hover:#211510;
-  --sunken:#0d0806;
+  --surface:#160d09;
+  --surface-2:#1d110c;
+  --surface-hover:#251610;
+  --sunken:#100906;
 
-  --line:rgba(255,175,130,.11);
-  --line-2:rgba(255,175,130,.20);
-  --line-strong:rgba(255,130,64,.36);
+  --line:rgba(255,130,64,.16);
+  --line-2:rgba(255,130,64,.28);
+  --line-strong:rgba(255,130,64,.42);
+  --edge-top:rgba(255,130,64,.22);
+  --edge-mid:rgba(255,130,64,.09);
+  --edge-hover-top:rgba(255,130,64,.36);
+  --edge-hover-mid:rgba(255,130,64,.15);
   --specular:rgba(255,214,186,.16);
 
   --text:#faf6f3;
@@ -39,7 +43,8 @@
   --text-3:#8f8078;
   --ok:#3ec978;
 
-  --top-bg:rgba(9,6,5,.78);
+  --top-bg:rgba(11,6,4,.94);
+  --top-grad:linear-gradient(180deg,#0b0604 0%,#0b0604 68%,rgba(11,6,4,.88) 84%,rgba(11,6,4,0) 100%);
   --fill:rgba(255,220,198,.055);
   --fill-2:rgba(255,220,198,.105);
   --shadow:0 18px 48px rgba(0,0,0,.44);
@@ -68,6 +73,10 @@ html[data-theme="light"]{
   --line:rgba(26,20,17,.09);
   --line-2:rgba(26,20,17,.16);
   --line-strong:rgba(217,65,10,.30);
+  --edge-top:rgba(24,26,32,.12);
+  --edge-mid:rgba(24,26,32,.12);
+  --edge-hover-top:rgba(24,26,32,.24);
+  --edge-hover-mid:rgba(24,26,32,.24);
   --specular:rgba(255,255,255,.85);
 
   --text:#161311;
@@ -76,6 +85,7 @@ html[data-theme="light"]{
   --ok:#168a4d;
 
   --top-bg:rgba(247,245,242,.82);
+  --top-grad:linear-gradient(180deg,#f7f5f2 0%,#f7f5f2 72%,rgba(247,245,242,.86) 86%,rgba(247,245,242,0) 100%);
   --fill:rgba(26,20,17,.045);
   --fill-2:rgba(26,20,17,.085);
   --shadow:0 14px 36px rgba(26,20,17,.08);
@@ -88,6 +98,8 @@ html[data-theme="light"]{
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:80px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.55 var(--font-sans);overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(60% 78% at 100% 10%,rgba(255,112,51,.18) 0%,rgba(166,48,10,.08) 46%,transparent 76%),radial-gradient(45% 55% at 0% 80%,rgba(217,65,10,.07) 0%,transparent 70%)}
+html[data-theme="light"] body::before{opacity:.35}
 main{flex:1 0 auto}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
@@ -97,10 +109,11 @@ ul{margin:0;padding:0;list-style:none}
 :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon.icon-f{fill:currentColor;stroke:none}
 .wrap{width:min(1240px,calc(100% - 64px));margin:0 auto}
 
 /* Buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--r-sm);background:var(--fill);font-size:14px;font-weight:600;white-space:nowrap;transition:background-color .3s var(--ease-out),color .3s var(--ease-out),transform .3s var(--ease-out),box-shadow .34s var(--ease-out)}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--r-sm);background:var(--fill);font-size:14px;font-weight:600;white-space:nowrap;transition:background-color .3s var(--ease-out),color .3s var(--ease-out),transform .3s var(--ease-out),box-shadow .34s var(--ease-out)}
 .btn:hover{background:var(--fill-2)}
 .btn:active{transform:scale(.985)}
 .btn.primary{background:var(--accent-fill);color:var(--on-primary);box-shadow:var(--accent-ring),0 8px 24px rgba(228,73,18,.28)}
@@ -108,17 +121,17 @@ ul{margin:0;padding:0;list-style:none}
 @media (hover:hover) and (pointer:fine){
   .btn.primary:hover{transform:translateY(-1px);box-shadow:var(--accent-ring),0 12px 30px rgba(228,73,18,.36)}
 }
-.btn.outline{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2)}
-.btn.outline:hover{background:var(--fill);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.btn.outline{background:transparent}
+.btn.outline:hover{background:var(--fill)}
 .btn.ghost{background:transparent}
 .btn.ghost:hover{background:var(--fill)}
 .btn.sm{min-height:36px;padding:0 12px;font-size:13px}
 .btn.lg{min-height:46px;padding:0 22px;font-size:15px}
-.btn.icon-only{width:38px;height:38px;padding:0}
+.btn.icon-only{width:36px;height:36px;padding:0}
 
 /* Sticky Glass Header (synced with internal pages) */
-.top{position:sticky;top:0;z-index:30;background:var(--top-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
-.top-in{width:min(1240px,calc(100% - 64px));margin:0 auto;height:62px;display:flex;align-items:center;gap:20px}
+.top{position:sticky;top:0;z-index:30;background:var(--top-grad);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.top-in{width:min(1240px,calc(100% - 64px));margin:0 auto;height:64px;display:flex;align-items:center;gap:20px}
 .logo{display:flex;align-items:center;gap:9px;font:700 21px/1 var(--font-display);color:#e51414;letter-spacing:.01em;flex:none}
 .logo img{width:26px;height:26px}
 .nav{display:flex;align-items:center;gap:2px;margin-left:8px}
@@ -134,9 +147,9 @@ ul{margin:0;padding:0;list-style:none}
 .dd-menu a:hover .icon{color:var(--primary)}
 .dd-menu small,.dg-list small{display:block;font-size:12px;font-weight:400;color:var(--text-3);margin-top:2px}
 .top-acts{margin-left:auto;display:flex;align-items:center;gap:8px}
-.top-acts .btn.icon-only,.top-acts .btn.login{background:var(--fill);color:var(--text-2);box-shadow:inset 0 0 0 1px var(--line)}
-.top-acts .btn.login{color:var(--text);padding:0 14px;min-height:38px}
-.top-acts .btn.icon-only:hover,.top-acts .btn.login:hover{background:var(--fill-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-2)}
+.top-acts .btn.icon-only,.top-acts .btn.login{background:var(--fill);color:var(--text-2);border-radius:10px}
+.top-acts .btn.login{color:var(--text);padding:0 14px;min-height:36px}
+.top-acts .btn.icon-only:hover,.top-acts .btn.login:hover{background:var(--fill-2);color:var(--text)}
 .burger{display:none}
 
 /* Mobile Drawer */
@@ -165,41 +178,30 @@ body.menu-open{overflow:hidden}
 .link-go{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--primary);transition:gap .18s var(--ease)}
 .link-go:hover{gap:10px}
 
-/* 1. Hero & Role Workbench */
+/* 1. Hero & Standalone Role Switcher */
 .hero{position:relative;overflow:clip;padding:clamp(30px,4vw,54px) 0 clamp(48px,6vw,76px)}
-.hero-bg{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.hero-bg::before{content:"";position:absolute;top:-40px;right:-6%;width:min(860px,78vw);height:560px;background:url("assets/hero-studio.jpg?v=20261213v74") center/cover no-repeat;opacity:.52;mask-image:radial-gradient(ellipse 72% 76% at 68% 42%,#000 18%,transparent 76%);-webkit-mask-image:radial-gradient(ellipse 72% 76% at 68% 42%,#000 18%,transparent 76%)}
-.hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(56% 62% at 82% 14%,rgba(255,107,44,.14),transparent 68%),linear-gradient(90deg,var(--bg) 0%,rgba(9,6,5,.72) 48%,rgba(9,6,5,.18) 100%),linear-gradient(180deg,transparent 56%,var(--bg) 100%)}
-html[data-theme="light"] .hero-bg::before{opacity:.14;filter:contrast(1.05)}
-html[data-theme="light"] .hero-bg::after{background:radial-gradient(54% 66% at 88% 8%,rgba(217,65,10,.08),transparent 65%),linear-gradient(90deg,var(--bg) 0%,rgba(247,245,242,.86) 52%,rgba(247,245,242,.38) 100%),linear-gradient(180deg,transparent 60%,var(--bg) 100%)}
-
 .hero .wrap{position:relative;z-index:1}
-.hero-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4vw,56px);align-items:end;margin-bottom:clamp(26px,3.4vw,38px)}
+.hero-head{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(24px,4vw,48px);align-items:end;margin-bottom:clamp(22px,3vw,32px)}
 .hero h1{font:700 clamp(2.05rem,1.25rem + 2.75vw,3.55rem)/1.03 var(--font-display);letter-spacing:-.035em;text-wrap:balance}
 .hero h1 span{color:var(--primary)}
 .hero-lead{margin-top:16px;font-size:16.5px;line-height:1.55;color:var(--text-2);max-width:540px}
 
-/* Proof metrics inline bar */
-.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.metric{padding:15px 18px;background:rgba(16,10,8,.76)}
-html[data-theme="light"] .metric{background:rgba(255,255,255,.84)}
-.metric b{display:block;font:700 clamp(20px,1.8vw,25px)/1.1 var(--font-display);letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--text)}
-.metric span{display:block;margin-top:3px;font-size:12.5px;color:var(--text-3);line-height:1.3}
+/* Standalone slim flat role tiles */
+.role-picker{min-width:0}
+.role-label{display:block;font-size:13px;font-weight:600;color:var(--text-3);margin-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.role-tile{position:relative;display:inline-flex;align-items:center;justify-content:flex-start;gap:10px;min-height:46px;padding:0 14px;border-radius:12px;background:var(--surface);font-size:14px;font-weight:600;color:var(--text-2);transition:background-color .24s var(--ease-out),color .24s var(--ease-out)}
+.role-tile:nth-child(5){grid-column:1 / -1}
+.role-tile .icon{width:17px;height:17px;color:var(--text-3);transition:color .2s var(--ease-out)}
+.role-tile:hover{color:var(--text);background:var(--surface-hover)}
+.role-tile:hover .icon{color:var(--text-2)}
+.role-tile[aria-selected="true"]{color:var(--text);background:linear-gradient(180deg,rgba(255,112,51,.15) 0%,var(--surface-2) 100%)}
+html[data-theme="light"] .role-tile[aria-selected="true"]{background:#ffffff;box-shadow:0 3px 10px rgba(26,20,17,.06)}
+.role-tile[aria-selected="true"] .icon{color:var(--primary)}
 
-/* Unified Role Workbench */
-.workbench{border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--shadow),inset 0 1px 0 var(--specular);overflow:hidden}
-html[data-theme="light"] .workbench{box-shadow:var(--shadow)}
-
-.wb-bar{display:flex;align-items:center;gap:14px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--sunken)}
-.wb-label{font-size:13px;font-weight:600;color:var(--text-3);padding-left:6px;white-space:nowrap;flex:none}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;flex:1;min-width:0}
-.tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 12px;border-radius:11px;font-size:14px;font-weight:600;color:var(--text-2);background:transparent;transition:background-color .28s var(--ease-out),color .28s var(--ease-out),box-shadow .3s var(--ease-out)}
-.tab .icon{width:17px;height:17px;color:var(--text-3);transition:color .2s var(--ease-out)}
-.tab:hover{color:var(--text);background:var(--fill)}
-.tab:hover .icon{color:var(--text-2)}
-.tab[aria-selected="true"]{color:var(--text);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--primary-line),0 4px 14px rgba(0,0,0,.18)}
-html[data-theme="light"] .tab[aria-selected="true"]{background:#ffffff;box-shadow:inset 0 0 0 1px var(--primary-line),0 3px 10px rgba(26,20,17,.06)}
-.tab[aria-selected="true"] .icon{color:var(--primary)}
+/* Active Role Panel */
+.role-panel-wrap{position:relative;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+html[data-theme="light"] .role-panel-wrap{box-shadow:var(--shadow)}
 
 .panel{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);min-height:296px}
 .panel:not([hidden]){animation:panelIn .46s var(--ease-out)}
@@ -233,7 +235,7 @@ html[data-theme="light"] .act.lead-act:hover{background:linear-gradient(105deg,r
 .act.lead-act b{font-size:15.5px}
 
 /* 2. Platform Directory (Linear-style Hairline Grid) */
-.dir-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.dir-grid{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border-radius:var(--r-lg);overflow:hidden}
 .dir-col{background:var(--surface);padding:22px 18px 16px;display:flex;flex-direction:column}
 .dir-col h3{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--text);margin-bottom:14px}
 .dir-col h3 .icon{width:17px;height:17px;color:var(--primary)}
@@ -252,17 +254,17 @@ html[data-theme="light"] .act.lead-act:hover{background:linear-gradient(105deg,r
 .step-item h3{font-size:17px;font-weight:600;letter-spacing:-.015em;margin-bottom:6px}
 .step-item p{font-size:14.5px;line-height:1.55;color:var(--text-2)}
 
-.trust-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.trust-grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-radius:var(--r-lg);overflow:hidden}
 .trust-cell{background:var(--surface);padding:22px 20px}
 .trust-cell .icon{width:20px;height:20px;color:var(--primary);margin-bottom:12px}
 .trust-cell b{display:block;font-size:15.5px;font-weight:600;margin-bottom:5px}
 .trust-cell p{font-size:13.5px;line-height:1.5;color:var(--text-2)}
 
 .trust-foot{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.org-pill{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line);font-size:13.5px;font-weight:500;line-height:1.38;color:var(--text-2)}
+.org-pill{position:relative;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r-md);background:var(--surface);font-size:13.5px;font-weight:500;line-height:1.38;color:var(--text-2)}
 .org-pill img{width:32px;height:32px;flex:none}
 
-.manifest{margin-top:12px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line)}
+.manifest{position:relative;margin-top:12px;border-radius:var(--r-md);background:var(--surface)}
 .manifest summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 18px;font-size:14.5px;font-weight:600;cursor:pointer;list-style:none;color:var(--text)}
 .manifest summary::-webkit-details-marker,.qa summary::-webkit-details-marker{display:none}
 .manifest summary .icon{color:var(--text-3);transition:transform .2s var(--ease)}
@@ -271,9 +273,9 @@ html[data-theme="light"] .act.lead-act:hover{background:linear-gradient(105deg,r
 
 /* 4. Editorial Testimonials (Resend / Chronicle inspired) */
 .reviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.rev{display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:26px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--specular);transition:border-color .3s var(--ease),transform .34s var(--ease-out)}
+.rev{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:26px;border-radius:var(--r-lg);background:var(--surface);transition:transform .34s var(--ease-out)}
 @media (hover:hover) and (pointer:fine){
-  .rev:hover{border-color:var(--line-2);transform:translateY(-2px)}
+  .rev:hover{transform:translateY(-2px)}
 }
 .rev blockquote{font-size:15px;line-height:1.62;color:var(--text-2)}
 .rev-meta{display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
@@ -299,8 +301,32 @@ html[data-theme="light"] .act.lead-act:hover{background:linear-gradient(105deg,r
 
 /* 6. Final CTA Banner */
 .end{padding:0 0 clamp(60px,7.5vw,92px)}
-.end-box{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;padding:clamp(28px,4.2vw,48px);border-radius:var(--r-lg);background:radial-gradient(64% 130% at 96% 0%,rgba(255,107,44,.22),transparent 62%),var(--surface);border:1px solid var(--line-2);box-shadow:var(--shadow),inset 0 1px 0 var(--specular)}
+.end-box{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;padding:clamp(28px,4.2vw,48px);border-radius:var(--r-lg);background:radial-gradient(64% 130% at 96% 0%,rgba(255,107,44,.22),transparent 62%),var(--surface);box-shadow:var(--shadow)}
 html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,rgba(217,65,10,.10),transparent 62%),#ffffff}
+
+/* Signature top-fade specular borders */
+:is(.top-acts .btn.icon-only,.top-acts .btn.login,.btn.outline,.role-tile,.role-panel-wrap,.dir-grid,.trust-grid,.org-pill,.manifest,.rev,.end-box)::before{
+  content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,var(--edge-top) 0%,var(--edge-mid) 45%,transparent 100%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  transition:background .2s var(--ease);
+}
+:is(.top-acts .btn.icon-only,.top-acts .btn.login,.btn.outline,.role-tile,.rev):hover::before{
+  background:linear-gradient(180deg,var(--edge-hover-top) 0%,var(--edge-hover-mid) 50%,transparent 100%);
+}
+.role-tile[aria-selected="true"]::before{
+  background:linear-gradient(180deg,rgba(255,130,64,.55) 0%,rgba(255,130,64,.22) 55%,transparent 100%);
+}
+html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.btn.outline,.role-tile,.role-panel-wrap,.dir-grid,.trust-grid,.org-pill,.manifest,.rev,.end-box)::before{
+  background:var(--edge-top);
+}
+html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.btn.outline,.role-tile,.rev):hover::before{
+  background:var(--edge-hover-top);
+}
+html[data-theme="light"] .role-tile[aria-selected="true"]::before{
+  background:var(--primary-line);
+}
 .end-copy{max-width:560px}
 .end-copy p{margin-top:10px;font-size:15.5px;color:var(--text-2);line-height:1.5}
 .end-acts{display:flex;flex-wrap:wrap;gap:10px}
@@ -331,9 +357,6 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 }
 @media (max-width:960px){
   .hero-head{grid-template-columns:minmax(0,1fr);gap:22px}
-  .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .wb-bar{flex-direction:column;align-items:stretch;gap:10px}
-  .wb-label{padding-left:2px}
   .panel{grid-template-columns:minmax(0,1fr)}
   .p-left{border-right:0;border-bottom:1px solid var(--line)}
   .steps-row{grid-template-columns:minmax(0,1fr);gap:20px}
@@ -346,11 +369,8 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
   .f-brand{grid-column:1/-1}
 }
 @media (max-width:720px){
-  .tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .tab:nth-child(5){grid-column:1/-1}
-  .tab{padding:0 10px;min-height:42px;font-size:13.5px;gap:7px}
+  .role-tile{padding:0 12px;min-height:44px;font-size:13.5px;gap:8px}
   .dir-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .trust-foot{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
@@ -359,8 +379,6 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
   .hero{padding:20px 0 36px}
   .hero-head{gap:16px;margin-bottom:18px}
   .hero-lead{margin-top:10px;font-size:14.5px}
-  .metric{padding:11px 14px}
-  .metric b{font-size:19px}
   .p-right{grid-template-columns:minmax(0,1fr)}
   .act.lead-act{grid-column:auto}
   .dir-grid{grid-template-columns:minmax(0,1fr)}
@@ -370,21 +388,21 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
   .end-acts .btn{flex:1 1 auto}
 }
 @media (max-width:380px){
-  .tab{font-size:12.5px;gap:5px;padding:0 8px}
-  .tab .icon{width:15px;height:15px}
+  .role-tile{font-size:12.5px;gap:6px;padding:0 10px}
+  .role-tile .icon{width:15px;height:15px}
 }
 
 /* Smooth Motion & Reduced Motion */
 @media (prefers-reduced-motion:no-preference){
   .hero-head{animation:panelIn .62s var(--ease-out) both}
-  .workbench{animation:panelIn .68s var(--ease-out) .08s both}
+  .role-panel-wrap{animation:panelIn .68s var(--ease-out) .08s both}
   .qa .rest:not([hidden]){animation:panelIn .44s var(--ease-out)}
   [data-reveal="wait"]{opacity:0;translate:0 8px}
   [data-reveal="in"]{opacity:1;translate:0 0;transition:opacity .72s var(--ease-out),translate .76s var(--ease-out)}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto!important}
-  .dd-menu,.drawer,.panel,.hero-head,.workbench,.qa .rest{animation:none!important}
+  .dd-menu,.drawer,.panel,.hero-head,.role-panel-wrap,.qa .rest{animation:none!important}
   .rev:hover,.btn.primary:hover,.btn:active{transform:none!important}
 }
 </style>
@@ -394,8 +412,9 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008"/></symbol>
+  <symbol id="i-sun-f" viewBox="0 0 24 24"><path d="M12 19a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1z"/><path d="M18.313 16.91l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.218 -1.567l.102 .07z"/><path d="M7.007 16.993a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0z"/><path d="M4 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z"/><path d="M21 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z"/><path d="M6.213 4.81l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.217 -1.567l.102 .07z"/><path d="M19.107 4.893a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0z"/><path d="M12 2a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1z"/><path d="M12 7a5 5 0 1 1 -4.995 5.217l-.005 -.217l.005 -.217a5 5 0 0 1 4.995 -4.783z"/></symbol>
+  <symbol id="i-moon-f" viewBox="0 0 24 24"><path d="M12 1.992a10 10 0 1 0 9.236 13.838c.341 -.82 -.476 -1.644 -1.298 -1.31a6.5 6.5 0 0 1 -6.864 -10.787l.077 -.08c.551 -.63 .113 -1.653 -.758 -1.653h-.266l-.068 -.006l-.06 -.002z"/></symbol>
+  <symbol id="i-pin-f" viewBox="0 0 24 24"><path d="M18.364 4.636a9 9 0 0 1 .203 12.519l-.203 .21l-4.243 4.242a3 3 0 0 1 -4.097 .135l-.144 -.135l-4.244 -4.243a9 9 0 0 1 12.728 -12.728zm-6.364 3.364a3 3 0 1 0 0 6a3 3 0 0 0 0 -6"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12L20 4l-4 16-4-7-8-1z"/><path d="M12 13l8-9"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
@@ -432,12 +451,12 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 
 <header class="top">
   <div class="top-in">
-    <a class="logo" href="./"><img src="assets/logo.png?v=20261213v74" alt="" width="26" height="26"><span>СОУС</span></a>
+    <a class="logo" href="./"><img src="assets/logo.png?v=20261213v75" alt="" width="26" height="26"><span>СОУС</span></a>
     <nav class="nav" aria-label="Разделы платформы">
       <div class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="m-work">Работа<svg class="icon"><use href="#i-down"/></svg></button>
         <div class="dd-menu" id="m-work" role="menu" hidden><a role="menuitem" href="vacancies/"><svg class="icon"><use href="#i-brief"/></svg><span>Вакансии и работа</span></a><a role="menuitem" href="specialists/"><svg class="icon"><use href="#i-users"/></svg><span>Специалисты и резюме</span></a><a role="menuitem" href="gigs/"><svg class="icon"><use href="#i-clock"/></svg><span>Подработки и подмены</span></a></div></div>
       <div class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="m-own">Автовладельцам<svg class="icon"><use href="#i-down"/></svg></button>
-        <div class="dd-menu" id="m-own" role="menu" hidden><a role="menuitem" href="orders/"><svg class="icon"><use href="#i-send"/></svg><span>Заявки на услуги</span></a><a role="menuitem" href="promos/"><svg class="icon"><use href="#i-tag"/></svg><span>Акции и кэшбэк</span></a><a role="menuitem" href="companies/"><svg class="icon"><use href="#i-car"/></svg><span>Каталог студий</span></a><a role="menuitem" href="sous-map/"><svg class="icon"><use href="#i-pin"/></svg><span>СОУС Карты</span></a></div></div>
+        <div class="dd-menu" id="m-own" role="menu" hidden><a role="menuitem" href="orders/"><svg class="icon"><use href="#i-send"/></svg><span>Заявки на услуги</span></a><a role="menuitem" href="promos/"><svg class="icon"><use href="#i-tag"/></svg><span>Акции и кэшбэк</span></a><a role="menuitem" href="companies/"><svg class="icon"><use href="#i-car"/></svg><span>Точки сервиса</span></a></div></div>
       <div class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="m-sup">Закупки и поставщики<svg class="icon"><use href="#i-down"/></svg></button>
         <div class="dd-menu" id="m-sup" role="menu" hidden><a role="menuitem" href="supply-requests/"><svg class="icon"><use href="#i-doc"/></svg><span>Заявки на закупку<small>Запросы студий на товары</small></span></a><a role="menuitem" href="suppliers/?tab=purchases"><svg class="icon"><use href="#i-box"/></svg><span>Коллективные закупки<small>Партии от поставщиков</small></span></a><a role="menuitem" href="suppliers/"><svg class="icon"><use href="#i-cart"/></svg><span>Каталог поставщиков<small>Прайсы и дистрибьюторы</small></span></a></div></div>
       <div class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="m-svc">Сервисы<svg class="icon"><use href="#i-down"/></svg></button>
@@ -446,8 +465,8 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
         <div class="dd-menu" id="m-com" role="menu" hidden><a role="menuitem" href="feed/"><svg class="icon"><use href="#i-news"/></svg><span>Лента новостей</span></a><a role="menuitem" href="chats/"><svg class="icon"><use href="#i-chat"/></svg><span>Чаты и общение</span></a><a role="menuitem" href="blacklist/"><svg class="icon"><use href="#i-ban"/></svg><span>Чёрные списки</span></a><a role="menuitem" href="training/"><svg class="icon"><use href="#i-cap"/></svg><span>Учебный центр</span></a><a role="menuitem" href="events/"><svg class="icon"><use href="#i-cal"/></svg><span>Мероприятия и события</span></a></div></div>
     </nav>
     <div class="top-acts">
-      <a class="btn sm ghost icon-only" href="sous-map/" aria-label="СОУС Карты" title="СОУС Карты"><svg class="icon"><use href="#i-pin"/></svg></a>
-      <button type="button" class="btn sm ghost icon-only" id="theme-btn" aria-label="Сменить тему" title="Сменить тему"><svg class="icon"><use id="theme-ico" href="#i-sun"/></svg></button>
+      <a class="btn sm ghost icon-only" href="sous-map/" aria-label="СОУС Карты" title="СОУС Карты"><svg class="icon icon-f"><use href="#i-pin-f"/></svg></a>
+      <button type="button" class="btn sm ghost icon-only" id="theme-btn" aria-label="Сменить тему" title="Сменить тему"><svg class="icon icon-f"><use id="theme-ico" href="#i-sun-f"/></svg></button>
       <a class="btn sm login" id="home-auth-btn" href="login/"><svg class="icon"><use href="#i-login"/></svg>Войти</a>
       <button type="button" class="btn sm ghost icon-only burger" id="burger-btn" aria-label="Меню" aria-expanded="false" aria-controls="drawer"><svg class="icon"><use href="#i-menu"/></svg></button>
     </div>
@@ -456,11 +475,11 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-label="Меню">
   <div class="drawer-in">
-    <div class="drawer-top"><a class="logo" href="./"><img src="assets/logo.png?v=20261213v74" alt="" width="26" height="26"><span>СОУС</span></a><button type="button" class="btn sm ghost icon-only" id="drawer-close" aria-label="Закрыть меню"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="drawer-top"><a class="logo" href="./"><img src="assets/logo.png?v=20261213v75" alt="" width="26" height="26"><span>СОУС</span></a><button type="button" class="btn sm ghost icon-only" id="drawer-close" aria-label="Закрыть меню"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="drawer-auth" id="drawer-auth"><a class="btn" href="login/">Войти</a><a class="btn primary" href="login/#/register">Регистрация</a></div>
     <nav aria-label="Мобильное меню">
       <details class="dg"><summary><svg class="icon"><use href="#i-brief"/></svg>Работа<svg class="icon dg-chev"><use href="#i-down"/></svg></summary><div class="dg-list"><a href="vacancies/"><svg class="icon"><use href="#i-brief"/></svg><span>Вакансии и работа</span></a><a href="specialists/"><svg class="icon"><use href="#i-users"/></svg><span>Специалисты и резюме</span></a><a href="gigs/"><svg class="icon"><use href="#i-clock"/></svg><span>Подработки и подмены</span></a></div></details>
-      <details class="dg"><summary><svg class="icon"><use href="#i-car"/></svg>Автовладельцам<svg class="icon dg-chev"><use href="#i-down"/></svg></summary><div class="dg-list"><a href="orders/"><svg class="icon"><use href="#i-send"/></svg><span>Заявки на услуги</span></a><a href="promos/"><svg class="icon"><use href="#i-tag"/></svg><span>Акции и кэшбэк</span></a><a href="companies/"><svg class="icon"><use href="#i-car"/></svg><span>Каталог студий</span></a><a href="sous-map/"><svg class="icon"><use href="#i-pin"/></svg><span>СОУС Карты</span></a></div></details>
+      <details class="dg"><summary><svg class="icon"><use href="#i-car"/></svg>Автовладельцам<svg class="icon dg-chev"><use href="#i-down"/></svg></summary><div class="dg-list"><a href="orders/"><svg class="icon"><use href="#i-send"/></svg><span>Заявки на услуги</span></a><a href="promos/"><svg class="icon"><use href="#i-tag"/></svg><span>Акции и кэшбэк</span></a><a href="companies/"><svg class="icon"><use href="#i-car"/></svg><span>Точки сервиса</span></a></div></details>
       <details class="dg"><summary><svg class="icon"><use href="#i-box"/></svg>Закупки и поставщики<svg class="icon dg-chev"><use href="#i-down"/></svg></summary><div class="dg-list"><a href="supply-requests/"><svg class="icon"><use href="#i-doc"/></svg><span>Заявки на закупку<small>Запросы студий на товары</small></span></a><a href="suppliers/?tab=purchases"><svg class="icon"><use href="#i-box"/></svg><span>Коллективные закупки<small>Партии от поставщиков</small></span></a><a href="suppliers/"><svg class="icon"><use href="#i-cart"/></svg><span>Каталог поставщиков<small>Прайсы и дистрибьюторы</small></span></a></div></details>
       <details class="dg"><summary><svg class="icon"><use href="#i-layers"/></svg>Сервисы<svg class="icon dg-chev"><use href="#i-down"/></svg></summary><div class="dg-list"><a href="calculator/"><svg class="icon"><use href="#i-calc"/></svg><span>Калькулятор расхода химии</span></a><a href="analytics/"><svg class="icon"><use href="#i-chart"/></svg><span>Аналитика для бизнеса</span></a></div></details>
       <details class="dg"><summary><svg class="icon"><use href="#i-chat"/></svg>Сообщество<svg class="icon dg-chev"><use href="#i-down"/></svg></summary><div class="dg-list"><a href="feed/"><svg class="icon"><use href="#i-news"/></svg><span>Лента новостей</span></a><a href="chats/"><svg class="icon"><use href="#i-chat"/></svg><span>Чаты и общение</span></a><a href="blacklist/"><svg class="icon"><use href="#i-ban"/></svg><span>Чёрные списки</span></a><a href="training/"><svg class="icon"><use href="#i-cap"/></svg><span>Учебный центр</span></a><a href="events/"><svg class="icon"><use href="#i-cal"/></svg><span>Мероприятия и события</span></a></div></details>
@@ -472,34 +491,27 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 </div>
 
 <main id="app" tabindex="-1">
-  <!-- 1. Hero + Role Workbench -->
+  <!-- 1. Hero + Standalone Role Switcher -->
   <section class="hero">
-    <div class="hero-bg" aria-hidden="true"></div>
     <div class="wrap">
       <div class="hero-head">
         <div>
           <h1>Экосистема для <span>автомоек, детейлинга</span> и&nbsp;автосервисов</h1>
           <p class="hero-lead">Заявки на услуги, работа, подмены, закупки и проверенные компании в одном пространстве. Выберите роль и перейдите сразу к задаче.</p>
         </div>
-        <div class="metrics" aria-label="Показатели платформы">
-          <div class="metric"><b>2 000+</b><span>проверенных студий</span></div>
-          <div class="metric"><b>3 000+</b><span>мастеров в базе</span></div>
-          <div class="metric"><b>58</b><span>поставщиков и дистрибьюторов</span></div>
-          <div class="metric"><b>1 день</b><span>проверка по реестрам ФНС</span></div>
+        <div class="role-picker">
+          <span class="role-label" id="r-head">Выберите свою роль</span>
+          <div class="tabs" role="tablist" aria-labelledby="r-head">
+            <button class="tab role-tile" role="tab" id="t-own" aria-controls="p-own" aria-selected="true"><svg class="icon"><use href="#i-car"/></svg><span>Автовладельцам</span></button>
+            <button class="tab role-tile" role="tab" id="t-biz" aria-controls="p-biz" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-store"/></svg><span>Руководителям</span></button>
+            <button class="tab role-tile" role="tab" id="t-pro" aria-controls="p-pro" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-wrench"/></svg><span>Специалистам</span></button>
+            <button class="tab role-tile" role="tab" id="t-sup" aria-controls="p-sup" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-box"/></svg><span>Поставщикам</span></button>
+            <button class="tab role-tile" role="tab" id="t-par" aria-controls="p-par" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-handshake"/></svg><span>Партнёрам</span></button>
+          </div>
         </div>
       </div>
 
-      <div class="workbench" id="roles">
-        <div class="wb-bar">
-          <span class="wb-label" id="r-head">Ваша роль</span>
-          <div class="tabs" role="tablist" aria-labelledby="r-head">
-            <button class="tab" role="tab" id="t-own" aria-controls="p-own" aria-selected="true"><svg class="icon"><use href="#i-car"/></svg><span>Автовладельцам</span></button>
-            <button class="tab" role="tab" id="t-biz" aria-controls="p-biz" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-store"/></svg><span>Руководителям</span></button>
-            <button class="tab" role="tab" id="t-pro" aria-controls="p-pro" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-wrench"/></svg><span>Специалистам</span></button>
-            <button class="tab" role="tab" id="t-sup" aria-controls="p-sup" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-box"/></svg><span>Поставщикам</span></button>
-            <button class="tab" role="tab" id="t-par" aria-controls="p-par" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-handshake"/></svg><span>Партнёрам</span></button>
-          </div>
-        </div>
+      <div class="role-panel-wrap" id="roles">
 
         <div class="panel" role="tabpanel" id="p-own" aria-labelledby="t-own">
           <div class="p-left">
@@ -518,7 +530,7 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
           <div class="p-right">
             <a class="act lead-act" href="orders/#/new"><span class="ai"><svg class="icon"><use href="#i-send"/></svg></span><span class="act-txt"><b>Создать заявку на услугу</b><small>Опишите задачу, студии предложат цену и свободное окно</small></span><svg class="icon arr"><use href="#i-chev"/></svg></a>
             <a class="act" href="sous-map/"><span class="ai"><svg class="icon"><use href="#i-pin"/></svg></span><span class="act-txt"><b>Студии на карте</b><small>Часы работы и отзывы рядом</small></span><svg class="icon arr"><use href="#i-chev"/></svg></a>
-            <a class="act" href="companies/"><span class="ai"><svg class="icon"><use href="#i-shield"/></svg></span><span class="act-txt"><b>Каталог студий</b><small>Профили, прайсы и ЕГРЮЛ</small></span><svg class="icon arr"><use href="#i-chev"/></svg></a>
+            <a class="act" href="companies/"><span class="ai"><svg class="icon"><use href="#i-shield"/></svg></span><span class="act-txt"><b>Точки сервиса</b><small>Профили, прайсы и ЕГРЮЛ</small></span><svg class="icon arr"><use href="#i-chev"/></svg></a>
             <a class="act" href="promos/"><span class="ai"><svg class="icon"><use href="#i-tag"/></svg></span><span class="act-txt"><b>Акции и кэшбэк</b><small>Скидки по QR-коду</small></span><svg class="icon arr"><use href="#i-chev"/></svg></a>
             <a class="act" href="orders/"><span class="ai"><svg class="icon"><use href="#i-doc"/></svg></span><span class="act-txt"><b>Мои заявки</b><small>Отклики и статусы</small></span><svg class="icon arr"><use href="#i-chev"/></svg></a>
           </div>
@@ -637,7 +649,7 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
           <h3><svg class="icon"><use href="#i-car"/></svg>Автовладельцам</h3>
           <a href="orders/"><b>Заявки на услуги<svg class="icon"><use href="#i-chev"/></svg></b><small>Исполнители откликаются со своей ценой</small></a>
           <a href="promos/"><b>Акции и кэшбэк<svg class="icon"><use href="#i-chev"/></svg></b><small>Скидки по QR-коду</small></a>
-          <a href="companies/"><b>Каталог студий<svg class="icon"><use href="#i-chev"/></svg></b><small>Мойки, детейлинг, автосервисы</small></a>
+          <a href="companies/"><b>Точки сервиса<svg class="icon"><use href="#i-chev"/></svg></b><small>Мойки, детейлинг, автосервисы</small></a>
           <a href="sous-map/"><b>СОУС Карты<svg class="icon"><use href="#i-chev"/></svg></b><small>Студии и сервисы на карте</small></a>
         </div>
         <div class="dir-col">
@@ -695,8 +707,8 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
       </div>
 
       <div class="trust-foot">
-        <div class="org-pill"><img src="assets/logo.png?v=20261213v74" alt="" width="32" height="32"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
-        <div class="org-pill"><img src="assets/logo.png?v=20261213v74" alt="" width="32" height="32"><span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
+        <div class="org-pill"><img src="assets/logo.png?v=20261213v75" alt="" width="32" height="32"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
+        <div class="org-pill"><img src="assets/logo.png?v=20261213v75" alt="" width="32" height="32"><span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
       </div>
 
       <details class="manifest">
@@ -720,21 +732,21 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
         <article class="rev">
           <blockquote>«Нашла проверенную студию в пяти минутах от дома, записалась онлайн и получила скидку 20% по партнёрскому промокоду. Итоговый чек совпал с предварительной калькуляцией.»</blockquote>
           <div class="rev-meta">
-            <img src="assets/avatars/p2.jpg?v=20261213v74" alt="Марина Литвин" width="42" height="42" loading="lazy">
+            <img src="assets/avatars/p2.jpg?v=20261213v75" alt="Марина Литвин" width="42" height="42" loading="lazy">
             <div><b>Марина Литвин</b><small>Автовладелец, Москва</small></div>
           </div>
         </article>
         <article class="rev">
           <blockquote>«За первый квартал закрыли четыре вакансии, которые ранее оставались открытыми по полугоду. Приходят мастера с подтверждённым опытом, портфолио и рекомендациями.»</blockquote>
           <div class="rev-meta">
-            <img src="assets/avatars/p1.jpg?v=20261213v74" alt="Андрей Волков" width="42" height="42" loading="lazy">
+            <img src="assets/avatars/p1.jpg?v=20261213v75" alt="Андрей Волков" width="42" height="42" loading="lazy">
             <div><b>Андрей Волков</b><small>Детейлинг-студия «Блеск», Москва</small></div>
           </div>
         </article>
         <article class="rev">
           <blockquote>«После сертификационной программы по керамике средний чек по моим заказам вырос почти вдвое. Работодатели отвечают на отклик в тот же день, а не через неделю.»</blockquote>
           <div class="rev-meta">
-            <img src="assets/avatars/p4.jpg?v=20261213v74" alt="Илья Князев" width="42" height="42" loading="lazy">
+            <img src="assets/avatars/p4.jpg?v=20261213v75" alt="Илья Князев" width="42" height="42" loading="lazy">
             <div><b>Илья Князев</b><small>Старший детейлер, 7 лет в индустрии</small></div>
           </div>
         </article>
@@ -789,7 +801,7 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 <footer class="footer">
   <div class="wrap f-grid">
     <div class="f-brand">
-      <a class="logo" href="./"><img src="assets/logo.png?v=20261213v74" alt="" width="24" height="24"><span>СОУС</span></a>
+      <a class="logo" href="./"><img src="assets/logo.png?v=20261213v75" alt="" width="24" height="24"><span>СОУС</span></a>
       <p>Система объединений услуг и специалистов для автомоек, детейлинга и автосервисов</p>
       <div class="f-contacts"><a href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
       <span class="f-copy">© 2026 СОУС, демонстрационный стенд</span>
@@ -805,7 +817,7 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
       <b>Автовладельцам</b>
       <a href="orders/">Заявки на услуги</a>
       <a href="promos/">Акции и кэшбэк</a>
-      <a href="companies/">Каталог студий</a>
+      <a href="companies/">Точки сервиса</a>
     </nav>
     <nav class="f-col" aria-label="Информация">
       <b>Информация</b>
@@ -823,7 +835,7 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
     var ico=document.getElementById('theme-ico');
     if(!ico)return;
     var isLight=document.documentElement.dataset.theme==='light';
-    ico.setAttribute('href',isLight?'#i-moon':'#i-sun');
+    ico.setAttribute('href',isLight?'#i-moon-f':'#i-sun-f');
   }
   syncThemeIcon();
   document.getElementById('theme-btn').addEventListener('click',function(){

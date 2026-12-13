@@ -62,8 +62,7 @@ const NAV = [
   ["Автовладельцам", [
     ["/orders", "Заявки на услуги"],
     ["/promos", "Акции и кэшбэк"],
-    ["/companies", "Каталог студий"],
-    ["/sous-map", "СОУС Карты"],
+    ["/companies", "Точки сервиса"],
   ]],
   ["Закупки и поставщики", [
     ["/supply-requests", "Заявки на закупку", "Запросы студий на товары"],
@@ -800,7 +799,7 @@ function renderFooter() {
     </nav>
     <nav class="footer-col" aria-label="Автовладельцам и сообщество">
       <b>Сервисы и сообщество</b>
-      <a href="${pageHref("/companies")}">Каталог студий</a>
+      <a href="${pageHref("/companies")}">Точки сервиса</a>
       <a href="${pageHref("/orders")}">Заявки на услуги</a>
       <a href="${pageHref("/feed")}">Лента новостей</a>
       <a href="${pageHref("/blacklist")}">Чёрные списки</a>
