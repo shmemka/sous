@@ -1,6 +1,6 @@
 /* =========================================================
    СОУС · главная страница:
-   1) LightTunnel — 2-секундная заставка при первом входе
+   1) LightTunnel — заставка при входе (каждый раз при обновлении)
    2) GradientBlinds — деликатный минималистичный фон первого экрана
    ========================================================= */
 (function () {
@@ -59,9 +59,6 @@
       overlay.remove();
       return;
     }
-    try {
-      sessionStorage.setItem('sous-intro-seen', '1');
-    } catch (e) {}
 
     const canvas = overlay.querySelector('.light-tunnel-canvas');
     const gl = canvas?.getContext('webgl2', {
@@ -72,17 +69,20 @@
       stencil: false
     });
 
-    let dismissed = false;
+    let leaving = false;
+    let disposed = false;
     let cleanup = () => {};
 
     const dismiss = () => {
-      if (dismissed) return;
-      dismissed = true;
+      if (leaving || disposed) return;
+      leaving = true;
       overlay.classList.add('is-leaving');
       setTimeout(() => {
+        if (disposed) return;
+        disposed = true;
         cleanup();
         overlay.remove();
-      }, 560);
+      }, 750);
     };
 
     if (!canvas || !gl) {
@@ -259,26 +259,27 @@ void main() {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-    const INTRO_SECONDS = 1.6;
-    const cable = hexToRGB('#ef4444');
-    const pulse = hexToRGB('#ef4444');
-    const tunnel = hexToRGB('#ef4444');
+    const INTRO_SECONDS = 1.1;
+    const cable = hexToRGB('#ff7033');
+    const pulse = hexToRGB('#ffb07c');
+    const tunnel = hexToRGB('#c92a14');
     const pointer = { x: 0, y: 0, inside: false };
     const steer = { x: 0, y: 0 };
-    const surge = { age: 10 };
+    const surge = { age: 10, autoFired: false };
     let time = 0;
     let drift = 0;
-    let reveal = 0;
+    let elapsed = 0;
+    let reveal = 0.38;
     let raf = 0;
     let last = 0;
 
     const render = () => {
+      if (disposed) return;
       const width = canvas.width;
       const height = canvas.height;
       const ratio = width / Math.max(1, overlay.clientWidth);
       const minSide = Math.min(width, height);
       const flow = -1; // inward
-      const span = 3.4;
       const travel = surge.age * 2.6;
       const surgeDepth = -0.6 + travel;
       const surgeLevel = surge.age < 2.4 ? Math.min(1, surge.age / 0.12) * Math.exp(-surge.age * 1.1) : 0;
@@ -295,25 +296,25 @@ void main() {
       gl.uniform1f(u.uTime, time);
       gl.uniform1f(u.uDrift, drift);
       gl.uniform2f(u.uSteer, steer.x, steer.y);
-      gl.uniform1f(u.uBend, 0.4 * 0.45);
+      gl.uniform1f(u.uBend, 0.45 * 0.45);
       gl.uniform1f(u.uCount, 56);
       gl.uniform1f(u.uSwing, (Math.sin(drift * 0.9) * 0.5 * 0.5) / (Math.PI * 2));
       gl.uniform1f(u.uWave, 0.3 * 0.15);
-      gl.uniform1f(u.uWidth, (0.25 + 0.35 * 1.5) * ratio);
-      gl.uniform1f(u.uPulseWidth, 0.6 + 1 * 0.9);
+      gl.uniform1f(u.uWidth, (0.25 + 0.42 * 1.5) * ratio);
+      gl.uniform1f(u.uPulseWidth, 0.6 + 1.15 * 0.9);
       gl.uniform1f(u.uHead, pulseLength * (0.08 + pulseBlend * 0.22));
       gl.uniform1f(u.uTail, pulseLength * (0.5 + pulseBlend * 0.7));
-      gl.uniform1f(u.uChance, 0.55);
+      gl.uniform1f(u.uChance, 0.62);
       gl.uniform1f(u.uSpacing, 0.4);
-      gl.uniform1f(u.uPulseSpeed, 2.3 * 4);
+      gl.uniform1f(u.uPulseSpeed, 2.6 * 4);
       gl.uniform1f(u.uFlow, flow);
       gl.uniform1f(u.uHalo, 1.2 + 0.15 * 8);
-      gl.uniform1f(u.uGlow, 1.0);
-      gl.uniform1f(u.uBrightness, 1.0);
+      gl.uniform1f(u.uGlow, 1.25);
+      gl.uniform1f(u.uBrightness, 1.25);
       gl.uniform1f(u.uVariance, 1.0);
-      gl.uniform1f(u.uBody, 0.22);
-      gl.uniform1f(u.uFadeNear, 0.5);
-      gl.uniform1f(u.uFadeFar, 2.0);
+      gl.uniform1f(u.uBody, 0.32);
+      gl.uniform1f(u.uFadeNear, 0.32);
+      gl.uniform1f(u.uFadeFar, 2.1);
       gl.uniform3fv(u.uCable, cable);
       gl.uniform3fv(u.uPulse, pulse);
       gl.uniform3fv(u.uTunnel, tunnel);
@@ -337,12 +338,22 @@ void main() {
 
     const frame = (now) => {
       raf = 0;
-      if (dismissed || document.hidden) return;
+      if (disposed) return;
+      if (document.hidden) {
+        last = 0;
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
       last = now;
       time += dt * 0.14;
       drift += dt * 0.34;
+      elapsed += dt;
       surge.age += dt;
+      if (!surge.autoFired && elapsed >= 0.45) {
+        surge.autoFired = true;
+        surge.age = 0;
+      }
       if (reveal < 1) reveal = Math.min(1, reveal + dt / INTRO_SECONDS);
 
       const target = pointer.inside ? [pointer.x * 0.25, pointer.y * 0.25] : [0, 0];
@@ -351,6 +362,7 @@ void main() {
       steer.y += (target[1] - steer.y) * follow;
 
       render();
+      if (!leaving && elapsed >= 2.2) dismiss();
       raf = requestAnimationFrame(frame);
     };
 
@@ -375,7 +387,9 @@ void main() {
     resize();
     raf = requestAnimationFrame(frame);
 
+    const safetyTimer = setTimeout(dismiss, 4000);
     cleanup = () => {
+      clearTimeout(safetyTimer);
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
@@ -387,8 +401,6 @@ void main() {
       gl.deleteVertexArray(vao);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-
-    setTimeout(dismiss, 1750);
   }
 
   /* ---------- 2. GradientBlinds Hero Background ---------- */
@@ -407,7 +419,6 @@ void main() {
 
     const MAX_COLORS = 8;
     const MAX_WAVES = 4;
-    const INTRO_SECONDS = 1.8;
     const RIPPLE_SECONDS = 1.6;
 
     const VERTEX = `#version 300 es
@@ -604,7 +615,7 @@ void main() {
     const u = shader.uniforms;
     const vao = gl.createVertexArray();
 
-    const stops = ['#ef4444', '#f97316'];
+    const stops = ['#b8250a', '#e84e14', '#ff7b3a'];
     const flatColors = new Float32Array(MAX_COLORS * 3);
     for (let i = 0; i < MAX_COLORS; i++) {
       flatColors.set(hexToRGB(stops[Math.min(i, stops.length - 1)]), i * 3);
@@ -620,14 +631,13 @@ void main() {
     let time = 0;
     let swayTime = 0;
     let grainTime = 0;
-    let introClock = reduce ? 1 : 0;
     let raf = 0;
     let last = 0;
     let visible = true;
 
     const blindTotal = () => {
-      const byWidth = Math.max(1, Math.floor(view.width / 64));
-      return Math.max(1, Math.min(16, byWidth));
+      const byWidth = Math.max(1, Math.floor(view.width / 58));
+      return Math.max(1, Math.min(18, byWidth));
     };
 
     const draw = () => {
@@ -638,26 +648,26 @@ void main() {
       gl.uniform2f(u.uResolution, canvas.width, canvas.height);
       gl.uniform1f(u.uTime, time);
       gl.uniform2f(u.uMouse, light.x * view.ratio, (view.height - light.y) * view.ratio);
-      gl.uniform1f(u.uAngle, (20 * Math.PI) / 180);
-      gl.uniform1f(u.uNoise, 0.18);
+      gl.uniform1f(u.uAngle, (22 * Math.PI) / 180);
+      gl.uniform1f(u.uNoise, 0.12);
       gl.uniform1f(u.uBlindCount, blindTotal());
-      gl.uniform1f(u.uSpotlightRadius, 0.55);
-      gl.uniform1f(u.uSpotlightSoftness, 1.2);
-      gl.uniform1f(u.uSpotlightOpacity, 0.75);
+      gl.uniform1f(u.uSpotlightRadius, 0.65);
+      gl.uniform1f(u.uSpotlightSoftness, 1.35);
+      gl.uniform1f(u.uSpotlightOpacity, 0.85);
       gl.uniform1f(u.uMirror, 0);
       gl.uniform1f(u.uDistort, 0);
       gl.uniform1f(u.uShineFlip, 0);
       gl.uniform3fv(u.uColors, flatColors);
-      gl.uniform1i(u.uColorCount, 2);
+      gl.uniform1i(u.uColorCount, 3);
       gl.uniform1f(u.uLightMode, isLight ? 1 : 0);
-      gl.uniform1f(u.uShine, 0.32);
-      gl.uniform1f(u.uRelief, 0.45);
-      gl.uniform1f(u.uGlow, 0.12);
-      gl.uniform1f(u.uSway, reduce ? 0 : 0.28);
+      gl.uniform1f(u.uShine, 0.28);
+      gl.uniform1f(u.uRelief, 0.52);
+      gl.uniform1f(u.uGlow, 0.18);
+      gl.uniform1f(u.uSway, reduce ? 0 : 0.24);
       gl.uniform1f(u.uSwayTime, swayTime);
-      gl.uniform1f(u.uHover, hover * 0.55);
+      gl.uniform1f(u.uHover, hover * 0.5);
       gl.uniform4fv(u.uWaves, waves);
-      gl.uniform1f(u.uIntro, introClock);
+      gl.uniform1f(u.uIntro, 1);
       gl.uniform1f(u.uGrainTime, grainTime);
       gl.uniform3fv(u.uLightColor, [1, 1, 1]);
       gl.uniform1f(u.uPerspective, 0);
@@ -712,9 +722,8 @@ void main() {
       const dt = last ? clamp((now - last) / 1000, 0.001, 1 / 20) : 1 / 60;
       last = now;
       time += dt;
-      if (!reduce) swayTime += dt * 0.65;
+      if (!reduce) swayTime += dt * 0.5;
       grainTime = Math.floor(time * 24) * 17.13;
-      if (introClock < 1) introClock = Math.min(1, introClock + dt / INTRO_SECONDS);
       hover += ((pointer.inside ? 1 : 0) - hover) * (1 - Math.exp(-dt / 0.35));
       aim();
       follow(dt);
@@ -722,7 +731,7 @@ void main() {
         if (waves[i * 4 + 3] > 0 && time - waves[i * 4 + 2] > RIPPLE_SECONDS) waves[i * 4 + 3] = 0;
       }
       draw();
-      if (!reduce || introClock < 1) raf = requestAnimationFrame(frame);
+      if (!reduce) raf = requestAnimationFrame(frame);
     };
 
     function wake() {

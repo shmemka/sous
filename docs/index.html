@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>СОУС | Экосистема для автомоек, детейлинга и автосервисов</title>
 <meta name="description" content="Заявки на услуги, вакансии и смены, оптовые закупки и проверенные студии на карте. Экосистема для автовладельцев, студий, мастеров и поставщиков.">
-<link rel="icon" type="image/png" href="assets/logo.png?v=20261213v81">
+<link rel="icon" type="image/png" href="assets/logo.png?v=20261213v82">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -211,13 +211,13 @@ body.menu-open{overflow:hidden}
 .link-go:hover{gap:10px}
 
 /* 1. Первый экран (как на coyc/e/) + Intro & Hero Blinds */
-.sous-intro{position:fixed;inset:0;z-index:200;background:#090504;display:grid;place-items:center;overflow:hidden;transition:opacity .52s var(--ease-out),transform .52s var(--ease-out)}
-.sous-intro.is-leaving{opacity:0;transform:scale(1.03);pointer-events:none}
+.sous-intro{position:fixed;inset:0;z-index:200;background:#0b0604;display:grid;place-items:center;overflow:hidden;transition:opacity .72s var(--ease-out),transform .72s var(--ease-out)}
+.sous-intro.is-leaving{opacity:0;transform:scale(1.04);pointer-events:none}
 .light-tunnel-canvas,.gradient-blinds-canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
-.sous-intro-brand{position:relative;z-index:2;display:flex;align-items:center;gap:12px;font:700 28px/1 var(--font-display);color:#fff;letter-spacing:.04em;pointer-events:none;animation:heroFadeUp .55s var(--ease-out) both}
-.sous-intro-brand img{width:34px;height:34px;filter:drop-shadow(0 0 18px rgba(239,68,68,.55))}
-.hero-blinds{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.24;mix-blend-mode:lighten;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.55) 55%,transparent 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.55) 55%,transparent 100%)}
-html[data-theme="light"] .hero-blinds{opacity:.16;mix-blend-mode:normal}
+.sous-intro-brand{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 24px;border-radius:999px;background:radial-gradient(circle,rgba(11,6,4,.72) 0%,transparent 72%);font:700 28px/1 var(--font-display);color:#fff;letter-spacing:.04em;pointer-events:none;animation:heroFadeUp .55s var(--ease-out) both}
+.sous-intro-brand img{width:34px;height:34px;filter:drop-shadow(0 0 18px rgba(255,112,51,.58))}
+.hero-blinds{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.22;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.6) 52%,transparent 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.6) 52%,transparent 100%)}
+html[data-theme="light"] .hero-blinds{opacity:.14;mix-blend-mode:normal}
 .hero .wrap{position:relative;z-index:2}
 .card{background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--line-2),var(--line) 60%) border-box;border:1px solid transparent;border-radius:var(--r-card)}
 .hero{position:relative;overflow:clip;background:var(--bg);color:var(--text);padding:clamp(40px,5vw,72px) 0 clamp(48px,6vw,80px)}
@@ -482,9 +482,9 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
 <body>
 <div class="sous-intro" id="sous-intro" hidden aria-hidden="true">
   <canvas class="light-tunnel-canvas"></canvas>
-  <div class="sous-intro-brand"><img src="assets/logo.png?v=20261213v81" alt="" width="34" height="34"><span>СОУС</span></div>
+  <div class="sous-intro-brand"><img src="assets/logo.png?v=20261213v82" alt="" width="34" height="34"><span>СОУС</span></div>
 </div>
-<script>try{if(!sessionStorage.getItem('sous-intro-seen')&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){document.getElementById('sous-intro').hidden=false}}catch(e){}</script>
+<script>try{if(!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){document.getElementById('sous-intro').hidden=false}}catch(e){}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
@@ -530,7 +530,7 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
 
 <header class="top">
   <div class="top-in">
-    <a class="logo" href="./"><img src="assets/logo.png?v=20261213v81" alt="" width="26" height="26"><span>СОУС</span></a>
+    <a class="logo" href="./"><img src="assets/logo.png?v=20261213v82" alt="" width="26" height="26"><span>СОУС</span></a>
     <nav class="nav" aria-label="Разделы платформы">
       <div class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="m-work">Работа<svg class="icon"><use href="#i-down"/></svg></button>
         <div class="dd-menu" id="m-work" role="menu" hidden><a role="menuitem" href="vacancies/"><svg class="icon"><use href="#i-brief"/></svg><span>Вакансии и работа</span></a><a role="menuitem" href="specialists/"><svg class="icon"><use href="#i-users"/></svg><span>Специалисты и резюме</span></a><a role="menuitem" href="gigs/"><svg class="icon"><use href="#i-clock"/></svg><span>Подработки и подмены</span></a></div></div>
@@ -554,7 +554,7 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-label="Меню">
   <div class="drawer-in">
-    <div class="drawer-top"><a class="logo" href="./"><img src="assets/logo.png?v=20261213v81" alt="" width="26" height="26"><span>СОУС</span></a><button type="button" class="btn sm ghost icon-only" id="drawer-close" aria-label="Закрыть меню"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="drawer-top"><a class="logo" href="./"><img src="assets/logo.png?v=20261213v82" alt="" width="26" height="26"><span>СОУС</span></a><button type="button" class="btn sm ghost icon-only" id="drawer-close" aria-label="Закрыть меню"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="drawer-auth" id="drawer-auth"><a class="btn" href="login/">Войти</a><a class="btn primary" href="login/#/register">Регистрация</a></div>
     <nav aria-label="Мобильное меню">
       <details class="dg"><summary><svg class="icon"><use href="#i-brief"/></svg>Работа<svg class="icon dg-chev"><use href="#i-down"/></svg></summary><div class="dg-list"><a href="vacancies/"><svg class="icon"><use href="#i-brief"/></svg><span>Вакансии и работа</span></a><a href="specialists/"><svg class="icon"><use href="#i-users"/></svg><span>Специалисты и резюме</span></a><a href="gigs/"><svg class="icon"><use href="#i-clock"/></svg><span>Подработки и подмены</span></a></div></details>
@@ -775,8 +775,8 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
       </div>
 
       <div class="trust-foot">
-        <div class="org-pill"><img src="assets/logo.png?v=20261213v81" alt="" width="32" height="32"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
-        <div class="org-pill"><img src="assets/logo.png?v=20261213v81" alt="" width="32" height="32"><span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
+        <div class="org-pill"><img src="assets/logo.png?v=20261213v82" alt="" width="32" height="32"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
+        <div class="org-pill"><img src="assets/logo.png?v=20261213v82" alt="" width="32" height="32"><span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
       </div>
 
       <details class="manifest">
@@ -800,21 +800,21 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
         <article class="rev">
           <blockquote>«Нашла проверенную студию в пяти минутах от дома, записалась онлайн и получила скидку 20% по партнёрскому промокоду. Итоговый чек совпал с предварительной калькуляцией.»</blockquote>
           <div class="rev-meta">
-            <img src="assets/avatars/p2.jpg?v=20261213v81" alt="Марина Литвин" width="42" height="42" loading="lazy">
+            <img src="assets/avatars/p2.jpg?v=20261213v82" alt="Марина Литвин" width="42" height="42" loading="lazy">
             <div><b>Марина Литвин</b><small>Автовладелец, Москва</small></div>
           </div>
         </article>
         <article class="rev">
           <blockquote>«За первый квартал закрыли четыре вакансии, которые ранее оставались открытыми по полугоду. Приходят мастера с подтверждённым опытом, портфолио и рекомендациями.»</blockquote>
           <div class="rev-meta">
-            <img src="assets/avatars/p1.jpg?v=20261213v81" alt="Андрей Волков" width="42" height="42" loading="lazy">
+            <img src="assets/avatars/p1.jpg?v=20261213v82" alt="Андрей Волков" width="42" height="42" loading="lazy">
             <div><b>Андрей Волков</b><small>Детейлинг-студия «Блеск», Москва</small></div>
           </div>
         </article>
         <article class="rev">
           <blockquote>«После сертификационной программы по керамике средний чек по моим заказам вырос почти вдвое. Работодатели отвечают на отклик в тот же день, а не через неделю.»</blockquote>
           <div class="rev-meta">
-            <img src="assets/avatars/p4.jpg?v=20261213v81" alt="Илья Князев" width="42" height="42" loading="lazy">
+            <img src="assets/avatars/p4.jpg?v=20261213v82" alt="Илья Князев" width="42" height="42" loading="lazy">
             <div><b>Илья Князев</b><small>Старший детейлер, 7 лет в индустрии</small></div>
           </div>
         </article>
@@ -869,7 +869,7 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
 <footer class="footer">
   <div class="wrap f-grid">
     <div class="f-brand">
-      <a class="logo" href="./"><img src="assets/logo.png?v=20261213v81" alt="" width="24" height="24"><span>СОУС</span></a>
+      <a class="logo" href="./"><img src="assets/logo.png?v=20261213v82" alt="" width="24" height="24"><span>СОУС</span></a>
       <p>Профессиональное сообщество детейлинга, автосервиса и автомойки</p>
       <div class="f-contacts"><a href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
       <span class="f-copy">© 2026 СОУС, демонстрационный стенд</span>
@@ -926,8 +926,8 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
       var u=ROLES_META[role];
       var h=avHash('Кабинет: '+u.name+'|'+u.init);
       var avHtml=(role==='worker'||role==='client')
-        ?'<img src="assets/'+MALE_AVATARS[h%MALE_AVATARS.length]+'?v=20261213v81" alt="">'
-        :'<img class="av-mark" src="assets/company-mark.png?v=20261213v81" alt="">';
+        ?'<img src="assets/'+MALE_AVATARS[h%MALE_AVATARS.length]+'?v=20261213v82" alt="">'
+        :'<img class="av-mark" src="assets/company-mark.png?v=20261213v82" alt="">';
       var avAttr=(role==='worker'||role==='client')?'':' data-av="'+(h%10)+'"';
       var topBtn=document.getElementById('home-auth-btn');
       if(topBtn){
@@ -1073,6 +1073,6 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
   }
 })();
 </script>
-<script src="shared/home-fx.js?v=20261213v81" defer></script>
+<script src="shared/home-fx.js?v=20261213v82" defer></script>
 </body>
 </html>
