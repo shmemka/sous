@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .n-wrap{max-width:860px;padding:28px 0 72px;display:grid;gap:16px}
 .n-list{display:grid;gap:10px}
-.n-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:start;gap:14px;padding:18px 20px;border-radius:var(--r-card);background:var(--surface);text-align:left;transition:background-color .16s var(--ease)}
+.n-item{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;gap:14px;padding:18px 20px;border-radius:var(--r-card);background:var(--surface);text-align:left;transition:background-color .16s var(--ease)}
 .n-item:hover{background:var(--surface-hover)}
 .n-item.unread{background:var(--surface-2)}
 .n-ico{width:44px;height:44px;border-radius:12px;background:var(--fill);color:var(--text-2);display:grid;place-items:center;flex:none}
@@ -43,8 +43,8 @@
 <div id="modal-root"></div>
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 const ITEMS_BY_ROLE = {
   employer: [
@@ -89,8 +89,15 @@ Object.assign(state, {
 function syncRoleNotifs() {
   state.readIds = loadNotifSet();
   state.readAll = read(notifKey("all"), "") === "1";
-  const p = read(notifKey("push"), "1");
-  state.push = p !== "0";
+  let pushVal = true;
+  try {
+    const priv = JSON.parse(read(`sous-privacy-${state.role || "guest"}`, "null"));
+    if (priv && typeof priv.push === "boolean") pushVal = priv.push;
+    else pushVal = read(notifKey("push"), "1") !== "0";
+  } catch {
+    pushVal = read(notifKey("push"), "1") !== "0";
+  }
+  state.push = pushVal;
 }
 
 function currentItems() {
@@ -121,7 +128,7 @@ const PAGE = {
         <div class="wrap"><div class="n-wrap"><section class="n-guest">
           <h2>Войдите, чтобы видеть уведомления</h2>
           <p>Здесь появляются отклики на вакансии, ответы по заявкам, сообщения и начисления кэшбэка</p>
-          <a class="btn primary" href="${pageHref("/login")}">Войти</a>
+          <a class="btn primary" href="${pageHref("/login")}" data-act="auth-full">Войти</a>
         </section></div></div>`;
       return;
     }
@@ -151,6 +158,12 @@ const PAGE = {
     push: () => {
       state.push = !state.push;
       write(notifKey("push"), state.push ? "1" : "0");
+      try {
+        const pKey = `sous-privacy-${state.role || "guest"}`;
+        const priv = JSON.parse(read(pKey, "null")) || { online: true, messages: true, phoneAfter: true, push: true };
+        priv.push = state.push;
+        write(pKey, JSON.stringify(priv));
+      } catch {}
       toast(state.push ? "Уведомления включены" : "Уведомления выключены", state.push ? "" : "Уведомления отключены в настройках устройства", "info");
       render();
     },

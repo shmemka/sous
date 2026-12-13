@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .pur-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 .pur-form{display:grid;gap:16px}
@@ -30,8 +30,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Новая коллективная закупка (/purchases/new)
@@ -163,16 +163,21 @@ function renderPage() {
   </div>`;
 }
 
+function resolveSupplierId(name) {
+  const map = { "Koch Chemie Россия": "sup-001", "Detailing Store": "sup-002", "PPF Pro": "sup-003", "ProClean": "sup-004", "CarPro Trade": "sup-002", "Detail Pro": "sup-003" };
+  return map[name] || "sup-001";
+}
 function publishPurchase() {
   const d = state.draft;
   const price = Number(String(d.price).replace(/\D/g, "")) || 1850;
   const retail = Number(String(d.retail).replace(/\D/g, "")) || Math.round(price * 1.25);
   const total = Number(d.total) || 20;
+  const supName = d.supplier || ROLES[state.role]?.name || "Поставщик";
   const item = {
     id: "pur-" + Date.now(),
-    supplierId: "sup-001",
+    supplierId: resolveSupplierId(supName),
     authorRole: state.role,
-    supplier: d.supplier || ROLES[state.role]?.name || "Поставщик",
+    supplier: supName,
     cat: d.cat || "Автохимия",
     city: d.city || "Москва",
     title: d.title.trim(),
@@ -213,7 +218,7 @@ document.addEventListener("submit", (e) => {
 });
 
 const PAGE = {
-  section: "/purchases/new",
+  section: "/purchases",
   currentPath: () => "/purchases/new",
   render() {
     $("#app").innerHTML = renderPage();
@@ -237,7 +242,7 @@ const PAGE = {
   roleHints: {
     guest: "черновик до входа",
     supplier: "публикация оптовой закупки",
-    employer: "инициация закупки со студиями",
+    employer: "просмотр и переход к заявкам на закупку",
     client: "только просмотр",
   },
   actions: {

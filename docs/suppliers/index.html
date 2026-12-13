@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -41,8 +41,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Поставщики и закупки: каталог (#/) и профиль поставщика (#/v/id)
@@ -226,11 +226,16 @@ function filteredSuppliers() {
 function filteredPurchases() {
   const q = state.q.trim().toLowerCase();
   const { cat } = state.f;
-  return PURCHASES.filter((p) => {
+  const items = PURCHASES.filter((p) => {
     if (q && ![p.title, p.supplier, p.cat, p.desc].join(" ").toLowerCase().includes(q)) return false;
     if (state.city !== "Все города" && p.city !== state.city) return false;
     if (cat.size && !cat.has(p.cat)) return false;
     return true;
+  });
+  return [...items].sort((a, b) => {
+    if (state.sort === "progress") return (purchasedTotal(b) / (b.total || 1)) - (purchasedTotal(a) / (a.total || 1));
+    if (state.sort === "price") return a.price - b.price;
+    return (a.daysLeft || 0) - (b.daysLeft || 0);
   });
 }
 
@@ -332,9 +337,11 @@ function resultsMarkup() {
     ? `<div class="list">${items.map(isPur ? purchaseCard : supplierCard).join("")}</div>`
     : `<div class="empty">${icon("search", "lg")}<h3>Ничего не нашлось</h3><p>Попробуйте изменить город или сбросить фильтры</p><button class="btn" data-act="reset">Сбросить фильтры</button></div>`;
 
+  const purSorts = [["soon", "Скоро закрытие"], ["progress", "Больше собрано"], ["price", "Ниже цена"]];
+  const sortVal = isPur ? (purSorts.some(([k]) => k === state.sort) ? state.sort : "soon") : (SORTS.some(([k]) => k === state.sort) ? state.sort : "rating");
   return `<div class="toolbar">
       ${isPur ? countHtml(items.length, "закупка", "закупки", "закупок", "На данный момент активных закупок нет") : countHtml(items.length, "поставщик", "поставщика", "поставщиков", "На данный момент подходящих поставщиков нет")}
-      <div class="sort-wrap">${dd({ key: "sort", value: state.sort, options: SORTS, variant: "compact", label: "Сортировка" })}</div>
+      <div class="sort-wrap">${dd({ key: "sort", value: sortVal, options: isPur ? purSorts : SORTS, variant: "compact", label: "Сортировка" })}</div>
     </div>
     ${chips.length ? `<div class="chips">${chips.map(([k, v, l]) => `<button class="chip" data-act="unchip" data-k="${k}" data-v="${esc(v)}" aria-label="Убрать фильтр «${esc(l)}»">${esc(l)}${icon("x")}</button>`).join("")}<button class="link" data-act="reset" style="font-size:13px">Сбросить всё</button></div>` : ""}
     ${roleNote()}
@@ -347,7 +354,14 @@ function catalogView() {
   document.title = isPur ? "Коллективные закупки · СОУС" : "Поставщики и дистрибьюторы · СОУС";
   const chips = activeChips();
   return `<section class="head"><div class="wrap head-in">
-      <div class="head-row"><h1>${isPur ? "Коллективные закупки" : "Поставщики и дистрибьюторы"}</h1>${headAction()}</div>
+      <div class="head-row">
+        <div class="tabs" role="tablist" aria-label="Разделы закупок">
+          <button type="button" class="tab" role="tab" aria-selected="${!isPur}" data-act="tab" data-tab="suppliers">Поставщики <small class="num">${SUPPLIERS.length}</small></button>
+          <button type="button" class="tab" role="tab" aria-selected="${isPur}" data-act="tab" data-tab="purchases">Коллективные закупки <small class="num">${PURCHASES.length}</small></button>
+        </div>
+        ${headAction()}
+      </div>
+      <h1>${isPur ? "Коллективные закупки" : "Поставщики и дистрибьюторы"}</h1>
       <p class="lead">${isPur ? "Оптовые партии от производителей и дистрибьюторов." : "Дистрибьюторы автохимии, оборудования и плёнок."} <a class="link accent" href="${pageHref("/supply-requests")}">Заявки на закупку</a></p>
       <div class="reference-tools">
         ${searchForm(chips.length)}
@@ -526,40 +540,25 @@ function managePurchaseModal(id) {
   const closed = isClosedPurchase(p);
   openModal(`${mHead("Управление партией", p.title)}
     <div class="m-body">
-      <p class="muted" style="font-size:14px">Собрано ${cur} из ${p.total} ${p.unit}, участников: ${purchasedStudios(p)}. ${closed ? "Сбор закрыт." : "Можно закрыть сбор досрочно."}</p>
+      <p class="muted" style="font-size:14px">Собрано ${cur} из ${p.total} ${p.unit}, участников: ${purchasedStudios(p)}. ${rem <= 0 ? "Объём полностью собран." : closed ? "Сбор закрыт." : "Можно закрыть сбор досрочно."}</p>
     </div>
     <div class="m-foot">
       <button class="btn" data-act="close">Закрыть</button>
-      <button class="btn primary" data-act="toggle-purchase-closed" data-id="${id}">${closed ? "Возобновить сбор" : "Закрыть сбор"}</button>
+      ${rem > 0 ? `<button class="btn primary" data-act="toggle-purchase-closed" data-id="${id}">${closed ? "Возобновить сбор" : "Закрыть сбор"}</button>` : ""}
     </div>`);
 }
 
-function createPurchaseModal() {
-  openModal(`${mHead("Новая коллективная закупка", "Студии объединятся для оптовой цены")}
-    <form class="m-body" id="mform">
-      <label class="field"><span>Товар или материал</span><input class="input" name="title" required placeholder="Например, Полировальная паста Heavy Cut" autofocus></label>
-      <div class="grid2">
-        <div class="field"><span>Категория</span>${dd({ key: "cp-cat", name: "cat", value: CATS[0], options: CATS })}</div>
-        <div class="field"><span>Город</span>${dd({ key: "cp-city", name: "city", value: "Москва", options: CITIES.slice(1) })}</div>
-      </div>
-      <div class="grid2">
-        <label class="field"><span>Цена за единицу, ₽</span><input class="input num" name="price" inputmode="numeric" required placeholder="1 850"></label>
-        <div class="field"><span>Общий объём</span>${numPick({ name: "total", value: 20, min: 2, label: "Общий объём" })}</div>
-      </div>
-      <label class="field"><span>Условия доставки и участия</span><textarea class="textarea" name="desc" required placeholder="Минимальный заказ от участника и сроки отгрузки"></textarea></label>
-    </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="purchase-send">Опубликовать закупку</button></div>`);
-}
-
 function filtersSheet() {
-  const counter = (v) => SUPPLIERS.filter((s) => s.cat === v).length;
+  const isPur = state.tab === "purchases";
+  const pool = isPur ? PURCHASES : SUPPLIERS;
+  const counter = (v) => pool.filter((s) => s.cat === v).length;
   const cats = CATS.map((v) => `<label class="check"><input type="checkbox" data-filter="cat" value="${esc(v)}" ${state.f.cat.has(v) ? "checked" : ""}><span>${v}</span><span class="c num">${counter(v)}</span></label>`).join("");
   openModal(`${mHead("Фильтры")}<div class="m-body"><div class="sheet-filters" id="sheet">
       <div class="field"><span>Город</span>${dd({ key: "sheet-city", value: state.city, options: CITIES, label: "Город" })}</div>
       <fieldset class="fgroup" style="border:0;margin:0;padding:0"><legend class="sr-only">Категория</legend><b>Категория</b>${cats}</fieldset>
-      <label class="toggle-row"><span>Только проверенные поставщики</span><input class="switch" type="checkbox" data-filter-bool="verified" ${state.f.verified ? "checked" : ""}></label>
+      ${isPur ? "" : `<label class="toggle-row"><span>Только проверенные поставщики</span><input class="switch" type="checkbox" data-filter-bool="verified" ${state.f.verified ? "checked" : ""}></label>`}
     </div></div>
-    <div class="m-foot"><button class="btn" data-act="reset">Сбросить</button><button class="btn primary" data-act="close" id="sheet-apply">Показать: ${(state.tab === "purchases" ? filteredPurchases() : filteredSuppliers()).length}</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="reset">Сбросить</button><button class="btn primary" data-act="close" id="sheet-apply">Показать: ${(isPur ? filteredPurchases() : filteredSuppliers()).length}</button></div>`);
 }
 
 function resetFilters() {
@@ -614,7 +613,13 @@ const PAGE = {
   afterLogin(pending) {
     if (pending.kind === "price") askPriceModal(pending.id);
     if (pending.kind === "join") joinPurchaseModal(pending.id);
-    if (pending.kind === "msg") askPriceModal(pending.id);
+    if (pending.kind === "msg") {
+      const s = SUPPLIERS.find((x) => x.id === pending.id);
+      location.href = pageHref(`/chats#/open?${new URLSearchParams({
+        to: pending.id, name: s?.name || "Поставщик", topic: s ? s.cat : "Оптовые поставки",
+        back: "/suppliers/#/v/" + pending.id, backLabel: s?.name || "Поставщик",
+      }).toString()}`);
+    }
   },
   roleHints: {
     guest: "можно просматривать прайсы",
@@ -652,22 +657,6 @@ const PAGE = {
       saveSet("sous-fav-suppliers", state.fav);
       toast(state.fav.has(id) ? "Сохранено в избранное" : "Убрано из избранного", state.fav.has(id) ? "Закладка сохранена в этом браузере" : "");
       render();
-    },
-    "add-price": (el) => addPriceModal(el.dataset.id),
-    "add-price-send": (el) => {
-      const f = $("#mform"); if (!f?.reportValidity()) return;
-      const fd = new FormData(f);
-      const id = el.dataset.id;
-      const name = String(fd.get("name") || "").trim();
-      const pack = String(fd.get("pack") || "1 шт.").trim();
-      const price = Number(String(fd.get("price") || "").replace(/\D/g, "")) || 1500;
-      const inStock = f.querySelector('input[name="inStock"]')?.checked !== false;
-      const prev = Array.isArray(state.customPrices[id]) ? state.customPrices[id] : [];
-      state.customPrices[id] = [[name, pack, price, inStock], ...prev];
-      saveMap("sous-sup-custom-prices", state.customPrices);
-      closeModal();
-      render();
-      toast("Позиция добавлена", `${name}, ${fmt(price)} ₽`);
     },
     "ask-price": (el) => {
       const id = el.dataset.id;
@@ -727,35 +716,14 @@ const PAGE = {
       render();
       toast(willClose ? "Сбор закрыт" : "Сбор возобновлён");
     },
-    "create-purchase": () => {
-      if (needAuth("create")) return;
-      createPurchaseModal();
-    },
-    "purchase-send": () => {
-      const f = $("#mform"); if (!f.reportValidity()) return;
-      const fd = new FormData(f);
-      const id = "pur-" + Date.now();
-      const item = {
-        id, supplierId: "sup-001", supplier: ROLES[state.role]?.name || ROLES.supplier.name,
-        cat: fd.get("cat") || CATS[0], city: fd.get("city") || "Москва",
-        title: String(fd.get("title")).trim(), unit: "л",
-        price: Number(String(fd.get("price")).replace(/\D/g, "")) || 1850,
-        retail: 2450, total: Number(fd.get("total")) || 20, current: 0, minPart: 1,
-        daysLeft: 7, studios: 0, authorRole: state.role, closed: false, isCustom: true, desc: String(fd.get("desc")).trim()
-      };
-      PURCHASES.unshift(item);
-      try {
-        const prev = JSON.parse(read("sous-custom-purchases", "[]") || "[]");
-        write("sous-custom-purchases", JSON.stringify([item, ...(Array.isArray(prev) ? prev : [])]));
-      } catch {}
-      state.tab = "purchases";
-      closeModal();
-      render();
-      toast("Закупка опубликована", "Студии могут присоединяться в каталоге");
-    },
     msg: (el) => {
-      if (needAuth("msg", el.dataset.id)) return;
-      askPriceModal(el.dataset.id);
+      const id = el.dataset.id;
+      if (needAuth("msg", id)) return;
+      const s = SUPPLIERS.find((x) => x.id === id);
+      location.href = pageHref(`/chats#/open?${new URLSearchParams({
+        to: id, name: s?.name || "Поставщик", topic: s ? s.cat : "Оптовые поставки",
+        back: "/suppliers/#/v/" + id, backLabel: s?.name || "Поставщик",
+      }).toString()}`);
     },
     report: () => openModal(`${mHead("Пожаловаться на профиль", "Проверим в течение суток")}<form class="m-body" id="mform"><label class="field"><span>Причина</span><textarea class="textarea" required placeholder="Опишите проблему" autofocus></textarea></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send">Отправить</button></div>`),
     "report-send": () => { const f = $("#mform"); if (!f.reportValidity()) return; closeModal(); toast("Жалоба отправлена", "Спасибо, проверим"); },

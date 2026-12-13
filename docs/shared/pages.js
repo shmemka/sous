@@ -152,9 +152,9 @@ window.SOUS_MODALS = [
     { title: "Ответ заявителю по жалобе", path: "/admin/reports", hint: "Кнопка «Ответить»", href: "../admin/#/reports" },
     { title: "Решение по жалобе", path: "/admin/reports", hint: "Кнопка «Решение»", href: "../admin/#/reports" },
     { title: "Ограничения по жалобе", path: "/admin/reports", hint: "Кнопка «Ограничения»", href: "../admin/#/reports" },
-    { title: "Повторная проверка компании", path: "/admin", hint: "Раздел «Права на компании»", href: "../admin/#/claims" },
+    { title: "Повторная проверка компании", path: "/admin", hint: "Раздел «Права на компании»", href: "../admin/#/directory-claims" },
     { title: "Модерация акции и промокода", path: "/admin", hint: "Раздел «Промокоды»", href: "../admin/#/promos" },
-    { title: "Проверка заявки на кэшбэк", path: "/admin", hint: "Раздел «Финансы»", href: "../admin/#/cashback" },
+    { title: "Проверка заявки на кэшбэк", path: "/admin", hint: "Раздел «Финансы»", href: "../admin/#/promos" },
     { title: "Одобрение курса или сертификата", path: "/admin", hint: "Раздел «Обучение»", href: "../admin/#/training" },
   ]},
 ];

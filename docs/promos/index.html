@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .qr-box{width:208px;height:208px;margin:4px auto 12px;padding:12px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow)}
 .qr-box svg{width:100%;height:100%;display:block}
@@ -69,8 +69,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Кэшбэк и акции: данные и состояние
@@ -240,6 +240,8 @@ let PROMOS = BASE_PROMOS.map(normalizePromo);
 try {
   const custom = JSON.parse(read("sous-custom-promos", "[]") || "[]");
   if (Array.isArray(custom) && custom.length) PROMOS = [...custom.map(normalizePromo), ...PROMOS];
+  const deleted = new Set(JSON.parse(read("sous-deleted-promos", "[]") || "[]"));
+  if (deleted.size) PROMOS = PROMOS.filter((p) => !deleted.has(p.id));
 } catch {}
 
 function loadSet(k, def = []) { try { const a = JSON.parse(read(k, JSON.stringify(def)) || "[]"); return new Set(Array.isArray(a) ? a : def); } catch { return new Set(def); } }
@@ -460,7 +462,9 @@ function catalogView() {
     <div class="wrap catalog">
       <section id="results" aria-live="polite">
         <div class="toolbar">
-          ${countHtml(items.length, "акция", "акции", "акций", "На данный момент активных акций нет")}
+          ${state.tab === "cashback"
+            ? countHtml(items.length, "программа кэшбэка", "программы кэшбэка", "программ кэшбэка", "На данный момент программ кэшбэка нет")
+            : countHtml(items.length, "акция", "акции", "акций", "На данный момент активных акций нет")}
           <div class="sort-wrap">${dd({ key: "sort", value: state.sort, options: [["new", "Сначала новые"], ["benefit", "Больше выгода"]], variant: "compact", label: "Сортировка" })}</div>
         </div>
         ${chips.length ? `<div class="chips">${chips.map(([k, v, l]) => `<button class="chip" data-act="unchip" data-k="${k}" data-v="${esc(v)}" aria-label="Убрать фильтр «${esc(l)}»">${esc(l)}${icon("x")}</button>`).join("")}<button class="link" data-act="reset" style="font-size:13px">Сбросить всё</button></div>` : ""}
@@ -525,7 +529,7 @@ function detailView(id) {
         <section class="panel"><h2>${p.kind === "cashback" ? "Как начисляется кэшбэк" : "Выгода и описание"}</h2><p class="prose">${esc(p.desc)}${p.purchaseRule ? ` Условие: ${esc(p.purchaseRule)}.` : ""}${p.payoutTerm ? ` Начисление или применение: ${esc(p.payoutTerm)}.` : ""}</p></section>
         <section class="panel"><h2>Условия и как воспользоваться</h2><ul class="bullets">${p.terms.map((t) => `<li>${icon("check")}<span>${esc(t)}</span></li>`).join("")}</ul></section>
         <section class="panel"><h2>Где действует</h2><p class="place">${icon("pin", "lg")}<span>${esc(p.city)}. ${p.proof === "receipt" ? `После оплаты загрузите чек в разделе программы <a class="link accent" href="#/cashback/${p.id}">«${esc(p.title)}»</a>` : "Покажите QR-код сотруднику до оплаты услуги"}</span></p></section>
-        <button class="report" data-act="report">${icon("flag")}Пожаловаться</button>
+        ${mine ? "" : `<button class="report" data-act="report" data-id="${p.id}">${icon("flag")}Пожаловаться</button>`}
       </div>
       <aside class="aside">
         ${card}
@@ -533,7 +537,7 @@ function detailView(id) {
           <div class="d-org"><span class="tile">${initials(p.org)}</span><div><b>${esc(p.org)}</b><span>${p.city}</span></div></div>
           <div class="org-line"><span>Рейтинг</span><b class="num">${p.verified ? "10/10" : "Нет отзывов"}</b></div>
           <div class="org-line"><span>Акций партнёра</span><b class="num">${PROMOS.filter((x) => x.org === p.org).length}</b></div>
-          <a class="btn block" href="${pageHref("/companies/company-001")}">Профиль партнёра</a>
+          ${COMPANY_IDS[p.org] ? `<a class="btn block" href="${companyHref(p.org)}">Профиль партнёра</a>` : ""}
         </section>
       </aside>
     </div>
@@ -578,7 +582,7 @@ function myPromosView() {
     expired: "Срок действия истёк, можно перевыпустить",
   };
   return `<section class="head"><div class="wrap head-in">
-      <div class="head-row">${tabs}<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="btn" href="#/generator">${icon("zap")}Генератор</a><a class="btn" href="#/">Все акции</a></div></div>
+      <div class="head-row">${tabs}<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${["partner", "employer"].includes(state.role) ? `<a class="btn" href="#/generator">${icon("zap")}Генератор</a>` : ""}<a class="btn" href="#/">Все акции</a></div></div>
       <h1>Мои промокоды</h1>
     </div></section>
     <div class="wrap detail" style="padding-top:24px">
@@ -696,7 +700,7 @@ function cashbackView(id) {
         <section class="panel">
           <h2>Реквизиты для начисления</h2>
           <div class="grid2" style="margin-top:12px">
-            <label class="field"><span>Телефон для СБП</span><input class="input" value="${esc(typeof roleAccountProfile === "function" ? (roleAccountProfile(state.role)?.phone || "") : "")}" placeholder="+7 (999) 000-00-00"></label>
+            <label class="field"><span>Телефон для СБП</span><input class="input" id="sbpPhoneIn" value="${esc(read(`sous-sbp-phone-${state.role || "guest"}`, typeof roleAccountProfile === "function" ? (roleAccountProfile(state.role)?.phone || "") : ""))}" placeholder="+7 (999) 000-00-00"></label>
             <div class="field"><span>Банк</span>${dd({ key: "payout-bank", value: state.payoutBank, options: ["Сбербанк", "Т-Банк", "ВТБ", "Альфа-Банк"] })}</div>
           </div>
         </section>
@@ -945,6 +949,10 @@ function qrModal(id) {
 function generatorView() {
   document.body.className = "detail-page";
   document.title = "Генератор промокодов · СОУС";
+  if (!["partner", "employer"].includes(state.role)) {
+    return `<section class="head"><div class="wrap head-in"><div class="head-row"><a class="back" href="#/">${icon("back")}Все предложения</a></div><h1>Генератор промокодов</h1><p class="lead">Раздел доступен партнёрам и студиям для выпуска промокодов и QR-материалов</p></div></section>
+      <div class="wrap detail"><div class="empty">${icon("user", "lg")}<h3>Доступно партнёрам</h3><p>Войдите как партнёр или руководитель студии, чтобы выпускать промокоды</p><button class="btn primary" data-act="login-scan">${icon("login")}Войти как партнёр</button></div></div>`;
+  }
   const gd = state.genDraft;
   const promoOpts = [
     ["custom", "Произвольный код / текст"],
@@ -1092,7 +1100,7 @@ function buildPromoSpec(d) {
     benefit = giftTitle;
     benefitSub = visits > 1 ? `после ${visits} ${plural(visits, "визита", "визитов", "визитов").split(" ").slice(1).join(" ")}` : "подарок к услуге";
     benefitVal = 300;
-    title = visits > 1 ? `${giftTitle} после ${visits} моек` : `${giftTitle} в подарок к услуге «${cat}»`;
+    title = visits > 1 ? `${giftTitle} после ${visits} визитов` : `${giftTitle} в подарок к услуге «${cat}»`;
     summaryRule = visits > 1 ? `после ${visits} посещений в категории «${cat}»` : `при визите на услугу «${cat}»`;
   } else {
     const valStr = unit === "pct" ? `${amount}%` : `${fmt(amount)} ₽`;
@@ -1300,16 +1308,29 @@ function filtersSheet() {
     <div class="m-foot"><button class="btn" data-act="reset">Сбросить</button><button class="btn primary" data-act="close" id="sheet-apply">Показать: ${filtered().length}</button></div>`);
 }
 
+function syncFilterInputs() {
+  $$("[data-filter]").forEach((el) => {
+    const k = el.dataset.filter;
+    el.checked = k === "verified" ? state.f.verified : state.f[k].has(el.value);
+  });
+  $$('[data-dd="sort"]').forEach((el) => setDD(el, state.sort));
+  $$('[data-dd="search-city"],[data-dd="sheet-city"]').forEach((el) => setDD(el, state.city));
+  const sa = $("#sheet-apply");
+  if (sa) sa.textContent = `Показать: ${filtered().length}`;
+}
+
 function resetFilters() {
   state.f = { category: new Set(), proof: new Set(), verified: false };
   state.city = "Все города";
   state.q = "";
   const q = $("#q"); if (q) q.value = "";
   render();
+  syncFilterInputs();
 }
 
 document.addEventListener("input", (e) => {
   if (e.target.id === "q") { state.q = e.target.value; render(); return; }
+  if (e.target.id === "sbpPhoneIn") { write(`sous-sbp-phone-${state.role || "guest"}`, e.target.value); return; }
   if (e.target.id === "genCodeIn" || e.target.id === "genNoteIn") {
     const gd = state.genDraft;
     if (e.target.id === "genCodeIn") gd.code = e.target.value;
@@ -1347,6 +1368,7 @@ document.addEventListener("change", (e) => {
   if (k === "verified") state.f.verified = e.target.checked;
   else e.target.checked ? state.f[k].add(e.target.value) : state.f[k].delete(e.target.value);
   render();
+  syncFilterInputs();
 });
 document.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -1371,10 +1393,12 @@ document.addEventListener("submit", (e) => {
     toast("Промокод активирован", `${code} готов к проверке в сканере`, "ok");
     render();
   } else if (e.target.dataset.actSubmit === "receipt-send") {
+    if (!e.target.reportValidity()) return;
     const id = e.target.dataset.id || "promo-001";
     const p = PROMOS.find((x) => x.id === id);
     const d = Object.fromEntries(new FormData(e.target));
-    const amount = Number(String(d.amount).replace(/\D/g, "")) || 8500;
+    const amount = Number(String(d.amount).replace(/\D/g, "")) || 0;
+    if (amount <= 0) { showVal(e.target.querySelector('[name="amount"]'), "Укажите сумму чека больше 0 ₽"); return; }
     addReceipt(id, {
       date: d.date || isoDate(new Date()),
       org: p?.org || MY_ORG,
@@ -1429,8 +1453,8 @@ const PAGE = {
     $("#app").innerHTML = m ? detailView(m[1]) : catalogView();
   },
   onDD(key, v) {
-    if (key === "search-city" || key === "sheet-city") { state.city = v; render(); return true; }
-    if (key === "sort") { state.sort = v; render(); return true; }
+    if (key === "search-city" || key === "sheet-city") { state.city = v; render(); syncFilterInputs(); return true; }
+    if (key === "sort") { state.sort = v; render(); syncFilterInputs(); return true; }
     if (key === "payout-bank") { state.payoutBank = v; return true; }
     if (key === "gen-promo") {
       const p = PROMOS.find((x) => x.id === v);
@@ -1696,7 +1720,7 @@ const PAGE = {
       if (isCb && d.payoutNum < 1) { showVal(payoutInp, "Укажите срок начисления от 1"); return; }
       if (!d.unlimited && d.limitNum < 1) { showVal(limInp, "Укажите лимит от 1"); return; }
       if (d.untilDate < d.fromDate) {
-        const untilBtn = f.querySelector('[data-dd="f-until"]');
+        const untilBtn = f.querySelector('[data-dp="f-until"] .dd-btn');
         showVal(untilBtn, "Дата окончания не может быть раньше начала");
         return;
       }
@@ -1769,22 +1793,37 @@ const PAGE = {
       toast(spec.kind === "cashback" ? "Кэшбэк опубликован" : "Акция опубликована", "Предложение уже видно в каталоге");
     },
     unpublish: (el, e, id) => {
+      const p = PROMOS.find((x) => x.id === id);
+      openModal(`${mHead("Снять предложение с публикации?", p ? esc(p.title) : "")}
+        <div class="m-body"><p class="prose">Предложение исчезнет из каталога и не будет доступно для новых активаций.</p></div>
+        <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn danger" data-act="unpublish-send" data-id="${esc(id)}">Снять</button></div>`);
+    },
+    "unpublish-send": (el, e, id) => {
       PROMOS = PROMOS.filter((x) => x.id !== id);
       try {
         const prev = JSON.parse(read("sous-custom-promos", "[]") || "[]");
         write("sous-custom-promos", JSON.stringify((Array.isArray(prev) ? prev : []).filter((x) => x.id !== id)));
+        const del = JSON.parse(read("sous-deleted-promos", "[]") || "[]");
+        if (!del.includes(id)) del.push(id);
+        write("sous-deleted-promos", JSON.stringify(del));
       } catch {}
       closeModal();
       location.hash = "#/";
       render();
       toast("Предложение снято с публикации", "");
     },
-    report: () => openModal(`${mHead("Пожаловаться на акцию")}
+    report: (el, e, id) => openModal(`${mHead("Пожаловаться на акцию")}
       <form class="m-body" id="mform">
-        <label class="field"><span>Причина</span><textarea class="textarea" placeholder="Что не так с акцией"></textarea></label>
+        <label class="field"><span>Причина</span><textarea class="textarea" name="reason" required placeholder="Что не так с акцией"></textarea></label>
       </form>
-      <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send">Отправить</button></div>`),
-    "report-send": () => { closeModal(); toast("Жалоба отправлена", "Мы проверим акцию"); },
+      <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send" data-id="${esc(id || "")}">Отправить</button></div>`),
+    "report-send": (el, e, id) => {
+      const f = $("#mform"); if (!f?.reportValidity()) return;
+      const txt = String(new FormData(f).get("reason") || "").trim();
+      const p = PROMOS.find((x) => x.id === id);
+      saveReport({ target: p ? `Акция «${p.title}»` : "Акция", kind: "Жалоба на акцию", reason: txt });
+      closeModal(); toast("Жалоба отправлена", "Мы проверим акцию");
+    },
   },
 };
 

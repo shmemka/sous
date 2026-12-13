@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .adm-layout{display:grid;grid-template-columns:256px minmax(0,1fr);gap:24px;align-items:start;padding:24px 0 64px}
 .adm-side{position:sticky;top:84px;display:grid;gap:16px;padding:14px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);max-height:calc(100dvh - 108px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
@@ -66,8 +66,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Админ-панель (19 разделов) и Жалобы (/admin/reports)
@@ -109,13 +109,13 @@ const ADMIN_GROUPS = [
 const ALL_SECTIONS = ADMIN_GROUPS.flatMap(([, items]) => items);
 const SECTION_MAP = Object.fromEntries(ALL_SECTIONS);
 
-const ADMIN_DATA = {
+const DEFAULT_ADMIN_DATA = {
   queue: [
     { id: "q1", name: "Гараж 77", kind: "Компания, документы ЕГРЮЛ", city: "Москва", time: "12 мин назад", status: "На проверке", tone: "warn", text: "Новая регистрация работодателя. Выписка ЕГРЮЛ и контакты руководителя загружены.", act: "recheck" },
     { id: "q2", name: "Детейлинг Партнёр", kind: "Запрос прав на компанию", city: "Москва", time: "24 мин назад", status: "Ожидает", tone: "warn", text: "Запрос на управление открытой карточкой компании из каталога.", act: "decision" },
-    { id: "q3", name: "Александр Волков", kind: "Сертификат специалиста", city: "Казань", time: "41 мин назад", status: "На проверке", tone: "warn", text: "Загружен сертификат УЦ СОУС по химчистке PRO для подтверждения.", act: "training" },
-    { id: "q4", name: "Кэшбэк до 3 000 ₽ за химчистку", kind: "Программа кэшбэка", city: "Москва", time: "1 ч назад", status: "На проверке", tone: "warn", text: "Новая программа партнёра «Детейлинг Партнёр», подтверждение по чеку.", act: "cashback" },
-    { id: "q5", name: "Скидка 20% по QR на полировку", kind: "Акция партнёра", city: "Санкт-Петербург", time: "2 ч назад", status: "На проверке", tone: "warn", text: "Проверка условий акции и лимита применений перед публикацией.", act: "promo" }
+    { id: "q3", targetId: "tr1", name: "Александр Волков", kind: "Сертификат специалиста", city: "Казань", time: "41 мин назад", status: "На проверке", tone: "warn", text: "Загружен сертификат УЦ СОУС по химчистке PRO для подтверждения.", act: "training" },
+    { id: "q4", targetId: "pr2", name: "Кэшбэк до 3 000 ₽ за химчистку", kind: "Программа кэшбэка", city: "Москва", time: "1 ч назад", status: "На проверке", tone: "warn", text: "Новая программа партнёра «Детейлинг Партнёр», подтверждение по чеку.", act: "cashback" },
+    { id: "q5", targetId: "pr1", name: "Скидка 20% по QR на полировку", kind: "Акция партнёра", city: "Санкт-Петербург", time: "2 ч назад", status: "На проверке", tone: "warn", text: "Проверка условий акции и лимита применений перед публикацией.", act: "promo" }
   ],
   claims: [
     { id: "cl1", name: "Аква Стар", city: "Москва", inn: "7728451902", applicant: "Игорь Петров", status: "Запрос прав", tone: "warn", text: "Приложена выписка ЕГРЮЛ и доверенность управляющего филиалом." },
@@ -151,10 +151,51 @@ const ADMIN_DATA = {
   ]
 };
 
+function loadAdminData() {
+  let data = JSON.parse(JSON.stringify(DEFAULT_ADMIN_DATA));
+  try {
+    const saved = JSON.parse(read("sous-admin-state", "null"));
+    if (saved && typeof saved === "object") {
+      ["queue", "claims", "reports", "users", "reviews", "promos", "training", "audit"].forEach((k) => {
+        if (Array.isArray(saved[k])) data[k] = saved[k];
+      });
+    }
+  } catch {}
+  try {
+    const userReps = JSON.parse(read("sous-reports", "[]") || "[]");
+    if (Array.isArray(userReps)) {
+      const seen = new Set(data.reports.map((r) => r.id));
+      userReps.forEach((r, idx) => {
+        const rid = r.id || ("usr-rp-" + idx);
+        if (seen.has(rid)) return;
+        seen.add(rid);
+        data.reports.unshift({
+          id: rid,
+          target: r.target || "Обращение пользователя",
+          author: r.author || r.role || "Пользователь",
+          targetUser: r.targetUser || r.org || "",
+          city: r.city || "Москва",
+          reason: r.reason || "Жалоба",
+          status: r.status || "Открытая",
+          tone: "danger",
+          time: r.time || "Недавно",
+          text: r.comment || r.text || r.reason || "Жалоба из раздела платформы",
+        });
+      });
+    }
+  } catch {}
+  return data;
+}
+function saveAdminData() {
+  write("sous-admin-state", JSON.stringify(ADMIN_DATA));
+}
+const ADMIN_DATA = loadAdminData();
+
 Object.assign(state, { tab: "moderation", q: "" });
 
 function logAudit(text) {
   ADMIN_DATA.audit.unshift({ id: "a" + Date.now(), time: "Только что", actor: "Администратор СОУС", text });
+  saveAdminData();
 }
 
 function sectionBadge(key) {
@@ -194,14 +235,14 @@ function renderSectionBody() {
           <p class="adm-row-body">${esc(x.text)}</p>
           <div class="adm-row-acts">
             <button type="button" class="btn sm primary" data-act="m-decision" data-id="${x.id}">Решение</button>
-            <button type="button" class="btn sm" data-act="m-${x.act}" data-id="${x.id}">Проверить</button>
+            <button type="button" class="btn sm" data-act="m-${x.act}" data-id="${x.targetId || x.id}" data-qid="${x.id}">Проверить</button>
           </div>
         </article>`).join("") : `<div class="empty"><h3>Очередь пуста</h3><p>По вашему запросу записей нет</p></div>`}</div>`;
   }
 
   if (tab === "directory-claims") {
     const items = filterByQ(ADMIN_DATA.claims);
-    return `<div class="adm-list">${items.map((x) => `
+    return `<div class="adm-list">${items.length ? items.map((x) => `
       <article class="adm-row">
         <div class="adm-row-top">
           <div><div class="adm-row-title">${esc(x.name)}</div><div class="adm-row-meta"><span>${esc(x.city)}</span><span>ИНН ${esc(x.inn)}</span><span>Заявитель: ${esc(x.applicant)}</span></div></div>
@@ -212,12 +253,12 @@ function renderSectionBody() {
           <button type="button" class="btn sm primary" data-act="m-decision" data-id="${x.id}">Решение</button>
           <button type="button" class="btn sm" data-act="m-recheck" data-id="${x.id}">Доп. проверка</button>
         </div>
-      </article>`).join("")}</div>`;
+      </article>`).join("") : `<div class="empty"><h3>Ничего не найдено</h3><p>По вашему запросу записей нет</p></div>`}</div>`;
   }
 
   if (tab === "reports") {
     const items = filterByQ(ADMIN_DATA.reports);
-    return `<div class="adm-list">${items.map((x) => `
+    return `<div class="adm-list">${items.length ? items.map((x) => `
       <article class="adm-row">
         <div class="adm-row-top">
           <div><div class="adm-row-title">${esc(x.target)}</div><div class="adm-row-meta"><span>Причина: ${esc(x.reason)}</span><span>От: ${esc(x.author)}</span><span>${esc(x.city)}</span><span>${esc(x.time)}</span></div></div>
@@ -230,12 +271,12 @@ function renderSectionBody() {
           <button type="button" class="btn sm" data-act="m-report-restriction" data-id="${x.id}">Ограничить</button>
           <button type="button" class="btn sm" data-act="m-ban" data-id="${x.id}">Блокировка</button>
         </div>
-      </article>`).join("")}</div>`;
+      </article>`).join("") : `<div class="empty"><h3>Жалоб нет</h3><p>По вашему запросу записей нет</p></div>`}</div>`;
   }
 
   if (tab === "users") {
     const items = filterByQ(ADMIN_DATA.users);
-    return `<div class="adm-list">${items.map((u) => `
+    return `<div class="adm-list">${items.length ? items.map((u) => `
       <article class="adm-row">
         <div class="adm-row-top">
           <div><div class="adm-row-title">${esc(u.name)}</div><div class="adm-row-meta"><span>${esc(u.role)}</span><span>${esc(u.city)}</span><span>Тариф: ${esc(u.sub)}</span><span>${esc(u.items)}</span></div></div>
@@ -248,7 +289,7 @@ function renderSectionBody() {
           <button type="button" class="btn sm" data-act="m-recheck" data-id="${u.id}">Проверить</button>
           <button type="button" class="btn sm" data-act="m-ban" data-id="${u.id}">Блокировка</button>
         </div>
-      </article>`).join("")}</div>`;
+      </article>`).join("") : `<div class="empty"><h3>Пользователи не найдены</h3><p>Попробуйте изменить запрос</p></div>`}</div>`;
   }
 
   if (tab === "reviews") {
@@ -295,13 +336,13 @@ function renderSectionBody() {
 
   if (tab === "audit") {
     const items = filterByQ(ADMIN_DATA.audit);
-    return `<div class="adm-list">${items.map((a) => `
+    return `<div class="adm-list">${items.length ? items.map((a) => `
       <article class="adm-row">
         <div class="adm-row-top">
           <div><div class="adm-row-title">${esc(a.text)}</div><div class="adm-row-meta"><span>${esc(a.actor)}</span><span>${esc(a.time)}</span></div></div>
           ${stPill("Записано", "muted")}
         </div>
-      </article>`).join("")}</div>`;
+      </article>`).join("") : `<div class="empty"><h3>Записей не найдено</h3><p>По вашему запросу событий нет</p></div>`}</div>`;
   }
 
   if (tab === "broadcast" || tab === "create-post") {
@@ -341,13 +382,20 @@ function renderSectionBody() {
 
 /* ---------- 12 модальных сценариев админки ---------- */
 function openBanModal(id) {
-  const u = ADMIN_DATA.users.find((x) => x.id === id) || ADMIN_DATA.users[1];
-  openModal(`${mHead("Блокировка пользователя", `${esc(u.name)}, ${esc(u.role)}`)}
+  let u = ADMIN_DATA.users.find((x) => x.id === id);
+  const rp = !u ? ADMIN_DATA.reports.find((r) => r.id === id) : null;
+  if (!u && rp) {
+    const targetTxt = `${rp.targetUser || ""} ${rp.target || ""}`.toLowerCase();
+    u = ADMIN_DATA.users.find((x) => targetTxt.includes(x.name.toLowerCase()));
+  }
+  const targetName = u ? u.name : (rp?.targetUser || rp?.target || "Участник");
+  const targetRole = u ? u.role : "Участник платформы";
+  openModal(`${mHead("Блокировка пользователя", `${esc(targetName)}, ${esc(targetRole)}`)}
     <form class="m-body" id="adm-mform">
       <div class="field"><span>Срок блокировки</span>${dd({ key: "ban-term", name: "term", value: "7 дней", options: ["24 часа", "7 дней", "30 дней", "Бессрочно"] })}</div>
       <label class="field"><span>Причина блокировки</span><textarea class="textarea" name="reason" required placeholder="Укажите причину для журнала модерации и уведомления"></textarea></label>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn danger" data-act="save-ban" data-id="${u.id}">Заблокировать</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn danger" data-act="save-ban" data-id="${esc(u?.id || "")}" data-rid="${esc(rp?.id || "")}" data-name="${esc(targetName)}">Заблокировать</button></div>`);
 }
 
 function openRoleModal(id) {
@@ -436,34 +484,34 @@ function openRecheckModal(id) {
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-recheck" data-id="${esc(id || "")}">Отправить запрос</button></div>`);
 }
 
-function openPromoModModal(id) {
+function openPromoModModal(id, qid) {
   const p = ADMIN_DATA.promos.find((x) => x.id === id) || ADMIN_DATA.promos[0];
   openModal(`${mHead("Модерация акции", esc(p.title))}
     <form class="m-body" id="adm-mform">
       <div class="note">${icon("info")}<p>${esc(p.org)}: ${esc(p.detail)}</p></div>
       <div class="field"><span>Статус акции</span>${dd({ key: "adm-pr", name: "status", value: "Одобрить и опубликовать", options: ["Одобрить и опубликовать", "Отклонить", "Снять с витрины"] })}</div>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-promo" data-id="${p.id}">Применить</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-promo" data-id="${p.id}" data-qid="${esc(qid || "")}">Применить</button></div>`);
 }
 
-function openCashbackModModal(id) {
-  const p = ADMIN_DATA.promos[1];
+function openCashbackModModal(id, qid) {
+  const p = ADMIN_DATA.promos.find((x) => x.id === id) || ADMIN_DATA.promos[1];
   openModal(`${mHead("Модерация кэшбэка", esc(p.title))}
     <form class="m-body" id="adm-mform">
       <div class="note">${icon("info")}<p>В очереди 3 спорных чека на возврат по СБП. Проверьте совпадение суммы и даты визита.</p></div>
       <div class="field"><span>Решение по программе</span>${dd({ key: "adm-cb", name: "status", value: "Подтвердить программу и чеки", options: ["Подтвердить программу и чеки", "Запросить уточнение у партнёра", "Приостановить начисления"] })}</div>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-cashback" data-id="${p.id}">Сохранить</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-cashback" data-id="${p.id}" data-qid="${esc(qid || "")}">Сохранить</button></div>`);
 }
 
-function openTrainingModModal(id) {
+function openTrainingModModal(id, qid) {
   const t = ADMIN_DATA.training.find((x) => x.id === id) || ADMIN_DATA.training[0];
   openModal(`${mHead("Модерация обучения и сертификатов", esc(t.title))}
     <form class="m-body" id="adm-mform">
       <div class="note">${icon("info")}<p>${esc(t.detail)}</p></div>
       <div class="field"><span>Действие</span>${dd({ key: "adm-tr", name: "status", value: "Подтвердить курс и реестр", options: ["Подтвердить курс и реестр", "Отправить на доработку", "Приостановить набор"] })}</div>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-training" data-id="${t.id}">Сохранить</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-training" data-id="${t.id}" data-qid="${esc(qid || "")}">Сохранить</button></div>`);
 }
 
 let sideScrollTop = 0;
@@ -484,6 +532,8 @@ const PAGE = {
   onRoute() {
     const r = route();
     if (r === "/reports") state.tab = "reports";
+    else if (r === "/claims") state.tab = "directory-claims";
+    else if (r === "/cashback") state.tab = "promos";
     else if (r.startsWith("/") && SECTION_MAP[r.slice(1)]) state.tab = r.slice(1);
     else state.tab = "moderation";
   },
@@ -511,7 +561,7 @@ const PAGE = {
           </aside>
           <section class="adm-main">
             <div class="adm-mob-pick">${sectionDropdown({ id: "adm-sec", label: "Раздел админки", items: mobItems })}</div>
-            ${!["broadcast", "create-post"].includes(state.tab) ? `<div class="adm-toolbar">
+            ${["moderation", "directory-claims", "reports", "users", "reviews", "promos", "training", "audit"].includes(state.tab) ? `<div class="adm-toolbar">
               <div class="adm-search">${icon("search")}<input class="input" id="adm-q" type="text" value="${esc(state.q)}" placeholder="Поиск в разделе" aria-label="Поиск в разделе"></div>
             </div>` : ""}
             ${renderSectionBody()}
@@ -525,10 +575,12 @@ const PAGE = {
   },
   actions: {
     "adm-tab": (el) => {
-      state.tab = el.dataset.tab || "moderation";
+      const next = el.dataset.tab || "moderation";
+      state.tab = next;
       state.q = "";
-      location.hash = state.tab === "moderation" ? "#/" : `#/${state.tab}`;
-      render();
+      const nextHash = next === "moderation" ? "#/" : `#/${next}`;
+      if (location.hash === nextHash) render();
+      else location.hash = nextHash;
     },
     "m-ban": (el) => openBanModal(el.dataset.id),
     "m-role": (el) => openRoleModal(el.dataset.id),
@@ -539,13 +591,19 @@ const PAGE = {
     "m-report-restriction": (el) => openRestrictionModal(el.dataset.id),
     "m-user": (el) => openUserModal(el.dataset.id),
     "m-recheck": (el) => openRecheckModal(el.dataset.id),
-    "m-promo": (el) => openPromoModModal(el.dataset.id),
-    "m-cashback": (el) => openCashbackModModal(el.dataset.id),
-    "m-training": (el) => openTrainingModModal(el.dataset.id),
+    "m-promo": (el) => openPromoModModal(el.dataset.id, el.dataset.qid),
+    "m-cashback": (el) => openCashbackModModal(el.dataset.id, el.dataset.qid),
+    "m-training": (el) => openTrainingModModal(el.dataset.id, el.dataset.qid),
     "save-ban": (el) => {
+      const f = $("#adm-mform"); if (!f?.reportValidity()) return;
+      const fd = new FormData(f);
+      const term = String(fd.get("term") || "7 дней");
+      const reason = String(fd.get("reason") || "").trim();
       const u = ADMIN_DATA.users.find((x) => x.id === el.dataset.id);
       if (u) { u.status = "Заблокирован"; u.tone = "danger"; }
-      logAudit(`Заблокирован пользователь ${u?.name || el.dataset.id}`);
+      const rp = el.dataset.rid ? ADMIN_DATA.reports.find((r) => r.id === el.dataset.rid) : null;
+      if (rp) { rp.status = "Решено"; rp.tone = "ok"; }
+      logAudit(`Заблокирован пользователь ${el.dataset.name || u?.name || el.dataset.id} (${term}): ${reason}`);
       closeModal(); render(); toast("Пользователь заблокирован", "Запись добавлена в журнал действий");
     },
     "save-role": (el) => {
@@ -573,51 +631,81 @@ const PAGE = {
       closeModal(); render(); toast("Решение по отзыву сохранено");
     },
     "save-report-reply": (el) => {
+      const f = $("#adm-mform"); if (!f?.reportValidity()) return;
+      const msg = String(new FormData(f).get("msg") || "").trim();
       const r = ADMIN_DATA.reports.find((x) => x.id === el.dataset.id);
       if (r) { r.status = "В работе"; r.tone = "warn"; }
-      logAudit(`Отправлен ответ заявителю по жалобе «${r?.target}»`);
+      logAudit(`Отправлен ответ заявителю по жалобе «${r?.target}»: ${msg}`);
       closeModal(); render(); toast("Ответ отправлен заявителю");
     },
     "save-decision": (el) => {
       const f = $("#adm-mform");
       const dec = String(f ? new FormData(f).get("decision") : "Одобрить");
       const ok = dec === "Одобрить";
+      const rework = dec === "Вернуть на доработку";
+      const tone = ok ? "ok" : rework ? "warn" : "danger";
       const q = ADMIN_DATA.queue.find((x) => x.id === el.dataset.id);
-      if (q) { q.status = ok ? "Одобрено" : "Отклонено"; q.tone = ok ? "ok" : "danger"; }
+      if (q) { q.status = ok ? "Одобрено" : rework ? "На доработке" : "Отклонено"; q.tone = tone; }
       const c = ADMIN_DATA.claims.find((x) => x.id === el.dataset.id);
-      if (c) { c.status = ok ? "Передано" : "Отклонено"; c.tone = ok ? "ok" : "danger"; }
+      if (c) { c.status = ok ? "Передано" : rework ? "На доработке" : "Отклонено"; c.tone = tone; }
       const r = ADMIN_DATA.reports.find((x) => x.id === el.dataset.id);
-      if (r) { r.status = "Решено"; r.tone = "ok"; }
+      if (r) { r.status = ok ? "Решено" : rework ? "В работе" : "Отклонено"; r.tone = tone; }
       logAudit(`Решение по обращению ${el.dataset.id}: ${dec}`);
       closeModal(); render(); toast("Решение сохранено", dec);
     },
     "save-restriction": (el) => {
+      const f = $("#adm-mform");
+      const kind = String(f ? new FormData(f).get("kind") : "Ограничение");
+      const days = String(f ? new FormData(f).get("days") : "");
       const r = ADMIN_DATA.reports.find((x) => x.id === el.dataset.id);
       if (r) { r.status = "Решено"; r.tone = "ok"; }
-      logAudit(`Наложено ограничение по жалобе «${r?.target}»`);
+      logAudit(`Наложено ограничение (${kind}, ${days} дн.) по жалобе «${r?.target}»`);
       closeModal(); render(); toast("Ограничение применено", "Участник получил уведомление");
     },
     "save-recheck": (el) => {
-      logAudit(`Запрошена повторная проверка документов (${el.dataset.id})`);
+      const f = $("#adm-mform"); if (!f?.reportValidity()) return;
+      const reason = String(new FormData(f).get("reason") || "").trim();
+      const q = ADMIN_DATA.queue.find((x) => x.id === el.dataset.id);
+      if (q) { q.status = "Доп. проверка"; q.tone = "warn"; }
+      const c = ADMIN_DATA.claims.find((x) => x.id === el.dataset.id);
+      if (c) { c.status = "Доп. проверка"; c.tone = "warn"; }
+      logAudit(`Запрошена повторная проверка документов (${el.dataset.id}): ${reason}`);
       closeModal(); render(); toast("Запрос отправлен", "Компания уведомлена о перепроверке");
     },
     "save-promo": (el) => {
+      const f = $("#adm-mform");
+      const st = String(f ? new FormData(f).get("status") : "Одобрить и опубликовать");
+      const ok = st === "Одобрить и опубликовать";
       const p = ADMIN_DATA.promos.find((x) => x.id === el.dataset.id);
-      if (p) { p.status = "Опубликовано"; p.tone = "ok"; }
-      logAudit(`Одобрена акция «${p?.title}»`);
-      closeModal(); render(); toast("Акция обновлена");
+      if (p) { p.status = ok ? "Опубликовано" : st === "Отклонить" ? "Отклонено" : "Снято"; p.tone = ok ? "ok" : "danger"; }
+      const q = el.dataset.qid ? ADMIN_DATA.queue.find((x) => x.id === el.dataset.qid) : null;
+      if (q) { q.status = p?.status || st; q.tone = p?.tone || "ok"; }
+      logAudit(`Акция «${p?.title}»: ${st}`);
+      closeModal(); render(); toast("Акция обновлена", p?.status || st);
     },
     "save-cashback": (el) => {
+      const f = $("#adm-mform");
+      const st = String(f ? new FormData(f).get("status") : "Подтвердить программу и чеки");
+      const ok = st === "Подтвердить программу и чеки";
+      const warn = st === "Запросить уточнение у партнёра";
       const p = ADMIN_DATA.promos.find((x) => x.id === el.dataset.id);
-      if (p) { p.status = "Опубликовано"; p.tone = "ok"; }
-      logAudit(`Подтверждена программа кэшбэка «${p?.title}»`);
-      closeModal(); render(); toast("Кэшбэк подтверждён");
+      if (p) { p.status = ok ? "Опубликовано" : warn ? "Уточнение" : "Приостановлено"; p.tone = ok ? "ok" : warn ? "warn" : "danger"; }
+      const q = el.dataset.qid ? ADMIN_DATA.queue.find((x) => x.id === el.dataset.qid) : null;
+      if (q) { q.status = p?.status || st; q.tone = p?.tone || "ok"; }
+      logAudit(`Программа кэшбэка «${p?.title}»: ${st}`);
+      closeModal(); render(); toast("Кэшбэк обновлён", p?.status || st);
     },
     "save-training": (el) => {
+      const f = $("#adm-mform");
+      const st = String(f ? new FormData(f).get("status") : "Подтвердить курс и реестр");
+      const ok = st === "Подтвердить курс и реестр";
+      const warn = st === "Отправить на доработку";
       const t = ADMIN_DATA.training.find((x) => x.id === el.dataset.id);
-      if (t) { t.status = "Опубликовано"; t.tone = "ok"; }
-      logAudit(`Обновлён курс Учебного центра «${t?.title}»`);
-      closeModal(); render(); toast("Обучение обновлено");
+      if (t) { t.status = ok ? "Опубликовано" : warn ? "На доработке" : "Приостановлено"; t.tone = ok ? "ok" : warn ? "warn" : "danger"; }
+      const q = el.dataset.qid ? ADMIN_DATA.queue.find((x) => x.id === el.dataset.qid) : null;
+      if (q) { q.status = t?.status || st; q.tone = t?.tone || "ok"; }
+      logAudit(`Курс Учебного центра «${t?.title}»: ${st}`);
+      closeModal(); render(); toast("Обучение обновлено", t?.status || st);
     },
     "adm-send-inline": () => {
       const f = $("#adm-inline-form");

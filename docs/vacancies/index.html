@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=Geologica:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Onest:wght@500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Tektur:wght@600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
-<link rel="stylesheet" href="designs.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
+<link rel="stylesheet" href="designs.css?v=20261213v74">
 </head>
 <body>
 <a class="sr-only" href="#app">Перейти к содержимому</a>
@@ -21,8 +21,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Вакансии и резюме: данные
@@ -84,15 +84,23 @@ if (Array.isArray(vacState.custom) && vacState.custom.length) {
 }
 const pausedVacSet = new Set(Array.isArray(vacState.paused) ? vacState.paused : []);
 const vacReplyCounts = vacState.replyCounts && typeof vacState.replyCounts === "object" ? vacState.replyCounts : {};
+const vacEdits = vacState.edits && typeof vacState.edits === "object" ? vacState.edits : {};
 VACANCIES.forEach((v) => {
+  if (vacEdits[v.id]) Object.assign(v, vacEdits[v.id]);
   v.paused = pausedVacSet.has(v.id);
   if (vacReplyCounts[v.id] != null) v.responses = vacReplyCounts[v.id];
 });
-function saveVacState() {
+function saveVacState(editedVac) {
+  if (editedVac && !editedVac.isCustom) {
+    vacEdits[editedVac.id] = {
+      title: editedVac.title, spec: editedVac.spec, city: editedVac.city, place: editedVac.place,
+      schedule: editedVac.schedule, exp: editedVac.exp, from: editedVac.from, to: editedVac.to, desc: editedVac.desc
+    };
+  }
   const custom = VACANCIES.filter((v) => v.isCustom);
   const paused = VACANCIES.filter((v) => v.paused).map((v) => v.id);
   const replyCounts = Object.fromEntries(VACANCIES.map((v) => [v.id, v.responses || 0]));
-  write("sous-vac-state", JSON.stringify({ custom, paused, replyCounts }));
+  write("sous-vac-state", JSON.stringify({ custom, paused, replyCounts, edits: vacEdits }));
 }
 Object.assign(state, {
   q: "", city: "Все города",
@@ -150,7 +158,7 @@ function roleNote() {
 }
 
 function filtersMarkup(prefix = "") {
-  const all = VACANCIES;
+  const all = VACANCIES.filter((v) => !v.paused);
   const counter = (key, v) => all.filter((it) => it[key] === v).length;
   const group = (title, key, values) => `<fieldset class="fgroup" style="border:0;margin:0;padding:0"><legend class="sr-only">${title}</legend><b>${title}</b>${values.filter((v) => counter(key, v) || state.f[key].has(v)).map((v) => `
     <label class="check"><input type="checkbox" data-filter="${key}" value="${esc(v)}" ${state.f[key].has(v) ? "checked" : ""}><span>${v}</span><span class="c num">${counter(key, v)}</span></label>`).join("")}</fieldset>`;
@@ -168,7 +176,7 @@ function vacancyCard(v) {
   else if (r === "guest" || r === "worker") action = state.applied.has(v.id)
     ? `<span class="verified" style="color:var(--ok);font-weight:600">${icon("check")}Отправлен</span>`
     : `<button class="btn sm" data-act="apply" data-id="${v.id}">Откликнуться</button>`;
-  const fav = mine ? "" : `<button class="btn sm ghost icon-only fav" data-act="fav" data-id="${v.id}" aria-pressed="${state.fav.has(v.id)}" aria-label="В избранное">${icon("bookmark", "lg")}</button>`;
+  const fav = !mine && (r === "guest" || r === "worker") ? `<button class="btn sm ghost icon-only fav" data-act="fav" data-id="${v.id}" aria-pressed="${state.fav.has(v.id)}" aria-label="В избранное">${icon("bookmark", "lg")}</button>` : "";
   return `<article class="card ${mine ? "mine" : ""}">
     <div class="c-main">
       ${mine && v.fresh ? `<span class="mine-tag">${icon("dot")}${plural(v.fresh, "новый отклик", "новых отклика", "новых откликов")}</span>` : ""}
@@ -185,9 +193,10 @@ function vacancyCard(v) {
 }
 
 function specCounts() {
+  const active = VACANCIES.filter((v) => !v.paused);
   return SPECS
-    .filter((spec) => VACANCIES.some((v) => v.spec === spec))
-    .map((spec) => [spec, VACANCIES.filter((v) => v.spec === spec).length]);
+    .filter((spec) => active.some((v) => v.spec === spec))
+    .map((spec) => [spec, active.filter((v) => v.spec === spec).length]);
 }
 
 function quickSpecsBar() {
@@ -328,7 +337,7 @@ function catalogView() {
   return `<section class="head"><div class="wrap head-in">
       ${heading}${lead}
       ${isOrigRef ? workLinks() : ""}
-      ${hasTopTools ? `<div class="reference-tools">${searchForm()}<button class="btn" data-act="sheet">${icon("sliders")}Фильтры</button>${isOrigRef ? headAction() : ""}</div>` : searchForm()}
+      ${hasTopTools ? `<div class="reference-tools">${searchForm()}<button class="btn" data-act="sheet">${icon("sliders")}Фильтры${activeChips().length ? `<span class="badge-n num">${activeChips().length}</span>` : ""}</button>${isOrigRef ? headAction() : ""}</div>` : searchForm()}
     </div></section>
     <div class="wrap catalog">
       ${hasSidebar ? catalogFilters() : ""}
@@ -401,7 +410,7 @@ function detailView(id) {
         <section class="panel org-card">
           <div class="d-org"><span class="tile">${initials(v.org)}</span><div><b>${esc(v.org)}</b><span>${v.city}</span></div></div>
           <div class="org-line"><span>Рейтинг</span><b class="num">${v.verified ? "10/10" : "Нет"}</b></div>
-          <div class="org-line"><span>Вакансий</span><b class="num">${VACANCIES.filter((x) => x.org === v.org).length}</b></div>
+          <div class="org-line"><span>Вакансий</span><b class="num">${VACANCIES.filter((x) => !x.paused && x.org === v.org).length}</b></div>
           <a class="btn block" href="${companyHref(v.org)}">Профиль</a>
         </section>
       </aside>
@@ -492,7 +501,7 @@ function unpublishModal(id) {
 function reportModal() {
   openModal(`${mHead("Пожаловаться на вакансию")}
     <form class="m-body" id="mform">
-      ${["Недостоверные условия", "Просят оплату за трудоустройство", "Компания не существует", "Другое"].map((t, i) => `<label class="check"><input type="radio" name="r" style="border-radius:50%" ${i === 0 ? "checked" : ""}><span>${t}</span></label>`).join("")}
+      ${["Недостоверные условия", "Просят оплату за трудоустройство", "Компания не существует", "Другое"].map((t, i) => `<label class="check"><input type="radio" name="r" value="${esc(t)}" style="border-radius:50%" ${i === 0 ? "checked" : ""}><span>${t}</span></label>`).join("")}
       <label class="field"><span>Комментарий</span><textarea class="textarea" placeholder="Что не так"></textarea></label>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send">Отправить</button></div>`);
@@ -525,7 +534,7 @@ function syncFilterInputs() {
   });
   $$('[data-dd="salary"]').forEach((el) => setDD(el, state.f.salary));
   $$('[data-dd="sort"]').forEach((el) => setDD(el, state.sort));
-  $$('[data-dd="search-city"]').forEach((el) => setDD(el, state.city));
+  $$('[data-dd="search-city"],[data-dd="sheet-city"]').forEach((el) => setDD(el, state.city));
 }
 function resetFilters() {
   state.f = { spec: new Set(), exp: new Set(), schedule: new Set(), salary: "", verified: false };
@@ -648,8 +657,13 @@ const PAGE = {
       state.createDraft = null;
       const num = (s) => Number(String(s).replace(/\D/g, "")) || 0;
       if (el.dataset.edit) {
-        Object.assign(VACANCIES.find((v) => v.id === el.dataset.edit), { title: d.title, spec: d.spec, city: d.city || "Москва", place: d.city || "Москва", schedule: d.schedule, exp: d.exp, from: num(d.from), to: num(d.to) || null, desc: d.desc });
-        saveVacState();
+        const cur = VACANCIES.find((v) => v.id === el.dataset.edit);
+        if (cur) {
+          const nextCity = d.city || "Москва";
+          const nextPlace = cur.place && cur.city === nextCity ? cur.place : nextCity;
+          Object.assign(cur, { title: d.title, spec: d.spec, city: nextCity, place: nextPlace, schedule: d.schedule, exp: d.exp, from: num(d.from), to: num(d.to) || null, desc: d.desc });
+          saveVacState(cur);
+        }
         closeModal(); toast("Вакансия обновлена", "Изменения уже видны в каталоге"); render(); return;
       }
       const orgName = roleAccountProfile("employer").name || ROLES.employer.name;

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .dash-wrap{padding:24px 0 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-width:0}
@@ -42,7 +42,7 @@
 .rail-plan-top h3{font-size:16px;font-weight:700}
 .rail-plan p{font-size:13px;color:var(--text-3);line-height:1.45}
 .att-list,.bill-rows,.blk-list{display:grid;gap:8px}
-.task-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease)}
+.task-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease)}
 .task-row:hover{background:var(--fill-2)}
 .task-go-ico{display:grid;place-items:center;width:24px;height:24px;color:var(--text-3)}
 .task-link{display:grid;gap:2px;min-width:0}
@@ -101,8 +101,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Личный кабинет (/dashboard, /dashboard/blocked, /dashboard/billing/history)
@@ -208,7 +208,8 @@ function loadPrivacy() {
 function roleReports() {
   try {
     const r = JSON.parse(read("sous-reports", "[]") || "[]");
-    return Array.isArray(r) ? r : [];
+    if (!Array.isArray(r)) return [];
+    return r.filter((rep) => !rep.role || rep.role === state.role);
   } catch { return []; }
 }
 function roleVacanciesSync() {
@@ -217,13 +218,94 @@ function roleVacanciesSync() {
     return vs && typeof vs === "object" ? vs : {};
   } catch { return {}; }
 }
+function loadPausedIds(role = state.role) {
+  try {
+    const arr = JSON.parse(read(`sous-dash-paused-${role}`, "null"));
+    if (Array.isArray(arr)) return new Set(arr);
+  } catch {}
+  return new Set(["v3", "c2"]);
+}
+function savePausedIds() {
+  write(`sous-dash-paused-${state.role}`, JSON.stringify([...state.pausedIds]));
+}
+function roleItems(d) {
+  const r = state.role;
+  const list = [];
+  if (r === "employer") {
+    const vs = roleVacanciesSync();
+    if (Array.isArray(vs.custom)) {
+      vs.custom.forEach((v) => list.push({
+        id: "vacref-" + v.id, vacId: v.id, title: v.title,
+        meta: `${v.city || "Москва"}, ${v.schedule || "Сменный"}`,
+        val: salary(v.from, v.to), href: `/vacancies/#/v/${v.id}`
+      }));
+    }
+    try {
+      const gs = JSON.parse(read("sous-gig-state", "{}") || "{}");
+      if (Array.isArray(gs.custom)) {
+        gs.custom.forEach((g) => list.push({
+          id: "gigref-" + g.id, title: g.title,
+          meta: `${g.city || "Москва"}, ${g.when || "Смена"}`,
+          val: g.pay ? `${fmt(g.pay)} ₽` : "Договорная", href: `/gigs/#/v/${g.id}`
+        }));
+      }
+    } catch {}
+  } else if (r === "client") {
+    try {
+      const orders = JSON.parse(read("sous-custom-orders", "[]") || "[]");
+      const deleted = new Set(JSON.parse(read("sous-deleted-orders", "[]") || "[]"));
+      if (Array.isArray(orders)) {
+        orders.filter((o) => !deleted.has(o.id)).forEach((o) => list.push({
+          id: "ordref-" + o.id, title: o.title,
+          meta: `${o.city || "Москва"}, заявка на услугу`,
+          val: o.budget ? `до ${fmt(o.budget)} ₽` : "Оценка студий", href: `/orders/#/v/${o.id}`
+        }));
+      }
+    } catch {}
+  } else if (r === "supplier") {
+    try {
+      const purs = JSON.parse(read("sous-custom-purchases", "[]") || "[]");
+      if (Array.isArray(purs)) {
+        purs.forEach((p) => list.push({
+          id: "purref-" + p.id, title: p.title,
+          meta: `${p.city || "Россия"}, коллективная партия`,
+          val: p.price ? `${fmt(p.price)} ₽/${p.unit || "шт"}` : "Опт", href: `/suppliers/?tab=purchases`
+        }));
+      }
+    } catch {}
+  } else if (r === "partner") {
+    try {
+      const promos = JSON.parse(read("sous-custom-promos", "[]") || "[]");
+      if (Array.isArray(promos)) {
+        promos.forEach((p) => list.push({
+          id: "proref-" + p.id, title: p.title,
+          meta: `${p.city || "Москва"}, акция`,
+          val: p.benefit || "Промокод", href: `/promos/#/v/${p.id}`
+        }));
+      }
+    } catch {}
+  } else if (r === "worker") {
+    try {
+      const res = JSON.parse(read("sous-my-resume", "null"));
+      if (res && (res.role || res.desc)) {
+        list.push({
+          id: "resref-1", title: res.role || "Моё резюме",
+          meta: `${res.city || "Москва"}, ${res.visible === false ? "скрыто" : "активно"}`,
+          val: res.salary ? `от ${fmt(res.salary)} ₽` : "Резюме", href: "/specialists/#/v/worker-001"
+        });
+      }
+    } catch {}
+  }
+  return [...list, ...(d.items || [])];
+}
 
 Object.assign(state, {
   tab: "overview",
+  syncedRole: read("sous-role", "guest"),
   tariff: read(`sous-tariff-${read("sous-role", "guest")}`, "Профессиональный"),
   autoPay: read(`sous-autopay-${read("sous-role", "guest")}`, "1") !== "0",
   payStatusFilter: "Все",
-  pausedIds: new Set(["v3", "c2"]),
+  pausedIds: loadPausedIds(read("sous-role", "guest")),
   privacy: loadPrivacy()
 });
 
@@ -245,7 +327,7 @@ function dashHeader(d) {
     <div class="dash-user">
       <span class="tile ${state.role === "worker" || state.role === "client" ? "round" : "sq"}" style="width:52px;height:52px;font-size:17px">${esc(u.initials || "СО")}</span>
       <div>
-        <h1>${esc(u.name || "Профиль")}${verifiedMark()}</h1>
+        <h1>${esc(u.name || "Профиль")}${state.role === "client" ? "" : verifiedMark(state.role === "worker" ? "person" : "company")}</h1>
         <p>${isEmp ? `Сотрудник организации ${esc(u.name)}, рабочий доступ` : `${esc(u.label)}, ${esc(d.city)}`}</p>
       </div>
     </div>
@@ -294,7 +376,7 @@ function overviewTab(d) {
     <div class="att-list">${d.tools.map((tl) => `<div class="item-row"><div><b>${esc(tl.title)}</b><span>${esc(tl.meta)}</span></div><a class="btn sm primary" href="${pageHref(tl.href)}">${esc(tl.label)}</a></div>`).join("")}</div>
   </section>` : "";
   const recent = `<section class="panel"><div class="panel-head" style="margin-bottom:10px"><h2>${esc(d.itemsTab)}</h2><button class="link" data-act="tab" data-tab="items" style="font-size:13px">Все</button></div>
-    <div class="att-list">${d.items.slice(0, 3).map((x) => `<a class="item-row" href="${pageHref(x.href)}"><div><b>${esc(x.title)}</b><span>${esc(x.meta)}</span></div><strong class="num" style="white-space:nowrap">${esc(x.val)}</strong></a>`).join("")}</div>
+    <div class="att-list">${roleItems(d).slice(0, 3).map((x) => `<a class="item-row" href="${pageHref(x.href)}"><div><b>${esc(x.title)}</b><span>${esc(x.meta)}</span></div><strong class="num" style="white-space:nowrap">${esc(x.val)}</strong></a>`).join("")}</div>
   </section>`;
   return `${tasks}${tools}${recent}`;
 }
@@ -319,11 +401,8 @@ function dashRail(d) {
 
 function itemsTab(d) {
   const vacSync = state.role === "employer" ? roleVacanciesSync() : {};
-  const customVacs = Array.isArray(vacSync.custom) ? vacSync.custom.map((v) => ({
-    id: "vacref-" + v.id, vacId: v.id, title: v.title, meta: `${v.city}, ${v.schedule}`, val: salary(v.from, v.to), href: `/vacancies/#/v/${v.id}`
-  })) : [];
   const pausedVacs = new Set(Array.isArray(vacSync.paused) ? vacSync.paused : []);
-  const allItems = [...customVacs, ...d.items];
+  const allItems = roleItems(d);
   return `<section class="panel"><div class="panel-head">
       <h2>${esc(d.itemsTab)}</h2>
       <a class="btn sm primary" href="${pageHref(d.primaryHref)}">${icon("plus")}${esc(d.primaryLabel)}</a>
@@ -349,6 +428,11 @@ function itemsTab(d) {
 
 function profileTab(d) {
   const u = roleAccountProfile(state.role);
+  const defaultBio = state.role === "worker"
+    ? "Опыт работы в детейлинге и автосервисе, аккуратный подход к материалам и срокам."
+    : state.role === "client"
+      ? "Выбираю проверенные студии рядом и оставляю честные отзывы после обслуживания."
+      : "Работаем по понятным стандартам качества и быстро отвечаем на обращения.";
   return `<section class="panel">
     <div class="panel-head"><h2>Данные профиля</h2><a class="btn sm" href="${pageHref(d.publicHref)}">Открыть профиль</a></div>
     <form class="m-body" style="padding:0" data-act-submit="save-profile">
@@ -360,7 +444,7 @@ function profileTab(d) {
         <label class="field"><span>Телефон</span><input class="input num" name="phone" required value="${esc(u.phone || "")}" placeholder="+7 (___) ___-__-__"></label>
         <label class="field"><span>Email</span><input class="input" type="email" name="email" value="${esc(u.email || "")}" placeholder="name@example.ru"></label>
       </div>
-      <label class="field"><span>О профиле</span><textarea class="textarea" name="bio">Работаем по понятным стандартам качества и быстро отвечаем на обращения.</textarea></label>
+      <label class="field"><span>О профиле</span><textarea class="textarea" name="bio">${esc(u.bio || defaultBio)}</textarea></label>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px">
         <button class="btn primary" type="submit">Сохранить</button>
       </div>
@@ -456,20 +540,36 @@ function billingHistoryView() {
   </div>`;
 }
 
-const TEAM_MEMBERS = [
+const DEFAULT_TEAM_MEMBERS = [
   { id: "tm1", name: "Анна Морозова", phone: "+7 (999) 412-10-88", role: "Администратор", branch: "Центральный", perms: ["Публикации", "Отклики", "Сканер QR"] },
   { id: "tm2", name: "Сергей Крылов", phone: "+7 (916) 705-33-19", role: "Старший мастер", branch: "Северный", perms: ["Отклики", "Портфолио"] }
 ];
-const BRANCHES = [
+const DEFAULT_BRANCHES = [
   { id: "br1", name: "Центральный", city: "Казань", address: "ул. Пушкина, 24", phone: "+7 (843) 210-14-25", status: "Активен" },
   { id: "br2", name: "Северный", city: "Казань", address: "пр. Ямашева, 71", phone: "+7 (843) 210-14-26", status: "Активен" }
 ];
-const WORKS = [
+const DEFAULT_WORKS = [
   { id: "wk1", title: "Porsche 911: оклейка PPF + керамика", service: "Оклейка плёнкой", note: "Полная защита кузова, 3 дня работы" },
   { id: "wk2", title: "BMW X5: глубокая химчистка кожи", service: "Химчистка", note: "Восстановление матовости и пропитка салона" }
 ];
+function loadRoleList(prefix, fallback) {
+  try {
+    const arr = JSON.parse(read(`sous-${prefix}-${state.role || "employer"}`, "null"));
+    if (Array.isArray(arr)) return arr;
+  } catch {}
+  return fallback.map((x) => ({ ...x, perms: x.perms ? [...x.perms] : undefined }));
+}
+function saveRoleList(prefix, list) {
+  write(`sous-${prefix}-${state.role || "employer"}`, JSON.stringify(list));
+}
+let TEAM_MEMBERS = loadRoleList("team", DEFAULT_TEAM_MEMBERS);
+let BRANCHES = loadRoleList("branches", DEFAULT_BRANCHES);
+let WORKS = loadRoleList("works", DEFAULT_WORKS);
 
 function teamTab() {
+  if (!BIZ_ROLES.has(state.role) || isEmployeeSession()) {
+    return `<section class="panel"><h2>Команда и филиалы</h2><p class="prose" style="margin-top:8px">Раздел доступен только владельцу компании, поставщика или партнёра.</p></section>`;
+  }
   return `
     <section class="panel">
       <div class="panel-head">
@@ -565,7 +665,9 @@ document.addEventListener("submit", (e) => {
       city: String(fd.get("city") || "").trim(),
       phone: String(fd.get("phone") || "").trim(),
       email: String(fd.get("email") || "").trim(),
+      bio: String(fd.get("bio") || "").trim(),
     }));
+    render();
     toast("Профиль обновлён", "Изменения сохранены для этого аккаунта");
   }
 });
@@ -592,6 +694,18 @@ const PAGE = {
     else if (r === "/privacy") state.tab = "privacy";
   },
   render() {
+    if (state.syncedRole !== state.role) {
+      state.syncedRole = state.role;
+      BLOCKED = loadBlocked();
+      state.privacy = loadPrivacy();
+      state.pausedIds = loadPausedIds(state.role);
+      state.tariff = read(`sous-tariff-${state.role || "guest"}`, "Профессиональный");
+      state.autoPay = read(`sous-autopay-${state.role || "guest"}`, "1") !== "0";
+      TEAM_MEMBERS = loadRoleList("team", DEFAULT_TEAM_MEMBERS);
+      BRANCHES = loadRoleList("branches", DEFAULT_BRANCHES);
+      WORKS = loadRoleList("works", DEFAULT_WORKS);
+      if (state.tab === "team" && (!BIZ_ROLES.has(state.role) || isEmployeeSession())) state.tab = "overview";
+    }
     const r = route();
     if (r === "/blocked") { $("#app").innerHTML = blockedView(); return; }
     if (r === "/billing/history") { $("#app").innerHTML = billingHistoryView(); return; }
@@ -651,6 +765,7 @@ const PAGE = {
       }
       const id = el.dataset.id;
       state.pausedIds.has(id) ? state.pausedIds.delete(id) : state.pausedIds.add(id);
+      savePausedIds();
       render();
       toast(state.pausedIds.has(id) ? "Снято с публикации" : "Восстановлено", "");
     },
@@ -682,14 +797,24 @@ const PAGE = {
         </div>
         <div class="m-foot"><button class="btn primary" data-act="close">Закрыть</button></div>`);
     },
-    "del-acc": () => openModal(`${mHead("Удалить аккаунт?", "Все публикации, резюме и отклики будут скрыты")}<div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="close">Подтвердить</button></div>`),
+    "del-acc": () => openModal(`${mHead("Удалить аккаунт?", "Все публикации, резюме и отклики будут скрыты")}<div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="del-acc-confirm">Подтвердить</button></div>`),
+    "del-acc-confirm": () => {
+      write("sous-role", "guest");
+      write("sous-employee-mode", "0");
+      try { localStorage.removeItem("sous-demo-account"); } catch {}
+      state.role = "guest";
+      closeModal();
+      render();
+      toast("Аккаунт удалён", "Демо-сессия завершена");
+    },
     "share-profile": () => {
-      const url = `https://coyc.pro/profile/${state.role || "employer"}-001`;
+      const pub = ROLE_DATA[state.role]?.publicHref || "/companies";
+      const url = new URL(pageHref(pub), location.href).href;
       openModal(`${mHead("Поделиться профилем", "Ссылка откроет публичную страницу без личных настроек")}
         <div class="m-body">
-          <div class="note">${icon("link")}<p style="word-break:break-all">${url}</p></div>
+          <div class="note">${icon("link")}<p style="word-break:break-all">${esc(url)}</p></div>
         </div>
-        <div class="m-foot"><button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="copy-share" data-url="${url}">Скопировать ссылку</button></div>`);
+        <div class="m-foot"><button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="copy-share" data-url="${esc(url)}">Скопировать ссылку</button></div>`);
     },
     "copy-share": (el) => {
       try { navigator.clipboard?.writeText(el.dataset.url || location.href); } catch {}
@@ -701,9 +826,20 @@ const PAGE = {
         <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="dup-confirm" data-id="${esc(el.dataset.id)}">Создать копию</button></div>`);
     },
     "dup-confirm": (el) => {
-      const d = ROLE_DATA[state.role] || ROLE_DATA.employer;
-      const orig = d.items.find((x) => x.id === el.dataset.id);
-      if (orig) d.items.unshift({ ...orig, id: "dup-" + Date.now(), title: `${orig.title} (копия)` });
+      const id = el.dataset.id || "";
+      if (id.startsWith("vacref-")) {
+        const vacId = id.slice(7);
+        const vs = roleVacanciesSync();
+        const origVac = Array.isArray(vs.custom) ? vs.custom.find((v) => v.id === vacId) : null;
+        if (origVac) {
+          vs.custom.unshift({ ...origVac, id: "vac-dup-" + Date.now(), title: `${origVac.title} (копия)`, paused: false });
+          write("sous-vac-state", JSON.stringify(vs));
+        }
+      } else {
+        const d = ROLE_DATA[state.role] || ROLE_DATA.employer;
+        const orig = d.items.find((x) => x.id === id);
+        if (orig) d.items.unshift({ ...orig, id: "dup-" + Date.now(), title: `${orig.title} (копия)` });
+      }
       closeModal(); render(); toast("Копия создана", "Добавлена в начало списка");
     },
     "team-invite": () => {
@@ -720,6 +856,7 @@ const PAGE = {
       const f = $("#dash-mform"); if (!f?.reportValidity()) return;
       const d = Object.fromEntries(new FormData(f));
       TEAM_MEMBERS.push({ id: "tm" + Date.now(), name: d.name, phone: d.phone, role: d.role || "Мастер", branch: d.branch || "Центральный", perms: ["Отклики", "Сканер QR"] });
+      saveRoleList("team", TEAM_MEMBERS);
       closeModal(); render(); toast("Приглашение отправлено", String(d.name));
     },
     "team-edit": (el) => {
@@ -743,6 +880,7 @@ const PAGE = {
         m.branch = String(fd.get("branch") || m.branch);
         m.perms = [fd.get("p_pub") && "Публикации", fd.get("p_resp") && "Отклики", fd.get("p_qr") && "Сканер QR"].filter(Boolean);
       }
+      saveRoleList("team", TEAM_MEMBERS);
       closeModal(); render(); toast("Права обновлены", m?.name || "");
     },
     "team-roles": () => {
@@ -769,6 +907,7 @@ const PAGE = {
       const f = $("#dash-mform"); if (!f?.reportValidity()) return;
       const d = Object.fromEntries(new FormData(f));
       BRANCHES.push({ id: "br" + Date.now(), name: d.name, city: d.city || "Казань", address: d.address, phone: d.phone || "", status: "Активен" });
+      saveRoleList("branches", BRANCHES);
       closeModal(); render(); toast("Филиал добавлен", String(d.name));
     },
     "work-create": () => {
@@ -790,6 +929,7 @@ const PAGE = {
       const f = $("#dash-mform"); if (!f?.reportValidity()) return;
       const d = Object.fromEntries(new FormData(f));
       WORKS.unshift({ id: "wk" + Date.now(), title: d.title, service: d.service || "Полировка", note: d.note });
+      saveRoleList("works", WORKS);
       closeModal(); render(); toast("Работа добавлена в портфолио", String(d.title));
     },
   }

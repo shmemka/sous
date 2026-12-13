@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .head-row h1{margin:0}
 .ev-tabs{margin-top:14px}
@@ -69,8 +69,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Мероприятия: афиши (#/) и подробности с оплатой (#/v/id)
@@ -257,7 +257,7 @@ function detailView(id) {
   const card = e.past
     ? `<section class="panel action-card">
         <div class="money num">Завершено<small>регистрация закрыта</small></div>
-        <a class="btn primary block" href="#materials">Материалы события</a>
+        <button type="button" class="btn primary block" data-act="scroll-materials">Материалы события</button>
       </section>`
     : `<section class="panel action-card">
         <div class="money num">${priceLabel(ticket ? ticket.total : e.price)}<small>${ticket ? (ticket.promo ? `промокод ${esc(ticket.promo)}` : "билет оформлен") : `осталось ${plural(e.seats, "место", "места", "мест")}`}</small></div>
@@ -268,7 +268,7 @@ function detailView(id) {
       </section>`;
 
   const mbar = e.past
-    ? `<a class="btn" href="#materials">Материалы</a>`
+    ? `<button type="button" class="btn" data-act="scroll-materials">Материалы</button>`
     : reg
       ? `<button type="button" class="btn" data-act="ticket" data-id="${e.id}">${icon("check")}Билет</button>`
       : `<button type="button" class="btn primary" data-act="join" data-id="${e.id}">${actLabel}</button>`;
@@ -308,11 +308,12 @@ function payPrice(e) {
   return e.price;
 }
 
-function payModal(id) {
+function payModal(id, draft) {
   const e = EVENTS.find((x) => x.id === id);
   if (!e) return;
   const total = payPrice(e);
   const disc = e.price - total;
+  const d = draft || {};
   openModal(`${mHead("Оформление участия", e.title)}
     <div class="pay-split">
       <aside class="pay-ticket">
@@ -329,8 +330,8 @@ function payModal(id) {
         </div>
       </aside>
       <form class="m-body" id="mform">
-        <div class="field"><span>Способ оплаты</span>${dd({ key: "pay-method", value: "sbp", options: [["sbp", "СБП (мгновенно)", "", "sbp"], ["card", "Банковская карта", "", "creditCard"], ["invoice", "Счёт для юрлица", "", "buildingBank"]] })}</div>
-        <label class="field"><span>Почта для отправки чека</span><input class="input" type="email" name="email" required placeholder="name@example.ru" autocomplete="email"></label>
+        <div class="field"><span>Способ оплаты</span>${dd({ key: "pay-method", value: d.method || "sbp", options: [["sbp", "СБП (мгновенно)", "", "sbp"], ["card", "Банковская карта", "", "creditCard"], ["invoice", "Счёт для юрлица", "", "buildingBank"]] })}</div>
+        <label class="field"><span>Почта для отправки чека</span><input class="input" type="email" name="email" required value="${esc(d.email || "")}" placeholder="name@example.ru" autocomplete="email"></label>
         <div class="field"><span>Промокод</span>
           <div class="promo-row">
             <input class="input" name="promo" placeholder="Например, SOUS20" value="${esc(state.promoCode || "")}">
@@ -338,7 +339,7 @@ function payModal(id) {
           </div>
           ${disc > 0 ? `<small style="color:var(--ok)">Промокод применён: скидка ${fmt(disc)} ₽</small>` : ""}
         </div>
-        <label class="check consent-check"><input type="checkbox" name="consent" required><span>Я принимаю условия <a href="${pageHref("/terms")}" data-act="legal-go">пользовательского соглашения</a> и даю <a href="${pageHref("/consent")}" data-act="legal-go">согласие на обработку персональных данных</a> согласно <a href="${pageHref("/privacy")}" data-act="legal-go">политике конфиденциальности</a></span></label>
+        <label class="check consent-check"><input type="checkbox" name="consent" required ${d.consent ? "checked" : ""}><span>Я принимаю условия <a href="${pageHref("/terms")}" data-act="legal-go">пользовательского соглашения</a> и даю <a href="${pageHref("/consent")}" data-act="legal-go">согласие на обработку персональных данных</a> согласно <a href="${pageHref("/privacy")}" data-act="legal-go">политике конфиденциальности</a></span></label>
       </form>
     </div>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="pay-confirm" data-id="${id}">Оплатить ${fmt(total)} ₽</button></div>`);
@@ -409,6 +410,9 @@ const PAGE = {
     if (pending.kind === "speaker") speakerModal();
   },
   actions: {
+    "scroll-materials": () => {
+      document.getElementById("materials")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
     "ev-kind": (el) => { state.evKind = el.dataset.kind; render(); },
     ticket: (el) => ticketModal(el.dataset.id),
     "material-dl": (el) => toast("Материал открыт", `${el.dataset.title || "Файл"} сохранён для ознакомления`, "info"),
@@ -427,15 +431,20 @@ const PAGE = {
     },
     "pay-promo": (el) => {
       const f = $("#mform");
+      const draft = {
+        email: f?.email?.value || "",
+        method: f?.querySelector('[data-dd="pay-method"] input[type="hidden"]')?.value || "sbp",
+        consent: Boolean(f?.consent?.checked),
+      };
       const code = String(f?.promo?.value || "").trim().toUpperCase();
       if (code && code !== "SOUS20" && code !== "SOUS500") {
         state.promoCode = "";
-        payModal(el.dataset.id);
+        payModal(el.dataset.id, draft);
         toast("Промокод не найден", "Действуют промокоды SOUS20 и SOUS500", "info");
         return;
       }
       state.promoCode = code;
-      payModal(el.dataset.id);
+      payModal(el.dataset.id, draft);
       toast(code ? "Промокод применён" : "Промокод сброшен", code ? "Стоимость пересчитана" : "");
     },
     "pay-confirm": (el) => {
@@ -445,15 +454,28 @@ const PAGE = {
       if (!e) return;
       const total = payPrice(e);
       const promo = state.promoCode || "";
-      state.registered.add(id);
-      saveEvReg(state.registered);
-      saveEvTicket(id, { code: `EV-${id.toUpperCase()}-104`, total, promo });
+      const method = f?.querySelector('[data-dd="pay-method"] input[type="hidden"]')?.value || "sbp";
+      const payId = `ev-${e.id}-${Date.now()}`;
+      write("sous-pending-payment", JSON.stringify({
+        id: payId,
+        kind: "event",
+        itemId: e.id,
+        title: `Билет на «${e.title}»`,
+        desc: `${e.date}, ${e.city}`,
+        amount: total,
+        method: method === "invoice" ? "bill" : method,
+        returnTo: `/events/#/v/${e.id}`,
+        returnLabel: "Вернуться к мероприятию",
+        meta: { code: `EV-${id.toUpperCase()}-104`, promo }
+      }));
       state.promoCode = "";
-      e.seats = Math.max(0, e.seats - 1);
       closeModal();
-      render();
-      ticketModal(id);
-      toast("Участие оформлено", "Билет сохранён в этом браузере");
+      const target = pageHref(`/payments/#/stub-pay/${payId}`);
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: "sous-nav", page: "payments", hash: `#/stub-pay/${payId}` }, "*");
+      } else {
+        location.href = target;
+      }
     },
     speaker: () => {
       if (needAuth("speaker")) return;

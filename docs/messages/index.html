@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Чаты · СОУС</title>
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 </head>
 <body>
 <script>
-if (window.parent === window) {
-  location.replace("../chats/" + (location.hash || "#/dm"));
+const targetHash = location.hash || (window.__SOUS_HASH__ ? "#" + window.__SOUS_HASH__.replace(/^#?/, "") : "#/dm");
+if (window.parent !== window) {
+  window.parent.postMessage({ type: "sous-nav", page: "chats", hash: targetHash }, "*");
+} else {
+  location.replace("../chats/" + targetHash);
 }
 </script>
 <a class="sr-only" href="#app">Перейти к содержимому</a>
@@ -19,14 +22,14 @@ if (window.parent === window) {
     <section class="panel" style="max-width:480px;margin:0 auto;text-align:center;display:grid;gap:12px;justify-items:center">
       <h1>Личные сообщения перенесены в Чаты</h1>
       <p class="prose">Личные диалоги, переписка с компаниями и каналы теперь объединены в одном разделе.</p>
-      <a class="btn primary" href="../chats/#/dm">Открыть Чаты</a>
+      <a class="btn primary" id="msg-fallback" href="../chats/#/dm">Открыть Чаты</a>
     </section>
   </div>
 </main>
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
-const PAGE = { section: "/chats", currentPath: () => "/chats", render() {} };
+const PAGE = { section: "/chats", currentPath: () => "/chats", render() { const a = $("#msg-fallback"); if (a) a.href = "../chats/" + targetHash; } };
 start();
 </script>
 </body>

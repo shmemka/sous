@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .head-row h1{margin:0}
 .offer-list{display:grid;gap:10px;margin-top:14px}
@@ -39,8 +39,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Заявки на закупку: доска (#/), создание (#/new) и тендер (#/v/id)
@@ -182,6 +182,8 @@ function loadDraft() {
 function saveDraft() {
   try { sessionStorage.setItem("sous-supply-draft", JSON.stringify(state.draft)); } catch {}
 }
+function loadSupplyFav() { try { const a = JSON.parse(read("sous-fav-supply-reqs", "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); } }
+function saveSupplyFav(s) { write("sous-fav-supply-reqs", JSON.stringify([...s])); }
 Object.assign(state, {
   tab: "all",
   q: "",
@@ -189,7 +191,7 @@ Object.assign(state, {
   sort: "new",
   f: { cat: new Set(), onlyOpen: false },
   responded: new Set(REQUESTS.filter((r) => r.offers.some((o) => o.byDemoSupplier)).map((r) => r.id)),
-  fav: new Set(),
+  fav: loadSupplyFav(),
   draft: loadDraft()
 });
 
@@ -244,6 +246,8 @@ function requestCard(r) {
   let action = "";
   if (mine) {
     action = `<a class="btn sm" href="#/v/${r.id}">Предложения<span class="count">${r.offers.length}</span></a>`;
+  } else if (chosen) {
+    action = `<span class="verified">${icon("check")}Выбран</span>`;
   } else if (state.role === "supplier" || state.role === "guest") {
     action = responded
       ? `<span class="verified">${icon("check")}Предложено</span>`
@@ -380,17 +384,21 @@ function detailView(id) {
       <button class="btn block" data-act="close-req" data-id="${r.id}">Снять заявку</button>
     </section>`;
   } else if (state.role === "supplier" || state.role === "guest") {
-    const actBtn = responded
-      ? `<span class="verified" style="justify-content:center">${icon("check")}Условия предложены</span>`
-      : `<button class="btn primary lg block" data-act="respond" data-id="${r.id}">Предложить условия</button>`;
+    const actBtn = chosen
+      ? `<span class="verified" style="justify-content:center">${icon("check")}Поставщик выбран</span>`
+      : responded
+        ? `<span class="verified" style="justify-content:center">${icon("check")}Условия предложены</span>`
+        : `<button class="btn primary lg block" data-act="respond" data-id="${r.id}">Предложить условия</button>`;
     card = `<section class="panel action-card">
       <div class="money num">${r.qty} ${r.unit}<small>${targetStr}</small></div>
       ${actBtn}
       <button class="btn block" data-act="msg" data-id="${r.id}">${icon("message")}Написать</button>
     </section>`;
-    mbar = responded
-      ? `<span class="verified">${icon("check")}Отправлено</span>`
-      : `<button class="btn primary" data-act="respond" data-id="${r.id}">Предложить условия</button>`;
+    mbar = chosen
+      ? `<span class="verified">${icon("check")}Выбран</span>`
+      : responded
+        ? `<span class="verified">${icon("check")}Отправлено</span>`
+        : `<button class="btn primary" data-act="respond" data-id="${r.id}">Предложить условия</button>`;
   } else {
     card = `<section class="panel action-card">
       <div class="money num">${r.qty} ${r.unit}<small>${targetStr}</small></div>
@@ -456,7 +464,7 @@ function respondModal(id) {
   openModal(`${mHead("Предложить условия", `${r.title}, ${r.qty} ${r.unit}`)}
     <form class="m-body" id="mform">
       <div class="grid2">
-        <label class="field"><span>Цена за ${r.unit}, ₽</span><input class="input num" name="price" inputmode="numeric" required value="${r.targetPrice ? r.targetPrice - 50 : 1800}" autofocus></label>
+        <label class="field"><span>Цена за ${r.unit}, ₽</span><input class="input num" name="price" inputmode="numeric" required value="${r.targetPrice ? Math.max(1, r.targetPrice - 50) : 1800}" autofocus></label>
         <div class="field"><span>Срок доставки, дней</span>${numPick({ name: "days", value: 2, min: 1, label: "Срок доставки, дней" })}</div>
       </div>
       <div class="field"><span>Минимальный объём (${r.unit})</span>${numPick({ name: "minQty", value: 1, min: 1, label: `Минимальный объём (${r.unit})` })}</div>
@@ -548,29 +556,25 @@ const PAGE = {
     if (r.startsWith("/v/")) return "/supply-requests/:id";
     return "/supply-requests";
   },
-  onRoute() {
-    if (route() === "/new" && !canCreateAt("/supply-requests#/new")) {
-      history.replaceState(null, "", "#/");
-    }
-  },
+  onRoute() {},
   render() {
     const r = route();
-    if (r === "/new" && canCreateAt("/supply-requests#/new")) { $("#app").innerHTML = newView(); return; }
+    if (r === "/new") { $("#app").innerHTML = newView(); return; }
     const m = r.match(/^\/v\/([\w-]+)/);
     $("#app").innerHTML = m ? detailView(m[1]) : catalogView();
   },
   onDD(key, value) {
     if (key === "search-city" || key === "sheet-city") { state.city = value; render(); }
     if (key === "sort") { state.sort = value; render(); }
-    if (key === "n-cat") state.draft.cat = value;
-    if (key === "n-city") state.draft.city = value;
-    if (key === "n-unit") state.draft.unit = value;
-    if (key === "n-date") state.draft.deadline = value;
+    if (key === "n-cat") { state.draft.cat = value; saveDraft(); }
+    if (key === "n-city") { state.draft.city = value; saveDraft(); }
+    if (key === "n-unit") { state.draft.unit = value; saveDraft(); }
+    if (key === "n-date") { state.draft.deadline = value; saveDraft(); }
   },
   authText: {
     respond: ["Войдите как поставщик", "После входа сможете предложить условия и цену по запросу"],
     create: ["Войдите, чтобы опубликовать запрос", "Параметры сохранятся, и сразу после входа запрос появится в списке"],
-    msg: ["Войдите, чтобы написать заказчику", "Переписка сохранится в разделе «Сообщения»"],
+    msg: ["Войдите, чтобы написать заказчику", "Переписка откроется в разделе «Чаты»"],
   },
   loginRole: (p) => p?.kind === "respond" ? "supplier" : "client",
   afterLogin(pending) {
@@ -579,7 +583,13 @@ const PAGE = {
       const f = $("#new-req-form");
       if (f) publishDraftFromForm(f);
     }
-    if (pending.kind === "msg") toast("Переписка в «Сообщениях»", "Перейдите в раздел «Сообщения» для диалога с заказчиком");
+    if (pending.kind === "msg" && pending.id) {
+      const r = REQUESTS.find((x) => x.id === pending.id);
+      location.href = pageHref(`/chats#/open?${new URLSearchParams({
+        to: "org-" + (r?.org || pending.id), name: r?.org || "Заказчик", topic: r?.title || "Заявка на закупку",
+        back: "/supply-requests/#/v/" + pending.id, backLabel: r?.title || "Заявка",
+      }).toString()}`);
+    }
   },
   roleHints: {
     guest: "просмотр и черновик запроса",
@@ -601,6 +611,7 @@ const PAGE = {
     fav: (el) => {
       const id = el.dataset.id;
       state.fav.has(id) ? state.fav.delete(id) : state.fav.add(id);
+      saveSupplyFav(state.fav);
       toast(state.fav.has(id) ? "Сохранено в избранное" : "Убрано из избранного", "");
       render();
     },
@@ -657,8 +668,13 @@ const PAGE = {
       toast("Запрос снят с публикации", "");
     },
     msg: (el) => {
-      if (needAuth("msg", el.dataset.id)) return;
-      toast("Диалог открыт", "Переписка с заказчиком в разделе «Сообщения»");
+      const id = el.dataset.id;
+      if (needAuth("msg", id)) return;
+      const r = REQUESTS.find((x) => x.id === id);
+      location.href = pageHref(`/chats#/open?${new URLSearchParams({
+        to: "org-" + (r?.org || id), name: r?.org || "Заказчик", topic: r?.title || "Заявка на закупку",
+        back: "/supply-requests/#/v/" + id, backLabel: r?.title || "Заявка",
+      }).toString()}`);
     },
     report: () => openModal(`${mHead("Пожаловаться на заявку", "Проверим в течение суток")}<form class="m-body" id="mform"><label class="field"><span>Причина</span><textarea class="textarea" required placeholder="Опишите проблему" autofocus></textarea></label></form><div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send">Отправить</button></div>`),
     "report-send": () => { const f = $("#mform"); if (!f.reportValidity()) return; closeModal(); toast("Жалоба отправлена", "Спасибо, проверим"); },

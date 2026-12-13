@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .head-row h1{margin:0}
 .prog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:var(--r-control);background:var(--fill);min-width:0}
@@ -117,8 +117,8 @@ html[data-theme="light"] .body-card[aria-checked="true"] .body-img-wrap img{opac
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Калькулятор расхода автохимии (/calculator)
@@ -207,8 +207,9 @@ Object.assign(state, {
 
 function selectedArea(body) {
   const ext = ZONES.filter((z) => z[4] === "ext" && z[3] > 0);
-  if (ext.every((z) => state.zones.has(z[0]))) return body.area;
-  return ext.filter((z) => state.zones.has(z[0])).reduce((s, z) => s + z[3], 0);
+  const allExt = ext.reduce((s, z) => s + z[3], 0) || 1;
+  const selExt = ext.filter((z) => state.zones.has(z[0])).reduce((s, z) => s + z[3], 0);
+  return Math.round(body.area * (selExt / allExt) * 10) / 10;
 }
 
 function prodAmount(p, rate, body) {
@@ -218,7 +219,11 @@ function prodAmount(p, rate, body) {
   }
   if (p.unit === "wheel") return state.zones.has("wheels") ? rate * 4 : 0;
   if (p.unit === "bumper") return state.zones.has("bumpers") ? rate : 0;
-  return state.zones.has("seats") ? rate * 5 : 0;
+  const intZones = ZONES.filter((z) => z[4] === "int");
+  const selInt = intZones.filter((z) => state.zones.has(z[0]));
+  if (!selInt.length) return 0;
+  const intWeight = selInt.reduce((s, z) => s + (z[0] === "seats" ? 3 : 0.7), 0);
+  return rate * Math.max(1, intWeight);
 }
 
 function calcSingle() {
@@ -249,10 +254,10 @@ function calcFleet() {
     totalMl += cnt * rate * days;
     washes += cnt * days;
   });
-  const ratio = p.id === "foam" ? [1, Math.max(1, Number(state.ratioWater) || 8)] : (p.ratio || [1, 1]);
+  const ratio = p.solution === "conc" ? [1, Math.max(1, Number(state.ratioWater) || (p.ratio?.[1] || 8))] : (p.ratio || [1, 1]);
   const concMl = p.solution === "conc" ? totalMl / Math.max(ratio[0] + ratio[1], 1) : totalMl;
   return {
-    p, days, totalMl, washes, concMl,
+    p, days, totalMl, washes, concMl, ratio,
     cost: (concMl / 1000) * p.price,
     canisters: Math.ceil(concMl / 5000)
   };
@@ -263,10 +268,11 @@ const fmtVol = (ml) => ml >= 1000 ? [`${(ml / 1000).toLocaleString("ru-RU", { ma
 function resultCardHtml() {
   const isSingle = state.mode === "single";
   const res = isSingle ? calcSingle() : calcFleet();
-  const mainVol = isSingle && !res.rows.some((r) => r.p.solution === "conc") ? res.totalMl : res.concMl;
+  const hasConc = isSingle ? res.rows.some((r) => r.p.solution === "conc") : res.p.solution === "conc";
+  const mainVol = isSingle && !hasConc ? res.totalMl : res.concMl;
   const [numStr, unitStr] = fmtVol(mainVol);
   const sub = isSingle
-    ? `${res.body.area.toLocaleString("ru-RU")} м², ${state.zones.size} зон, ${res.rows.length} продуктов`
+    ? `${selectedArea(res.body).toLocaleString("ru-RU")} м², ${state.zones.size} зон, ${res.rows.length} продуктов`
     : `${res.washes.toLocaleString("ru-RU")} моек за ${plural(res.days, "рабочий день", "рабочих дня", "рабочих дней")}`;
 
   const breakdown = isSingle
@@ -275,12 +281,12 @@ function resultCardHtml() {
         <strong class="num">${Math.round(r.concMl)} мл</strong>
       </div>`).join("")
     : `<div class="res-row"><span><b>Готовый раствор</b><small>На весь период</small></span><strong class="num">${(res.totalMl / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 2 })} л</strong></div>
-       <div class="res-row"><span><b>${esc(res.p.name)} (концентрат)</b><small>${res.p.solution === "conc" ? `Пропорция 1:${state.ratioWater}` : "Готовый продукт"}</small></span><strong class="num">${(res.concMl / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 2 })} л</strong></div>
+       <div class="res-row"><span><b>${esc(res.p.name)}${res.p.solution === "conc" ? " (концентрат)" : ""}</b><small>${res.p.solution === "conc" ? `Пропорция ${res.ratio.join(":")}` : "Готовый продукт"}</small></span><strong class="num">${(res.concMl / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 2 })} л</strong></div>
        <div class="res-row"><span><b>Канистры по 5 л</b><small>С запасом на упаковку</small></span><strong class="num">${res.canisters} шт.</strong></div>`;
 
   return `<section class="panel action-card" id="calc-res">
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
-      <div><div class="res-big num">${numStr} ${unitStr}</div><small style="color:var(--text-3)">${isSingle ? "концентрата на 1 авто" : "концентрата на закупку"}</small></div>
+      <div><div class="res-big num">${numStr} ${unitStr}</div><small style="color:var(--text-3)">${isSingle ? (hasConc ? "концентрата на 1 авто" : "состава на 1 авто") : (hasConc ? "концентрата на закупку" : "продукта на закупку")}</small></div>
       <div class="money num" style="text-align:right">${fmt(Math.round(res.cost))} ₽<small>себестоимость</small></div>
     </div>
     <p style="font-size:13px;color:var(--text-2)">${sub}</p>
@@ -370,13 +376,14 @@ function fleetForm() {
 
   const periods = jellyRadio({ id: "calcPeriod", value: state.period, items: Object.entries(PERIODS).map(([value, [label]]) => ({ value, label })), ariaLabel: "Период расчёта" });
 
+  const fp = PRODUCTS.find((x) => x.id === state.fleetProduct) || PRODUCTS[0];
   return `<section class="panel"><h2>1. Поток по типам кузова</h2><div class="fleet-list">${rows}</div></section>
     <section class="panel"><h2>2. Продукт и период закупки</h2>
       <div class="grid2">
         <div class="field"><span>Продукт</span>${dd({ key: "f-prod", value: state.fleetProduct, options: PRODUCTS.map((p) => [p.id, p.name, p.sub]), label: "Продукт" })}</div>
         <div class="field"><span>Период</span>${periods}</div>
       </div>
-      <div class="field" style="margin-top:14px;max-width:260px"><span>Частей воды на 1 часть концентрата</span>${numPick({ name: "ratioWater", value: state.ratioWater, min: 1, max: 500, label: "Частей воды" })}</div>
+      ${fp.solution === "conc" ? `<div class="field" style="margin-top:14px;max-width:260px"><span>Частей воды на 1 часть концентрата</span>${numPick({ name: "ratioWater", value: state.ratioWater, min: 1, max: 500, label: "Частей воды" })}</div>` : ""}
     </section>`;
 }
 
@@ -388,7 +395,7 @@ function savedPanel() {
       const bodyLabel = BODY_TYPES.find((b) => b.id === s.body)?.name || "";
       const modeLabel = s.mode === "fleet" ? "Парк машин" : "Одна машина";
       const meta = s.mode === "fleet" ? modeLabel : [bodyLabel, modeLabel].filter(Boolean).join(", ");
-      return `<button type="button" class="saved-item" data-act="apply-saved" data-idx="${i}"><span><b>${esc(s.name)}</b><br><small style="color:var(--text-3)">${esc(meta)}</small></span></button>`;
+      return `<div style="display:flex;align-items:center;gap:6px"><button type="button" class="saved-item" style="flex:1;min-width:0" data-act="apply-saved" data-idx="${i}"><span><b>${esc(s.name)}</b><br><small style="color:var(--text-3)">${esc(meta)}</small></span></button><button type="button" class="btn sm ghost icon-only" data-act="del-saved" data-idx="${i}" aria-label="Удалить расчёт">${icon("x")}</button></div>`;
     }).join("")}</div>
   </section>`;
 }
@@ -422,6 +429,8 @@ function renderPage() {
 function updateResultOnly() {
   const card = $("#calc-res");
   if (card) card.outerHTML = resultCardHtml();
+  const hint = $("#calc-norms .preset-hint");
+  if (hint) hint.textContent = `1:${state.ratioWater}`;
   const mbar = $(".mbar");
   if (mbar) {
     const res = state.mode === "single" ? calcSingle() : calcFleet();
@@ -462,7 +471,12 @@ const PAGE = {
   currentPath: () => "/calculator",
   render() { $("#app").innerHTML = renderPage(); },
   onDD(key, value) {
-    if (key === "f-prod") { state.fleetProduct = value; updateResultOnly(); }
+    if (key === "f-prod") {
+      state.fleetProduct = value;
+      const p = PRODUCTS.find((x) => x.id === value);
+      if (p?.solution === "conc" && p.ratio?.[1]) state.ratioWater = p.ratio[1];
+      render();
+    }
   },
   onJelly(id, v) {
     if (id === "calcPeriod") { state.period = v; updateResultOnly(); }
@@ -519,6 +533,10 @@ const PAGE = {
       state.rates = {};
       state.equipment = "foam_kit";
       state.ratioWater = 8;
+      state.fleetProduct = "foam";
+      state.period = "month";
+      state.fleetDaily = { sedan: 6, hatchback: 3, crossover: 8, suv: 4, coupe: 1, wagon: 2, minivan: 1, pickup: 0 };
+      state.fleetRates = { sedan: 280, hatchback: 250, crossover: 330, suv: 380, coupe: 260, wagon: 310, minivan: 420, pickup: 440 };
       render();
       toast("Расчёт сброшен", "");
     },
@@ -539,10 +557,20 @@ const PAGE = {
         fleetProduct: state.fleetProduct, period: state.period,
         fleetDaily: { ...state.fleetDaily }, fleetRates: { ...state.fleetRates }
       });
-      write("sous-calc-saved", JSON.stringify(state.saved.slice(0, 6)));
+      state.saved = state.saved.slice(0, 6);
+      write("sous-calc-saved", JSON.stringify(state.saved));
       closeModal();
       render();
       toast("Расчёт сохранён", name);
+    },
+    "del-saved": (el) => {
+      const idx = Number(el.dataset.idx);
+      if (Number.isInteger(idx) && idx >= 0 && idx < state.saved.length) {
+        state.saved.splice(idx, 1);
+        write("sous-calc-saved", JSON.stringify(state.saved));
+        render();
+        toast("Расчёт удалён", "");
+      }
     },
     "apply-saved": (el) => {
       const s = state.saved[Number(el.dataset.idx)];

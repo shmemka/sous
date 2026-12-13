@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .when-line{display:flex;align-items:center;gap:12px;color:var(--text-2);font-size:15px;margin-top:12px}
 .when-line .icon{color:var(--text-3)}
@@ -24,8 +24,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Подработки и подмены: данные
@@ -123,11 +123,43 @@ if (Array.isArray(gigState.custom) && gigState.custom.length) {
   GIGS.unshift(...gigState.custom.filter((c) => !GIGS.some((g) => g.id === c.id)));
 }
 const closedGigSet = new Set(Array.isArray(gigState.closed) ? gigState.closed : []);
-GIGS.forEach((g) => { if (closedGigSet.has(g.id)) g.closed = true; });
-function saveGigState() {
+const gigEdits = gigState.edits && typeof gigState.edits === "object" ? gigState.edits : {};
+const gigReplyCounts = gigState.replyCounts && typeof gigState.replyCounts === "object" ? gigState.replyCounts : {};
+GIGS.forEach((g) => {
+  if (gigEdits[g.id]) Object.assign(g, gigEdits[g.id]);
+  if (closedGigSet.has(g.id)) g.closed = true;
+  if (gigReplyCounts[g.id] != null) g.responses = gigReplyCounts[g.id];
+});
+function saveGigState(editedGig) {
+  if (editedGig && !editedGig.isCustom) {
+    gigEdits[editedGig.id] = {
+      title: editedGig.title, spec: editedGig.spec, city: editedGig.city, place: editedGig.place,
+      time: editedGig.time, hours: editedGig.hours, pay: editedGig.pay, urgent: editedGig.urgent,
+      desc: editedGig.desc, day: editedGig.day, when: editedGig.when
+    };
+  }
   const custom = GIGS.filter((g) => g.isCustom);
   const closed = GIGS.filter((g) => g.closed).map((g) => g.id);
-  write("sous-gig-state", JSON.stringify({ custom, closed, chosen: state.chosen }));
+  const replyCounts = Object.fromEntries(GIGS.map((g) => [g.id, g.responses || 0]));
+  write("sous-gig-state", JSON.stringify({ custom, closed, chosen: state.chosen, edits: gigEdits, replyCounts }));
+}
+function loadMyResumeGig() {
+  try {
+    const r = JSON.parse(read("sous-my-resume", "null"));
+    return r && typeof r === "object" ? r : null;
+  } catch { return null; }
+}
+const savedGigResume = loadMyResumeGig();
+if (savedGigResume) {
+  const meW = WORKERS.find((w) => w.me);
+  if (meW) {
+    if (savedGigResume.name) meW.name = savedGigResume.name;
+    if (savedGigResume.role) meW.role = savedGigResume.role;
+    if (savedGigResume.spec) meW.spec = savedGigResume.spec;
+    if (savedGigResume.city) meW.city = savedGigResume.city;
+    if (savedGigResume.gigRate) meW.rate = Number(String(savedGigResume.gigRate).replace(/\D/g, "")) || meW.rate;
+    if (savedGigResume.gigWhen) meW.freeText = `Свободен ${savedGigResume.gigWhen}`;
+  }
 }
 const gigMsgHref = (id, name, g) => pageHref(`/chats#/open?${new URLSearchParams({
   to: id,
@@ -146,7 +178,7 @@ Object.assign(state, {
   offered: new Set(),
   fav: loadFav("sous-fav-gigs"),
   chosen: gigState.chosen && typeof gigState.chosen === "object" ? gigState.chosen : {},
-  ready: false,
+  ready: savedGigResume ? Boolean(!savedGigResume.off && savedGigResume.gig) : false,
   createDraft: null,
   pendingOfferWorkerId: null,
 });
@@ -225,7 +257,7 @@ function roleNote() {
 }
 
 function filtersMarkup() {
-  const all = isGigs() ? GIGS : workers();
+  const all = isGigs() ? GIGS.filter((g) => !g.closed) : workers();
   const cSpec = (v) => all.filter((it) => it.spec === v).length;
   const cWhen = (k) => all.filter((it) => isGigs() ? whenKey(it.day) === k : it.free.includes(k)).length;
   const group = (title, key, values, count) => `<fieldset class="fgroup" style="border:0;margin:0;padding:0"><legend class="sr-only">${title}</legend><b>${title}</b>${values.filter(([v]) => count(v) || state.f[key].has(v)).map(([v, l]) => `
@@ -319,7 +351,7 @@ function catalogView() {
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">
         <div class="tabs" role="tablist" aria-label="Подработки или исполнители">
-          <a class="tab" role="tab" aria-selected="${g}" href="#/">Подработки <small class="num">${GIGS.length}</small></a>
+          <a class="tab" role="tab" aria-selected="${g}" href="#/">Подработки <small class="num">${GIGS.filter((x) => !x.closed).length}</small></a>
           <a class="tab" role="tab" aria-selected="${!g}" href="#/workers">Исполнители <small class="num">${workers().length}</small></a>
         </div>
         ${headAction()}
@@ -364,7 +396,7 @@ function detailView(id) {
   const g = GIGS.find((x) => x.id === id);
   if (!g) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Назад</a><div class="empty"><h3>Подработка не найдена</h3><a class="btn" href="#/">К подработкам</a></div></div>`;
   const r = state.role, mine = isMine(g), applied = state.applied.has(g.id), chosen = state.chosen[g.id];
-  const isParticipant = mine || applied || Boolean(chosen);
+  const isParticipant = mine || applied || (state.role === "worker" && chosen === "worker-001");
   if (g.closed && !isParticipant) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Назад</a><div class="empty"><h3>Подработка закрыта</h3><a class="btn" href="#/">К подработкам</a></div></div>`;
   document.body.className = "detail-page";
   document.title = `${g.title} · ${g.org} · СОУС`;
@@ -438,7 +470,7 @@ function detailView(id) {
         <section class="panel org-card">
           <div class="d-org"><span class="tile">${initials(g.org)}</span><div><b>${esc(g.org)}</b><span>${g.city}</span></div></div>
           <div class="org-line"><span>Рейтинг</span><b class="num">${g.verified ? "10/10" : "Нет"}</b></div>
-          <div class="org-line"><span>Подработок</span><b class="num">${GIGS.filter((x) => x.org === g.org).length}</b></div>
+          <div class="org-line"><span>Подработок</span><b class="num">${GIGS.filter((x) => !x.closed && x.org === g.org).length}</b></div>
           <a class="btn block" href="${companyHref(g.org)}">Профиль</a>
         </section>
       </aside>
@@ -456,9 +488,13 @@ function detailView(id) {
    ========================================================= */
 function applyModal(id) {
   const g = GIGS.find((x) => x.id === id);
+  const res = loadMyResumeGig() || {};
+  const meW = WORKERS.find((w) => w.me) || {};
+  const myName = res.name || meW.name || ROLES.worker.name;
+  const mySpec = res.spec || meW.spec || "Полировка и PPF";
   openModal(`${mHead("Отклик на смену", `${esc(g.title)}, ${esc(g.org)}. ${g.when}, ${g.time}`)}
     <form class="m-body" id="mform">
-      <div class="resume-mini"><span class="tile round">МС</span><div><b>Михаил Соколов</b><span>Полировка и PPF, ${plural(23, "смена", "смены", "смен")} на СОУС, рейтинг 10/10</span></div><a class="link" href="${pageHref("/resume/resume-001/edit")}">Профиль</a></div>
+      <div class="resume-mini"><span class="tile round">${esc(initials(myName))}</span><div><b>${esc(myName)}</b><span>${esc(mySpec)}, ${plural(23, "смена", "смены", "смен")} на СОУС, рейтинг 10/10</span></div><a class="link" href="${pageHref("/resume/resume-001/edit")}">Профиль</a></div>
       <label class="field"><span>Ваша ставка за смену, ₽</span><input class="input num" name="rate" inputmode="numeric" value="${fmt(g.pay)}"></label>
       <label class="field"><span>Сообщение заказчику</span><textarea class="textarea" name="msg" placeholder="Расскажите о себе и почему вы подходите" autofocus></textarea></label>
     </form>
@@ -475,7 +511,7 @@ function createModal(editId) {
   const guest = state.role === "guest";
   const g = editId ? GIGS.find((x) => x.id === editId) : null;
   const dr = !g ? state.createDraft : null;
-  const minD = isoDate(new Date()), defD = dr?.date || addDays(minD, 1);
+  const minD = isoDate(new Date()), defD = g ? addDays(minD, Math.max(0, g.day || 0)) : (dr?.date || addDays(minD, 1));
   openModal(`${mHead(g ? "Изменить подработку" : "Новая подработка")}
     <form class="m-body" id="mform">
       <label class="field"><span>Что нужно сделать</span><input class="input" name="title" required placeholder="Например, полировщик на 1 день" value="${g ? esc(g.title) : esc(dr?.title || "")}" autofocus></label>
@@ -492,7 +528,7 @@ function createModal(editId) {
       <label class="field"><span>Описание и требования</span><textarea class="textarea" name="desc" required placeholder="Что именно нужно делать, требования к исполнителю, что взять с собой">${g ? esc(g.desc) : esc(dr?.desc || "")}</textarea></label>
     </form>
     <div class="m-foot">${guest ? `<button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">Сохранить и войти</button>`
-      : `${state.pendingOfferWorkerId && !editId ? `<button type="button" class="btn" data-act="offer-back">Назад</button>` : `<button class="btn" data-act="close">Отмена</button>`}<button class="btn primary" data-act="create-send" data-edit="${editId || ""}">${g ? "Сохранить" : state.pendingOfferWorkerId ? "Создать и выбрать" : "Опубликовать"}</button>`}</div>`);
+      : `${state.pendingOfferWorkerId && !editId && myGigs().some((x) => !state.chosen[x.id] && !x.closed) ? `<button type="button" class="btn" data-act="offer-back">Назад</button>` : `<button class="btn" data-act="close">Отмена</button>`}<button class="btn primary" data-act="create-send" data-edit="${editId || ""}">${g ? "Сохранить" : state.pendingOfferWorkerId ? "Создать и выбрать" : "Опубликовать"}</button>`}</div>`);
 }
 
 function readyModal() {
@@ -533,7 +569,7 @@ function closeGigModal(id) {
 function reportModal() {
   openModal(`${mHead("Пожаловаться на подработку")}
     <form class="m-body" id="mform">
-      ${["Недостоверные условия или оплата", "Просят деньги за доступ к смене", "Заказчик не существует", "Другое"].map((t, i) => `<label class="check"><input type="radio" name="r" style="border-radius:50%" ${i === 0 ? "checked" : ""}><span>${t}</span></label>`).join("")}
+      ${["Недостоверные условия или оплата", "Просят деньги за доступ к смене", "Заказчик не существует", "Другое"].map((t, i) => `<label class="check"><input type="radio" name="r" value="${esc(t)}" style="border-radius:50%" ${i === 0 ? "checked" : ""}><span>${t}</span></label>`).join("")}
       <label class="field"><span>Комментарий</span><textarea class="textarea" placeholder="Что не так"></textarea></label>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send">Отправить</button></div>`);
@@ -566,7 +602,7 @@ function syncFilterInputs() {
   });
   $$('[data-dd="pay"]').forEach((el) => setDD(el, state.f.pay));
   $$('[data-dd="sort"]').forEach((el) => setDD(el, sortValue()));
-  $$('[data-dd="search-city"]').forEach((el) => setDD(el, state.city));
+  $$('[data-dd="search-city"],[data-dd="sheet-city"]').forEach((el) => setDD(el, state.city));
 }
 function resetFilters() {
   state.f = emptyFilters();
@@ -650,7 +686,7 @@ const PAGE = {
         state.applied.add(id);
         saveFav("sous-gig-applied", state.applied);
         const g = GIGS.find((x) => x.id === id);
-        if (g) g.responses = (g.responses || 0) + 1;
+        if (g) { g.responses = (g.responses || 0) + 1; saveGigState(); }
       }
       applySuccess(id);
       refresh();
@@ -669,10 +705,20 @@ const PAGE = {
       if (!free.length) { toast("Отметьте хотя бы один день", "Иначе студии не поймут, когда вас звать", "info"); return; }
       me.free = free; me.rate = Number(String(f.rate.value).replace(/\D/g, "")) || me.rate;
       me.freeText = "Свободен " + free.map((k) => WHEN.find(([w]) => w === k)[1].toLowerCase()).join(", ").replace(/, ([^,]+)$/, " и $1");
-      const was = state.ready; state.ready = true; closeModal(); render();
+      const was = state.ready; state.ready = true;
+      const curR = loadMyResumeGig() || {};
+      curR.gig = true; curR.off = false; curR.gigRate = me.rate; curR.gigWhen = me.freeText.replace(/^Свободен\s+/i, "");
+      write("sous-my-resume", JSON.stringify(curR));
+      closeModal(); render();
       toast(was ? "Изменения сохранены" : "Вы в списке исполнителей", was ? "" : "Предложения смен придут в «Сообщения»");
     },
-    "ready-off": () => { state.ready = false; closeModal(); render(); toast("Вы скрыты из списка", "Откликаться на подработки можно как раньше"); },
+    "ready-off": () => {
+      state.ready = false;
+      const curR = loadMyResumeGig() || {};
+      curR.gig = false;
+      write("sous-my-resume", JSON.stringify(curR));
+      closeModal(); render(); toast("Вы скрыты из списка", "Откликаться на подработки можно как раньше");
+    },
     offer: (el, e, id) => { state.pendingOfferWorkerId = null; if (!needAuth("offer", id)) offerModal(id); },
     "offer-new-gig": (el, e, id) => { state.pendingOfferWorkerId = id; createModal(); },
     "offer-back": () => { const wid = state.pendingOfferWorkerId; state.pendingOfferWorkerId = null; if (wid) offerModal(wid); else closeModal(); },
@@ -702,8 +748,12 @@ const PAGE = {
       const city = String(d.city || "Москва").split(",")[0].trim() || "Москва";
       const fields = { title: d.title, spec: d.spec, city, place: city, time: d.time, hours, pay, urgent: !!d.urgent, desc: d.desc, day, when: `${when}, ${dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}` };
       if (el.dataset.edit) {
-        Object.assign(GIGS.find((g) => g.id === el.dataset.edit), fields);
-        saveGigState();
+        const cur = GIGS.find((g) => g.id === el.dataset.edit);
+        if (cur) {
+          const nextPlace = cur.place && cur.city === city ? cur.place : city;
+          Object.assign(cur, { ...fields, place: nextPlace });
+          saveGigState(cur);
+        }
         closeModal(); toast("Подработка обновлена", "Откликнувшимся придёт уведомление об изменениях"); render(); return;
       }
       const newGig = { id: "gig-" + Date.now(), isCustom: true, closed: false, org: MY_ORG, area: "Центральный филиал", unit: "за смену", verified: true, posted: 0, responses: 0,

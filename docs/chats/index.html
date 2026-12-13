@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .chat-wrap{padding:16px 0 32px}
 .chat-shell{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;height:calc(100dvh - 116px);min-height:460px;max-height:780px}
@@ -151,8 +151,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Единый раздел общения (/chats):
@@ -214,7 +214,7 @@ function saveDialogs() {
   write("sous-msg-threads", JSON.stringify(THREADS));
 }
 
-let CHANNELS = [
+const DEFAULT_CHANNELS = [
   { id: "detailing", name: "Детейлинг, общий", init: "Д", topic: "Технологии и составы", owner: "Shine&Go", ownerRole: "employer", members: 1248, online: "86", unread: 3, locked: false, joined: true, pinnedMsgId: "cm-d2", rules: "Указывайте город и тип лака, коммерческие предложения публикуйте в профиле компании.", roster: ["Shine&Go", "Александр Волков", "Михаил Соколов"], last: "Shine&Go: Используем линейку без воска" },
   { id: "ppf", name: "PPF и защита", init: "P", topic: "Оклейка полиуретаном", owner: "АвтоПрофи", ownerRole: "employer", members: 486, online: "32", unread: 1, locked: false, joined: true, pinnedMsgId: null, rules: "Разборы лекал и сложных бамперов каждую неделю.", roster: ["АвтоПрофи", "Александр Волков"], last: "АвтоПрофи: Новый разбор установки" },
   { id: "business", name: "Бизнес и закупки", init: "Б", topic: "Поставки и экономика", owner: "Koch Chemie Россия", ownerRole: "supplier", members: 624, online: "41", unread: 0, locked: false, joined: true, pinnedMsgId: null, rules: "Коллективные закупки и обсуждение условий поставки.", roster: ["Koch Chemie Россия", "Shine&Go"], last: "Открылась закупка микрофибры" },
@@ -222,7 +222,7 @@ let CHANNELS = [
   { id: "directors", name: "Директорский клуб", init: "ДК", topic: "Управление студиями", owner: "Дмитрий Орлов", ownerRole: "employer", members: 142, online: "12", unread: 0, locked: true, joined: true, pinnedMsgId: null, rules: "Закрытый канал для руководителей студий по приглашениям.", roster: ["Дмитрий Орлов", "Shine&Go", "CleanLab"], last: "Обсуждение крупного тендера" }
 ];
 
-const CH_MESSAGES = {
+const DEFAULT_CH_MESSAGES = {
   detailing: [
     { id: "cm-d1", who: "Александр Волков", role: "Специалист", text: "Какой состав лучше взять для матового кузова, чтобы не добавить глянец?", time: "14:20", mine: false },
     { id: "cm-d2", who: "Shine&Go", role: "Работодатель", text: "Используем отдельную линейку без воска и силиконов. Главное не перегревать поверхность.", time: "14:24", mine: false }
@@ -240,6 +240,27 @@ const CH_MESSAGES = {
     { id: "cm-dir1", who: "Дмитрий Орлов", role: "Работодатель", text: "Сравниваем условия поставщиков по пастам на первый квартал.", time: "Вчера", mine: false }
   ]
 };
+
+function loadChannels() {
+  try {
+    const arr = JSON.parse(read("sous-chat-channels", "null"));
+    if (Array.isArray(arr) && arr.length) return arr;
+  } catch {}
+  return DEFAULT_CHANNELS.map((c) => ({ ...c, roster: [...c.roster] }));
+}
+function loadChMessages() {
+  try {
+    const obj = JSON.parse(read("sous-chat-ch-msgs", "null"));
+    if (obj && typeof obj === "object" && !Array.isArray(obj)) return obj;
+  } catch {}
+  return JSON.parse(JSON.stringify(DEFAULT_CH_MESSAGES));
+}
+function saveChannels() {
+  write("sous-chat-channels", JSON.stringify(CHANNELS));
+  write("sous-chat-ch-msgs", JSON.stringify(CH_MESSAGES));
+}
+let CHANNELS = loadChannels();
+const CH_MESSAGES = loadChMessages();
 
 Object.assign(state, {
   chatFilter: "all",       // all | dm | channels
@@ -530,6 +551,7 @@ function postChannelMsg(text) {
   CH_MESSAGES[cur.id] = CH_MESSAGES[cur.id] || [];
   CH_MESSAGES[cur.id].push({ id: "cm-" + Date.now(), who: ROLES[state.role].name, role: ROLES[state.role].label, text, time: "Сейчас", mine: true });
   cur.last = text;
+  saveChannels();
   state.draftMsg = "";
   render();
   scrollChatBottom();
@@ -791,6 +813,7 @@ document.addEventListener("submit", (e) => {
   }, 1200);
   setTimeout(() => {
     msg.read = true;
+    saveDialogs();
     if (state.activeKind === "dm" && state.active === dlgId) render();
   }, 3000);
 });
@@ -803,7 +826,7 @@ const PAGE = {
     if (r === "/dm") { state.chatFilter = "dm"; return; }
     if (r === "/channels") { state.chatFilter = "channels"; return; }
     if (r === "/" || r === "") { state.chatFilter = "all"; }
-    const [, qs] = location.hash.split("?");
+    const [, qs] = r.split("?");
     if (!qs) return;
     const params = new URLSearchParams(qs);
     const to = params.get("to"), name = params.get("name"), topic = params.get("topic"), back = params.get("back"), backLabel = params.get("backLabel");
@@ -819,12 +842,23 @@ const PAGE = {
   authText: {
     login: ["Войдите в аккаунт", "После входа откроются личные диалоги и переписка с компаниями"],
     send: ["Войдите, чтобы написать", "Сообщение сохранено и отправится сразу после входа"],
+    join: ["Войдите, чтобы вступить в канал", "После входа вы сможете читать и писать в канале"],
     create: ["Войдите, чтобы создать чат", "После входа откроется создание диалога или канала"],
     "req-access": ["Войдите как руководитель", "Закрытый канал открыт для руководителей студий и сервисов"],
   },
   loginRole: (p) => p?.kind === "req-access" ? "employer" : "worker",
   afterLogin(p) {
     if (p.kind === "send" && state.draftMsg && state.activeKind === "channel") postChannelMsg(state.draftMsg);
+    if (p.kind === "join") {
+      const cur = CHANNELS.find((c) => c.id === state.active);
+      if (cur && !cur.locked) {
+        cur.joined = true;
+        const me = ROLES[state.role]?.name;
+        if (me && !cur.roster.includes(me)) { cur.roster.push(me); cur.members += 1; }
+        saveChannels();
+        toast("Вы вступили в канал", cur.name);
+      }
+    }
     if (p.kind === "create") setTimeout(openComposeHubModal, 150);
   },
   actions: {
@@ -842,10 +876,10 @@ const PAGE = {
       state.editingId = null;
       if (state.activeKind === "dm") {
         const d = DIALOGS.find((x) => x.id === state.active);
-        if (d) d.unread = 0;
+        if (d) { d.unread = 0; saveDialogs(); }
       } else {
         const c = CHANNELS.find((x) => x.id === state.active);
-        if (c) c.unread = 0;
+        if (c) { c.unread = 0; saveChannels(); }
       }
       state.mobileThread = true;
       render();
@@ -860,6 +894,7 @@ const PAGE = {
       state.dlgPickerQ = "";
       state.chDraft = null;
       state.composeMode = state.chatFilter === "channels" ? "channel" : "dm";
+      if (state.composeMode === "channel" && needAuth("create")) return;
       openComposeHubModal();
     },
     "compose-mode": (el) => {
@@ -905,6 +940,7 @@ const PAGE = {
       list.splice(idx, 1);
       cur.last = list.length ? list[list.length - 1].text : "Нет сообщений";
       saveDialogs();
+      saveChannels();
       render();
       toast("Сообщение удалено", "");
     },
@@ -912,6 +948,7 @@ const PAGE = {
       const cur = CHANNELS.find((c) => c.id === state.active);
       if (!cur || !isOwner(cur)) return;
       cur.pinnedMsgId = el.dataset.mid;
+      saveChannels();
       render();
       toast("Сообщение закреплено", "");
     },
@@ -919,6 +956,7 @@ const PAGE = {
       const cur = CHANNELS.find((c) => c.id === state.active);
       if (!cur || !isOwner(cur)) return;
       cur.pinnedMsgId = null;
+      saveChannels();
       render();
       toast("Сообщение откреплено", "");
     },
@@ -931,12 +969,13 @@ const PAGE = {
     },
     "ch-info": () => { state.inviteSearchQ = ""; openChInfoModal(); },
     "ch-join": () => {
-      if (needAuth("send")) return;
+      if (needAuth("join")) return;
       const cur = CHANNELS.find((c) => c.id === state.active);
       if (!cur || cur.locked) return;
       cur.joined = true;
       const me = ROLES[state.role]?.name;
       if (me && !cur.roster.includes(me)) { cur.roster.push(me); cur.members += 1; }
+      saveChannels();
       closeModal();
       render();
       toast("Вы вступили в канал", cur.name);
@@ -946,7 +985,11 @@ const PAGE = {
       if (!cur || cur.locked) return;
       cur.joined = false;
       const me = ROLES[state.role]?.name;
-      if (me) cur.roster = cur.roster.filter((x) => x !== me);
+      if (me && cur.roster.includes(me)) {
+        cur.roster = cur.roster.filter((x) => x !== me);
+        cur.members = Math.max(0, cur.members - 1);
+      }
+      saveChannels();
       closeModal();
       render();
       toast("Вы вышли из канала", cur.name);
@@ -955,7 +998,7 @@ const PAGE = {
       const cur = CHANNELS.find((c) => c.id === state.active);
       const c = DEMO_CONTACTS.find((x) => x.id === el.dataset.cid);
       if (!cur || !c) return;
-      if (!cur.roster.includes(c.name)) { cur.roster.push(c.name); cur.members += 1; }
+      if (!cur.roster.includes(c.name)) { cur.roster.push(c.name); cur.members += 1; saveChannels(); }
       openChInfoModal();
       toast("Участник приглашён", c.name);
     },
@@ -973,6 +1016,7 @@ const PAGE = {
       openComposeHubModal();
     },
     "ch-save": () => {
+      if (needAuth("create")) return;
       const f = $("#mform"); if (!f) return;
       const d = state.chDraft || {};
       const name = String(f.querySelector('input[name="name"]')?.value || "").trim();
@@ -990,6 +1034,7 @@ const PAGE = {
         pinnedMsgId: null, rules: topic, roster, last: "Канал создан",
       });
       CH_MESSAGES[id] = [{ id: "cm-" + Date.now(), who: owner, role: ROLES[state.role].label, text: `Канал «${name}» создан. Тема: ${topic}`, time: "Сейчас", mine: true }];
+      saveChannels();
       state.chDraft = null;
       state.activeKind = "channel";
       state.active = id;

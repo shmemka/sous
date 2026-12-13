@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .meta .on{color:var(--ok)}
 .action-card .status-line{font-size:13px}
@@ -23,8 +23,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Специалисты: данные
@@ -102,32 +102,6 @@ const SPECIALISTS = [
     certs: [["Мастер детейлинга", "Учебный центр СОУС", "1 марта 2026", "UC-2026-009"]] },
 ];
 
-/* Синхронизация своего резюме с редактором /resume/#/edit */
-try {
-  const raw = read("sous-my-resume", "");
-  if (raw && typeof raw === "string") {
-    const r = JSON.parse(raw);
-    const me = SPECIALISTS[0];
-    if (r && me) {
-      if (r.name) me.name = r.name;
-      if (r.role) me.role = r.role;
-      if (r.city) me.city = r.city;
-      if (r.spec) me.spec = r.spec;
-      if (r.desc) me.desc = r.desc;
-      if (r.years !== undefined) me.years = Number(r.years) || 0;
-      if (r.salary !== undefined) me.salary = Number(String(r.salary).replace(/\D/g, "")) || null;
-      if (r.gigRate !== undefined) me.gigRate = Number(String(r.gigRate).replace(/\D/g, "")) || null;
-      if (r.schedule) me.schedule = r.schedule;
-      if (Array.isArray(r.skills)) me.skills = r.skills;
-      const st = [];
-      if (!r.off && r.job) st.push("job");
-      if (!r.off && r.gig) st.push("gig");
-      me.status = st;
-      if (typeof r.visible === "boolean") state.visible = r.visible;
-    }
-  }
-} catch {}
-
 /* Портфолио и отзывы для тех, у кого не заполнены вручную */
 const GALLERY = {
   "Мойка": ["Двухфазная мойка кроссовера", "Мойка дисков", "Уборка салона"], "Полировка": ["Полировка капота", "Восстановление фар", "Кузов до и после"],
@@ -152,26 +126,47 @@ if (savedResume) {
     if (savedResume.role) meSpec.role = savedResume.role;
     if (savedResume.spec) meSpec.spec = savedResume.spec;
     if (savedResume.city) meSpec.city = savedResume.city;
-    if (savedResume.desc) meSpec.desc = savedResume.desc;
+    if (savedResume.desc !== undefined) meSpec.desc = savedResume.desc;
     if (savedResume.years !== undefined && savedResume.years !== "") meSpec.years = Number(savedResume.years) || 0;
-    if (savedResume.salary) meSpec.salary = Number(String(savedResume.salary).replace(/\D/g, "")) || meSpec.salary;
-    if (savedResume.gigRate) meSpec.gigRate = Number(String(savedResume.gigRate).replace(/\D/g, "")) || meSpec.gigRate;
-    const st = [];
-    if (!savedResume.off) {
-      if (savedResume.job) st.push("job");
-      if (savedResume.gig) st.push("gig");
+    if (savedResume.salary !== undefined && savedResume.salary !== "") meSpec.salary = Number(String(savedResume.salary).replace(/\D/g, "")) || null;
+    if (savedResume.gigRate !== undefined && savedResume.gigRate !== "") meSpec.gigRate = Number(String(savedResume.gigRate).replace(/\D/g, "")) || null;
+    if (savedResume.schedule) meSpec.schedule = savedResume.schedule;
+    if (Array.isArray(savedResume.skills)) meSpec.skills = savedResume.skills;
+    if (Array.isArray(savedResume.jobs)) meSpec.jobs = savedResume.jobs;
+    if (Array.isArray(savedResume.certs)) meSpec.certs = savedResume.certs;
+    if (Array.isArray(savedResume.works)) meSpec.works = savedResume.works.length;
+    if (Array.isArray(savedResume.extra)) meSpec.extra = savedResume.extra;
+    if ("job" in savedResume || "gig" in savedResume || "off" in savedResume) {
+      const st = [];
+      if (!savedResume.off) {
+        if (savedResume.job) st.push("job");
+        if (savedResume.gig) st.push("gig");
+      }
+      meSpec.status = st;
     }
-    meSpec.status = st;
     if (savedResume.gigWhen) meSpec.gigWhen = savedResume.gigWhen;
   }
 }
 const emptyFilters = () => ({ spec: new Set(), exp: new Set(), salary: "", verified: false, certs: false });
+function loadSpecSet(k) {
+  try { const a = JSON.parse(read(k, "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); }
+}
+function employerVacancies() {
+  try {
+    const vs = JSON.parse(read("sous-vac-state", "{}") || "{}");
+    const paused = new Set(Array.isArray(vs.paused) ? vs.paused : []);
+    const custom = Array.isArray(vs.custom) ? vs.custom.filter((v) => !paused.has(v.id)).map((v) => [v.id, v.title, `${v.city || "Москва"}, ${v.schedule || "Сменный"}`]) : [];
+    const base = MY_VACANCIES.filter(([id]) => !paused.has(id));
+    return [...custom, ...base];
+  } catch { return MY_VACANCIES; }
+}
 Object.assign(state, {
   tab: "all",
   q: "", city: "Все города",
   f: emptyFilters(),
   sort: "rating",
-  invited: new Set(), offered: new Set(),
+  invited: loadSpecSet("sous-spec-invited"),
+  offered: loadSpecSet("sous-spec-offered"),
   visible: savedResume && savedResume.visible !== undefined ? Boolean(savedResume.visible) : true,
 });
 const isMe = (s) => state.role === "worker" && s.id === ME;
@@ -355,8 +350,9 @@ function detailView(id) {
   document.body.className = "detail-page";
   document.title = `${s.name} · ${s.role} · СОУС`;
   const r = state.role, mine = isMe(s), a = mainAction(s);
-  const related = SPECIALISTS.filter((x) => x.id !== s.id && (x.spec === s.spec || x.city === s.city)).slice(0, 3);
-  while (related.length < 3) { const extra = SPECIALISTS.find((x) => x.id !== s.id && !related.includes(x)); if (!extra) break; related.push(extra); }
+  const relPool = visibleAll();
+  const related = relPool.filter((x) => x.id !== s.id && (x.spec === s.spec || x.city === s.city)).slice(0, 3);
+  while (related.length < 3) { const extra = relPool.find((x) => x.id !== s.id && !related.includes(x)); if (!extra) break; related.push(extra); }
 
   let card, mbar;
   if (mine) {
@@ -389,7 +385,7 @@ function detailView(id) {
     mbar = "";
   }
 
-  const fact1 = s.status.includes("job") ? [`от ${fmt(s.salary)} ₽`, "в месяц"] : s.status.includes("gig") ? [`от ${fmt(s.gigRate)} ₽`, "за смену"] : [`${s.works}`, "работ в портфолио"];
+  const fact1 = s.status.includes("job") ? [s.salary ? `от ${fmt(s.salary)} ₽` : "По договорённости", s.salary ? "в месяц" : "постоянная"] : s.status.includes("gig") ? [s.gigRate ? `от ${fmt(s.gigRate)} ₽` : "По договорённости", s.gigRate ? "за смену" : "подработка"] : [`${s.works}`, "работ в портфолио"];
   const gallery = (GALLERY[s.spec] || []).filter(Boolean);
   return `<div class="wrap detail">
     <a class="back" href="#/">${icon("back")}Назад</a>
@@ -434,9 +430,11 @@ const byId = (id) => SPECIALISTS.find((x) => x.id === id);
 
 function inviteModal(id) {
   const s = byId(id);
-  openModal(`${mHead("Пригласить на вакансию", `${esc(s.name)}. ${esc(s.role)}, от ${fmt(s.salary)} ₽ в месяц`)}
+  const vacs = employerVacancies();
+  const salTxt = s.salary ? `, от ${fmt(s.salary)} ₽ в месяц` : "";
+  openModal(`${mHead("Пригласить на вакансию", `${esc(s.name)}. ${esc(s.role)}${salTxt}`)}
     <form class="m-body" id="mform">
-      <div class="field"><span>Вакансия</span>${dd({ key: "f-vacancy", name: "vacancy", value: MY_VACANCIES[0][0], options: MY_VACANCIES.map(([v, t, m]) => [v, t, m]) })}</div>
+      <div class="field"><span>Вакансия</span>${dd({ key: "f-vacancy", name: "vacancy", value: vacs[0][0], options: vacs })}</div>
       <label class="field"><span>Сообщение</span><textarea class="textarea" placeholder="Добавьте пару слов: почему зовёте именно этого специалиста" autofocus></textarea></label>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="invite-send" data-id="${id}">Отправить</button></div>`);
@@ -447,7 +445,8 @@ function offerModal(id, selectedGigId) {
   const gigs = employerGigs();
   if (!gigs.length) { createGigModal(id); return; }
   const curId = selectedGigId && gigs.some(([g]) => g === selectedGigId) ? selectedGigId : gigs[0][0];
-  openModal(`${mHead("Предложить смену", `${esc(s.name)}. Свободен ${s.gigWhen}, от ${fmt(s.gigRate)} ₽ за смену`)}
+  const rateTxt = s.gigRate ? `, от ${fmt(s.gigRate)} ₽ за смену` : "";
+  openModal(`${mHead("Предложить смену", `${esc(s.name)}. Свободен ${s.gigWhen || "по договорённости"}${rateTxt}`)}
     <form class="m-body" id="mform">
       <div class="field"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Подработка</span><button type="button" class="btn sm" data-act="new-gig" data-id="${id}">${icon("plus")}Новая подработка</button></div>${dd({ key: "f-gig", name: "gig", value: curId, options: gigs })}</div>
       <label class="field"><span>Сообщение</span><textarea class="textarea" placeholder="Когда и куда выйти, что важно знать" autofocus></textarea></label>
@@ -472,7 +471,7 @@ function createGigModal(workerId) {
       <label class="field"><span>Оплата за смену, ₽</span><input class="input num" name="pay" inputmode="numeric" required placeholder="5 000" value="${s?.gigRate || 5000}"></label>
       <label class="field"><span>Условия и требования</span><textarea class="textarea" name="desc" placeholder="Что именно нужно делать и что взять с собой"></textarea></label>
     </form>
-    <div class="m-foot"><button type="button" class="btn" data-act="offer" data-id="${workerId}">Назад</button><button type="button" class="btn primary" data-act="create-gig-send" data-id="${workerId}">Создать и выбрать</button></div>`);
+    <div class="m-foot">${employerGigs().length ? `<button type="button" class="btn" data-act="offer" data-id="${workerId}">Назад</button>` : `<button type="button" class="btn" data-act="close">Отмена</button>`}<button type="button" class="btn primary" data-act="create-gig-send" data-id="${workerId}">Создать и выбрать</button></div>`);
 }
 
 function sentSuccess(id, kind) {
@@ -490,7 +489,7 @@ function contactsModal() {
 function reportModal() {
   openModal(`${mHead("Пожаловаться на профиль")}
     <form class="m-body" id="mform">
-      ${["Чужие фото в портфолио", "Недостоверный опыт или документы", "Мошенничество", "Другое"].map((t, i) => `<label class="check"><input type="radio" name="r" style="border-radius:50%" ${i === 0 ? "checked" : ""}><span>${t}</span></label>`).join("")}
+      ${["Чужие фото в портфолио", "Недостоверный опыт или документы", "Мошенничество", "Другое"].map((t, i) => `<label class="check"><input type="radio" name="r" value="${esc(t)}" style="border-radius:50%" ${i === 0 ? "checked" : ""}><span>${t}</span></label>`).join("")}
       <label class="field"><span>Комментарий</span><textarea class="textarea" placeholder="Что не так"></textarea></label>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send">Отправить</button></div>`);
@@ -523,7 +522,7 @@ function syncFilterInputs() {
   });
   $$('[data-dd="salary"]').forEach((el) => setDD(el, state.f.salary));
   $$('[data-dd="sort"]').forEach((el) => setDD(el, state.sort));
-  $$('[data-dd="search-city"]').forEach((el) => setDD(el, state.city));
+  $$('[data-dd="search-city"],[data-dd="sheet-city"]').forEach((el) => setDD(el, state.city));
 }
 function resetFilters() {
   state.f = emptyFilters();
@@ -583,6 +582,14 @@ const PAGE = {
   afterLogin(p) {
     if (p.kind === "invite" && p.id) setTimeout(() => inviteModal(p.id), 200);
     if (p.kind === "offer" && p.id) setTimeout(() => offerModal(p.id), 200);
+    if (p.kind === "write" && p.id) {
+      const s = byId(p.id);
+      location.href = pageHref(`/chats#/open?${new URLSearchParams({
+        to: p.id, name: s?.name || "Специалист", topic: s ? s.role : "Сообщение специалисту",
+        back: "/specialists/#/v/" + p.id, backLabel: s?.name || "Профиль",
+      }).toString()}`);
+      return;
+    }
     if (p.kind === "contacts") setTimeout(contactsModal, 200);
   },
   roleHints: { guest: "смотрит без входа", worker: "видит своё резюме", employer: "ищет сотрудника", client: "не целевая роль", supplier: "не целевая роль", partner: "не целевая роль" },
@@ -598,7 +605,7 @@ const PAGE = {
     },
     sheet: filtersSheet,
     invite: (el, e, id) => { if (!needAuth("invite", id)) inviteModal(id); },
-    "invite-send": (el, e, id) => { state.invited.add(id); sentSuccess(id, "invite"); refresh(); },
+    "invite-send": (el, e, id) => { state.invited.add(id); write("sous-spec-invited", JSON.stringify([...state.invited])); sentSuccess(id, "invite"); refresh(); },
     offer: (el, e, id) => { if (!needAuth("offer", id)) offerModal(id); },
     "new-gig": (el, e, id) => { if (!needAuth("offer", id)) createGigModal(id); },
     "create-gig-send": (el, e, id) => {
@@ -644,7 +651,7 @@ const PAGE = {
       toast("Подработка создана", gig.title);
       offerModal(id, gig.id);
     },
-    "offer-send": (el, e, id) => { state.offered.add(id); sentSuccess(id, "offer"); refresh(); },
+    "offer-send": (el, e, id) => { state.offered.add(id); write("sous-spec-offered", JSON.stringify([...state.offered])); sentSuccess(id, "offer"); refresh(); },
     write: (el, e, id) => {
       if (!needAuth("write", id)) {
         const s = byId(id);

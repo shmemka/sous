@@ -630,7 +630,7 @@ function renderHeader() {
   const r = state.role, user = ROLES[r], cur = navCurrent();
   const isDesignLight = document.documentElement.dataset.theme === "light";
   const right = r === "guest"
-    ? `<a class="btn sm hide-m top-login" href="${pageHref("/login")}">${icon("login")}Войти</a>`
+    ? `<a class="btn sm hide-m top-login" href="${pageHref("/login")}" data-act="auth-full">${icon("login")}Войти</a>`
     : `<a class="btn ghost icon-only hide-m" href="${pageHref("/chats")}" aria-label="Чаты и сообщения" title="Чаты и сообщения">${icon("message", "lg")}</a>
        <a class="btn ghost icon-only hide-m" href="${pageHref("/notifications")}" aria-label="Уведомления">${icon("bell", "lg")}</a>
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}" aria-label="Личный кабинет: ${esc(user.name)}">${user.initials}</a>`;
@@ -870,6 +870,9 @@ function closeModal(immediate = false) {
   unlockPhotoScroll();
   if (modalPrevFocus && document.contains(modalPrevFocus)) modalPrevFocus.focus({ preventScroll: true });
   modalPrevFocus = null;
+  if (!immediate && location.hash === "#/new" && typeof history?.replaceState === "function") {
+    try { history.replaceState(null, "", "#/"); } catch {}
+  }
   const bd = $("#modal-root > .backdrop:not(.is-closing)");
   if (!bd) return;
   if (immediate || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
@@ -1996,7 +1999,8 @@ function valMessage(el) {
   if (v.typeMismatch || v.patternMismatch) return "Проверьте формат";
   return "Проверьте это поле";
 }
-function showVal(el) {
+function showVal(el, customMsg) {
+  if (!el) return;
   clearVal();
   valEl = el;
   const box = el.closest(".field,.num-step,.check") || el;
@@ -2006,7 +2010,7 @@ function showVal(el) {
   const pop = document.createElement("div");
   pop.className = "val-pop";
   pop.setAttribute("role", "alert");
-  pop.innerHTML = `${icon("info")}<span>${esc(valMessage(el))}</span>`;
+  pop.innerHTML = `${icon("info")}<span>${esc(customMsg || valMessage(el))}</span>`;
   document.body.appendChild(pop);
   valPop = pop;
   const target = el.closest(".num-step,.file-pick,.dd") || el;

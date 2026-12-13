@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .head-row h1{margin:0}
 .search.feed-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%}
@@ -146,8 +146,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Лента и автоновости (/feed)
@@ -192,7 +192,19 @@ function saveRoleSet(prefix, s) { write(`${prefix}-${state.role || "guest"}`, JS
 try {
   const customPosts = JSON.parse(read("sous-feed-custom", "[]") || "[]");
   if (Array.isArray(customPosts) && customPosts.length) POSTS.unshift(...customPosts);
+  const cmMap = JSON.parse(read("sous-feed-comments", "{}") || "{}");
+  if (cmMap && typeof cmMap === "object") {
+    POSTS.forEach((p) => { if (Array.isArray(cmMap[p.id]) && cmMap[p.id].length) p.comments.push(...cmMap[p.id]); });
+  }
 } catch {}
+function saveFeedComment(postId, cm) {
+  try {
+    const map = JSON.parse(read("sous-feed-comments", "{}") || "{}");
+    map[postId] = Array.isArray(map[postId]) ? map[postId] : [];
+    map[postId].push(cm);
+    write("sous-feed-comments", JSON.stringify(map));
+  } catch {}
+}
 
 Object.assign(state, {
   tab: "all",
@@ -463,11 +475,19 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.target.dataset.actSubmit === "comment") {
     if (!e.target.reportValidity()) return;
-    if (needAuth("comment", e.target.dataset.id)) return;
-    const text = String(new FormData(e.target).get("text")).trim();
+    const text = String(new FormData(e.target).get("text") || "").trim();
     const id = e.target.dataset.id;
+    if (state.role === "guest") {
+      state.pendingComment = { id, text };
+      needAuth("comment", id);
+      return;
+    }
     const p = POSTS.find((x) => x.id === id);
-    if (p) p.comments.push({ who: ROLES[state.role].name, text });
+    if (p && text) {
+      const cm = { who: ROLES[state.role].name, text };
+      p.comments.push(cm);
+      saveFeedComment(id, cm);
+    }
     render();
     if ($("#modal-root .modal")) openPostModal(id);
     toast("Комментарий добавлен", "");
@@ -487,17 +507,43 @@ const PAGE = {
   authText: {
     create: ["Войдите, чтобы опубликовать пост", "Публикация появится в ленте от вашего имени"],
     comment: ["Войдите, чтобы оставить комментарий", "Комментарий появится под публикацией"],
+    sub: ["Войдите, чтобы подписаться", "Новые посты автора будут видны в разделе «Подписки»"],
   },
   loginRole: () => "employer",
   afterLogin(pending) {
     if (pending.kind === "create") createModal();
+    if (pending.kind === "comment" && state.pendingComment) {
+      const { id, text } = state.pendingComment;
+      state.pendingComment = null;
+      const p = POSTS.find((x) => x.id === id);
+      if (p && text) {
+        const cm = { who: ROLES[state.role].name, text };
+        p.comments.push(cm);
+        saveFeedComment(id, cm);
+        toast("Комментарий добавлен", "");
+      }
+      render();
+      if ($("#modal-root .modal")) openPostModal(id);
+    }
+    if (pending.kind === "sub" && pending.id) {
+      const a = pending.id;
+      if (!isSubAuthor(a)) {
+        state.subs.add(a);
+        state.unsubs.delete(a);
+        saveRoleSet("sous-feed-subs", state.subs);
+        saveRoleSet("sous-feed-unsubs", state.unsubs);
+        toast("Подписка оформлена", a);
+      }
+      render();
+      if ($("#modal-root .modal") && state.openPostId) openPostModal(state.openPostId);
+    }
   },
   actions: {
     tab: (el) => { state.tab = el.dataset.tab; render(); },
     reset: () => { state.tab = "all"; state.q = ""; render(); },
     sub: (el) => {
-      if (needAuth("comment")) return;
       const a = el.dataset.author;
+      if (needAuth("sub", a)) return;
       const wasSubscribed = isSubAuthor(a);
       if (wasSubscribed) {
         state.subs.delete(a);

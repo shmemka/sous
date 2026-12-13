@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .c-car{font-size:13px;font-weight:500;color:var(--text-2);margin-top:2px}
 .offer-list{display:grid;gap:10px;margin-top:14px}
@@ -37,8 +37,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Заявки автовладельцев: данные и состояние
@@ -194,7 +194,25 @@ const BASE_ORDERS = [
     offers: []
   }
 ];
-let ORDERS = loadCustomOrders();
+function loadOrderExtras() {
+  try {
+    const raw = JSON.parse(read("sous-order-state", "{}") || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch { return {}; }
+}
+const orderExtras = loadOrderExtras();
+function saveOrderExtras(o) {
+  if (!o) return;
+  orderExtras[o.id] = { offers: o.offers || [], chosenId: (o.offers || []).find((x) => x.chosen)?.id || null };
+  write("sous-order-state", JSON.stringify(orderExtras));
+}
+let ORDERS = loadCustomOrders().map((o) => {
+  const ex = orderExtras[o.id];
+  if (!ex) return o;
+  const offers = Array.isArray(ex.offers) && ex.offers.length ? ex.offers : o.offers;
+  if (ex.chosenId) offers.forEach((x) => { x.chosen = x.id === ex.chosenId; });
+  return { ...o, offers };
+});
 
 function loadFav(k) { try { const a = JSON.parse(read(k, "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); } }
 function saveFav(k, s) { write(k, JSON.stringify([...s])); }
@@ -206,7 +224,7 @@ Object.assign(state, {
   f: { service: new Set(), carType: new Set(), budget: "" },
   sort: "new",
   fav: loadFav("sous-fav-orders"),
-  responded: new Set(),
+  responded: loadFav("sous-order-responded"),
   createDraft: null,
 });
 
@@ -223,7 +241,7 @@ function filtered() {
   const q = state.q.trim().toLowerCase();
   const { service, carType, budget } = state.f;
   let items = ORDERS.filter((o) => {
-    if (state.tab === "mine" && !isMine(o)) return false;
+    if (state.role === "client" && state.tab === "mine" && !isMine(o)) return false;
     if (q && ![o.title, o.car, o.service, o.desc, o.area].join(" ").toLowerCase().includes(q)) return false;
     if (state.city !== "Все города" && o.city !== state.city) return false;
     if (service.size && !service.has(o.service)) return false;
@@ -276,7 +294,7 @@ function orderCard(o) {
       ? `<span class="verified" style="color:var(--ok);font-weight:600">${icon("check")}Отправлено</span>`
       : `<button class="btn sm" data-act="respond" data-id="${o.id}">Предложить</button>`;
   }
-  const fav = mine ? "" : `<button class="btn sm ghost icon-only fav" data-act="fav" data-id="${o.id}" aria-pressed="${state.fav.has(o.id)}" aria-label="В избранное">${icon("bookmark", "lg")}</button>`;
+  const fav = !mine && canRespond ? `<button class="btn sm ghost icon-only fav" data-act="fav" data-id="${o.id}" aria-pressed="${state.fav.has(o.id)}" aria-label="В избранное">${icon("bookmark", "lg")}</button>` : "";
   const offersLabel = o.offers.length ? plural(o.offers.length, "предложение", "предложения", "предложений") : "";
   return `<article class="card ${mine ? "mine" : ""}">
     <div class="c-main">
@@ -304,7 +322,9 @@ function catalogView() {
   </div>` : "";
   const list = items.length
     ? `<div class="list">${items.map(orderCard).join("")}</div>`
-    : `<div class="empty">${icon("search", "lg")}<h3>Заявок не нашлось</h3><p>Попробуйте другой город или сбросьте фильтры</p><button class="btn" data-act="reset">Сбросить фильтры</button></div>`;
+    : (state.role === "client" && state.tab === "mine" && !chips.length && !state.q.trim()
+      ? `<div class="empty">${icon("zap", "lg")}<h3>У вас пока нет заявок</h3><p>Опишите задачу и автомобиль, чтобы студии предложили цену и сроки</p><button class="btn primary" data-act="create">${icon("plus")}Новая заявка</button></div>`
+      : `<div class="empty">${icon("search", "lg")}<h3>Заявок не нашлось</h3><p>Попробуйте другой город или сбросьте фильтры</p><button class="btn" data-act="reset">Сбросить фильтры</button></div>`);
 
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">${tabs || "<span></span>"}${headAction()}</div>
@@ -408,7 +428,7 @@ function detailView(id) {
           ${o.media.length ? `<div class="media-chips">${o.media.map((m) => `<span class="media-chip">${icon("camera")}${esc(m)}</span>`).join("")}</div>` : ""}
         </section>
         <section class="panel"><h2>Где и когда</h2><p class="place">${icon("pin", "lg")}<span>${addressText}</span></p></section>
-        <button class="report" data-act="report">${icon("flag")}Пожаловаться</button>
+        ${mine ? "" : `<button class="report" data-act="report" data-id="${o.id}">${icon("flag")}Пожаловаться</button>`}
       </div>
       <aside class="aside">
         ${card}
@@ -476,7 +496,9 @@ function syncFilterInputs() {
   $$("[data-filter]").forEach((el) => { el.checked = state.f[el.dataset.filter].has(el.value); });
   $$('[data-dd="budget"]').forEach((el) => setDD(el, state.f.budget));
   $$('[data-dd="sort"]').forEach((el) => setDD(el, state.sort));
-  $$('[data-dd="search-city"]').forEach((el) => setDD(el, state.city));
+  $$('[data-dd="search-city"],[data-dd="sheet-city"]').forEach((el) => setDD(el, state.city));
+  const sa = $("#sheet-apply");
+  if (sa) sa.textContent = `Показать: ${filtered().length}`;
 }
 
 function resetFilters() {
@@ -485,6 +507,7 @@ function resetFilters() {
   state.q = "";
   const q = $("#q"); if (q) q.value = "";
   render();
+  syncFilterInputs();
 }
 
 document.addEventListener("input", (e) => {
@@ -495,6 +518,7 @@ document.addEventListener("change", (e) => {
   if (!k) return;
   e.target.checked ? state.f[k].add(e.target.value) : state.f[k].delete(e.target.value);
   render();
+  syncFilterInputs();
 });
 document.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -523,6 +547,7 @@ const PAGE = {
     else if (key === "budget") state.f.budget = v;
     else return false;
     render();
+    syncFilterInputs();
     return true;
   },
   authText(kind, id) {
@@ -564,15 +589,22 @@ const PAGE = {
       const d = Object.fromEntries(new FormData(f));
       const o = ORDERS.find((x) => x.id === id);
       const price = Number(String(d.price).replace(/\D/g, "")) || 0;
-      o.offers.unshift({ id: "off-" + Date.now(), name: ROLES[state.role].name, kind: state.role === "employer" ? "Студия" : "Мастер", rating: "10", price, term: d.term, msg: d.msg, chosen: false });
+      if (o) {
+        o.offers.unshift({ id: "off-" + Date.now(), name: ROLES[state.role].name, kind: state.role === "employer" ? "Студия" : "Мастер", rating: "10", price, term: d.term, msg: d.msg, chosen: false });
+        saveOrderExtras(o);
+      }
       state.responded.add(id);
+      saveFav("sous-order-responded", state.responded);
       closeModal();
       render();
       toast("Предложение отправлено", "Автовладелец увидит цену и срок на странице заявки");
     },
     choose: (el, e, id) => {
       const o = ORDERS.find((x) => x.id === id);
-      o.offers.forEach((x) => { x.chosen = x.id === el.dataset.offer; });
+      if (o) {
+        o.offers.forEach((x) => { x.chosen = x.id === el.dataset.offer; });
+        saveOrderExtras(o);
+      }
       render();
       toast("Исполнитель выбран", "Точный адрес открыт исполнителю, детали можно обсудить в сообщениях");
     },
@@ -630,21 +662,34 @@ const PAGE = {
       toast("Заявка на услугу опубликована", "Мастера и студии уже видят её в каталоге");
     },
     unpublish: (el, e, id) => {
+      const o = ORDERS.find((x) => x.id === id);
+      openModal(`${mHead("Снять заявку с публикации?", o ? esc(o.title) : "")}
+        <div class="m-body"><p class="prose">Заявка исчезнет из каталога, а откликнувшиеся студии не смогут писать по ней.</p></div>
+        <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn danger" data-act="unpublish-send" data-id="${esc(id)}">Снять</button></div>`);
+    },
+    "unpublish-send": (el, e, id) => {
       ORDERS = ORDERS.filter((x) => x.id !== id);
       try {
         const deleted = JSON.parse(read("sous-deleted-orders", "[]") || "[]");
         write("sous-deleted-orders", JSON.stringify([...(Array.isArray(deleted) ? deleted : []), id]));
       } catch {}
+      closeModal();
       location.hash = "#/";
       render();
       toast("Заявка снята с публикации", "");
     },
-    report: () => openModal(`${mHead("Пожаловаться на заявку")}
+    report: (el, e, id) => openModal(`${mHead("Пожаловаться на заявку")}
       <form class="m-body" id="mform">
-        <label class="field"><span>Причина</span><textarea class="textarea" placeholder="Что не так с заявкой"></textarea></label>
+        <label class="field"><span>Причина</span><textarea class="textarea" name="reason" required placeholder="Что не так с заявкой"></textarea></label>
       </form>
-      <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send">Отправить</button></div>`),
-    "report-send": () => { closeModal(); toast("Жалоба отправлена", "Мы проверим заявку"); },
+      <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send" data-id="${esc(id || "")}">Отправить</button></div>`),
+    "report-send": (el, e, id) => {
+      const f = $("#mform"); if (!f?.reportValidity()) return;
+      const txt = String(new FormData(f).get("reason") || "").trim();
+      const o = ORDERS.find((x) => x.id === id);
+      saveReport({ target: o ? `Заявка «${o.title}»` : "Заявка", kind: "Жалоба на заявку", reason: txt });
+      closeModal(); toast("Жалоба отправлена", "Мы проверим заявку");
+    },
   },
 };
 

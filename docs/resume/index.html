@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 /* Быстрый старт */
 .rs-new{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;padding:8px 0 96px}
@@ -135,8 +135,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Резюме: быстрый старт (#/new) и редактор (#/edit)
@@ -462,12 +462,14 @@ function formData(id = "mform") {
 function saved() {
   persistResume();
   const a = $("#rs-aside");
-  if (a) a.innerHTML = asideCard();
+  if (a) { a.innerHTML = asideCard(); if (typeof initSquishSwitches === "function") initSquishSwitches(); }
 }
 /* перерисовать страницу, не теряя прокрутку и фокус */
 function redraw() {
   const id = document.activeElement?.id, y = window.scrollY;
-  PAGE.render(); window.scrollTo(0, y);
+  PAGE.render();
+  if (typeof initSquishSwitches === "function") initSquishSwitches();
+  window.scrollTo(0, y);
   if (id) $("#" + id)?.focus();
 }
 function change(fn, msg) { fn(R()); persistResume(); saved(); redraw(); if (msg) toast(...msg); }
@@ -526,7 +528,7 @@ document.addEventListener("mousemove", (e) => {
   const o = e.target.closest(".sk-opt");
   if (!o) return;
   skActive = +o.id.slice(4);
-  document.querySelectorAll(".sk-opt").forEach((x) => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".sk-opt").forEach((x) => { x.setAttribute("aria-selected", x === o); x.classList.toggle("active", x === o); });
   document.getElementById("skill-in").setAttribute("aria-activedescendant", o.id);
 });
 document.addEventListener("focusout", (e) => { if (e.target.id === "skill-in") skClose(); });
@@ -564,7 +566,7 @@ document.addEventListener("keydown", (e) => {
 /* ---------- Страница ---------- */
 const isEdit = () => route().startsWith("/edit");
 const PAGE = {
-  section: "/specialists",
+  section: "/resume",
   currentPath: () => isEdit() ? "/resume/:id/edit" : "/resume/new",
   render() {
     document.body.className = isEdit() ? "detail-page" : "";
@@ -639,9 +641,22 @@ const PAGE = {
       const d = formData(); if (!d) return;
       const i = el.dataset.i;
       const existing = i !== "" ? R().works[+i] : null;
-      const w = { ...d, ...(existing?.img ? { img: existing.img } : {}) };
-      closeModal();
-      change((r) => { i !== "" ? (r.works[+i] = w) : r.works.push(w); }, [i !== "" ? "Работа сохранена" : "Работа добавлена в портфолио"]);
+      const fileInp = $("#mform [data-file]");
+      const fileObj = fileInp?.files?.[0];
+      delete d.file;
+      const commitWork = (imgData) => {
+        const w = { ...d, ...(imgData ? { img: imgData } : existing?.img ? { img: existing.img } : {}) };
+        closeModal();
+        change((r) => { i !== "" ? (r.works[+i] = w) : r.works.push(w); }, [i !== "" ? "Работа сохранена" : "Работа добавлена в портфолио"]);
+      };
+      if (fileObj && fileObj.type?.startsWith("image/") && typeof FileReader !== "undefined") {
+        const reader = new FileReader();
+        reader.onload = () => commitWork(String(reader.result || ""));
+        reader.onerror = () => commitWork("");
+        reader.readAsDataURL(fileObj);
+        return;
+      }
+      commitWork("");
     },
     "work-del": (el) => {
       const idx = +el.dataset.i;

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .map-wrap{padding:20px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
 .map-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0;max-width:100%}
@@ -80,8 +80,8 @@ html[data-theme="light"] .leaflet-control-attribution{background:rgba(255,255,25
 <div id="proto-root"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Карта СОУС: реальная карта Leaflet без API-ключей
@@ -155,7 +155,7 @@ function mapCompanyHref(c) {
 }
 
 function listHtml(items, cur) {
-  return items.length ? items.map((c) => `<div class="map-item ${cur?.id === c.id ? "is-active" : ""}" role="button" tabindex="0" data-act="pick" data-id="${c.id}">
+  return items.length ? items.map((c) => `<button type="button" class="map-item ${cur?.id === c.id ? "is-active" : ""}" data-act="pick" data-id="${c.id}">
     <div class="map-item-top">
       <span class="map-item-name"><b>${esc(c.name)}</b>${c.verified ? verifiedMark() : ""}</span>
       ${c.directory ? `<span class="map-item-rate is-dir">Реестр</span>` : `<span class="map-item-rate num">${c.rating}/10</span>`}
@@ -164,7 +164,7 @@ function listHtml(items, cur) {
       <span class="map-item-addr">${esc(c.city)}, ${esc(c.address)}</span>
       <span class="map-open ${c.open ? "" : "closed"}">${c.open ? "Открыто" : "Закрыто"}</span>
     </div>
-  </div>`).join("") : `<div class="empty" style="padding:32px 16px"><h3>Ничего не найдено</h3><button class="btn sm" data-act="reset">Сбросить</button></div>`;
+  </button>`).join("") : `<div class="empty" style="padding:32px 16px"><h3>Ничего не найдено</h3><button class="btn sm" data-act="reset">Сбросить</button></div>`;
 }
 
 function cardHtml(cur) {
@@ -355,7 +355,9 @@ const PAGE = {
     },
     pick: (el) => {
       state.selected = el.dataset.id;
+      if (state.view === "list" && window.innerWidth <= 900) state.view = "map";
       syncMap(false);
+      if (state.view === "map" && lMap) setTimeout(() => lMap.invalidateSize(), 50);
       const c = MAP_POINTS.find((x) => x.id === state.selected);
       if (c && lMap) try { lMap.setView([c.lat, c.lng], Math.max(lMap.getZoom(), 12), { animate: false }); } catch {}
     },

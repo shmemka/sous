@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -38,7 +38,7 @@
 /* Режим работы и адрес длиннее чисел: даём им шире колонку, чтобы строка не переносилась */
 @media (min-width:641px){
   .c-facts{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.8fr)}
-  .d-facts{grid-template-columns:minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,.7fr)}
+  .d-facts{grid-template-columns:minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,1.6fr)}
 }
 /* На телефоне: три числа в ряд, режим работы отдельной строкой */
 @media (max-width:640px){
@@ -64,8 +64,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Компании: каталог (#/), профиль (#/v/id), карточка открытого каталога (#/d/id)
@@ -148,8 +148,28 @@ const COMPANY_PHONES = {
 const maskPhone = (p) => p.slice(0, 5) + "••) •••-••-••";
 
 /* ---------- Состояние ---------- */
+function loadCompSet(k) { try { const a = JSON.parse(read(k, "[]") || "[]"); return new Set(Array.isArray(a) ? a : []); } catch { return new Set(); } }
+function saveCompSet(k, s) { write(k, JSON.stringify([...s])); }
+function loadCompReplies() {
+  try {
+    const map = JSON.parse(read("sous-comp-replies", "{}") || "{}");
+    if (map && typeof map === "object") {
+      COMPANIES.forEach((c) => {
+        if (map[c.id] && Array.isArray(c.reviewsList)) {
+          Object.entries(map[c.id]).forEach(([idx, txt]) => { if (c.reviewsList[+idx]) c.reviewsList[+idx][3] = txt; });
+        }
+      });
+    }
+  } catch {}
+}
+loadCompReplies();
 const emptyFilters = () => ({ type: new Set(), cat: new Set(), jobs: false, verified: false });
-Object.assign(state, { q: "", city: "Все города", f: emptyFilters(), sort: "rating", followed: new Set(), phones: new Set(), claimed: new Set() });
+Object.assign(state, {
+  q: "", city: "Все города", f: emptyFilters(), sort: "rating",
+  followed: loadCompSet("sous-comp-followed"),
+  phones: loadCompSet("sous-comp-phones"),
+  claimed: loadCompSet("sous-comp-claimed"),
+});
 const byId = (id) => COMPANIES.find((c) => c.id === id) || DIRECTORY.find((c) => c.id === id);
 const isDir = (c) => c.id.startsWith("directory");
 const isMine = (c) => state.role === "employer" && c.id === MY_COMPANY;
@@ -210,7 +230,7 @@ function card(c) {
       <div class="meta">
         ${dir ? `<span>Открытый реестр</span>` : `<span>${icon("star")}${c.rating}/10 (${reviewsWord(c.reviews)})</span>`}
         <span>${icon("clock")}${c.hours}</span>
-        ${n ? `<span>${icon("briefcase")}${jobsWord(c.jobs.filter(([k]) => k === "vacancy").length)}</span>` : ""}
+        ${n ? `<span>${icon("briefcase")}${plural(n, "вакансия и смена", "вакансии и смены", "вакансий и смен")}</span>` : ""}
       </div>
       <p class="c-desc">${services(c).join(", ")}</p>
     </div>
@@ -391,8 +411,12 @@ function writeModal(id, service = "") {
 }
 function writeSuccess(id, booked) {
   const c = byId(id);
+  const href = pageHref(`/chats#/open?${new URLSearchParams({
+    to: c.id, name: c.name, topic: booked ? "Запись на услугу" : "Сообщение компании",
+    back: "/companies/#/v/" + c.id, backLabel: c.name,
+  }).toString()}`);
   $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>${booked ? "Заявка отправлена" : "Сообщение отправлено"}</h3><p>${esc(c.name)}</p></div></div>
-    <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref("/chats#/dm")}">Открыть чат</a></div>`;
+    <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${href}">Открыть чат</a></div>`;
 }
 function claimModal(id) {
   const c = byId(id);
@@ -407,7 +431,7 @@ function claimModal(id) {
 function reportModal() {
   openModal(`${mHead("Пожаловаться на компанию")}
     <form class="m-body" id="mform">
-      ${["Неверные данные или цены", "Компания закрыта", "Мошенничество", "Другое"].map((t, i) => `<label class="check"><input type="radio" name="r" style="border-radius:50%" ${i === 0 ? "checked" : ""}><span>${t}</span></label>`).join("")}
+      ${["Неверные данные или цены", "Компания закрыта", "Мошенничество", "Другое"].map((t, i) => `<label class="check"><input type="radio" name="r" value="${esc(t)}" style="border-radius:50%" ${i === 0 ? "checked" : ""}><span>${t}</span></label>`).join("")}
       <label class="field"><span>Комментарий</span><textarea class="textarea" placeholder="Что не так"></textarea></label>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="report-send">Отправить</button></div>`);
@@ -435,11 +459,12 @@ function renderResults() {
 function syncFilterInputs() {
   $$("[data-filter]").forEach((el) => { const k = el.dataset.filter; el.checked = BOOL.includes(k) ? state.f[k] : state.f[k].has(el.value); });
   $$('[data-dd="sort"]').forEach((el) => setDD(el, state.sort));
-  $$('[data-dd="search-city"]').forEach((el) => setDD(el, state.city));
+  $$('[data-dd="search-city"],[data-dd="sheet-city"]').forEach((el) => setDD(el, state.city));
 }
 function resetFilters() {
   state.f = emptyFilters(); state.city = "Все города"; state.q = "";
   const q = $("#q"); if (q) q.value = "";
+  try { sessionStorage.setItem("sous-comp-city", state.city); sessionStorage.setItem("sous-comp-sort", state.sort); } catch {}
   syncFilterInputs(); renderResults();
 }
 function goto(id) {
@@ -500,8 +525,8 @@ const PAGE = {
   afterLogin(p) {
     if (p.kind === "write") setTimeout(() => writeModal(p.id), 200);
     if (p.kind === "book") setTimeout(() => writeModal(p.id.split("|")[0], p.id.split("|")[1]), 200);
-    if (p.kind === "phone") { state.phones.add(p.id); render(); }
-    if (p.kind === "follow") { state.followed.add(p.id); render(); }
+    if (p.kind === "phone") { state.phones.add(p.id); saveCompSet("sous-comp-phones", state.phones); render(); }
+    if (p.kind === "follow") { state.followed.add(p.id); saveCompSet("sous-comp-followed", state.followed); render(); }
     if (p.kind === "claim") setTimeout(() => claimModal(p.id), 200);
   },
   roleHints: { guest: "смотрит без входа", client: "ищет студию", worker: "ищет работодателя", employer: "смотрит рынок", supplier: "ищет клиентов", partner: "смотрит компании" },
@@ -509,7 +534,7 @@ const PAGE = {
     reset: resetFilters,
     unchip: (el) => {
       const { k, v } = el.dataset;
-      if (k === "city") state.city = "Все города";
+      if (k === "city") { state.city = "Все города"; try { sessionStorage.setItem("sous-comp-city", state.city); } catch {} }
       else if (BOOL.includes(k)) state.f[k] = false;
       else state.f[k].delete(v);
       syncFilterInputs(); renderResults();
@@ -519,18 +544,19 @@ const PAGE = {
     write: (el, e, id) => { if (!needAuth("write", id)) writeModal(id); },
     book: (el, e, id) => { if (!needAuth("book", `${id}|${el.dataset.v}`)) writeModal(id, el.dataset.v); },
     "write-send": (el, e, id) => writeSuccess(id, !!$("#mform [name=service]")),
-    phone: (el, e, id) => { if (!needAuth("phone", id)) { state.phones.add(id); render(); } },
+    phone: (el, e, id) => { if (!needAuth("phone", id)) { state.phones.add(id); saveCompSet("sous-comp-phones", state.phones); render(); } },
     addr: (el, e, id) => needAuth("addr", id),
     follow: (el, e, id) => {
       if (needAuth("follow", id)) return;
       state.followed.has(id) ? state.followed.delete(id) : state.followed.add(id);
+      saveCompSet("sous-comp-followed", state.followed);
       render();
     },
     claim: (el, e, id) => { if (!needAuth("claim", id)) claimModal(id); },
     "claim-send": (el, e, id) => {
       const inn = $("#mform [name=inn]");
       if (!/^\d{10}(\d{2})?$/.test(inn.value.replace(/\s/g, ""))) { inn.focus(); toast("Проверьте ИНН", "10 цифр у компании, 12 у ИП", "info"); return; }
-      state.claimed.add(id); closeModal(); render();
+      state.claimed.add(id); saveCompSet("sous-comp-claimed", state.claimed); closeModal(); render();
       toast("Заявка отправлена", "Проверка обычно занимает один рабочий день");
     },
     report: reportModal,
@@ -572,7 +598,16 @@ const PAGE = {
       const f = $("#mform"); if (!f?.reportValidity()) return;
       const c = COMPANIES.find((x) => x.id === id);
       const idx = Number(el.dataset.idx);
-      if (c?.reviewsList?.[idx]) c.reviewsList[idx][3] = String(new FormData(f).get("reply") || "").trim();
+      if (c?.reviewsList?.[idx]) {
+        const replyTxt = String(new FormData(f).get("reply") || "").trim();
+        c.reviewsList[idx][3] = replyTxt;
+        try {
+          const map = JSON.parse(read("sous-comp-replies", "{}") || "{}");
+          map[c.id] = map[c.id] || {};
+          map[c.id][idx] = replyTxt;
+          write("sous-comp-replies", JSON.stringify(map));
+        } catch {}
+      }
       closeModal(); render(); toast("Ответ опубликован", "Виден всем посетителям профиля");
     },
   },

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 .head-row h1{margin:0}
 .theory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -52,8 +52,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 /* =========================================================
    Учебный центр (/training) и Проверка сертификата (/training/certificate/:id)
@@ -244,7 +244,7 @@ function enrollModal(id) {
       </div>
       <label class="field"><span>Опыт и цель обучения</span><textarea class="textarea" name="msg" placeholder="Есть базовый опыт, хочу подтвердить квалификацию"></textarea></label>
     </form>
-    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="enroll-send" data-id="${id}">Отправить заявку</button></div>`);
+    <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="enroll-send" data-id="${id}">${c.price > 0 ? `Перейти к оплате (${fmt(c.price)} ₽)` : "Отправить заявку"}</button></div>`);
 }
 
 document.addEventListener("submit", (e) => {
@@ -264,15 +264,45 @@ const PAGE = {
   currentPath: () => route().startsWith("/cert/") ? "/training/certificate/:id" : "/training",
   render() {
     state.enrolled = loadTrainEnrolled();
-    const m = route().match(/^\/cert\/([\w-]+)/);
-    $("#app").innerHTML = m ? certView(m[1]) : trainingView();
+    const m = route().match(/^\/cert\/(.+)/);
+    $("#app").innerHTML = m ? certView(decodeURIComponent(m[1])) : trainingView();
+  },
+  authText: {
+    enroll: ["Войдите для записи на курс", "После входа сможете оформить запись и сохранить сертификат в профиле"]
+  },
+  loginRole: () => "worker",
+  afterLogin(pending) {
+    if (pending.kind === "enroll" && pending.id) setTimeout(() => enrollModal(pending.id), 150);
   },
   actions: {
     tab: (el) => { state.tab = el.dataset.tab; render(); },
-    enroll: (el) => enrollModal(el.dataset.id),
+    enroll: (el) => { if (!needAuth("enroll", el.dataset.id)) enrollModal(el.dataset.id); },
     "enroll-send": (el) => {
       const f = $("#mform"); if (!f.reportValidity()) return;
+      const c = COURSES.find((x) => x.id === el.dataset.id);
       const chosenDate = f.date?.value || "";
+      if (c && c.price > 0) {
+        const payId = `train-${c.id}-${Date.now()}`;
+        write("sous-pending-payment", JSON.stringify({
+          id: payId,
+          kind: "training",
+          itemId: c.id,
+          title: `Курс «${c.title}»`,
+          desc: `${c.days}${chosenDate ? `, поток: ${chosenDate}` : ""}`,
+          amount: c.price,
+          returnTo: "/training",
+          returnLabel: "Вернуться в Учебный центр",
+          meta: { date: chosenDate || "Выбранный поток" }
+        }));
+        closeModal();
+        const target = pageHref(`/payments/#/stub-pay/${payId}`);
+        if (window.parent !== window) {
+          window.parent.postMessage({ type: "sous-nav", page: "payments", hash: `#/stub-pay/${payId}` }, "*");
+        } else {
+          location.href = target;
+        }
+        return;
+      }
       state.enrolled[el.dataset.id] = chosenDate || "Выбранный поток";
       saveTrainEnrolled(state.enrolled);
       closeModal();

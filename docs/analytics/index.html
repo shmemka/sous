@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v73">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v74">
 <style>
 #app{min-width:0;width:100%;overflow-x:clip}
 .an-head-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -53,7 +53,10 @@
 .an-dist.is-nodata .an-dist-bar i{background:var(--text-3);opacity:.25}
 .an-dist-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-3)}
 .an-list{display:grid;gap:8px}
-.an-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-radius:10px;background:var(--fill)}
+.an-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-radius:10px;background:var(--fill);transition:background-color .16s var(--ease)}
+a.an-item:hover{background:var(--fill-2)}
+a.an-item .icon{color:var(--text-3);flex:none;transition:transform .16s var(--ease),color .16s var(--ease)}
+a.an-item:hover .icon{color:var(--primary);transform:translateX(2px)}
 .an-item b{display:block;font-size:13.5px;font-weight:600;color:var(--text)}
 .an-item small{display:block;font-size:12px;color:var(--text-3);margin-top:2px}
 .an-calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -97,8 +100,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v73"></script>
-<script src="../shared/sous.js?v=20261213v73"></script>
+<script src="../shared/pages.js?v=20261213v74"></script>
+<script src="../shared/sous.js?v=20261213v74"></script>
 <script>
 const AN_CITIES = CITIES.slice(1);
 const PERIODS = ["Месяц", "Квартал"];
@@ -349,21 +352,22 @@ function renderOverview() {
       <div class="an-sec-grid">
         <section class="panel an-panel">
           <div class="panel-head"><h2>Сезонность</h2></div>
-          <div class="an-list">
+          ${cur.noData ? `<div class="an-chart-empty" style="padding:20px 12px"><p>Недостаточно данных по району «${esc(cur.name)}» для расчёта сезонности</p></div>` : `<div class="an-list">
             ${SEASONALITY.map((r) => `<div class="an-item">
               <div><b>${esc(r.service)}</b><small>Пик: ${esc(r.peak)}</small></div>
               <span class="an-badge ${r.cls}">${esc(r.delta)}</span>
             </div>`).join("")}
-          </div>
+          </div>`}
         </section>
 
         <section class="panel an-panel">
           <div class="panel-head"><h2>Свободные ниши</h2></div>
-          <div class="an-list">
+          ${cur.noData ? `<div class="an-chart-empty" style="padding:20px 12px"><p>По району «${esc(cur.name)}» пока нет оценок спроса и ниш</p></div>` : `<div class="an-list">
             ${NICHES.map(([title, sub, href]) => `<a class="an-item" href="${pageHref(href)}">
               <div><b>${esc(title)}</b><small>${esc(sub)}</small></div>
+              ${icon("right")}
             </a>`).join("")}
-          </div>
+          </div>`}
         </section>
 
         <section class="panel an-panel">
@@ -389,7 +393,7 @@ function renderGuide() {
     <h1 style="font:700 clamp(26px,3.2vw,34px)/1.12 var(--font-display);margin:14px 0 8px">Как работает ГеоАналитика</h1>
     <p class="lead" style="margin-bottom:20px">Спрос, конкуренты и возможности по районам города на реальных данных платформы</p>
     <nav class="guide-nav" aria-label="Разделы инструкции">
-      ${GUIDE_SECTIONS.map(([t], i) => `<a class="guide-link" href="#guide-${i}">${i + 1}. ${t}</a>`).join("")}
+      ${GUIDE_SECTIONS.map(([t], i) => `<button type="button" class="guide-link" data-act="guide-jump" data-target="guide-${i}">${i + 1}. ${t}</button>`).join("")}
     </nav>
     <div style="display:grid;gap:10px">
       ${GUIDE_SECTIONS.map(([t, text], i) => `<section class="panel guide-sec" id="guide-${i}">
@@ -475,12 +479,17 @@ const PAGE = {
   onDD(key, value) {
     if (key === "city") { state.city = value; render(); }
     if (key === "district") { state.district = value; render(); }
-    if (key === "period") { state.period = value; render(); }
   },
   authText: {
     report: ["Войдите, чтобы скачать отчёт", "Отчёт сформируется в PDF и сохранится в личном кабинете"]
   },
   loginRole: () => "employer",
+  afterLogin(pending) {
+    if (pending.kind === "report") {
+      closeModal();
+      toast("Отчёт сформирован", "PDF сохранён в загрузках", "ok");
+    }
+  },
   roleHints: {
     guest: "обзор рынка открыт, отчёт после входа",
     employer: "спрос, цены и расчёт новой точки",
@@ -499,7 +508,9 @@ const PAGE = {
       state.district = target === "Все районы" ? "Все районы" : (state.district === target ? "Все районы" : target);
       render();
     },
-    refresh: () => toast("Данные обновлены", `${state.city}, ${state.district}`),
+    "guide-jump": (el) => {
+      document.getElementById(el.dataset.target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
     "open-report": reportModal,
     "open-chat": chatModal,
     "download-report": () => {
