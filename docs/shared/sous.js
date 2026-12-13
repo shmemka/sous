@@ -66,9 +66,9 @@ const NAV = [
     ["/sous-map", "СОУС Карты"],
   ]],
   ["Закупки и поставщики", [
-    ["/supply-requests", "Заявки на закупку"],
-    ["/suppliers?tab=purchases", "Коллективные закупки"],
-    ["/suppliers", "Каталог поставщиков"],
+    ["/supply-requests", "Заявки на закупку", "Запросы студий на товары"],
+    ["/suppliers?tab=purchases", "Коллективные закупки", "Партии от поставщиков"],
+    ["/suppliers", "Каталог поставщиков", "Прайсы и дистрибьюторы"],
   ]],
   ["Сервисы", [
     ["/calculator", "Калькулятор расхода химии"],
@@ -636,7 +636,7 @@ function renderHeader() {
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}" aria-label="Личный кабинет: ${esc(user.name)}">${user.initials}</a>`;
   const menuHtml = (items) => `<div class="menu" role="menu">${items.map(([path, label, sub]) => {
     const here = navItemHere(path);
-    return `<a role="menuitem" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} href="${pageHref(path)}"><span class="menu-txt"><b>${label}</b>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : ""}</a>`;
+    return `<a role="menuitem" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} href="${pageHref(path)}">${navIcon(path)}<span class="menu-txt"><b>${label}</b>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : ""}</a>`;
   }).join("")}</div>`;
   $("#top").innerHTML = `<div class="top-in">
     <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
