@@ -631,7 +631,7 @@ function renderHeader() {
   const isDesignLight = document.documentElement.dataset.theme === "light";
   const right = r === "guest"
     ? `<a class="btn sm hide-m top-login" href="${pageHref("/login")}">${icon("login")}Войти</a>`
-    : `<a class="btn ghost icon-only hide-m" href="${pageHref("/messages")}" aria-label="Сообщения">${icon("message", "lg")}</a>
+    : `<a class="btn ghost icon-only hide-m" href="${pageHref("/chats")}" aria-label="Чаты и сообщения" title="Чаты и сообщения">${icon("message", "lg")}</a>
        <a class="btn ghost icon-only hide-m" href="${pageHref("/notifications")}" aria-label="Уведомления">${icon("bell", "lg")}</a>
        <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}" aria-label="Личный кабинет: ${esc(user.name)}">${user.initials}</a>`;
   const menuHtml = (items) => `<div class="menu" role="menu">${items.map(([path, label, sub]) => {
@@ -686,9 +686,9 @@ function mobileMenu() {
       ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}">Войти</a><a class="btn primary" href="${pageHref("/register")}">Регистрация</a></div>`
         : `<div class="drawer-auth-list">
             <div class="drawer-quick">
-              <a class="drawer-q-card${PAGE.section === "/messages" ? " is-current" : ""}" href="${pageHref("/messages")}" data-act="drawer-go">
+              <a class="drawer-q-card${PAGE.section === "/chats" ? " is-current" : ""}" href="${pageHref("/chats")}" data-act="drawer-go">
                 <span class="drawer-q-ico">${icon("message")}</span>
-                <b>Сообщения</b>
+                <b>Чаты</b>
               </a>
               <a class="drawer-q-card${PAGE.section === "/notifications" ? " is-current" : ""}" href="${pageHref("/notifications")}" data-act="drawer-go">
                 <span class="drawer-q-ico">${icon("bell")}</span>
@@ -753,7 +753,7 @@ function closeSecDD(restoreFocus = false) {
     if (restoreFocus) btn?.focus();
   });
 }
-const NO_FOOTER = ["/dashboard", "/messages", "/notifications", "/login", "/register", "/payments", "/training/certificate"];
+const NO_FOOTER = ["/dashboard", "/chats", "/messages", "/notifications", "/login", "/register", "/payments", "/training/certificate"];
 function renderFooter() {
   const f = $("#footer");
   if (!f) return;

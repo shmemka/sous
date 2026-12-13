@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v68">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v69">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -64,8 +64,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v68"></script>
-<script src="../shared/sous.js?v=20261213v68"></script>
+<script src="../shared/pages.js?v=20261213v69"></script>
+<script src="../shared/sous.js?v=20261213v69"></script>
 <script>
 /* =========================================================
    Компании: каталог (#/), профиль (#/v/id), карточка открытого каталога (#/d/id)
@@ -392,7 +392,7 @@ function writeModal(id, service = "") {
 function writeSuccess(id, booked) {
   const c = byId(id);
   $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>${booked ? "Заявка отправлена" : "Сообщение отправлено"}</h3><p>${esc(c.name)}</p></div></div>
-    <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref("/messages")}">Сообщения</a></div>`;
+    <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref("/chats#/dm")}">Открыть чат</a></div>`;
 }
 function claimModal(id) {
   const c = byId(id);

@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Чаты и общение · СОУС</title>
-<meta name="description" content="Профессиональные тематические каналы и чаты автоиндустрии в СОУС">
-<link rel="icon" href="data:,">
+<title>Чаты · СОУС</title>
+<meta name="description" content="Единые чаты СОУС: личные диалоги, переписка с компаниями и публичные каналы сообщества">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v68">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v69">
 <style>
 .chat-wrap{padding:16px 0 32px}
-.chat-shell{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;height:calc(100dvh - 116px);min-height:460px;max-height:780px}
-.chat-side{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-panel);padding:14px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.chat-shell{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;height:calc(100dvh - 116px);min-height:460px;max-height:780px}
+.chat-side{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-panel);padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
 .chat-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .chat-side-head h1{font:700 20px/1.1 var(--font-display)}
 .chat-search{position:relative;display:flex;align-items:center}
@@ -21,19 +20,26 @@
 .chat-search .input{padding-left:34px;padding-right:34px}
 .chat-search-clear{position:absolute;right:6px;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--text-3)}
 .chat-search-clear:hover{background:var(--fill-2);color:var(--text)}
+.chat-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;border-radius:10px;background:var(--fill)}
+.chat-tab{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:0 6px;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--text-2);white-space:nowrap;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.chat-tab:hover{color:var(--text)}
+.chat-tab[aria-selected="true"]{background:var(--surface-2);color:var(--text);box-shadow:var(--shadow)}
+.chat-tab-n{font-size:11px;font-weight:600;color:var(--primary);font-variant-numeric:tabular-nums}
 .chat-items{flex:1 1 auto;display:grid;gap:4px;align-content:start;overflow-y:auto;min-height:0}
 .chat-item{display:block;border-radius:10px;transition:background-color .16s var(--ease)}
 .chat-item:hover{background:var(--fill)}
 .chat-item.is-active{background:var(--seg-on)}
 .chat-item.is-active .chat-item-body b{color:var(--primary)}
-.chat-item-open{width:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;text-align:left}
-.chat-item-open .tile,.chat-head-l .tile{width:38px;height:38px;font-size:14px;border-radius:10px}
+.chat-item-open{width:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;text-align:left;cursor:pointer}
+.chat-item-open .tile,.chat-head-l .tile{width:40px;height:40px;font-size:14px;border-radius:10px}
+.chat-item-open .tile.round,.chat-head-l .tile.round{border-radius:50%}
 .chat-item-body{min-width:0}
-.chat-item-body b{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat-item-body p{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.chat-pin-tag{display:inline-flex;align-items:center;color:var(--primary);flex:none}
-.chat-pin-tag .icon{width:12px;height:12px}
-.chat-item-act{margin-right:6px;flex:none;color:var(--text-3)}
+.chat-item-body b{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;min-width:0}
+.chat-item-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-verified{display:inline-flex;align-items:center;flex:none;color:var(--ok)}
+.chat-verified .icon{width:14px;height:14px}
+.chat-kind-tag{flex:none;padding:1px 6px;border-radius:6px;background:var(--fill-2);font-size:10.5px;font-weight:500;color:var(--text-3)}
+.chat-item-body p{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .chat-unread{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent-fill);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;box-shadow:var(--accent-ring)}
 .chat-main{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-panel);display:flex;flex-direction:column;overflow:hidden;min-height:0;min-width:0;max-width:100%}
 .chat-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);min-width:0}
@@ -50,6 +56,7 @@
 .chat-pin-go span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-pin-go b{color:var(--text)}
 .chat-feed{flex:1 1 auto;padding:18px 16px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;min-height:0}
+.chat-feed.is-dm{gap:10px;padding:16px}
 .msg{display:flex;align-items:flex-start;gap:12px;padding:9px 12px;border-radius:10px;transition:background-color .14s var(--ease),box-shadow .2s var(--ease)}
 .msg:hover{background:var(--fill)}
 .msg.is-flash{box-shadow:0 0 0 2px var(--primary);background:var(--fill)}
@@ -67,32 +74,71 @@
 .msg:hover .msg-acts,.msg:focus-within .msg-acts{opacity:1}
 .msg-pin-btn{font-size:11.5px;color:var(--text-3);font-weight:500}
 .msg-pin-btn:hover{color:var(--primary)}
+.msg-row{display:flex;align-items:center;gap:6px;max-width:100%}
+.msg-row.mine{justify-content:flex-end}
+.msg-row.mine .msg-more{order:-1}
+.bubble{max-width:76%;display:grid;gap:4px;padding:10px 14px;border-radius:12px;background:var(--fill);user-select:text;-webkit-touch-callout:none}
+.bubble.mine{background:var(--seg-on)}
+.bubble p{font-size:14px;line-height:1.45;color:var(--text);word-break:break-word}
+.bubble-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--text-3)}
+.bubble-meta .icon{width:14px;height:14px}
+.bubble-meta .is-read{color:var(--primary)}
+.msg-more{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--text-3);opacity:0;transition:opacity .14s var(--ease),background-color .14s var(--ease),color .14s var(--ease)}
+.msg-more:hover,.msg-row.is-menu-open .msg-more{background:var(--fill);color:var(--text);opacity:1}
+.msg-row:hover .msg-more,.msg-more:focus-visible{opacity:1}
+.msg-pop{min-width:180px}
+.msg-pop .dd-opt>.icon{visibility:visible;color:var(--text-3)}
+.msg-pop .dd-opt.danger,.msg-pop .dd-opt.danger>.icon{color:var(--danger)}
+.msg-edit-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;border-top:1px solid var(--line);background:var(--sunken);font-size:12px;color:var(--text-2)}
+.msg-edit-bar span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-edit-bar b{color:var(--primary);font-weight:600;margin-right:6px}
+.msg-ctx-backdrop{position:fixed;inset:0;z-index:210;background:rgba(11,6,4,.56);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:fade .16s var(--ease)}
+.msg-ctx{position:fixed;z-index:211;display:grid;gap:10px;max-width:calc(100vw - 32px)}
+.msg-ctx.mine{justify-items:end}
+.msg-ctx .bubble{max-width:100%;box-shadow:0 18px 42px rgba(0,0,0,.48);animation:msgLift .2s var(--ease) forwards}
+.msg-ctx-menu{min-width:210px;padding:4px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);animation:rise .16s var(--ease)}
+.msg-ctx-menu .dd-opt>.icon{visibility:visible;color:var(--text-3)}
+.msg-ctx-menu .dd-opt.danger,.msg-ctx-menu .dd-opt.danger>.icon{color:var(--danger)}
+@keyframes msgLift{from{transform:translateY(0) scale(1)}to{transform:translateY(-6px) scale(1.02)}}
 .chat-compose{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 16px;border-top:1px solid var(--line);background:var(--surface);align-items:center;min-width:0}
 .chat-compose .input{width:100%;min-width:0;min-height:42px}
 .chat-locked{flex:none;padding:14px 16px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--text-2)}
+.chat-guest-pane{flex:1 1 auto;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:32px 24px}
+.chat-guest-pane .tile{width:52px;height:52px}
+.chat-guest-pane h2{font:700 22px/1.15 var(--font-display)}
+.chat-guest-pane p{max-width:380px;font-size:14px;color:var(--text-2)}
 .ch-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px;border-radius:10px;background:var(--fill)}
 .ch-seg button{min-height:36px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--text-2)}
 .ch-seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--text);box-shadow:var(--shadow)}
-.ch-pick-list{display:grid;gap:6px;max-height:200px;overflow:auto}
+.ch-pick-list,.dlg-pick-list{display:grid;gap:6px;max-height:260px;overflow:auto}
+.dlg-pick-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease)}
+.dlg-pick-row:hover{background:var(--fill-2)}
+.dlg-pick-row .tile{width:40px;height:40px;font-size:14px;flex:none}
+.dlg-pick-row>span:last-child{min-width:0}
+.dlg-pick-row b{display:block;font-size:14px;font-weight:600}
+.dlg-pick-row small{display:block;font-size:12px;color:var(--text-3)}
 .ch-pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--fill);font-size:13px;cursor:pointer}
 .ch-pick-row>span{display:flex;align-items:center;gap:10px;min-width:0}
 .ch-pick-row b{display:block;font-weight:600}
 .ch-pick-row small{display:block;font-size:12px;color:var(--text-3)}
 .ch-roster{display:grid;gap:6px;max-height:180px;overflow:auto}
 .ch-roster-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--fill);font-size:13px}
+@media (hover:none),(max-width:860px){
+  .msg-more{display:none}
+  .bubble{user-select:none}
+}
 @media (max-width:860px){
   .chat-wrap{padding:10px 0 calc(10px + var(--modal-keyboard, 0px))}
   .chat-shell{grid-template-columns:minmax(0,1fr);height:calc(var(--modal-viewport, 100dvh) - 96px);min-height:0;max-height:none}
   .chat-shell.is-thread .chat-side{display:none}
   .chat-shell:not(.is-thread) .chat-main{display:none}
   .chat-back{display:inline-flex}
+  body:has(.chat-shell.is-thread) .proto{display:none}
 }
 @media (max-width:640px){
   .chat-head{padding:10px 12px}
   .chat-head-l{gap:8px}
   .chat-head-l .tile{width:34px;height:34px;font-size:12px}
-  .chat-head-acts .btn{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;justify-content:center}
-  .chat-head-acts .btn .l-full{display:none}
 }
 </style>
 </head>
@@ -105,12 +151,69 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v68"></script>
-<script src="../shared/sous.js?v=20261213v68"></script>
+<script src="../shared/pages.js?v=20261213v69"></script>
+<script src="../shared/sous.js?v=20261213v69"></script>
 <script>
 /* =========================================================
-   Тематические чаты (/chats)
+   Единый раздел общения (/chats):
+   - Личные диалоги и переписка с компаниями
+   - Публичные и закрытые каналы сообщества
    ========================================================= */
+const BASE_DIALOGS = [
+  { id: "company-001", contactId: "company-001", isPerson: false, name: "Shine&Go", init: "SG", role: "Детейлинг-центр, Казань", unread: 2, verified: true, href: "/companies/company-001", topic: "Коллективная закупка пасты", last: "Отправили условия закупки" },
+  { id: "worker-001", contactId: "worker-001", isPerson: true, name: "Михаил Соколов", init: "МС", role: "Специалист, Москва", unread: 0, verified: true, href: "/specialists/worker-001", topic: "Отклик на смену в субботу", last: "Готов выйти на смену в субботу" },
+  { id: "sup-001", contactId: "sup-001", isPerson: false, name: "Koch Chemie Россия", init: "KC", role: "Поставщик автохимии", unread: 1, verified: true, href: "/suppliers/sup-001", topic: "Прайс для студий", last: "Прайс и остатки обновлены" },
+  { id: "client-001", contactId: "client-001", isPerson: true, name: "Иван Михайлов", init: "ИМ", role: "Автовладелец", unread: 0, verified: false, href: "/orders/order-001", topic: "Антибактериальная химчистка RAV4", last: "Спасибо за отличную химчистку" }
+];
+const LEGACY_ID_MAP = { mike: "worker-001", shine: "company-001", ivan: "client-001", koch: "sup-001" };
+const isPersonName = (name) => /^(Михаил Соколов|Иван Михайлов|Александр Волков|Руслан Галиев|Анна|Елена|Дмитрий|Сергей|Алексей|Артём|Андрей)/i.test(String(name || "").trim());
+
+let DIALOGS = (() => {
+  try {
+    const saved = JSON.parse(read("sous-msg-dialogs", "null") || "null");
+    if (Array.isArray(saved) && saved.length) {
+      return saved.map((d) => {
+        const nid = LEGACY_ID_MAP[d.id] || d.id;
+        return { ...d, id: nid, contactId: d.contactId || nid, isPerson: d.isPerson ?? isPersonName(d.name) };
+      });
+    }
+  } catch {}
+  return BASE_DIALOGS.map((d) => ({ ...d }));
+})();
+
+const THREADS = (() => {
+  const base = {
+    "worker-001": [
+      { id: "m1", text: "Добрый день! Посмотрел вашу заявку на смену в субботу, готов выйти к 9:00.", time: "14:08", mine: false },
+      { id: "m2", text: "Отлично, адрес: ул. Покровка, 28. Ждём вас в субботу.", time: "14:12", mine: true, read: true }
+    ],
+    "company-001": [
+      { id: "m3", text: "Здравствуйте! Направили расчёт по коллективной закупке полировальной пасты.", time: "13:40", mine: false },
+      { id: "m4", text: "Подскажите, доставка до бокса включена?", time: "13:42", mine: false }
+    ],
+    "client-001": [
+      { id: "m5", text: "Машину забрал, всё чисто и без запаха. Спасибо за работу!", time: "Вчера", mine: false }
+    ],
+    "sup-001": [
+      { id: "m6", text: "Обновили прайс на пасты и составы для кожи. Скидка для студий до 30%.", time: "Пн", mine: false }
+    ]
+  };
+  try {
+    const saved = JSON.parse(read("sous-msg-threads", "null") || "null");
+    if (saved && typeof saved === "object") {
+      const merged = { ...base };
+      Object.entries(saved).forEach(([k, v]) => { merged[LEGACY_ID_MAP[k] || k] = v; });
+      return merged;
+    }
+  } catch {}
+  return base;
+})();
+
+function saveDialogs() {
+  write("sous-msg-dialogs", JSON.stringify(DIALOGS));
+  write("sous-msg-threads", JSON.stringify(THREADS));
+}
+
 let CHANNELS = [
   { id: "detailing", name: "Детейлинг, общий", init: "Д", topic: "Технологии и составы", owner: "Shine&Go", ownerRole: "employer", members: 1248, online: "86", unread: 3, locked: false, joined: true, pinnedMsgId: "cm-d2", rules: "Указывайте город и тип лака, коммерческие предложения публикуйте в профиле компании.", roster: ["Shine&Go", "Александр Волков", "Михаил Соколов"], last: "Shine&Go: Используем линейку без воска" },
   { id: "ppf", name: "PPF и защита", init: "P", topic: "Оклейка полиуретаном", owner: "АвтоПрофи", ownerRole: "employer", members: 486, online: "32", unread: 1, locked: false, joined: true, pinnedMsgId: null, rules: "Разборы лекал и сложных бамперов каждую неделю.", roster: ["АвтоПрофи", "Александр Волков"], last: "АвтоПрофи: Новый разбор установки" },
@@ -119,7 +222,7 @@ let CHANNELS = [
   { id: "directors", name: "Директорский клуб", init: "ДК", topic: "Управление студиями", owner: "Дмитрий Орлов", ownerRole: "employer", members: 142, online: "12", unread: 0, locked: true, joined: true, pinnedMsgId: null, rules: "Закрытый канал для руководителей студий по приглашениям.", roster: ["Дмитрий Орлов", "Shine&Go", "CleanLab"], last: "Обсуждение крупного тендера" }
 ];
 
-const MESSAGES = {
+const CH_MESSAGES = {
   detailing: [
     { id: "cm-d1", who: "Александр Волков", role: "Специалист", text: "Какой состав лучше взять для матового кузова, чтобы не добавить глянец?", time: "14:20", mine: false },
     { id: "cm-d2", who: "Shine&Go", role: "Работодатель", text: "Используем отдельную линейку без воска и силиконов. Главное не перегревать поверхность.", time: "14:24", mine: false }
@@ -139,12 +242,19 @@ const MESSAGES = {
 };
 
 Object.assign(state, {
-  active: "detailing",
+  chatFilter: "all",       // all | dm | channels
+  activeKind: "dm",        // dm | channel
+  active: DIALOGS[0]?.id || "company-001",
   q: "",
   mobileThread: false,
   requestedAccess: read(`sous-chats-req-${read("sous-role", "guest")}`, "") === "1",
   draftMsg: "",
   sideScroll: 0,
+  peerOnline: null,
+  editingId: null,
+  pendingDialog: null,
+  composeMode: "dm",       // dm | channel
+  dlgPickerQ: "",
   chDraft: null,
   inviteSearchQ: "",
 });
@@ -152,36 +262,189 @@ Object.assign(state, {
 const isOwner = (c) => state.role !== "guest" && (c.ownerRole === state.role || c.owner === ROLES[state.role]?.name);
 const isMember = (c) => !c.locked ? c.joined !== false : (isOwner(c) || c.roster?.includes(ROLES[state.role]?.name) || state.role === "employer");
 
+function currentDialog() {
+  if (state.pendingDialog && state.pendingDialog.id === state.active) return state.pendingDialog;
+  return DIALOGS.find((d) => d.id === state.active) || DIALOGS[0];
+}
+
+function findOrStageContact(c, extra = {}) {
+  const id = LEGACY_ID_MAP[c.id] || c.id;
+  const existing = DIALOGS.find((d) =>
+    d.id === id || d.contactId === id ||
+    (c.href && d.href === c.href) ||
+    (c.name && d.name.toLowerCase() === c.name.toLowerCase())
+  );
+  if (existing) {
+    if (extra.topic) existing.topic = extra.topic;
+    if (extra.back) existing.back = extra.back;
+    if (extra.backLabel) existing.backLabel = extra.backLabel;
+    existing.unread = 0;
+    state.pendingDialog = null;
+    state.activeKind = "dm";
+    state.active = existing.id;
+    state.mobileThread = true;
+    return existing;
+  }
+  const staged = {
+    id,
+    contactId: id,
+    isPerson: isPersonName(c.name) || /^worker|^client/.test(String(id)),
+    name: c.name || id,
+    init: initials(c.name || id),
+    role: c.role || "Участник СОУС",
+    unread: 0,
+    verified: c.verified !== false,
+    href: c.href || extra.back || "/companies",
+    back: extra.back || c.href || "",
+    backLabel: extra.backLabel || "Профиль",
+    topic: extra.topic || "",
+    last: "",
+  };
+  state.pendingDialog = staged;
+  state.activeKind = "dm";
+  state.active = staged.id;
+  state.mobileThread = true;
+  return staged;
+}
+
+function ensureValidActive() {
+  if (state.chatFilter === "channels") {
+    if (state.activeKind !== "channel" || !CHANNELS.some((c) => c.id === state.active)) {
+      state.activeKind = "channel";
+      state.active = CHANNELS[0]?.id || "detailing";
+    }
+    return;
+  }
+  if (state.chatFilter === "dm") {
+    if (state.activeKind !== "dm") {
+      state.activeKind = "dm";
+      state.active = (state.pendingDialog?.id) || DIALOGS[0]?.id || "company-001";
+    }
+    return;
+  }
+  if (state.activeKind === "channel") {
+    if (!CHANNELS.some((c) => c.id === state.active)) {
+      state.activeKind = "dm";
+      state.active = DIALOGS[0]?.id || CHANNELS[0]?.id;
+    }
+  } else if (!(state.pendingDialog && state.pendingDialog.id === state.active) && !DIALOGS.some((d) => d.id === state.active)) {
+    if (DIALOGS.length) { state.activeKind = "dm"; state.active = DIALOGS[0].id; }
+    else { state.activeKind = "channel"; state.active = CHANNELS[0].id; }
+  }
+}
+
 function scrollChatBottom() {
-  const feed = $(".chat-feed");
+  const feed = $("#chatFeed");
   if (feed) feed.scrollTop = feed.scrollHeight;
 }
 
-function renderPage() {
-  document.body.className = "catalog-page";
-  document.title = "Чаты и общение · СОУС";
-  state.requestedAccess = read(`sous-chats-req-${state.role}`, "") === "1";
+function renderSidebarItems(curKind, curId) {
   const q = state.q.trim().toLowerCase();
-  const list = CHANNELS.filter((c) => !q || c.name.toLowerCase().includes(q) || (c.topic || "").toLowerCase().includes(q));
-  const cur = CHANNELS.find((c) => c.id === state.active) || CHANNELS[0];
-  const msgs = MESSAGES[cur.id] || [];
+  const dms = state.chatFilter === "channels" ? [] : DIALOGS.filter((d) =>
+    !q || d.name.toLowerCase().includes(q) || (d.role || "").toLowerCase().includes(q) || (d.last || "").toLowerCase().includes(q) || (d.topic || "").toLowerCase().includes(q)
+  );
+  const chs = state.chatFilter === "dm" ? [] : CHANNELS.filter((c) =>
+    !q || c.name.toLowerCase().includes(q) || (c.topic || "").toLowerCase().includes(q) || (c.last || "").toLowerCase().includes(q)
+  );
+
+  const combined = [
+    ...dms.map((d) => ({ kind: "dm", item: d })),
+    ...chs.map((c) => ({ kind: "channel", item: c })),
+  ];
+
+  if (!combined.length) {
+    return `<div class="empty" style="padding:24px 12px"><h3>Ничего не найдено</h3><button type="button" class="btn sm" data-act="reset-q">Показать все</button></div>`;
+  }
+
+  return combined.map(({ kind, item }) => {
+    const active = kind === curKind && item.id === curId;
+    if (kind === "dm") {
+      const sub = item.last || item.topic || item.role;
+      return `<div class="chat-item ${active ? "is-active" : ""}">
+        <button type="button" class="chat-item-open" data-act="open-chat" data-kind="dm" data-id="${item.id}" aria-current="${active ? "page" : "false"}">
+          <span class="tile${item.isPerson ? " round" : ""}">${esc(item.init)}</span>
+          <span class="chat-item-body">
+            <b><span class="chat-item-name">${esc(item.name)}</span>${item.verified ? `<span class="chat-verified" aria-label="Проверено">${icon("badge")}</span>` : ""}</b>
+            <p>${esc(sub)}</p>
+          </span>
+          ${item.unread ? `<span class="chat-unread num">${item.unread}</span>` : ""}
+        </button>
+      </div>`;
+    }
+    return `<div class="chat-item ${active ? "is-active" : ""}">
+      <button type="button" class="chat-item-open" data-act="open-chat" data-kind="channel" data-id="${item.id}" aria-current="${active ? "page" : "false"}">
+        <span class="tile">${esc(item.init)}</span>
+        <span class="chat-item-body">
+          <b><span class="chat-item-name">${esc(item.name)}</span>${state.chatFilter === "all" ? `<span class="chat-kind-tag">Канал</span>` : ""}</b>
+          <p>${esc(item.last)}</p>
+        </span>
+        ${item.unread ? `<span class="chat-unread num">${item.unread}</span>` : ""}
+      </button>
+    </div>`;
+  }).join("");
+}
+
+function renderDmPane(cur) {
+  if (state.role === "guest") {
+    return `<header class="chat-head">
+        <div class="chat-head-l">
+          <button type="button" class="btn sm ghost icon-only chat-back" data-act="back-list" aria-label="Назад">${icon("back")}</button>
+          <span class="tile${cur.isPerson ? " round" : ""}">${esc(cur.init)}</span>
+          <div><b>${esc(cur.name)}</b><small>${esc(cur.role || "Личный чат")}</small></div>
+        </div>
+      </header>
+      <div class="chat-guest-pane">
+        <span class="tile">${icon("message", "lg")}</span>
+        <h2>Личные чаты и компании</h2>
+        <p>Войдите по телефону, чтобы писать специалистам, студиям и поставщикам. Каналы сообщества доступны слева без входа.</p>
+        <button type="button" class="btn primary" data-act="login">${icon("login")}Войти по телефону</button>
+      </div>`;
+  }
+
+  const msgs = THREADS[cur.id] || [];
+  const msgsHtml = msgs.length
+    ? msgs.map((m) => `<div class="msg-row ${m.mine ? "mine" : ""}" data-mid="${m.id}">
+        <article class="bubble ${m.mine ? "mine" : ""}" data-mid="${m.id}">
+          <p>${esc(m.text)}</p>
+          <div class="bubble-meta">${m.edited ? `<span>изменено</span>` : ""}<time>${esc(m.time)}</time>${m.mine ? `<span class="${m.read ? "is-read" : ""}" aria-label="${m.read ? "Прочитано" : "Отправлено"}">${icon(m.read ? "checks" : "check")}</span>` : ""}</div>
+        </article>
+        <button type="button" class="msg-more" data-act="msg-menu" data-mid="${m.id}" aria-label="Действия с сообщением">${icon("dots")}</button>
+      </div>`).join("")
+    : `<div class="empty" style="padding:28px 16px"><h3>${esc(cur.topic || "Начало переписки")}</h3><p>Напишите первое сообщение: чат закрепится в списке</p></div>`;
+
+  const editMsg = state.editingId ? msgs.find((m) => m.id === state.editingId) : null;
+  const statusText = state.peerOnline === cur.id ? "в сети" : cur.role;
+  const backTarget = (cur.back || "").startsWith(".") ? cur.back : pageHref(cur.back || cur.href || "/companies");
+
+  return `<header class="chat-head">
+      <div class="chat-head-l">
+        <button type="button" class="btn sm ghost icon-only chat-back" data-act="back-list" aria-label="Назад">${icon("back")}</button>
+        <span class="tile${cur.isPerson ? " round" : ""}">${esc(cur.init)}</span>
+        <div>
+          <b>${esc(cur.name)}${cur.verified ? verifiedMark() : ""}</b>
+          <small>${esc(cur.topic ? `${cur.topic}, ${statusText}` : statusText)}</small>
+        </div>
+      </div>
+      <div class="chat-head-acts">
+        <a class="btn sm" href="${esc(backTarget)}">${esc(cur.backLabel || "Профиль")}</a>
+      </div>
+    </header>
+    <div class="chat-feed is-dm" id="chatFeed">${msgsHtml}</div>
+    ${editMsg ? `<div class="msg-edit-bar"><span><b>Изменение</b>${esc(editMsg.text)}</span><button type="button" class="btn sm ghost icon-only" data-act="cancel-edit" aria-label="Отменить редактирование">${icon("x")}</button></div>` : ""}
+    <form class="chat-compose" data-act-submit="send">
+      <input class="input" id="c-msg" name="text" required value="${editMsg ? esc(editMsg.text) : esc(state.draftMsg || "")}" placeholder="Написать сообщение" autocomplete="off">
+      <button class="btn primary icon-only" type="submit" aria-label="${editMsg ? "Сохранить" : "Отправить"}">${icon(editMsg ? "check" : "arrowUp")}</button>
+    </form>`;
+}
+
+function renderChannelPane(cur) {
+  const msgs = CH_MESSAGES[cur.id] || [];
   const canPost = isMember(cur);
   const owner = isOwner(cur);
   const pinnedMsg = cur.pinnedMsgId ? msgs.find((m) => m.id === cur.pinnedMsgId) : null;
 
-  const itemsHtml = list.length
-    ? list.map((c) => `<div class="chat-item ${c.id === cur.id ? "is-active" : ""}">
-        <button type="button" class="chat-item-open" data-act="open-ch" data-id="${c.id}" aria-current="${c.id === cur.id ? "page" : "false"}">
-          <span class="tile">${esc(c.init)}</span>
-          <span class="chat-item-body"><b>${esc(c.name)}</b><p>${esc(c.last)}</p></span>
-          ${c.unread ? `<span class="chat-unread num">${c.unread}</span>` : ""}
-        </button>
-      </div>`).join("")
-    : `<div class="empty" style="padding:24px 12px"><h3>Каналы не найдены</h3><button type="button" class="btn sm" data-act="reset-q">Показать все</button></div>`;
-
-  const isPersonMsg = (name) => /^(Михаил Соколов|Иван Михайлов|Александр Волков|Руслан Галиев|Анна|Елена|Дмитрий|Сергей|Алексей|Артём|Андрей)/i.test(String(name || "").trim());
   const msgsHtml = msgs.map((m) => `<article class="msg ${m.mine ? "mine" : ""}" data-cmid="${m.id}">
-    <span class="tile${isPersonMsg(m.who) ? " round" : ""}">${esc(initials(m.who))}</span>
+    <span class="tile${isPersonName(m.who) ? " round" : ""}">${esc(initials(m.who))}</span>
     <div class="msg-body">
       <div class="msg-top">
         <div class="msg-author-row"><b>${esc(m.who)}</b><span class="msg-role">${esc(m.role)}</span><time>${esc(m.time)}</time></div>
@@ -195,14 +458,14 @@ function renderPage() {
     <button type="button" class="chat-pin-go" data-act="jump-pin" data-mid="${pinnedMsg.id}">
       ${icon("pin")}<span><b>Закреплено:</b> ${esc(pinnedMsg.who)}: ${esc(pinnedMsg.text)}</span>
     </button>
-    ${owner ? `<button type="button" class="btn sm ghost" data-act="unpin-msg" aria-label="Открепить сообщение">${icon("x")}</button>` : ""}
+    ${owner ? `<button type="button" class="btn sm ghost icon-only" data-act="unpin-msg" aria-label="Открепить">${icon("x")}</button>` : ""}
   </div>` : "";
 
   let compose;
   if (cur.locked && !canPost) {
-    compose = `<div class="chat-locked"><span>${state.requestedAccess ? "Заявка на рассмотрении. Модератор проверит профиль" : "Канал по приглашению"}</span>${state.role === "guest" ? `<button type="button" class="btn sm primary" data-act="req-access">Войти и запросить доступ</button>` : `<button type="button" class="btn sm ${state.requestedAccess ? "done" : "primary"}" data-act="req-access"${state.requestedAccess ? " disabled" : ""}>${state.requestedAccess ? "Заявка на рассмотрении" : "Запросить доступ"}</button>`}</div>`;
+    compose = `<div class="chat-locked"><span>${state.requestedAccess ? "Заявка на рассмотрении" : "Канал по приглашению"}</span>${state.role === "guest" ? `<button type="button" class="btn sm primary" data-act="req-access">Войти и запросить доступ</button>` : `<button type="button" class="btn sm ${state.requestedAccess ? "done" : "primary"}" data-act="req-access"${state.requestedAccess ? " disabled" : ""}>${state.requestedAccess ? "На рассмотрении" : "Запросить доступ"}</button>`}</div>`;
   } else if (!cur.locked && !canPost) {
-    compose = `<div class="chat-locked"><span>Вы вышли из этого канала</span><button type="button" class="btn sm primary" data-act="ch-join">Вступить в канал</button></div>`;
+    compose = `<div class="chat-locked"><span>Вы вышли из этого канала</span><button type="button" class="btn sm primary" data-act="ch-join">Вступить</button></div>`;
   } else {
     compose = `<form class="chat-compose" data-act-submit="send">
       <input class="input" id="c-msg" name="text" required placeholder="Сообщение в «${esc(cur.name)}»" value="${esc(state.draftMsg || "")}" autocomplete="off">
@@ -210,28 +473,52 @@ function renderPage() {
     </form>`;
   }
 
+  return `<header class="chat-head">
+      <div class="chat-head-l">
+        <button type="button" class="btn sm ghost icon-only chat-back" data-act="back-list" aria-label="Назад">${icon("back")}</button>
+        <span class="tile">${esc(cur.init)}</span>
+        <div><b>${esc(cur.name)}</b><small><i class="chat-online-dot" aria-hidden="true"></i>${esc(cur.online)} онлайн, ${plural(cur.members, "участник", "участника", "участников")}</small></div>
+      </div>
+      <div class="chat-head-acts">
+        <button type="button" class="btn sm ghost icon-only" data-act="ch-info" aria-label="О канале" title="О канале">${icon("info")}</button>
+      </div>
+    </header>
+    ${pinStripHtml}
+    <div class="chat-feed" id="chatFeed">${msgsHtml}</div>
+    ${compose}`;
+}
+
+function renderPage() {
+  document.body.className = "catalog-page";
+  document.title = "Чаты · СОУС";
+  state.requestedAccess = read(`sous-chats-req-${state.role}`, "") === "1";
+  ensureValidActive();
+
+  const cur = state.activeKind === "dm"
+    ? currentDialog()
+    : (CHANNELS.find((c) => c.id === state.active) || CHANNELS[0]);
+
+  const dmUnread = DIALOGS.reduce((s, d) => s + (d.unread || 0), 0);
+  const chUnread = CHANNELS.reduce((s, c) => s + (c.unread || 0), 0);
+  const allUnread = dmUnread + chUnread;
+
   return `<div class="wrap chat-wrap">
     <div class="chat-shell ${state.mobileThread ? "is-thread" : ""}">
       <aside class="chat-side">
-        <div class="chat-side-head"><h1>Чаты</h1><button class="btn sm icon-only" data-act="new-ch" aria-label="Создать канал" title="Создать канал">${icon("plus")}</button></div>
-        <div class="chat-search">${icon("search")}<input class="input" id="cq" type="text" value="${esc(state.q)}" placeholder="Поиск канала">${state.q ? `<button type="button" class="chat-search-clear" data-act="reset-q" aria-label="Закрыть поиск">${icon("x")}</button>` : ""}</div>
-        <div class="chat-items" id="chItems">${itemsHtml}</div>
+        <div class="chat-side-head">
+          <h1>Чаты</h1>
+          <button type="button" class="btn sm icon-only" data-act="compose-hub" aria-label="Новый диалог или канал" title="Новый диалог или канал">${icon("plus")}</button>
+        </div>
+        <div class="chat-tabs" role="tablist" aria-label="Фильтр чатов">
+          <button type="button" class="chat-tab" role="tab" aria-selected="${state.chatFilter === "all"}" data-act="chat-filter" data-v="all">Все${allUnread ? `<span class="chat-tab-n">${allUnread}</span>` : ""}</button>
+          <button type="button" class="chat-tab" role="tab" aria-selected="${state.chatFilter === "dm"}" data-act="chat-filter" data-v="dm">Личные${dmUnread ? `<span class="chat-tab-n">${dmUnread}</span>` : ""}</button>
+          <button type="button" class="chat-tab" role="tab" aria-selected="${state.chatFilter === "channels"}" data-act="chat-filter" data-v="channels">Каналы${chUnread ? `<span class="chat-tab-n">${chUnread}</span>` : ""}</button>
+        </div>
+        <div class="chat-search">${icon("search")}<input class="input" id="cq" type="text" value="${esc(state.q)}" placeholder="Поиск по людям, студиям и каналам">${state.q ? `<button type="button" class="chat-search-clear" data-act="reset-q" aria-label="Закрыть поиск">${icon("x")}</button>` : ""}</div>
+        <div class="chat-items" id="chItems">${renderSidebarItems(state.activeKind, cur?.id)}</div>
       </aside>
       <section class="chat-main">
-        <header class="chat-head">
-          <div class="chat-head-l">
-            <button type="button" class="btn sm ghost icon-only chat-back" data-act="back-list" aria-label="Назад">${icon("back")}</button>
-            <span class="tile">${esc(cur.init)}</span>
-            <div><b>${esc(cur.name)}</b><small><i class="chat-online-dot" aria-hidden="true"></i>${esc(cur.online)} онлайн, ${plural(cur.members, "участник", "участника", "участников")}</small></div>
-          </div>
-          <div class="chat-head-acts">
-            <button type="button" class="btn sm ghost icon-only" data-act="ch-info" aria-label="О канале" title="О канале">${icon("info")}</button>
-            <a class="btn sm ghost icon-only" href="${pageHref("/messages")}" aria-label="Личные сообщения" title="Личные сообщения">${icon("message")}</a>
-          </div>
-        </header>
-        ${pinStripHtml}
-        <div class="chat-feed">${msgsHtml}</div>
-        ${compose}
+        ${state.activeKind === "dm" && cur ? renderDmPane(cur) : renderChannelPane(cur)}
       </section>
     </div>
   </div>`;
@@ -240,12 +527,23 @@ function renderPage() {
 function postChannelMsg(text) {
   const cur = CHANNELS.find((c) => c.id === state.active);
   if (!cur || !text) return;
-  MESSAGES[cur.id] = MESSAGES[cur.id] || [];
-  MESSAGES[cur.id].push({ id: "cm-" + Date.now(), who: ROLES[state.role].name, role: ROLES[state.role].label, text, time: "Сейчас", mine: true });
+  CH_MESSAGES[cur.id] = CH_MESSAGES[cur.id] || [];
+  CH_MESSAGES[cur.id].push({ id: "cm-" + Date.now(), who: ROLES[state.role].name, role: ROLES[state.role].label, text, time: "Сейчас", mine: true });
   cur.last = text;
   state.draftMsg = "";
   render();
   scrollChatBottom();
+}
+
+function renderPickerResults(query) {
+  const list = searchDemoContacts(query);
+  if (!list.length) {
+    return `<div class="empty" style="padding:20px 12px"><h3>Никого не нашли</h3><p>Проверьте имя, компанию или телефон</p></div>`;
+  }
+  return list.map((c) => `<button type="button" class="dlg-pick-row" data-act="pick-contact" data-cid="${c.id}">
+    <span class="tile${isPersonName(c.name) ? " round" : ""}">${esc(initials(c.name))}</span>
+    <span><b>${esc(c.name)}</b><small>${esc(c.role)}</small></span>
+  </button>`).join("");
 }
 
 function renderChContacts(query, selectedIds) {
@@ -256,27 +554,42 @@ function renderChContacts(query, selectedIds) {
   </label>`).join("");
 }
 
-function openNewChModal() {
+function openComposeHubModal() {
   if (!state.chDraft) {
     state.chDraft = { name: "", topic: "", access: "open", invites: new Set(), search: "" };
   }
   const d = state.chDraft;
-  openModal(`${mHead("Создать канал")}
-    <form class="m-body" id="mform" novalidate>
-      <label class="field"><span>Название канала</span><input class="input" name="name" required value="${esc(d.name)}" placeholder="Например, Полировка и свет" autofocus></label>
-      <label class="field"><span>Тема канала</span><input class="input" name="topic" required value="${esc(d.topic)}" placeholder="О чём общаемся в канале"></label>
-      <div class="field"><span>Тип доступа</span>
-        <div class="ch-seg" role="group" aria-label="Тип доступа">
-          <button type="button" data-act="ch-access" data-v="open" aria-pressed="${d.access === "open"}">Открытый</button>
-          <button type="button" data-act="ch-access" data-v="invite" aria-pressed="${d.access === "invite"}">По приглашению</button>
-        </div>
+  const isDm = state.composeMode !== "channel";
+  openModal(`${mHead("Новый чат")}
+    <div class="m-body">
+      <div class="ch-seg" role="tablist" aria-label="Тип чата">
+        <button type="button" role="tab" aria-selected="${isDm}" aria-pressed="${isDm}" data-act="compose-mode" data-v="dm">Личный или компания</button>
+        <button type="button" role="tab" aria-selected="${!isDm}" aria-pressed="${!isDm}" data-act="compose-mode" data-v="channel">Новый канал</button>
       </div>
-      <div class="field"><span>Пригласить участников (необязательно)</span>
-        <input class="input" id="ch-pick-q" type="search" value="${esc(d.search)}" placeholder="Имя, компания или телефон" autocomplete="off">
-        <div class="ch-pick-list" id="chPickList">${renderChContacts(d.search, d.invites)}</div>
-      </div>
-    </form>
-    <div class="m-foot"><button type="button" class="btn" data-act="close">Отмена</button><button type="button" class="btn primary" data-act="ch-save">Создать канал</button></div>`);
+      ${isDm ? `
+        <label class="field"><span>Имя, компания или телефон</span><input class="input" id="dlg-search-q" type="search" value="${esc(state.dlgPickerQ)}" placeholder="Например, Shine или +7 999..." autocomplete="off" autofocus></label>
+        <div class="dlg-pick-list" id="dlgPickList">${renderPickerResults(state.dlgPickerQ)}</div>
+      ` : `
+        <form id="mform" style="display:grid;gap:14px" novalidate>
+          <label class="field"><span>Название канала</span><input class="input" name="name" required value="${esc(d.name)}" placeholder="Например, Полировка и свет" autofocus></label>
+          <label class="field"><span>Тема канала</span><input class="input" name="topic" required value="${esc(d.topic)}" placeholder="О чём общаемся в канале"></label>
+          <div class="field"><span>Доступ</span>
+            <div class="ch-seg" role="group" aria-label="Доступ">
+              <button type="button" data-act="ch-access" data-v="open" aria-pressed="${d.access === "open"}">Открытый</button>
+              <button type="button" data-act="ch-access" data-v="invite" aria-pressed="${d.access === "invite"}">По приглашению</button>
+            </div>
+          </div>
+          <div class="field"><span>Пригласить участников</span>
+            <input class="input" id="ch-pick-q" type="search" value="${esc(d.search)}" placeholder="Имя, компания или телефон" autocomplete="off">
+            <div class="ch-pick-list" id="chPickList">${renderChContacts(d.search, d.invites)}</div>
+          </div>
+        </form>
+      `}
+    </div>
+    <div class="m-foot">
+      <button type="button" class="btn" data-act="close">Закрыть</button>
+      ${isDm ? "" : `<button type="button" class="btn primary" data-act="ch-save">Создать канал</button>`}
+    </div>`);
 }
 
 function openChInfoModal() {
@@ -299,9 +612,89 @@ function openChInfoModal() {
     </div>
     <div class="m-foot">
       <button type="button" class="btn" data-act="close">Закрыть</button>
-      ${!cur.locked ? (joined ? `<button type="button" class="btn" data-act="ch-leave">Выйти из канала</button>` : `<button type="button" class="btn primary" data-act="ch-join">Вступить в канал</button>`) : (!joined ? `<button type="button" class="btn primary" data-act="req-access">${state.requestedAccess ? "Заявка на рассмотрении" : "Запросить доступ"}</button>` : "")}
+      ${!cur.locked ? (joined ? `<button type="button" class="btn" data-act="ch-leave">Выйти из канала</button>` : `<button type="button" class="btn primary" data-act="ch-join">Вступить в канал</button>`) : (!joined ? `<button type="button" class="btn primary" data-act="req-access">${state.requestedAccess ? "На рассмотрении" : "Запросить доступ"}</button>` : "")}
     </div>`);
 }
+
+function msgActionsHtml(m) {
+  return `${m.mine ? `<button type="button" class="dd-opt" data-act="msg-edit" data-mid="${m.id}"><span>Изменить</span>${icon("edit")}</button>` : ""}
+    <button type="button" class="dd-opt" data-act="msg-copy" data-mid="${m.id}"><span>Скопировать</span>${icon("copy")}</button>
+    <button type="button" class="dd-opt danger" data-act="msg-del" data-mid="${m.id}"><span>Удалить</span>${icon("trash")}</button>`;
+}
+
+function closeMsgMenu() {
+  $(".msg-pop")?.remove();
+  $(".msg-ctx-backdrop")?.remove();
+  $(".msg-ctx")?.remove();
+  $$(".msg-row.is-menu-open").forEach((r) => r.classList.remove("is-menu-open"));
+}
+
+function openDesktopMsgMenu(btn, m) {
+  const already = btn.closest(".msg-row")?.classList.contains("is-menu-open");
+  closeMsgMenu();
+  if (already) return;
+  btn.closest(".msg-row")?.classList.add("is-menu-open");
+  const pop = document.createElement("div");
+  pop.className = "dd-pop msg-pop";
+  pop.setAttribute("role", "menu");
+  pop.innerHTML = msgActionsHtml(m);
+  document.body.appendChild(pop);
+  const r = btn.getBoundingClientRect();
+  const pw = pop.offsetWidth || 180;
+  const ph = pop.offsetHeight || 120;
+  const left = m.mine ? Math.max(12, r.right - pw) : Math.min(window.innerWidth - pw - 12, r.left);
+  const top = r.bottom + ph + 12 > window.innerHeight ? Math.max(12, r.top - ph - 6) : r.bottom + 6;
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+}
+
+function openMobileMsgMenu(bubble, m) {
+  closeMsgMenu();
+  const rect = bubble.getBoundingClientRect();
+  const bd = document.createElement("div");
+  bd.className = "msg-ctx-backdrop";
+  bd.dataset.act = "close-msg-menu";
+  const wrap = document.createElement("div");
+  wrap.className = `msg-ctx ${m.mine ? "mine" : ""}`;
+  wrap.innerHTML = `${bubble.outerHTML}<div class="msg-ctx-menu" role="menu">${msgActionsHtml(m)}</div>`;
+  document.body.append(bd, wrap);
+  const wh = wrap.offsetHeight || 220;
+  const top = Math.min(Math.max(16, rect.top), window.innerHeight - wh - 20);
+  wrap.style.top = `${top}px`;
+  if (m.mine) wrap.style.right = `${Math.max(16, window.innerWidth - rect.right)}px`;
+  else wrap.style.left = `${Math.max(16, rect.left)}px`;
+  wrap.querySelector(".bubble").style.width = `${Math.min(rect.width, window.innerWidth - 32)}px`;
+}
+
+function findMsg(mid) {
+  const cur = currentDialog();
+  if (!cur) return {};
+  const list = THREADS[cur.id] || [];
+  const idx = list.findIndex((x) => x.id === mid);
+  return { cur, list, idx, msg: idx >= 0 ? list[idx] : null };
+}
+
+let holdTimer = null, holdStart = null;
+document.addEventListener("touchstart", (e) => {
+  const b = e.target.closest(".chat-feed .bubble[data-mid]");
+  if (!b || e.touches.length !== 1) return;
+  holdStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  holdTimer = setTimeout(() => {
+    const { msg } = findMsg(b.dataset.mid);
+    if (msg) openMobileMsgMenu(b, msg);
+  }, 400);
+}, { passive: true });
+document.addEventListener("touchmove", (e) => {
+  if (!holdTimer || !holdStart || !e.touches.length) return;
+  if (Math.hypot(e.touches[0].clientX - holdStart.x, e.touches[0].clientY - holdStart.y) > 8) {
+    clearTimeout(holdTimer); holdTimer = null;
+  }
+}, { passive: true });
+["touchend", "touchcancel"].forEach((ev) => document.addEventListener(ev, () => { clearTimeout(holdTimer); holdTimer = null; }));
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".msg-pop, .msg-more, .msg-ctx")) closeMsgMenu();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMsgMenu(); });
 
 document.addEventListener("input", (e) => {
   if (e.target.id === "cq") {
@@ -311,6 +704,12 @@ document.addEventListener("input", (e) => {
     render();
     if (!state.q) { const box = $("#chItems"); if (box) box.scrollTop = state.sideScroll || 0; }
     const cq = $("#cq"); if (cq) { cq.focus(); cq.setSelectionRange(pos, pos); }
+    return;
+  }
+  if (e.target.id === "dlg-search-q") {
+    state.dlgPickerQ = e.target.value;
+    const list = $("#dlgPickList");
+    if (list) list.innerHTML = renderPickerResults(state.dlgPickerQ);
     return;
   }
   if (e.target.id === "c-msg") { state.draftMsg = e.target.value; return; }
@@ -333,44 +732,121 @@ document.addEventListener("input", (e) => {
     }
   }
 });
+
 document.addEventListener("change", (e) => {
   if (e.target.dataset.chInvite && state.chDraft) {
     const id = e.target.dataset.chInvite;
     e.target.checked ? state.chDraft.invites.add(id) : state.chDraft.invites.delete(id);
   }
 });
+
 if (window.visualViewport) window.visualViewport.addEventListener("resize", () => { if (state.mobileThread) scrollChatBottom(); });
+
 document.addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.target.dataset.actSubmit !== "send") return;
   if (!e.target.reportValidity()) return;
   const text = String(new FormData(e.target).get("text")).trim();
+  if (!text) return;
   if (state.role === "guest") { state.draftMsg = text; needAuth("send"); return; }
-  postChannelMsg(text);
+
+  if (state.activeKind === "channel") {
+    postChannelMsg(text);
+    return;
+  }
+
+  const cur = currentDialog();
+  if (!cur) return;
+  if (state.pendingDialog && state.pendingDialog.id === cur.id) {
+    DIALOGS.unshift(cur);
+    THREADS[cur.id] = THREADS[cur.id] || [];
+    state.pendingDialog = null;
+  }
+  if (state.editingId) {
+    const list = THREADS[cur.id] || [];
+    const m = list.find((x) => x.id === state.editingId);
+    if (m) {
+      m.text = text;
+      m.edited = true;
+      if (list[list.length - 1]?.id === m.id) cur.last = text;
+    }
+    state.editingId = null;
+    state.draftMsg = "";
+    saveDialogs();
+    render();
+    toast("Сообщение изменено", "");
+    return;
+  }
+  const msg = { id: "m-" + Date.now(), text, time: "Сейчас", mine: true, read: false };
+  THREADS[cur.id] = THREADS[cur.id] || [];
+  THREADS[cur.id].push(msg);
+  cur.last = text;
+  state.draftMsg = "";
+  saveDialogs();
+  render();
+  scrollChatBottom();
+  const dlgId = cur.id;
+  setTimeout(() => {
+    if (state.activeKind === "dm" && state.active === dlgId) { state.peerOnline = dlgId; render(); scrollChatBottom(); }
+  }, 1200);
+  setTimeout(() => {
+    msg.read = true;
+    if (state.activeKind === "dm" && state.active === dlgId) render();
+  }, 3000);
 });
 
 const PAGE = {
   section: "/chats",
   currentPath: () => "/chats",
+  onRoute() {
+    const r = route();
+    if (r === "/dm") { state.chatFilter = "dm"; return; }
+    if (r === "/channels") { state.chatFilter = "channels"; return; }
+    if (r === "/" || r === "") { state.chatFilter = "all"; }
+    const [, qs] = location.hash.split("?");
+    if (!qs) return;
+    const params = new URLSearchParams(qs);
+    const to = params.get("to"), name = params.get("name"), topic = params.get("topic"), back = params.get("back"), backLabel = params.get("backLabel");
+    if (!name && !to) return;
+    const contact = DEMO_CONTACTS.find((c) => c.id === to || (name && c.name.toLowerCase() === name.toLowerCase()));
+    findOrStageContact(contact || { id: to || name, name: name || to, href: back || "/companies" }, { topic, back, backLabel });
+    if (state.chatFilter === "channels") state.chatFilter = "all";
+  },
   render() {
     $("#app").innerHTML = renderPage();
     if (state.mobileThread) scrollChatBottom();
   },
   authText: {
-    send: ["Войдите, чтобы написать в чат", "Сообщение сохранено и отправится сразу после входа"],
-    create: ["Войдите, чтобы создать канал", "После входа укажите название и тему канала"],
+    login: ["Войдите в аккаунт", "После входа откроются личные диалоги и переписка с компаниями"],
+    send: ["Войдите, чтобы написать", "Сообщение сохранено и отправится сразу после входа"],
+    create: ["Войдите, чтобы создать чат", "После входа откроется создание диалога или канала"],
     "req-access": ["Войдите как руководитель", "Закрытый канал открыт для руководителей студий и сервисов"],
   },
   loginRole: (p) => p?.kind === "req-access" ? "employer" : "worker",
   afterLogin(p) {
-    if (p.kind === "send" && state.draftMsg) postChannelMsg(state.draftMsg);
-    if (p.kind === "create") setTimeout(openNewChModal, 150);
+    if (p.kind === "send" && state.draftMsg && state.activeKind === "channel") postChannelMsg(state.draftMsg);
+    if (p.kind === "create") setTimeout(openComposeHubModal, 150);
   },
   actions: {
-    "open-ch": (el) => {
+    login: () => needAuth("login"),
+    "chat-filter": (el) => {
+      state.chatFilter = el.dataset.v || "all";
+      state.editingId = null;
+      render();
+    },
+    "open-chat": (el) => {
+      closeMsgMenu();
+      state.activeKind = el.dataset.kind || "channel";
       state.active = el.dataset.id;
-      const c = CHANNELS.find((x) => x.id === state.active);
-      if (c) c.unread = 0;
+      state.pendingDialog = null;
+      state.editingId = null;
+      if (state.activeKind === "dm") {
+        const d = DIALOGS.find((x) => x.id === state.active);
+        if (d) d.unread = 0;
+      } else {
+        const c = CHANNELS.find((x) => x.id === state.active);
+        if (c) c.unread = 0;
+      }
       state.mobileThread = true;
       render();
     },
@@ -379,7 +855,59 @@ const PAGE = {
       render();
       const box = $("#chItems"); if (box) box.scrollTop = state.sideScroll || 0;
     },
-    "back-list": () => { state.mobileThread = false; render(); },
+    "back-list": () => { state.mobileThread = false; state.editingId = null; render(); },
+    "compose-hub": () => {
+      state.dlgPickerQ = "";
+      state.chDraft = null;
+      state.composeMode = state.chatFilter === "channels" ? "channel" : "dm";
+      openComposeHubModal();
+    },
+    "compose-mode": (el) => {
+      if (el.dataset.v === "channel" && needAuth("create")) return;
+      state.composeMode = el.dataset.v === "channel" ? "channel" : "dm";
+      openComposeHubModal();
+    },
+    "pick-contact": (el) => {
+      const c = DEMO_CONTACTS.find((x) => x.id === el.dataset.cid);
+      if (!c) return;
+      findOrStageContact(c);
+      if (state.chatFilter === "channels") state.chatFilter = "all";
+      closeModal();
+      render();
+    },
+    "msg-menu": (el) => {
+      const { msg } = findMsg(el.dataset.mid);
+      if (msg) openDesktopMsgMenu(el, msg);
+    },
+    "close-msg-menu": closeMsgMenu,
+    "msg-copy": async (el) => {
+      const { msg } = findMsg(el.dataset.mid);
+      closeMsgMenu();
+      if (!msg) return;
+      try { await navigator.clipboard.writeText(msg.text); } catch {}
+      toast("Сообщение скопировано", "");
+    },
+    "msg-edit": (el) => {
+      const { msg } = findMsg(el.dataset.mid);
+      closeMsgMenu();
+      if (!msg) return;
+      state.editingId = msg.id;
+      render();
+      const inp = $(".chat-compose input[name=text]");
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    },
+    "cancel-edit": () => { state.editingId = null; state.draftMsg = ""; render(); },
+    "msg-del": (el) => {
+      const { cur, list, idx } = findMsg(el.dataset.mid);
+      closeMsgMenu();
+      if (!cur || idx < 0) return;
+      if (state.editingId === el.dataset.mid) state.editingId = null;
+      list.splice(idx, 1);
+      cur.last = list.length ? list[list.length - 1].text : "Нет сообщений";
+      saveDialogs();
+      render();
+      toast("Сообщение удалено", "");
+    },
     "pin-msg": (el) => {
       const cur = CHANNELS.find((c) => c.id === state.active);
       if (!cur || !isOwner(cur)) return;
@@ -439,15 +967,10 @@ const PAGE = {
       render();
       toast("Заявка на рассмотрении", "Доступ откроется после проверки");
     },
-    "new-ch": () => {
-      if (needAuth("create")) return;
-      state.chDraft = null;
-      openNewChModal();
-    },
     "ch-access": (el) => {
       if (!state.chDraft) return;
       state.chDraft.access = el.dataset.v === "invite" ? "invite" : "open";
-      openNewChModal();
+      openComposeHubModal();
     },
     "ch-save": () => {
       const f = $("#mform"); if (!f) return;
@@ -466,9 +989,11 @@ const PAGE = {
         members: roster.length, online: "1", unread: 0, locked, joined: true,
         pinnedMsgId: null, rules: topic, roster, last: "Канал создан",
       });
-      MESSAGES[id] = [{ id: "cm-" + Date.now(), who: owner, role: ROLES[state.role].label, text: `Канал «${name}» создан. Тема: ${topic}`, time: "Сейчас", mine: true }];
+      CH_MESSAGES[id] = [{ id: "cm-" + Date.now(), who: owner, role: ROLES[state.role].label, text: `Канал «${name}» создан. Тема: ${topic}`, time: "Сейчас", mine: true }];
       state.chDraft = null;
+      state.activeKind = "channel";
       state.active = id;
+      if (state.chatFilter === "dm") state.chatFilter = "all";
       state.mobileThread = true;
       closeModal();
       render();

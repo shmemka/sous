@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261213v68">
+<link rel="stylesheet" href="../shared/sous.css?v=20261213v69">
 <style>
 .meta .on{color:var(--ok)}
 .action-card .status-line{font-size:13px}
@@ -23,8 +23,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261213v68"></script>
-<script src="../shared/sous.js?v=20261213v68"></script>
+<script src="../shared/pages.js?v=20261213v69"></script>
+<script src="../shared/sous.js?v=20261213v69"></script>
 <script>
 /* =========================================================
    Специалисты: данные
@@ -478,7 +478,7 @@ function createGigModal(workerId) {
 function sentSuccess(id, kind) {
   const s = byId(id);
   $("#modal-root .modal").innerHTML = `${mHead("", "")}<div class="m-body"><div class="success"><span class="ok-circle">${icon("check")}</span><h3>${kind === "invite" ? "Приглашение отправлено" : "Смена предложена"}</h3><p>${esc(s.name)}</p></div></div>
-    <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref(`/messages#/open?${new URLSearchParams({ to: s.id, name: s.name, topic: (kind === "invite" ? "Приглашение: " : "Смена: ") + s.role, back: "/specialists/#/v/" + s.id, backLabel: s.name }).toString()}`)}">Сообщения</a></div>`;
+    <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref(`/chats#/open?${new URLSearchParams({ to: s.id, name: s.name, topic: (kind === "invite" ? "Приглашение: " : "Смена: ") + s.role, back: "/specialists/#/v/" + s.id, backLabel: s.name }).toString()}`)}">Сообщения</a></div>`;
 }
 
 function contactsModal() {
@@ -648,7 +648,7 @@ const PAGE = {
     write: (el, e, id) => {
       if (!needAuth("write", id)) {
         const s = byId(id);
-        location.href = pageHref(`/messages#/open?${new URLSearchParams({
+        location.href = pageHref(`/chats#/open?${new URLSearchParams({
           to: id,
           name: s?.name || "Специалист",
           topic: s ? s.role : "Сообщение специалисту",
