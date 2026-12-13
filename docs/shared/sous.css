@@ -30,13 +30,6 @@
   --r-control:10px;--r-card:14px;--r-panel:14px;
   color-scheme:dark;
 }
-@media (prefers-reduced-motion:no-preference){
-  @view-transition{navigation:auto}
-  ::view-transition-old(root){animation:vtOut .32s var(--ease) both}
-  ::view-transition-new(root){animation:vtIn .48s var(--ease-out) both}
-}
-@keyframes vtOut{to{opacity:0;translate:0 -2px}}
-@keyframes vtIn{from{opacity:0;translate:0 3px}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:80px;max-width:100%;overflow-x:clip}
 @media (min-width:861px){html{scrollbar-gutter:stable}}
@@ -798,18 +791,18 @@ a.pp-row:hover{background:var(--fill-2)}
   #app.is-entering .adm-layout,
   #app.is-entering .an-wrap,
   #app.is-entering .pay-card,
-  #app.is-entering .empty{animation:sousEnter .62s var(--ease-out) both}
-  #app.is-entering .aside{animation-delay:.08s}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(1){animation:cardIn .56s var(--ease-out) .03s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(2){animation:cardIn .56s var(--ease-out) .08s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(3){animation:cardIn .56s var(--ease-out) .13s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(4){animation:cardIn .56s var(--ease-out) .18s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(5){animation:cardIn .56s var(--ease-out) .23s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(6){animation:cardIn .56s var(--ease-out) .28s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(7){animation:cardIn .56s var(--ease-out) .33s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(n+8){animation:cardIn .54s var(--ease-out) .36s both}
+  #app.is-entering .empty{animation:sousEnter .52s var(--ease-out) both}
+  #app.is-entering .aside{animation-delay:.06s}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(1){animation:cardIn .48s var(--ease-out) .02s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(2){animation:cardIn .48s var(--ease-out) .06s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(3){animation:cardIn .48s var(--ease-out) .10s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(4){animation:cardIn .48s var(--ease-out) .14s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(5){animation:cardIn .48s var(--ease-out) .18s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(6){animation:cardIn .48s var(--ease-out) .22s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(7){animation:cardIn .48s var(--ease-out) .26s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(n+8){animation:cardIn .46s var(--ease-out) .28s both}
   [data-reveal="wait"]{opacity:0;translate:0 8px}
-  [data-reveal="in"]{opacity:1;translate:0 0;transition:opacity .72s var(--ease-out),translate .76s var(--ease-out)}
+  [data-reveal="in"]{opacity:1;translate:0 0;transition:opacity .65s var(--ease-out),translate .68s var(--ease-out)}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}

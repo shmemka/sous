@@ -1577,15 +1577,11 @@ document.addEventListener("change", (e) => {
   }
 });
 
-let enterTimer = 0, searchTimer = 0, revealObs = null;
+let searchTimer = 0, revealObs = null;
 function triggerPageEnter() {
   const app = $("#app");
   if (!app || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
-  app.classList.remove("is-entering");
-  void app.offsetWidth;
   app.classList.add("is-entering");
-  clearTimeout(enterTimer);
-  enterTimer = setTimeout(() => app.classList.remove("is-entering"), 900);
 }
 function initScrollReveal() {
   const app = $("#app");
@@ -1966,7 +1962,8 @@ window.addEventListener("hashchange", () => {
   closeNav();
   closeModal(true);
   PAGE.onRoute?.();
-  render(); triggerPageEnter(); window.scrollTo(0, 0);
+  triggerPageEnter();
+  render(); window.scrollTo(0, 0);
 });
 window.addEventListener("pageshow", (e) => {
   if (!e.persisted) return;
@@ -2168,9 +2165,9 @@ function decorateAvatars(root = document) {
 function start() {
   document.documentElement.dataset.theme = read("sous-design-theme", "dark");
   renderFooter();
+  triggerPageEnter();
   PAGE.onRoute?.();
   render();
-  triggerPageEnter();
   decorateAvatars();
   if (typeof MutationObserver !== "undefined" && document.body) {
     let avRaf = 0;
