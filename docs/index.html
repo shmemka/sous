@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>СОУС | Экосистема для автомоек, детейлинга и автосервисов</title>
 <meta name="description" content="Заявки на услуги, вакансии и смены, оптовые закупки и проверенные студии на карте. Экосистема для автовладельцев, студий, мастеров и поставщиков.">
-<link rel="icon" type="image/png" href="assets/logo.png?v=20261213v80">
+<link rel="icon" type="image/png" href="assets/logo.png?v=20261213v81">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -134,37 +134,57 @@ ul{margin:0;padding:0;list-style:none}
 .btn.lg{min-height:46px;padding:0 22px;font-size:15px}
 .btn.icon-only{width:40px;height:40px;padding:0}
 
-/* Sticky Glass Header (synced with internal pages) */
-.top{position:sticky;top:0;z-index:30;background:var(--top-grad);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.top-in{width:min(1240px,calc(100% - 64px));margin:0 auto;height:64px;display:flex;align-items:center;gap:20px}
-.logo{display:flex;align-items:center;gap:9px;font:700 22px/1 var(--font-display);color:#e51414;letter-spacing:.01em;flex:none}
+/* Sticky Glass Header (synced with internal pages on desktop, coyc/e/ on mobile) */
+.top{position:sticky;top:0;z-index:30;min-height:64px;background:var(--top-grad)}
+.top-in{width:min(1240px,calc(100% - 64px));margin:0 auto;height:64px;display:flex;align-items:center;gap:24px}
+.logo{display:flex;align-items:center;gap:8px;font:700 22px/1 var(--font-display);color:#e51414;letter-spacing:.01em;flex:none}
 .logo img{width:26px;height:26px}
-.nav{display:flex;align-items:center;gap:2px;margin-left:8px}
+.nav{display:flex;align-items:center;gap:4px;margin-left:8px}
 .dd{position:relative}
-.dd-btn{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 11px;border-radius:var(--r-sm);font-size:14px;font-weight:500;color:var(--text-2);transition:color .18s var(--ease),background-color .18s var(--ease)}
-.dd-btn .icon{width:14px;height:14px;color:var(--text-3);transition:transform .2s var(--ease),color .18s var(--ease)}
+.dd-btn{display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 12px;border-radius:var(--r-sm);font-size:14px;font-weight:500;color:var(--text-2);transition:color .16s var(--ease),background-color .16s var(--ease)}
+.dd-btn .icon{width:14px;height:14px;color:var(--text-3);transition:transform .18s var(--ease),color .16s var(--ease)}
 .dd-btn:hover,.dd-btn[aria-expanded="true"]{color:var(--text);background:var(--fill)}
 .dd-btn[aria-expanded="true"] .icon{transform:rotate(180deg);color:var(--text)}
-.dd-menu{position:absolute;top:calc(100% + 10px);left:0;z-index:40;width:max-content;min-width:248px;padding:5px;border-radius:14px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--line-2);animation:popIn .32s var(--ease-out);transform-origin:top left}
-.dd-menu a,.dg-list a{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:9px;font-size:14px;font-weight:500;line-height:1.3;color:var(--text-2);transition:background-color .15s var(--ease),color .15s var(--ease)}
-.dd-menu a:hover,.dg-list a:hover{background:var(--fill-2);color:var(--text)}
-.dd-menu .icon,.dg-list .icon{color:var(--text-3);margin-top:1px;transition:color .15s var(--ease)}
-.dd-menu a:hover .icon{color:var(--primary)}
+.dd-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:max-content;min-width:240px;padding:4px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);animation:popIn .26s var(--ease-out);transform-origin:top left}
+.dd-menu a{display:flex;align-items:center;gap:10px;min-height:38px;padding:8px 10px;border-radius:8px;font-size:14px;font-weight:500;line-height:1.25;color:var(--text-2);white-space:nowrap;transition:background-color .2s var(--ease-out),color .2s var(--ease-out)}
+.dd-menu a:has(small){align-items:flex-start;padding:9px 10px}
+.dd-menu a:has(small) .icon{margin-top:2px}
+.dg-list a{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border-radius:8px;font-size:15px;font-weight:500;line-height:1.3;color:var(--text);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.dd-menu a:hover{background:var(--fill-2);color:var(--text)}
+.dg-list a:hover{background:var(--fill);color:var(--text)}
+.dd-menu .icon{width:16px;height:16px;color:var(--text-3);transition:color .2s var(--ease-out),transform .24s var(--ease-out)}
+.dg-list .icon{width:18px;height:18px;color:var(--text-3)}
+.dd-menu a:hover .icon{color:var(--text);transform:scale(1.05)}
 .dd-menu small,.dg-list small{display:block;font-size:12px;font-weight:400;color:var(--text-3);margin-top:2px}
 .top-acts{margin-left:auto;display:flex;align-items:center;gap:8px}
 .top-acts .btn.icon-only,.top-acts .btn.login,.top-acts .avatar{background:var(--fill);color:var(--text-2);border-radius:10px}
 .top-acts .btn.login{color:var(--text);padding:0 14px;min-height:36px}
 .top-acts .avatar{position:relative;display:grid;place-items:center;width:40px;height:40px;background:var(--fill-2);font-size:12px;font-weight:600;color:var(--text-2)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.avatar img.av-mark{width:66%;height:66%;object-fit:contain;filter:invert(1);mix-blend-mode:screen}
+.avatar[data-av]{border:0;color:#fff}
+.avatar[data-av="0"]{background:linear-gradient(135deg,#ff7033,#d9410a)}
+.avatar[data-av="1"]{background:linear-gradient(135deg,#0ea5e9,#0369a1)}
+.avatar[data-av="2"]{background:linear-gradient(135deg,#10b981,#047857)}
+.avatar[data-av="3"]{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.avatar[data-av="4"]{background:linear-gradient(135deg,#f43f5e,#be123c)}
+.avatar[data-av="5"]{background:linear-gradient(135deg,#f59e0b,#b45309)}
+.avatar[data-av="6"]{background:linear-gradient(135deg,#14b8a6,#0f766e)}
+.avatar[data-av="7"]{background:linear-gradient(135deg,#6366f1,#4338ca)}
+.avatar[data-av="8"]{background:linear-gradient(135deg,#ec4899,#be185d)}
+.avatar[data-av="9"]{background:linear-gradient(135deg,#84cc16,#4d7c0f)}
 .top-acts .btn.icon-only:hover,.top-acts .btn.login:hover,.top-acts .avatar:hover{background:var(--fill-2);color:var(--text)}
 .burger{display:none}
 
-/* Mobile Drawer */
+/* Mobile Drawer (coyc/e/ visual + rest-of-site content) */
 .drawer{position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--bg);animation:panelIn .42s var(--ease-out)}
-.drawer-in{width:calc(100% - 32px);margin:0 auto;padding:0 0 36px}
-.drawer-top{display:flex;align-items:center;justify-content:space-between;height:56px;margin-bottom:10px;border-bottom:1px solid var(--line)}
-.drawer-auth{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.drawer-in{width:calc(100% - 32px);margin:0 auto;padding:0 0 32px}
+.drawer-top{display:flex;align-items:center;justify-content:space-between;height:56px;margin-bottom:8px;border-bottom:0}
+.drawer-top .btn.icon-only{width:36px;height:36px;min-height:36px;border-radius:8px;background:transparent;color:var(--text)}
+.drawer-top .btn.icon-only:hover{background:var(--fill)}
+.drawer-auth{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}
 .drawer-auth .btn{min-height:44px}
-.drawer-auth-list{display:grid;gap:8px;margin-bottom:10px}
+.drawer-auth-list{display:grid;gap:8px;margin-bottom:12px}
 .drawer-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .drawer-q-card{display:grid;gap:10px;padding:12px 13px;border-radius:var(--r-sm);background:var(--fill);border:1px solid var(--line);color:var(--text);transition:background-color .16s var(--ease),border-color .16s var(--ease)}
 .drawer-q-card:hover{background:var(--fill-2);border-color:var(--line-2)}
@@ -172,14 +192,13 @@ ul{margin:0;padding:0;list-style:none}
 .drawer-q-card b{font-size:13.5px;font-weight:600;line-height:1.2}
 .drawer-cab{width:100%;justify-content:center}
 .dg{border-bottom:1px solid var(--line)}
-.dg summary{display:flex;align-items:center;gap:12px;min-height:54px;font-size:18px;font-weight:600;cursor:pointer;list-style:none}
+.dg summary{display:flex;align-items:center;gap:12px;min-height:56px;font-size:20px;font-weight:600;cursor:pointer;list-style:none}
 .dg summary::-webkit-details-marker{display:none}
 .dg summary>.icon{color:var(--text-3)}
 .dg .dg-chev{margin-left:auto;transition:transform .18s var(--ease)}
 .dg[open] .dg-chev{transform:rotate(180deg);color:var(--primary)}
 .dg-list{display:grid;gap:2px;padding:0 0 12px}
-.dg-list a{min-height:44px;align-items:center}
-.dg-link{display:flex;align-items:center;gap:12px;min-height:54px;font-size:18px;font-weight:600}
+.dg-link{display:flex;align-items:center;gap:12px;min-height:56px;font-size:20px;font-weight:600}
 .dg-link .icon{color:var(--text-3)}
 body.menu-open{overflow:hidden}
 
@@ -392,11 +411,15 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
 }
 @media (max-width:640px){
   .wrap,.top-in{width:calc(100% - 32px)}
+  .top{min-height:56px;background:var(--top-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
   .top-in{height:56px;gap:12px}
   .logo{font-size:20px}
   .logo img{width:24px;height:24px}
   .top-acts .hide-m{display:none}
-  .top-acts .btn.icon-only,.top-acts .avatar{width:36px;height:36px}
+  .top-acts .btn.icon-only{width:36px;height:36px;min-height:36px;border-radius:8px;background:transparent;color:var(--text)}
+  .top-acts .btn.icon-only:hover{background:var(--fill)}
+  .top-acts .btn.icon-only::before{display:none}
+  .top-acts .avatar{width:36px;height:36px;border-radius:8px}
   .hero{padding:24px 0 36px}
   .lead{margin-top:12px;font-size:15px}
   .r-head{margin:22px 0 10px;font-size:14px}
@@ -459,7 +482,7 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
 <body>
 <div class="sous-intro" id="sous-intro" hidden aria-hidden="true">
   <canvas class="light-tunnel-canvas"></canvas>
-  <div class="sous-intro-brand"><img src="assets/logo.png?v=20261213v80" alt="" width="34" height="34"><span>СОУС</span></div>
+  <div class="sous-intro-brand"><img src="assets/logo.png?v=20261213v81" alt="" width="34" height="34"><span>СОУС</span></div>
 </div>
 <script>try{if(!sessionStorage.getItem('sous-intro-seen')&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){document.getElementById('sous-intro').hidden=false}}catch(e){}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -507,7 +530,7 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
 
 <header class="top">
   <div class="top-in">
-    <a class="logo" href="./"><img src="assets/logo.png?v=20261213v80" alt="" width="26" height="26"><span>СОУС</span></a>
+    <a class="logo" href="./"><img src="assets/logo.png?v=20261213v81" alt="" width="26" height="26"><span>СОУС</span></a>
     <nav class="nav" aria-label="Разделы платформы">
       <div class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="m-work">Работа<svg class="icon"><use href="#i-down"/></svg></button>
         <div class="dd-menu" id="m-work" role="menu" hidden><a role="menuitem" href="vacancies/"><svg class="icon"><use href="#i-brief"/></svg><span>Вакансии и работа</span></a><a role="menuitem" href="specialists/"><svg class="icon"><use href="#i-users"/></svg><span>Специалисты и резюме</span></a><a role="menuitem" href="gigs/"><svg class="icon"><use href="#i-clock"/></svg><span>Подработки и подмены</span></a></div></div>
@@ -531,7 +554,7 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
 
 <div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-label="Меню">
   <div class="drawer-in">
-    <div class="drawer-top"><a class="logo" href="./"><img src="assets/logo.png?v=20261213v80" alt="" width="26" height="26"><span>СОУС</span></a><button type="button" class="btn sm ghost icon-only" id="drawer-close" aria-label="Закрыть меню"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="drawer-top"><a class="logo" href="./"><img src="assets/logo.png?v=20261213v81" alt="" width="26" height="26"><span>СОУС</span></a><button type="button" class="btn sm ghost icon-only" id="drawer-close" aria-label="Закрыть меню"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="drawer-auth" id="drawer-auth"><a class="btn" href="login/">Войти</a><a class="btn primary" href="login/#/register">Регистрация</a></div>
     <nav aria-label="Мобильное меню">
       <details class="dg"><summary><svg class="icon"><use href="#i-brief"/></svg>Работа<svg class="icon dg-chev"><use href="#i-down"/></svg></summary><div class="dg-list"><a href="vacancies/"><svg class="icon"><use href="#i-brief"/></svg><span>Вакансии и работа</span></a><a href="specialists/"><svg class="icon"><use href="#i-users"/></svg><span>Специалисты и резюме</span></a><a href="gigs/"><svg class="icon"><use href="#i-clock"/></svg><span>Подработки и подмены</span></a></div></details>
@@ -752,8 +775,8 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
       </div>
 
       <div class="trust-foot">
-        <div class="org-pill"><img src="assets/logo.png?v=20261213v80" alt="" width="32" height="32"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
-        <div class="org-pill"><img src="assets/logo.png?v=20261213v80" alt="" width="32" height="32"><span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
+        <div class="org-pill"><img src="assets/logo.png?v=20261213v81" alt="" width="32" height="32"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
+        <div class="org-pill"><img src="assets/logo.png?v=20261213v81" alt="" width="32" height="32"><span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
       </div>
 
       <details class="manifest">
@@ -777,21 +800,21 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
         <article class="rev">
           <blockquote>«Нашла проверенную студию в пяти минутах от дома, записалась онлайн и получила скидку 20% по партнёрскому промокоду. Итоговый чек совпал с предварительной калькуляцией.»</blockquote>
           <div class="rev-meta">
-            <img src="assets/avatars/p2.jpg?v=20261213v80" alt="Марина Литвин" width="42" height="42" loading="lazy">
+            <img src="assets/avatars/p2.jpg?v=20261213v81" alt="Марина Литвин" width="42" height="42" loading="lazy">
             <div><b>Марина Литвин</b><small>Автовладелец, Москва</small></div>
           </div>
         </article>
         <article class="rev">
           <blockquote>«За первый квартал закрыли четыре вакансии, которые ранее оставались открытыми по полугоду. Приходят мастера с подтверждённым опытом, портфолио и рекомендациями.»</blockquote>
           <div class="rev-meta">
-            <img src="assets/avatars/p1.jpg?v=20261213v80" alt="Андрей Волков" width="42" height="42" loading="lazy">
+            <img src="assets/avatars/p1.jpg?v=20261213v81" alt="Андрей Волков" width="42" height="42" loading="lazy">
             <div><b>Андрей Волков</b><small>Детейлинг-студия «Блеск», Москва</small></div>
           </div>
         </article>
         <article class="rev">
           <blockquote>«После сертификационной программы по керамике средний чек по моим заказам вырос почти вдвое. Работодатели отвечают на отклик в тот же день, а не через неделю.»</blockquote>
           <div class="rev-meta">
-            <img src="assets/avatars/p4.jpg?v=20261213v80" alt="Илья Князев" width="42" height="42" loading="lazy">
+            <img src="assets/avatars/p4.jpg?v=20261213v81" alt="Илья Князев" width="42" height="42" loading="lazy">
             <div><b>Илья Князев</b><small>Старший детейлер, 7 лет в индустрии</small></div>
           </div>
         </article>
@@ -846,7 +869,7 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
 <footer class="footer">
   <div class="wrap f-grid">
     <div class="f-brand">
-      <a class="logo" href="./"><img src="assets/logo.png?v=20261213v80" alt="" width="24" height="24"><span>СОУС</span></a>
+      <a class="logo" href="./"><img src="assets/logo.png?v=20261213v81" alt="" width="24" height="24"><span>СОУС</span></a>
       <p>Профессиональное сообщество детейлинга, автосервиса и автомойки</p>
       <div class="f-contacts"><a href="tel:+78005553535">+7 (800) 555-35-35</a><a href="mailto:support@sous.pro">support@sous.pro</a></div>
       <span class="f-copy">© 2026 СОУС, демонстрационный стенд</span>
@@ -896,12 +919,19 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
 
   try{
     var ROLES_META={worker:{name:'Михаил Соколов',init:'МС'},employer:{name:'Shine&Go',init:'SG'},client:{name:'Иван Михайлов',init:'ИМ'},supplier:{name:'Koch Chemie',init:'KC'},partner:{name:'Детейлинг Партнёр',init:'ДП'}};
+    var MALE_AVATARS=['avatars/p1.jpg','avatars/p3.jpg','avatars/p4.jpg','avatars/p6.jpg','avatars/p7.jpg'];
+    function avHash(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
     var role=localStorage.getItem('sous-role')||'guest';
     if(role!=='guest'&&ROLES_META[role]){
       var u=ROLES_META[role];
+      var h=avHash('Кабинет: '+u.name+'|'+u.init);
+      var avHtml=(role==='worker'||role==='client')
+        ?'<img src="assets/'+MALE_AVATARS[h%MALE_AVATARS.length]+'?v=20261213v81" alt="">'
+        :'<img class="av-mark" src="assets/company-mark.png?v=20261213v81" alt="">';
+      var avAttr=(role==='worker'||role==='client')?'':' data-av="'+(h%10)+'"';
       var topBtn=document.getElementById('home-auth-btn');
       if(topBtn){
-        topBtn.outerHTML='<a class="btn ghost icon-only hide-m" href="chats/" aria-label="Чаты и сообщения" title="Чаты и сообщения"><svg class="icon icon-f"><use href="#i-chat-f"/></svg></a><a class="btn ghost icon-only hide-m" href="notifications/" aria-label="Уведомления" title="Уведомления"><svg class="icon icon-f"><use href="#i-bell-f"/></svg></a><a class="avatar" href="dashboard/" title="Кабинет: '+u.name+'" aria-label="Личный кабинет: '+u.name+'">'+u.init+'</a>';
+        topBtn.outerHTML='<a class="btn ghost icon-only hide-m" href="chats/" aria-label="Чаты и сообщения" title="Чаты и сообщения"><svg class="icon icon-f"><use href="#i-chat-f"/></svg></a><a class="btn ghost icon-only hide-m" href="notifications/" aria-label="Уведомления" title="Уведомления"><svg class="icon icon-f"><use href="#i-bell-f"/></svg></a><a class="avatar"'+avAttr+' href="dashboard/" title="Кабинет: '+u.name+'" aria-label="Личный кабинет: '+u.name+'">'+avHtml+'</a>';
       }
       var endBtn=document.getElementById('end-auth-btn');
       if(endBtn){endBtn.textContent='Перейти в кабинет';endBtn.href='dashboard/'}
@@ -1043,6 +1073,6 @@ html[data-theme="light"] :is(.top-acts .btn.icon-only,.top-acts .btn.login,.top-
   }
 })();
 </script>
-<script src="shared/home-fx.js?v=20261213v80" defer></script>
+<script src="shared/home-fx.js?v=20261213v81" defer></script>
 </body>
 </html>
