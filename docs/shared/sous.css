@@ -24,19 +24,19 @@
   --fill:rgba(255,224,204,.065);--fill-2:rgba(255,224,204,.12);--seg:rgba(255,224,204,.06);--seg-on:#2a1912;--ring:0 0 0 2px rgba(255,112,51,.55);
   --glow-a:rgba(255,112,51,.18);--glow-b:rgba(217,65,10,.07);
   --shadow:0 12px 32px rgba(0,0,0,.32);
-  --ease:cubic-bezier(.25,.1,.25,1);
-  --ease-out:cubic-bezier(.22,.61,.36,1);
-  --ease-spring:cubic-bezier(.22,.85,.36,1);
+  --ease:cubic-bezier(.33,0,.2,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-spring:cubic-bezier(.16,1,.3,1);
   --r-control:10px;--r-card:14px;--r-panel:14px;
   color-scheme:dark;
 }
 @media (prefers-reduced-motion:no-preference){
   @view-transition{navigation:auto}
-  ::view-transition-old(root){animation:vtOut .26s var(--ease) both}
-  ::view-transition-new(root){animation:vtIn .36s var(--ease-out) both}
+  ::view-transition-old(root){animation:vtOut .32s var(--ease) both}
+  ::view-transition-new(root){animation:vtIn .48s var(--ease-out) both}
 }
-@keyframes vtOut{to{opacity:0;translate:0 -3px}}
-@keyframes vtIn{from{opacity:0;translate:0 4px}}
+@keyframes vtOut{to{opacity:0;translate:0 -2px}}
+@keyframes vtIn{from{opacity:0;translate:0 3px}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:80px;max-width:100%;overflow-x:clip}
 @media (min-width:861px){html{scrollbar-gutter:stable}}
@@ -63,7 +63,7 @@ ul{margin:0;padding:0;list-style:none}
 .num{font-variant-numeric:tabular-nums}
 
 /* ---------- Кнопки и поля ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--r-control);border:0;background:var(--fill);color:var(--text);font-size:14px;font-weight:600;white-space:nowrap;transition:background-color .24s var(--ease-out),border-color .24s var(--ease-out),color .24s var(--ease-out),box-shadow .28s var(--ease-out),transform .24s var(--ease-out)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--r-control);border:0;background:var(--fill);color:var(--text);font-size:14px;font-weight:600;white-space:nowrap;transition:background-color .3s var(--ease-out),border-color .3s var(--ease-out),color .3s var(--ease-out),box-shadow .34s var(--ease-out),transform .3s var(--ease-out)}
 .btn:hover{background:var(--fill-2)}
 .btn:active{transform:scale(.985)}
 .btn.primary{background:var(--accent-fill);color:var(--on-primary);box-shadow:var(--accent-ring),0 6px 20px rgba(235,76,18,.30)}
@@ -581,11 +581,11 @@ body.lb-scroll-lock{position:fixed;inset:var(--lb-page-top) 0 auto}
 .mbar{display:none}
 
 /* ---------- Модальные окна ---------- */
-.backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px 24px calc(24px + var(--modal-keyboard,0px));background:var(--backdrop);animation:fade .26s var(--ease-out)}
-.backdrop.is-closing{animation:fadeOut .22s var(--ease) forwards;pointer-events:none}
-.modal{width:min(520px,100%);max-height:min(88dvh,calc(var(--modal-viewport,100dvh) - 24px),860px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;border-radius:var(--r-panel);background:var(--surface-2);box-shadow:var(--shadow);animation:modalIn .34s var(--ease-out)}
-.backdrop.is-closing .modal{animation:modalOut .22s var(--ease) forwards}
-.modal.is-swapping .m-body,.modal.is-swapping .m-head,.modal.is-swapping .m-foot{animation:rise .28s var(--ease-out)}
+.backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px 24px calc(24px + var(--modal-keyboard,0px));background:var(--backdrop);animation:fade .34s var(--ease-out)}
+.backdrop.is-closing{animation:fadeOut .28s var(--ease) forwards;pointer-events:none}
+.modal{width:min(520px,100%);max-height:min(88dvh,calc(var(--modal-viewport,100dvh) - 24px),860px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;border-radius:var(--r-panel);background:var(--surface-2);box-shadow:var(--shadow);animation:modalIn .44s var(--ease-out)}
+.backdrop.is-closing .modal{animation:modalOut .28s var(--ease) forwards}
+.modal.is-swapping .m-body,.modal.is-swapping .m-head,.modal.is-swapping .m-foot{animation:rise .36s var(--ease-out)}
 .modal:not(:has(.m-foot)):not(:has(.pm-composer)){grid-template-rows:auto minmax(0,1fr)}
 .modal.wide{width:min(680px,100%)}
 .m-head{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:28px 28px 16px}
@@ -612,8 +612,8 @@ body.lb-scroll-lock{position:fixed;inset:var(--lb-page-top) 0 auto}
 
 /* ---------- Тосты и панель прототипа ---------- */
 .toasts{position:fixed;right:24px;top:80px;z-index:120;display:grid;gap:8px;width:min(360px,calc(100vw - 32px))}
-.toast{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow);font-size:14px;animation:toastIn .34s var(--ease-out)}
-.toast.is-closing{animation:toastOut .26s var(--ease) forwards;pointer-events:none}
+.toast{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow);font-size:14px;animation:toastIn .42s var(--ease-out)}
+.toast.is-closing{animation:toastOut .32s var(--ease) forwards;pointer-events:none}
 .toast .icon{margin-top:2px;color:var(--ok)}
 .toast.info .icon{color:var(--text-3)}
 .toast b{display:block;font-weight:600}
@@ -728,10 +728,10 @@ a.pp-row:hover{background:var(--fill-2)}
 .roles button[aria-pressed="true"]{background:var(--fill-2);color:var(--text)}
 .roles button span{font-size:12px;color:var(--text-3);white-space:nowrap}
 
-.drawer-wrap{position:fixed;inset:0;z-index:100;background:var(--backdrop);animation:fade .26s var(--ease-out)}
-.drawer-wrap.is-closing{animation:fadeOut .24s var(--ease) forwards;pointer-events:none}
-.drawer{position:absolute;top:0;right:0;bottom:0;width:min(360px,100%);display:flex;flex-direction:column;background:var(--surface-2);animation:slide .34s var(--ease-out)}
-.drawer-wrap.is-closing .drawer{animation:slideOut .24s var(--ease) forwards}
+.drawer-wrap{position:fixed;inset:0;z-index:100;background:var(--backdrop);animation:fade .34s var(--ease-out)}
+.drawer-wrap.is-closing{animation:fadeOut .3s var(--ease) forwards;pointer-events:none}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(360px,100%);display:flex;flex-direction:column;background:var(--surface-2);animation:slide .44s var(--ease-out)}
+.drawer-wrap.is-closing .drawer{animation:slideOut .3s var(--ease) forwards}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 16px}
 .drawer-body{padding:16px 20px 32px;overflow:auto;display:grid;gap:4px;align-content:start}
 .drawer-auth{margin-bottom:12px}
@@ -743,9 +743,9 @@ a.pp-row:hover{background:var(--fill-2)}
 .m-acc-btn.is-current .icon{color:var(--primary)}
 .m-acc-btn .chev{width:18px;height:18px;color:var(--text-3);transition:transform .28s var(--ease),color .16s var(--ease)}
 .m-acc.open .m-acc-btn .chev{transform:rotate(180deg);color:var(--primary)}
-.m-acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s var(--ease-out)}
+.m-acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s var(--ease-out)}
 .m-acc.open .m-acc-body{grid-template-rows:1fr}
-.m-acc-in{overflow:hidden;display:grid;gap:2px;opacity:0;transition:opacity .32s var(--ease-out)}
+.m-acc-in{overflow:hidden;display:grid;gap:2px;opacity:0;transition:opacity .38s var(--ease-out)}
 .m-acc.open .m-acc-in{padding-bottom:12px;opacity:1}
 .m-acc-in a{display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 2px;font-size:15px;font-weight:500;color:var(--text-2);transition:color .16s var(--ease)}
 .m-acc-in a>span{flex:1;min-width:0}
@@ -775,21 +775,21 @@ a.pp-row:hover{background:var(--fill-2)}
 
 @keyframes fade{from{opacity:0}}
 @keyframes fadeOut{to{opacity:0}}
-@keyframes rise{from{opacity:0;transform:translateY(5px)}}
-@keyframes modalIn{from{opacity:0;transform:translateY(8px) scale(.985)}}
-@keyframes modalOut{to{opacity:0;transform:translateY(6px) scale(.985)}}
-@keyframes popIn{from{opacity:0;transform:translateY(-3px) scale(.988)}}
-@keyframes toastIn{from{opacity:0;transform:translateX(12px) scale(.988)}}
-@keyframes toastOut{to{opacity:0;transform:translateX(12px) scale(.988)}}
-@keyframes okPop{from{opacity:0;transform:scale(.88)}}
-@keyframes checkPop{from{opacity:0;transform:translateY(-1px) rotate(-45deg) scale(.65)}}
-@keyframes slide{from{transform:translateX(20px);opacity:0}}
-@keyframes slideOut{to{transform:translateX(20px);opacity:0}}
-@keyframes sousEnter{from{opacity:0;translate:0 6px}}
-@keyframes cardIn{from{opacity:0;translate:0 6px}}
-.fav .icon{transition:transform .32s var(--ease-out),color .2s var(--ease-out)}
-.fav[aria-pressed="true"] .icon{animation:okPop .38s var(--ease-out)}
-.meter>i,.an-dist-bar>i{transition:width .6s var(--ease-out)}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}}
+@keyframes modalIn{from{opacity:0;transform:translateY(6px) scale(.99)}}
+@keyframes modalOut{to{opacity:0;transform:translateY(5px) scale(.99)}}
+@keyframes popIn{from{opacity:0;transform:translateY(-2px) scale(.99)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(10px) scale(.99)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(10px) scale(.99)}}
+@keyframes okPop{from{opacity:0;transform:scale(.9)}}
+@keyframes checkPop{from{opacity:0;transform:translateY(-1px) rotate(-45deg) scale(.7)}}
+@keyframes slide{from{transform:translateX(16px);opacity:0}}
+@keyframes slideOut{to{transform:translateX(16px);opacity:0}}
+@keyframes sousEnter{from{opacity:0;translate:0 5px}}
+@keyframes cardIn{from{opacity:0;translate:0 5px}}
+.fav .icon{transition:transform .38s var(--ease-out),color .26s var(--ease-out)}
+.fav[aria-pressed="true"] .icon{animation:okPop .44s var(--ease-out)}
+.meter>i,.an-dist-bar>i{transition:width .72s var(--ease-out)}
 @media (prefers-reduced-motion:no-preference){
   #app.is-entering .head-in,
   #app.is-entering .d-main,
@@ -798,18 +798,18 @@ a.pp-row:hover{background:var(--fill-2)}
   #app.is-entering .adm-layout,
   #app.is-entering .an-wrap,
   #app.is-entering .pay-card,
-  #app.is-entering .empty{animation:sousEnter .5s var(--ease-out) both}
-  #app.is-entering .aside{animation-delay:.07s}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(1){animation:cardIn .46s var(--ease-out) .03s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(2){animation:cardIn .46s var(--ease-out) .07s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(3){animation:cardIn .46s var(--ease-out) .11s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(4){animation:cardIn .46s var(--ease-out) .15s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(5){animation:cardIn .46s var(--ease-out) .19s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(6){animation:cardIn .46s var(--ease-out) .23s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(7){animation:cardIn .46s var(--ease-out) .27s both}
-  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(n+8){animation:cardIn .44s var(--ease-out) .30s both}
-  [data-reveal="wait"]{opacity:0;translate:0 10px}
-  [data-reveal="in"]{opacity:1;translate:0 0;transition:opacity .6s var(--ease-out),translate .62s var(--ease-out)}
+  #app.is-entering .empty{animation:sousEnter .62s var(--ease-out) both}
+  #app.is-entering .aside{animation-delay:.08s}
+  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(1){animation:cardIn .56s var(--ease-out) .03s both}
+  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(2){animation:cardIn .56s var(--ease-out) .08s both}
+  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(3){animation:cardIn .56s var(--ease-out) .13s both}
+  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(4){animation:cardIn .56s var(--ease-out) .18s both}
+  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(5){animation:cardIn .56s var(--ease-out) .23s both}
+  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(6){animation:cardIn .56s var(--ease-out) .28s both}
+  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(7){animation:cardIn .56s var(--ease-out) .33s both}
+  #app:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(n+8){animation:cardIn .54s var(--ease-out) .36s both}
+  [data-reveal="wait"]{opacity:0;translate:0 8px}
+  [data-reveal="in"]{opacity:1;translate:0 0;transition:opacity .72s var(--ease-out),translate .76s var(--ease-out)}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
