@@ -647,7 +647,7 @@ function renderHeader() {
     return `<a role="menuitem" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} href="${pageHref(path)}">${navIcon(path)}<span class="menu-txt"><b>${label}</b>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : ""}</a>`;
   }).join("")}</div>`;
   $("#top").innerHTML = `<div class="top-in">
-    <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
+    <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : `<img src="${siteRoot()}assets/logo.png?v=2" alt="">`}<span>СОУС</span></a>
     <nav class="nav" aria-label="Разделы">${NAV.map(([title, items], i) => typeof items === "string"
       ? `<div class="nav-item"><a class="nav-btn ${i === cur ? "current" : ""}"${i === cur ? ' aria-current="true"' : ""} href="${pageHref(items)}">${title}</a></div>`
       : `<div class="nav-item" data-nav="${i}">
@@ -690,7 +690,7 @@ function mobileMenu() {
       }).join("");
   const mapHere = PAGE.section === "/sous-map";
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
-    <div class="drawer-head"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
+    <div class="drawer-head"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : `<img src="${siteRoot()}assets/logo.png?v=2" alt="">`}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
     <div class="drawer-body">
       ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}">Войти</a><a class="btn primary" href="${pageHref("/register")}">Регистрация</a></div>`
         : `<div class="drawer-auth-list">
@@ -793,7 +793,7 @@ function renderFooter() {
   f.hidden = false;
   f.innerHTML = `<div class="wrap"><div class="footer-grid">
     <div class="footer-brand">
-      <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : '<img src="../assets/logo.png?v=2" alt="">'}<span>СОУС</span></a>
+      <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : `<img src="${siteRoot()}assets/logo.png?v=2" alt="">`}<span>СОУС</span></a>
       <p>Профессиональное сообщество детейлинга, автосервиса и автомойки</p>
       <div class="footer-contacts"><a class="num" href="${SOUS_CONTACTS.tel}">${SOUS_CONTACTS.phone}</a><a href="mailto:${SOUS_CONTACTS.email}">${SOUS_CONTACTS.email}</a></div>
       <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
