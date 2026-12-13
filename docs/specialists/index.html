@@ -39,6 +39,25 @@ const yearsText = (y) => plural(y, "год", "года", "лет");
 /* Вакансии и подработки работодателя Shine&Go: в них приглашают */
 const MY_VACANCIES = [["vac-022", "Мастер по PPF", "90 000–125 000 ₽"], ["vac-017", "Администратор детейлинг-студии", "60 000–75 000 ₽"]];
 const MY_GIGS = [["gig-016", "Универсал на выходные", "Сб и Вс", "9 500 ₽"], ["gig-009", "Администратор на субботу", "Сб", "3 000 ₽"]];
+function loadGigState() {
+  try {
+    const s = JSON.parse(read("sous-gig-state", "{}") || "{}");
+    return s && typeof s === "object" ? s : {};
+  } catch { return {}; }
+}
+function employerGigs() {
+  const gs = loadGigState();
+  const custom = Array.isArray(gs.custom) ? gs.custom : [];
+  const closed = new Set(Array.isArray(gs.closed) ? gs.closed : []);
+  const chosen = gs.chosen && typeof gs.chosen === "object" ? gs.chosen : {};
+  const extra = custom
+    .filter((g) => g && g.id && !closed.has(g.id) && !chosen[g.id])
+    .map((g) => [g.id, g.title, `${String(g.when || "").split(",")[0] || "Смена"}, ${fmt(g.pay || 0)} ₽`]);
+  const base = MY_GIGS
+    .filter(([g]) => !closed.has(g) && !chosen[g])
+    .map(([g, t, w, m]) => [g, t, `${w}, ${m}`]);
+  return [...extra, ...base];
+}
 
 /* status: job ищет работу, gig готов к подработке; пусто: не ищет, профиль как портфолио */
 const SPECIALISTS = [
@@ -423,14 +442,37 @@ function inviteModal(id) {
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="invite-send" data-id="${id}">Отправить</button></div>`);
 }
 
-function offerModal(id) {
+function offerModal(id, selectedGigId) {
   const s = byId(id);
+  const gigs = employerGigs();
+  if (!gigs.length) { createGigModal(id); return; }
+  const curId = selectedGigId && gigs.some(([g]) => g === selectedGigId) ? selectedGigId : gigs[0][0];
   openModal(`${mHead("Предложить смену", `${esc(s.name)}. Свободен ${s.gigWhen}, от ${fmt(s.gigRate)} ₽ за смену`)}
     <form class="m-body" id="mform">
-      <div class="field"><span>Подработка</span>${dd({ key: "f-gig", name: "gig", value: MY_GIGS[0][0], options: MY_GIGS.map(([g, t, w, m]) => [g, t, `${w}, ${m}`]) })}</div>
+      <div class="field"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Подработка</span><button type="button" class="btn sm" data-act="new-gig" data-id="${id}">${icon("plus")}Новая подработка</button></div>${dd({ key: "f-gig", name: "gig", value: curId, options: gigs })}</div>
       <label class="field"><span>Сообщение</span><textarea class="textarea" placeholder="Когда и куда выйти, что важно знать" autofocus></textarea></label>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="offer-send" data-id="${id}">Предложить</button></div>`);
+}
+
+function createGigModal(workerId) {
+  const s = byId(workerId);
+  const minD = isoDate(new Date()), defD = addDays(minD, 1);
+  openModal(`${mHead("Новая подработка", s ? `Для предложения: ${esc(s.name)}` : "")}
+    <form class="m-body" id="mform">
+      <label class="field"><span>Что нужно сделать</span><input class="input" name="title" required placeholder="Например, Оклейка передней части PPF" autofocus></label>
+      <div class="grid2">
+        <div class="field"><span>Тип работ</span>${dd({ key: "ng-spec", name: "spec", value: s?.spec || SPECS[0], options: SPECS })}</div>
+        <div class="field"><span>Город</span>${dd({ key: "ng-city", name: "city", value: s?.city || "Москва", options: CITIES.slice(1) })}</div>
+      </div>
+      <div class="grid2">
+        <div class="field"><span>Дата смены</span>${datePick({ key: "ng-date", name: "date", value: defD, min: minD, label: "Дата смены" })}</div>
+        <label class="field"><span>Время</span><input class="input num" name="time" required placeholder="09:00–18:00" value="09:00–18:00"></label>
+      </div>
+      <label class="field"><span>Оплата за смену, ₽</span><input class="input num" name="pay" inputmode="numeric" required placeholder="5 000" value="${s?.gigRate || 5000}"></label>
+      <label class="field"><span>Условия и требования</span><textarea class="textarea" name="desc" placeholder="Что именно нужно делать и что взять с собой"></textarea></label>
+    </form>
+    <div class="m-foot"><button type="button" class="btn" data-act="offer" data-id="${workerId}">Назад</button><button type="button" class="btn primary" data-act="create-gig-send" data-id="${workerId}">Создать и выбрать</button></div>`);
 }
 
 function sentSuccess(id, kind) {
@@ -558,6 +600,50 @@ const PAGE = {
     invite: (el, e, id) => { if (!needAuth("invite", id)) inviteModal(id); },
     "invite-send": (el, e, id) => { state.invited.add(id); sentSuccess(id, "invite"); refresh(); },
     offer: (el, e, id) => { if (!needAuth("offer", id)) offerModal(id); },
+    "new-gig": (el, e, id) => { if (!needAuth("offer", id)) createGigModal(id); },
+    "create-gig-send": (el, e, id) => {
+      const f = $("#mform");
+      if (!f || !f.reportValidity()) return;
+      const d = Object.fromEntries(new FormData(f));
+      const pay = Number(String(d.pay).replace(/\D/g, "")) || 5000;
+      const [a, b] = String(d.time || "09:00–18:00").split(/[–-]/).map((x) => parseInt(x, 10));
+      const hours = a >= 0 && b >= 0 ? ((b - a + 24) % 24) || 8 : 8;
+      const dt = parseDate(d.date || addDays(isoDate(new Date()), 1));
+      const day = Math.max(0, Math.round((dt - parseDate(isoDate(new Date()))) / 864e5));
+      const whenWord = day === 0 ? "Сегодня" : day === 1 ? "Завтра" : dt.toLocaleDateString("ru-RU", { weekday: "short" }).replace(/^./, (c) => c.toUpperCase());
+      const city = String(d.city || "Москва").split(",")[0].trim() || "Москва";
+      const desc = String(d.desc || "").trim() || "Работа по регламенту студии, химия и инвентарь на месте.";
+      const gig = {
+        id: "gig-" + Date.now(),
+        isCustom: true,
+        closed: false,
+        org: "Shine&Go",
+        city,
+        place: city,
+        area: "Центральный филиал",
+        title: String(d.title).trim(),
+        spec: d.spec || "Мойка",
+        day,
+        when: `${whenWord}, ${dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}`,
+        time: String(d.time || "09:00–18:00").trim(),
+        hours,
+        pay,
+        unit: "за смену",
+        urgent: false,
+        verified: true,
+        posted: 0,
+        responses: 0,
+        desc,
+        tasks: [desc],
+        bring: ["Условия уточняются у заказчика"],
+        payout: "по договорённости"
+      };
+      const gs = loadGigState();
+      gs.custom = [gig, ...(Array.isArray(gs.custom) ? gs.custom : [])];
+      write("sous-gig-state", JSON.stringify(gs));
+      toast("Подработка создана", gig.title);
+      offerModal(id, gig.id);
+    },
     "offer-send": (el, e, id) => { state.offered.add(id); sentSuccess(id, "offer"); refresh(); },
     write: (el, e, id) => {
       if (!needAuth("write", id)) {
