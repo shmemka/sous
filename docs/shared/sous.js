@@ -735,7 +735,7 @@ function closeDrawer(immediate = false) {
     return;
   }
   wrap.classList.add("is-closing");
-  finishRemove(wrap, 200);
+  finishRemove(wrap, 280);
 }
 function sectionDropdown({ id = "sec-sw", label = "Раздел", items = [] } = {}) {
   const norm = items.map((it) => ({
@@ -877,7 +877,7 @@ function closeModal(immediate = false) {
     return;
   }
   bd.classList.add("is-closing");
-  finishRemove(bd, 180);
+  finishRemove(bd, 260);
 }
 let photoPreview = null;
 let photoPageScroll = null;
@@ -1006,7 +1006,7 @@ function toast(title, text = "", kind = "ok") {
   setTimeout(() => {
     if (!el.isConnected) return;
     el.classList.add("is-closing");
-    finishRemove(el, 220);
+    finishRemove(el, 300);
   }, 3300);
 }
 
@@ -1585,7 +1585,7 @@ function triggerPageEnter() {
   void app.offsetWidth;
   app.classList.add("is-entering");
   clearTimeout(enterTimer);
-  enterTimer = setTimeout(() => app.classList.remove("is-entering"), 560);
+  enterTimer = setTimeout(() => app.classList.remove("is-entering"), 900);
 }
 function initScrollReveal() {
   const app = $("#app");
