@@ -237,6 +237,7 @@ input[type="number"]{-moz-appearance:textfield}
 .sec-dd-item:hover{background:var(--fill-2);color:var(--text)}
 .sec-dd-item.is-current{background:var(--fill);color:var(--text);font-weight:600}
 .sec-dd-item.is-current .icon{color:var(--primary)}
+.sec-dd-label{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .sec-dd-end{display:inline-flex;align-items:center;gap:8px;flex:none}
 .sec-dd-count{font-size:12px;font-weight:500;color:var(--text-3)}
 .tabs.is-rs .tab[aria-selected="true"]{background:transparent;box-shadow:none;cursor:grab}

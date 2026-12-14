@@ -762,10 +762,11 @@ function sectionDropdown({ id = "sec-sw", label = "Раздел", items = [] } =
     <div class="sec-dd-list" id="${esc(id)}-menu" hidden>
       ${norm.map((it) => {
         const attrs = `${it.active ? ' aria-current="page"' : ""}${it.act ? ` data-act="${esc(it.act)}"` : ""}${it.dataTab != null ? ` data-tab="${esc(it.dataTab)}"` : ""}${it.dataId != null ? ` data-id="${esc(it.dataId)}"` : ""}`;
-        const end = `<span class="sec-dd-end">${it.count != null ? `<span class="sec-dd-count num">${esc(it.count)}</span>` : ""}${it.active ? icon("check") : ""}</span>`;
+        const labelHtml = `<span class="sec-dd-label"><span>${esc(it.text)}</span>${it.count != null ? `<span class="sec-dd-count num">${esc(it.count)}</span>` : ""}</span>`;
+        const end = it.active ? `<span class="sec-dd-end">${icon("check")}</span>` : "";
         return it.href
-          ? `<a href="${esc(it.href)}" class="sec-dd-item${it.active ? " is-current" : ""}"${attrs}><span>${esc(it.text)}</span>${end}</a>`
-          : `<button type="button" class="sec-dd-item${it.active ? " is-current" : ""}"${attrs}><span>${esc(it.text)}</span>${end}</button>`;
+          ? `<a href="${esc(it.href)}" class="sec-dd-item${it.active ? " is-current" : ""}"${attrs}>${labelHtml}${end}</a>`
+          : `<button type="button" class="sec-dd-item${it.active ? " is-current" : ""}"${attrs}>${labelHtml}${end}</button>`;
       }).join("")}
     </div>
   </div>`;
