@@ -168,7 +168,7 @@ const ROLE_DATA = {
     ]
   },
   worker: {
-    city: "Москва", publicHref: "/specialists/worker-001", primaryLabel: "Редактировать резюме", primaryHref: "/resume/resume-001/edit", itemsTab: "Отклики и смены",
+    city: "Москва", publicHref: "/specialists/worker-001", primaryLabel: "Редактировать резюме", primaryIcon: "edit", primaryHref: "/resume/resume-001/edit", itemsTab: "Отклики и смены",
     metrics: [["82%", "заполнено резюме", "+12% за месяц"], ["7", "откликов", "2 приглашения"], ["2", "смены", "ближайшая в сб"], ["10", "рейтинг", "18 отзывов"]],
     tasks: [
       { id: "wrk-invite", title: "Принять приглашение от Shine&Go", meta: "Мастер по PPF, до завтра", urgent: true, href: "/vacancies/vac-022" },
@@ -402,7 +402,7 @@ function dashHeader(d) {
     <div class="dash-acts">
       <button type="button" class="btn ghost icon-only" data-act="share-profile" aria-label="Поделиться профилем" title="Поделиться профилем">${icon("link")}</button>
       <a class="btn" href="${pageHref(d.publicHref)}">${icon("eye")}Профиль</a>
-      <a class="btn primary" href="${pageHref(d.primaryHref)}">${icon("plus")}${esc(d.primaryLabel)}</a>
+      <a class="btn primary" href="${pageHref(d.primaryHref)}">${icon(d.primaryIcon || "plus")}${esc(d.primaryLabel)}</a>
     </div>
   </div>`;
 }
@@ -473,7 +473,7 @@ function itemsTab(d) {
   const allItems = roleItems(d);
   return `<section class="panel"><div class="panel-head">
       <h2>${esc(d.itemsTab)}</h2>
-      <a class="btn sm primary" href="${pageHref(d.primaryHref)}">${icon("plus")}${esc(d.primaryLabel)}</a>
+      <a class="btn sm primary" href="${pageHref(d.primaryHref)}">${icon(d.primaryIcon || "plus")}${esc(d.primaryLabel)}</a>
     </div>
     <div style="display:grid;gap:10px">${allItems.map((x) => {
       const paused = x.vacId ? pausedVacs.has(x.vacId) : state.pausedIds.has(x.id);
