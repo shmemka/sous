@@ -17,16 +17,16 @@
 .feed-grid>*{min-width:0;max-width:100%}
 .feed-main{display:grid;gap:12px;min-width:0;max-width:100%}
 .feed-main>*{min-width:0;max-width:100%}
-.feed-compose-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);cursor:pointer;text-align:left;width:100%;min-width:0;max-width:100%;overflow:hidden;transition:border-color .16s var(--ease),background-color .16s var(--ease)}
-.feed-compose-card:hover{border-color:var(--line-2);background:var(--surface-2)}
+.feed-compose-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--r-card);background:var(--surface);cursor:pointer;text-align:left;width:100%;min-width:0;max-width:100%;overflow:hidden;transition:background-color .16s var(--ease)}
+.feed-compose-card:hover{background:var(--surface-2)}
 .feed-compose-l{display:flex;align-items:center;gap:12px;min-width:0;max-width:100%;overflow:hidden}
 .feed-compose-l .tile{width:38px;height:38px;font-size:13px;flex:none}
 .feed-compose-ph{display:block;min-width:0;flex:1;font-size:14.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed-compose-card:hover .feed-compose-ph{color:var(--text-2)}
 .feed-compose-cta{flex:none;white-space:nowrap}
 .feed-list{display:grid;gap:12px}
-.post{display:grid;gap:12px;cursor:pointer;transition:border-color .16s var(--ease),background-color .16s var(--ease)}
-.post:hover{border-color:var(--line-2);background:var(--surface-2)}
+.post{display:grid;gap:12px;padding:20px 22px;cursor:pointer;transition:background-color .16s var(--ease)}
+.post:hover{background:var(--surface-2)}
 .post-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .post-author{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 200px}
 .post-author .tile{flex:0 0 auto;width:40px;height:40px;font-size:14px}
@@ -38,80 +38,73 @@
 .feed-sub-btn[aria-pressed="true"]{background:var(--seg-on);color:var(--primary)}
 .feed-sub-btn .icon{width:15px;height:15px}
 .post-top-acts{display:flex;align-items:center;gap:4px;flex:none}
-.post h2{font:600 19px/1.28 var(--font-display);color:var(--text)}
-.post p{font-size:14.5px;color:var(--text-2);line-height:1.55}
+.post h2{font:600 19.5px/1.3 var(--font-display);color:var(--text)}
+.post p{font-size:15px;color:var(--text-2);line-height:1.6}
 .post-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:2px}
 .post-foot-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.post-act,.post-comment-count{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 8px;border-radius:10px;color:var(--text-2);font-size:15px;font-weight:600;transition:background-color .14s var(--ease),color .14s var(--ease)}
-.post-act .icon,.post-comment-count .icon{width:19px;height:19px}
+.post-act,.post-comment-count{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px;border-radius:10px;color:var(--text-2);font-size:14px;font-weight:500;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.post-act .icon,.post-comment-count .icon{width:17px;height:17px}
 .post-act:hover{background:var(--fill);color:var(--text)}
 .post-act[aria-pressed="true"],.post-act[aria-pressed="true"]:hover{color:var(--primary)}
 .feed-side{position:sticky;top:84px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
-.feed-side-card{padding:16px 18px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);display:grid;gap:12px}
-.feed-side-card h3{font:600 14.5px/1.2 var(--font-display);color:var(--text)}
-.feed-side-list{display:grid;gap:8px}
+.feed-side-card{padding:18px;border-radius:var(--r-card);background:var(--surface);display:grid;gap:14px}
+.feed-side-card h3{font:600 15px/1.2 var(--font-display);color:var(--text)}
+.feed-side-list{display:grid;gap:10px}
 .feed-side-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;font-size:13.5px}
-.feed-side-row .feed-sub-btn{width:38px;height:38px}
+.feed-side-row .feed-sub-btn{width:36px;height:36px}
 .feed-side-author{display:flex;align-items:center;gap:10px;min-width:0}
 .feed-side-author .tile{width:34px;height:34px;font-size:12px;flex:none}
 .feed-side-author>div{min-width:0}
 .feed-side-author b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed-side-author>div>span{display:block;font-size:11.5px;color:var(--text-3)}
-/* Открытый пост (структура Whop + Contra + Productboard) */
+/* Открытый пост */
 .modal.pm-modal{width:min(700px,100%);max-height:min(90dvh,calc(var(--modal-viewport,100dvh) - 24px),900px)}
-.pm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line)}
-.pm-head-l{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
-.pm-time{font-size:13px;color:var(--text-3)}
-.pm-head-acts{display:flex;align-items:center;gap:4px;flex:none}
-.pm-body{min-height:0;overscroll-behavior:contain;padding:22px 26px 18px;display:grid;gap:18px;align-content:start;overflow-y:auto}
-.pm-author-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.pm-author-bar .post-author{flex:1 1 auto}
-.pm-author-bar .post-author .tile{width:42px;height:42px}
+.pm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px 12px}
+.pm-head .post-author{flex:1 1 auto}
+.pm-head .post-author .tile{width:40px;height:40px}
+.pm-head-acts{display:flex;align-items:center;gap:6px;flex:none}
+.pm-body{min-height:0;overscroll-behavior:contain;padding:6px 24px 18px;display:grid;gap:18px;align-content:start;overflow-y:auto}
 .pm-article{display:grid;gap:10px}
 .pm-title{font:700 24px/1.25 var(--font-display);letter-spacing:-.01em;color:var(--text)}
 .pm-text{font-size:15.5px;line-height:1.68;color:var(--text-2);white-space:pre-line}
-.pm-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.pm-actions-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pm-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pm-react-pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:var(--fill);color:var(--text-2);font-size:14px;font-weight:600;transition:background-color .14s var(--ease),color .14s var(--ease)}
 .pm-react-pill .icon{width:16px;height:16px}
 .pm-react-pill:hover{background:var(--fill-2);color:var(--text)}
 .pm-react-pill[aria-pressed="true"]{background:var(--seg-on);color:var(--primary)}
-.pm-c-stat{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--text-3)}
-.pm-c-stat .icon{width:16px;height:16px}
-.pm-comments{display:grid;gap:2px}
-.pm-comments-hd{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px}
+.pm-comments{display:grid;gap:8px}
+.pm-comments-hd{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
 .pm-c-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--fill);font-size:12px;color:var(--text-2)}
-.c-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;font-size:14.5px;line-height:1.55}
-.c-item+.c-item{border-top:1px solid var(--line)}
+.c-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:12px;background:var(--fill);font-size:14.5px;line-height:1.55}
 .c-item .tile{width:34px;height:34px;font-size:11.5px;flex:none}
 .c-bubble{flex:1;min-width:0}
 .c-bubble b{display:block;font-weight:600;font-size:13.5px;margin-bottom:2px;color:var(--text)}
 .c-bubble span{color:var(--text-2)}
-.pm-composer{display:flex;align-items:center;gap:10px;padding:12px 24px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface-2)}
+.pm-composer{display:flex;align-items:center;gap:10px;padding:12px 24px calc(16px + env(safe-area-inset-bottom));background:var(--surface-2)}
 .pm-composer .tile{width:34px;height:34px;font-size:11.5px;flex:none}
-.pm-reply-pill{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:4px 4px 4px 16px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .14s var(--ease),background-color .14s var(--ease)}
+.pm-reply-pill{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:4px 4px 4px 16px;border-radius:999px;background:var(--fill);transition:box-shadow .14s var(--ease),background-color .14s var(--ease)}
 .pm-reply-pill:focus-within{background:var(--fill-2);box-shadow:var(--ring)}
 .pm-reply-in{flex:1;min-width:0;height:36px;border:0;background:transparent;color:var(--text);font-size:14.5px;outline:none}
 .pm-reply-in::placeholder{color:var(--text-3)}
 .pm-reply-send{width:36px;height:36px;min-height:36px;padding:0;border-radius:999px;flex:none}
-/* Экран нового поста (структура Braintrust + Featurebase + Peerlist + Threads) */
+/* Экран нового поста */
 .modal.pc-modal{width:min(640px,100%);max-height:min(90dvh,calc(var(--modal-viewport,100dvh) - 24px),820px)}
-.pc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.pc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px 12px}
 .pc-author{display:flex;align-items:center;gap:10px;min-width:0}
 .pc-author .tile{width:38px;height:38px;font-size:13px;flex:none}
 .pc-author>div{min-width:0}
 .pc-author b{display:block;font-size:14.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc-author span{display:block;font-size:12px;color:var(--text-3)}
-.pc-body{min-height:0;overscroll-behavior:contain;overflow-y:auto;padding:20px 24px 18px;display:grid;gap:12px;align-content:start}
+.pc-body{min-height:0;overscroll-behavior:contain;overflow-y:auto;padding:6px 24px 16px;display:grid;gap:12px;align-content:start}
 .pc-title-in{width:100%;border:0;background:transparent;padding:0;font:700 22px/1.25 var(--font-display);color:var(--text);outline:none}
 .pc-title-in::placeholder{color:var(--text-3);opacity:.7}
-.pc-text-in{width:100%;min-height:170px;resize:none;border:0;background:transparent;padding:0;font:400 15.5px/1.65 var(--font-sans);color:var(--text);outline:none}
+.pc-text-in{width:100%;min-height:180px;resize:none;border:0;background:transparent;padding:0;font:400 15.5px/1.65 var(--font-sans);color:var(--text);outline:none}
 .pc-text-in::placeholder{color:var(--text-3)}
-.pc-draft-confirm{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--fill);border:1px solid var(--line)}
+.pc-draft-confirm{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--fill)}
 .pc-draft-confirm p{font-size:13px;color:var(--text-2);flex:1 1 220px}
 .pc-draft-confirm>div{display:flex;gap:8px;flex:none}
-.pc-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 24px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface-2)}
-.pc-chars{font-size:12px;color:var(--text-3)}
+.pc-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 24px calc(18px + env(safe-area-inset-bottom));background:var(--surface-2)}
+.pc-chars{font-size:12.5px;color:var(--text-3);font-variant-numeric:tabular-nums}
 .pc-acts{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto}
 @media (max-width:960px){
   .feed-grid{grid-template-columns:minmax(0,1fr)}
@@ -283,31 +276,23 @@ function openPostModal(id) {
     : "";
   openModal(`
     <div class="pm-head">
-      <div class="pm-head-l">
-        <span class="pm-time">${esc(p.time)}</span>
+      <div class="post-author">
+        ${authorTile(p.author)}
+        <div class="post-author-meta"><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${roleDesc}, ${esc(p.time)}</span></div>
       </div>
       <div class="pm-head-acts">
+        ${subBtn}
         <button type="button" class="btn sm ghost icon-only" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="${saved ? "Убрать из закладок" : "Сохранить в закладки"}">${icon("bookmark", "lg")}</button>
         <button type="button" class="btn sm ghost icon-only m-close" data-act="close" aria-label="Закрыть" autofocus>${icon("x")}</button>
       </div>
     </div>
     <div class="pm-body">
-      <div class="pm-author-bar">
-        <div class="post-author">
-          ${authorTile(p.author)}
-          <div class="post-author-meta"><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${roleDesc}</span></div>
-          ${subBtn}
-        </div>
-      </div>
       <div class="pm-article">
         ${p.title ? `<h2 class="pm-title">${esc(p.title)}</h2>` : ""}
         <p class="pm-text">${esc(p.text)}</p>
       </div>
       <div class="pm-actions">
-        <div class="pm-actions-l">
-          <button type="button" class="pm-react-pill" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${icon("star")}<span>Полезно</span><span class="num">${likesCount}</span></button>
-          <span class="pm-c-stat">${icon("message")}<span class="num">${plural(p.comments.length, "комментарий", "комментария", "комментариев")}</span></span>
-        </div>
+        <button type="button" class="pm-react-pill" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${icon("star")}<span>Полезно</span><span class="num">${likesCount}</span></button>
       </div>
       <div class="pm-comments">
         <div class="pm-comments-hd"><span>Обсуждение</span><span class="pm-c-count num">${p.comments.length}</span></div>
@@ -384,7 +369,7 @@ function renderPage() {
               ${authorTile(me)}
               <span class="feed-compose-ph">Поделиться кейсом, вопросом или новостью...</span>
             </span>
-            <span class="btn sm primary feed-compose-cta">${icon("plus")}Новый пост</span>
+            <span class="btn sm feed-compose-cta">Написать</span>
           </button>
           ${list}
         </div>

@@ -11,13 +11,13 @@
 <link rel="stylesheet" href="../shared/sous.css?v=20261214v102">
 <style>
 .chat-wrap{padding:16px 0 32px}
-.chat-shell{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;height:calc(100dvh - 116px);min-height:460px;max-height:780px}
-.chat-side{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-panel);padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
-.chat-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chat-shell{display:grid;grid-template-columns:328px minmax(0,1fr);gap:0;height:calc(100dvh - 116px);min-height:480px;max-height:780px;border-radius:var(--r-panel);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.chat-side{background:var(--surface);border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.chat-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px}
 .chat-side-head h1{font:700 20px/1.1 var(--font-display)}
 .chat-search{position:relative;display:flex;align-items:center}
 .chat-search>.icon{position:absolute;left:11px;color:var(--text-3);pointer-events:none;width:16px;height:16px}
-.chat-search .input{padding-left:34px;padding-right:34px}
+.chat-search .input{min-height:38px;border-radius:10px;padding-left:34px;padding-right:34px}
 .chat-search-clear{position:absolute;right:6px;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--text-3)}
 .chat-search-clear:hover{background:var(--fill-2);color:var(--text)}
 .chat-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;border-radius:10px;background:var(--fill)}
@@ -26,11 +26,11 @@
 .chat-tab[aria-selected="true"]{background:var(--surface-2);color:var(--text);box-shadow:var(--shadow)}
 .chat-tab-n{font-size:11px;font-weight:600;color:var(--primary);font-variant-numeric:tabular-nums}
 .chat-items{flex:1 1 auto;display:grid;gap:4px;align-content:start;overflow-y:auto;min-height:0}
-.chat-item{display:block;border-radius:10px;transition:background-color .16s var(--ease)}
+.chat-item{display:block;border-radius:12px;transition:background-color .16s var(--ease)}
 .chat-item:hover{background:var(--fill)}
 .chat-item.is-active{background:var(--seg-on)}
 .chat-item.is-active .chat-item-body b{color:var(--primary)}
-.chat-item-open{width:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;text-align:left;cursor:pointer}
+.chat-item-open{width:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 10px;text-align:left;cursor:pointer}
 .chat-item-open .tile,.chat-head-l .tile{width:40px;height:40px;font-size:14px;border-radius:10px}
 .chat-item-open .tile.round,.chat-head-l .tile.round{border-radius:50%}
 .chat-item-body{min-width:0}
@@ -40,8 +40,10 @@
 .chat-verified .icon{width:14px;height:14px}
 .chat-item-body p{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .chat-unread{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent-fill);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;box-shadow:var(--accent-ring)}
-.chat-main{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-panel);display:flex;flex-direction:column;overflow:hidden;min-height:0;min-width:0;max-width:100%}
-.chat-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);min-width:0}
+.chat-main{background:var(--surface-2);display:flex;flex-direction:column;overflow:hidden;min-height:0;min-width:0;max-width:100%}
+html[data-theme="light"] .chat-main{background:#ffffff}
+.chat-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:14px 18px;background:var(--surface-2);box-shadow:0 1px 0 var(--line);min-width:0}
+html[data-theme="light"] .chat-head{background:#ffffff}
 .chat-head-l{display:flex;align-items:center;gap:12px;min-width:0}
 .chat-head-l>div{min-width:0}
 .chat-head-l b{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -49,14 +51,14 @@
 .chat-online-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;flex:none}
 .chat-head-acts{display:flex;align-items:center;gap:6px;flex:none}
 .chat-back{display:none}
-.chat-pin{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 16px;background:var(--fill);border-bottom:1px solid var(--line);font-size:13px}
+.chat-pin{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:10px 16px 0;padding:8px 12px;border-radius:10px;background:var(--fill);font-size:13px}
 .chat-pin-go{display:flex;align-items:center;gap:8px;min-width:0;text-align:left;color:var(--text-2)}
 .chat-pin-go .icon{color:var(--primary);flex:none}
 .chat-pin-go span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-pin-go b{color:var(--text)}
 .chat-feed{flex:1 1 auto;padding:18px 16px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;min-height:0}
 .chat-feed.is-dm{gap:10px;padding:16px}
-.msg{display:flex;align-items:flex-start;gap:12px;padding:9px 12px;border-radius:10px;transition:background-color .14s var(--ease),box-shadow .2s var(--ease)}
+.msg{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-radius:12px;transition:background-color .14s var(--ease),box-shadow .2s var(--ease)}
 .msg:hover{background:var(--fill)}
 .msg.is-flash{box-shadow:0 0 0 2px var(--primary);background:var(--fill)}
 .msg.mine{background:rgba(255,112,51,.06)}
@@ -76,8 +78,9 @@
 .msg-row{display:flex;align-items:center;gap:6px;max-width:100%}
 .msg-row.mine{justify-content:flex-end}
 .msg-row.mine .msg-more{order:-1}
-.bubble{max-width:76%;display:grid;gap:4px;padding:10px 14px;border-radius:12px;background:var(--fill);user-select:text;-webkit-touch-callout:none}
-.bubble.mine{background:var(--seg-on)}
+.bubble{max-width:74%;display:grid;gap:4px;padding:10px 14px;border-radius:16px 16px 16px 4px;background:var(--fill);user-select:text;-webkit-touch-callout:none}
+.bubble.mine{border-radius:16px 16px 4px 16px;background:rgba(255,112,51,.18)}
+html[data-theme="light"] .bubble.mine{background:rgba(217,65,10,.12)}
 .bubble p{font-size:14px;line-height:1.45;color:var(--text);word-break:break-word}
 .bubble-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--text-3)}
 .bubble-meta .icon{width:14px;height:14px}
@@ -99,9 +102,13 @@
 .msg-ctx-menu .dd-opt>.icon{visibility:visible;color:var(--text-3)}
 .msg-ctx-menu .dd-opt.danger,.msg-ctx-menu .dd-opt.danger>.icon{color:var(--danger)}
 @keyframes msgLift{from{transform:translateY(0) scale(1)}to{transform:translateY(-6px) scale(1.02)}}
-.chat-compose{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 16px;border-top:1px solid var(--line);background:var(--surface);align-items:center;min-width:0}
-.chat-compose .input{width:100%;min-width:0;min-height:42px}
-.chat-locked{flex:none;padding:14px 16px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--text-2)}
+.chat-compose{flex:none;padding:10px 16px 14px;background:transparent;min-width:0}
+.chat-compose-pill{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 16px;border-radius:999px;background:var(--fill);transition:background-color .14s var(--ease),box-shadow .14s var(--ease)}
+.chat-compose-pill:focus-within{background:var(--fill-2);box-shadow:var(--ring)}
+.chat-compose-in{flex:1;min-width:0;height:36px;border:0;background:transparent;color:var(--text);font-size:14.5px;outline:none}
+.chat-compose-in::placeholder{color:var(--text-3)}
+.chat-compose-send{width:36px;height:36px;min-height:36px;padding:0;border-radius:999px;flex:none}
+.chat-locked{flex:none;padding:14px 16px;box-shadow:0 -1px 0 var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--text-2)}
 .chat-guest-pane{flex:1 1 auto;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:32px 24px}
 .chat-guest-pane .tile{width:52px;height:52px}
 .chat-guest-pane h2{font:700 22px/1.15 var(--font-display)}
@@ -129,6 +136,7 @@
 @media (max-width:860px){
   .chat-wrap{padding:10px 0 calc(10px + var(--modal-keyboard, 0px))}
   .chat-shell{grid-template-columns:minmax(0,1fr);height:calc(var(--modal-viewport, 100dvh) - 96px);min-height:0;max-height:none}
+  .chat-side{border-right:0}
   .chat-shell.is-thread .chat-side{display:none}
   .chat-shell:not(.is-thread) .chat-main{display:none}
   .chat-back{display:inline-flex}
@@ -217,7 +225,7 @@ const DEFAULT_CHANNELS = [
   { id: "detailing", name: "Детейлинг, общий", init: "Д", topic: "Технологии и составы", owner: "Shine&Go", ownerRole: "employer", members: 1248, online: "86", unread: 3, locked: false, joined: true, pinnedMsgId: "cm-d2", rules: "Указывайте город и тип лака, коммерческие предложения публикуйте в профиле компании.", roster: ["Shine&Go", "Александр Волков", "Михаил Соколов"], last: "Shine&Go: Используем линейку без воска" },
   { id: "ppf", name: "PPF и защита", init: "P", topic: "Оклейка полиуретаном", owner: "АвтоПрофи", ownerRole: "employer", members: 486, online: "32", unread: 1, locked: false, joined: true, pinnedMsgId: null, rules: "Разборы лекал и сложных бамперов каждую неделю.", roster: ["АвтоПрофи", "Александр Волков"], last: "АвтоПрофи: Новый разбор установки" },
   { id: "business", name: "Бизнес и закупки", init: "Б", topic: "Поставки и экономика", owner: "Koch Chemie Россия", ownerRole: "supplier", members: 624, online: "41", unread: 0, locked: false, joined: true, pinnedMsgId: null, rules: "Коллективные закупки и обсуждение условий поставки.", roster: ["Koch Chemie Россия", "Shine&Go"], last: "Открылась закупка микрофибры" },
-  { id: "jobs", name: "Работа и подмены", init: "Р", topic: "Смены и подработки", owner: "CleanLab", ownerRole: "employer", members: 892, online: "54", unread: 2, locked: false, joined: true, pinnedMsgId: null, rules: "Срочные смены публикуйте также в разделе Подработки.", roster: ["CleanLab", "Руслан Галиев"], last: "CleanLab: Нужен мойщик на субботу" },
+  { id: "jobs", name: "Работа и подмены", init: "Р", topic: "Смены и подработки", owner: "CleanLab", ownerRole: "employer", members: 892, online: "54", unread: 2, locked: false, joined: true, pinnedMsgId: null, rules: "Срочные смены публикуйте также в разделе Подработки.", roster: ["CleanLab", "Руслан Галиев"], last: "CleanLab: Нужен специалист автомойки на субботу" },
   { id: "directors", name: "Директорский клуб", init: "ДК", topic: "Управление студиями", owner: "Дмитрий Орлов", ownerRole: "employer", members: 142, online: "12", unread: 0, locked: true, joined: true, pinnedMsgId: null, rules: "Закрытый канал для руководителей студий по приглашениям.", roster: ["Дмитрий Орлов", "Shine&Go", "CleanLab"], last: "Обсуждение крупного тендера" }
 ];
 
@@ -452,8 +460,10 @@ function renderDmPane(cur) {
     <div class="chat-feed is-dm" id="chatFeed">${msgsHtml}</div>
     ${editMsg ? `<div class="msg-edit-bar"><span><b>Изменение</b>${esc(editMsg.text)}</span><button type="button" class="btn sm ghost icon-only" data-act="cancel-edit" aria-label="Отменить редактирование">${icon("x")}</button></div>` : ""}
     <form class="chat-compose" data-act-submit="send">
-      <input class="input" id="c-msg" name="text" required value="${editMsg ? esc(editMsg.text) : esc(state.draftMsg || "")}" placeholder="Написать сообщение" autocomplete="off">
-      <button class="btn primary icon-only" type="submit" aria-label="${editMsg ? "Сохранить" : "Отправить"}">${icon(editMsg ? "check" : "arrowUp")}</button>
+      <div class="chat-compose-pill">
+        <input class="chat-compose-in" id="c-msg" name="text" required value="${editMsg ? esc(editMsg.text) : esc(state.draftMsg || "")}" placeholder="Написать сообщение" autocomplete="off">
+        <button class="btn primary icon-only chat-compose-send" type="submit" aria-label="${editMsg ? "Сохранить" : "Отправить"}">${icon(editMsg ? "check" : "arrowUp")}</button>
+      </div>
     </form>`;
 }
 
@@ -488,8 +498,10 @@ function renderChannelPane(cur) {
     compose = `<div class="chat-locked"><span>Вы вышли из этого канала</span><button type="button" class="btn sm primary" data-act="ch-join">Вступить</button></div>`;
   } else {
     compose = `<form class="chat-compose" data-act-submit="send">
-      <input class="input" id="c-msg" name="text" required placeholder="Написать сообщение" value="${esc(state.draftMsg || "")}" autocomplete="off">
-      <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("arrowUp")}</button>
+      <div class="chat-compose-pill">
+        <input class="chat-compose-in" id="c-msg" name="text" required placeholder="Написать сообщение" value="${esc(state.draftMsg || "")}" autocomplete="off">
+        <button class="btn primary icon-only chat-compose-send" type="submit" aria-label="Отправить">${icon("arrowUp")}</button>
+      </div>
     </form>`;
   }
 
