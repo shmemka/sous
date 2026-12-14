@@ -8,38 +8,81 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/sous.css?v=20261214v101">
 <style>
-.qr-box{width:208px;height:208px;margin:4px auto 12px;padding:12px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow)}
-.qr-box svg{width:100%;height:100%;display:block}
-.qr-code-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-.qr-code{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:10px;background:var(--fill);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15.5px;font-weight:700;letter-spacing:.08em;color:var(--text);user-select:all}
-.qr-acts{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
-.qr-sub{text-align:center;font-size:13px;color:var(--text-3);margin-top:8px;line-height:1.45}
-.promo-preview-qr{display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid var(--line)}
-.promo-preview-qr .qr-mini{width:64px;height:64px;padding:4px;border-radius:8px;background:#fff;flex:none}
-.promo-preview-qr .qr-mini svg{width:100%;height:100%;display:block}
+.qr-pass{border-radius:16px;background:var(--fill);overflow:hidden;display:grid}
+.qr-pass-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px 18px 14px}
+.qr-pass-top h3{font-size:15px;font-weight:600;line-height:1.3;margin:0;color:var(--text)}
+.qr-pass-org{font-size:13px;color:var(--text-3);margin-top:3px}
+.qr-pass-val{font:700 22px/1.1 var(--font-display);color:var(--primary);white-space:nowrap;flex:none}
+.qr-pass-seam{border-top:1px dashed var(--line-2);margin:0 18px}
+.qr-pass-body{display:grid;justify-items:center;gap:14px;padding:20px 18px 18px;text-align:center}
+.qr-frame{width:212px;height:212px;padding:14px;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+html[data-theme="light"] .qr-frame{box-shadow:0 2px 12px rgba(24,18,14,.08),0 0 0 1px rgba(24,18,14,.06)}
+.qr-frame svg{width:100%;height:100%;display:block}
+.qr-code-pill{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--surface-2);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px;font-weight:600;letter-spacing:.07em;cursor:pointer;transition:background-color .16s var(--ease)}
+.qr-code-pill:hover{background:var(--fill-2)}
+.qr-code-pill .icon{width:15px;height:15px;color:var(--text-3);transition:color .16s var(--ease)}
+.qr-code-pill:hover .icon{color:var(--text)}
+.qr-pass-meta{font-size:13px;color:var(--text-3);line-height:1.45;max-width:300px}
+.qr-pass-tools{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%}
+.scan-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.scan-head h1{font-size:clamp(26px,3.6vw,34px);line-height:1.15}
+.scan-tabs-row{margin-bottom:16px}
+.scan-vf{position:relative;min-height:272px;border-radius:16px;background:#0c0907;display:grid;place-items:center;align-content:center;gap:16px;padding:28px 20px;text-align:center;color:rgba(255,255,255,.72);overflow:hidden}
+.scan-reticle{position:relative;width:156px;height:156px;display:grid;place-items:center;color:rgba(255,255,255,.45)}
+.scan-reticle .icon{width:32px;height:32px}
+.scan-reticle i{position:absolute;width:24px;height:24px;border-color:rgba(255,255,255,.85);border-style:solid;border-width:0}
+.scan-reticle i:nth-child(1){top:0;left:0;border-top-width:3px;border-left-width:3px;border-top-left-radius:8px}
+.scan-reticle i:nth-child(2){top:0;right:0;border-top-width:3px;border-right-width:3px;border-top-right-radius:8px}
+.scan-reticle i:nth-child(3){bottom:0;left:0;border-bottom-width:3px;border-left-width:3px;border-bottom-left-radius:8px}
+.scan-reticle i:nth-child(4){bottom:0;right:0;border-bottom-width:3px;border-right-width:3px;border-bottom-right-radius:8px}
+.scan-vf p{font-size:14px;margin:0}
+.scan-manual-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.scan-code-in{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.scan-res{display:grid;gap:14px}
+.scan-res-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.scan-res-st{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+.scan-res-st.ok{color:var(--ok)}
+.scan-res-st.err{color:var(--danger)}
+.scan-res-title{font-size:18px;font-weight:600;margin-top:4px;line-height:1.3}
+.scan-res-sub{font-size:13.5px;color:var(--text-2);margin-top:4px}
+.scan-res-acts{display:flex;gap:10px;flex-wrap:wrap}
+.gen-form{display:grid;gap:16px}
 .gen-code-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
-.gen-preview-card{display:grid;justify-items:center;gap:10px;text-align:center}
+.gen-acts-row{display:flex;gap:10px;flex-wrap:wrap}
 .gen-batch-list{display:grid;gap:8px;margin-top:12px}
 .gen-batch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;background:var(--fill)}
-.gen-batch-l{display:flex;align-items:center;gap:10px;min-width:0}
-.gen-batch-mini{width:44px;height:44px;padding:3px;border-radius:6px;background:#fff;flex:none}
+.gen-batch-l{display:flex;align-items:center;gap:12px;min-width:0}
+.gen-batch-mini{width:44px;height:44px;padding:3px;border-radius:7px;background:#fff;flex:none}
 .gen-batch-mini svg{width:100%;height:100%;display:block}
-.gen-batch-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;font-weight:700;letter-spacing:.05em;color:var(--text)}
+.gen-batch-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;font-weight:600;letter-spacing:.05em;color:var(--text)}
+.gen-batch-note{font-size:12px;color:var(--text-3);margin-top:2px}
 .gen-batch-acts{display:flex;align-items:center;gap:6px;flex:none}
+.head-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.my-list-wrap{padding-top:24px}
+.my-code-btn{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:7px;background:var(--fill);color:var(--text-2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;letter-spacing:.05em;cursor:pointer;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.my-code-btn:hover{background:var(--fill-2);color:var(--text)}
+.my-code-btn .icon{width:13px;height:13px}
+.cb-progress{margin-top:16px}
+.cb-progress-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px}
+.cb-progress-head span{color:var(--text-3)}
+.cb-bar{height:8px;border-radius:999px;background:var(--fill-2);overflow:hidden;margin:10px 0 8px}
+.cb-bar>span{display:block;height:100%;background:var(--accent-fill);box-shadow:var(--accent-ring);border-radius:inherit}
+.cb-note{font-size:12.5px;color:var(--text-3);line-height:1.45}
+.cb-form{display:grid;gap:14px;margin-top:14px}
+.receipt-list{display:grid;gap:8px;margin-top:12px}
+.receipt-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:var(--r-control);background:var(--fill)}
+.receipt-sub{font-size:12px;color:var(--text-3);margin-top:2px}
+.receipt-r{display:grid;justify-items:end;gap:2px;flex:none}
+.receipt-cb{font-size:13px;font-weight:600;color:var(--ok)}
+.receipt-st{font-size:12px;font-weight:500;color:var(--ok)}
+.receipt-st.pending{color:var(--text-2)}
 .promo-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border-radius:var(--r-control);background:var(--fill)}
 .promo-facts div{display:grid;gap:2px}
 .promo-facts span{font-size:11px;color:var(--text-3)}
 .promo-facts b{font-size:13px;font-weight:600}
-.scan-box{min-height:220px;border-radius:var(--r-card);background:var(--fill);display:grid;place-items:center;gap:12px;padding:24px;text-align:center;color:var(--text-2)}
-.cb-bar{height:8px;border-radius:999px;background:var(--fill-2);overflow:hidden;margin:10px 0 6px}
-.cb-bar>span{display:block;height:100%;background:var(--accent-fill);box-shadow:var(--accent-ring);border-radius:inherit}
-.receipt-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:var(--r-control);background:var(--fill)}
-.receipt-row+.receipt-row{margin-top:8px}
-.receipt-st{font-size:12px;font-weight:500;color:var(--ok)}
-.receipt-st.pending{color:var(--text-2)}
 .promo-seg{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:4px;border-radius:10px;background:var(--fill)}
 .promo-seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:8px;background:var(--surface-2);box-shadow:var(--shadow);transform:translateX(calc(var(--seg-i,0) * 100%));transition:transform .24s cubic-bezier(.22,1,.36,1);pointer-events:none}
 .promo-seg button{position:relative;z-index:1;min-height:36px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--text-2);background:transparent;transition:color .18s var(--ease)}
@@ -50,14 +93,17 @@
 .pm-lbl-row{display:inline-flex;align-items:center;gap:6px}
 .pm-help{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--fill-2);color:var(--text-2);font-size:11px;font-weight:700;line-height:1;cursor:pointer;transition:background-color .14s var(--ease),color .14s var(--ease)}
 .pm-help:hover,.pm-help:focus-visible{background:var(--primary);color:var(--on-primary)}
-.promo-preview{display:grid;gap:8px;padding:14px;border-radius:var(--r-card);background:var(--surface-2);border:1px solid var(--line)}
-.promo-preview-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3)}
+.promo-preview{display:grid;gap:10px;padding:14px;border-radius:var(--r-card);background:var(--fill)}
+.promo-preview-lbl{font-size:12px;font-weight:600;color:var(--text-3)}
 .promo-preview-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .promo-preview-top b{font-size:15px;font-weight:600;line-height:1.3}
 .promo-preview-val{font:700 18px/1.1 var(--font-display);color:var(--primary);white-space:nowrap}
 .promo-preview-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--text-2)}
 .promo-preview-cond{font-size:13px;color:var(--text-2)}
-@media(max-width:520px){.promo-facts,.gen-code-row{grid-template-columns:minmax(0,1fr)}.receipt-row,.promo-preview-top,.gen-batch-row{flex-wrap:wrap}}
+.promo-preview-qr{display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid var(--line)}
+.promo-preview-qr .qr-mini{width:58px;height:58px;padding:4px;border-radius:8px;background:#fff;flex:none}
+.promo-preview-qr .qr-mini svg{width:100%;height:100%;display:block}
+@media(max-width:520px){.promo-facts,.gen-code-row,.scan-manual-row{grid-template-columns:minmax(0,1fr)}.qr-frame{width:192px;height:192px;padding:12px}.receipt-row,.promo-preview-top,.gen-batch-row,.scan-res-head{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -265,7 +311,7 @@ Object.assign(state, {
   city: "Все города",
   tab: "promo",
   myTab: "active",
-  scanMode: "manual",
+  scanMode: "camera",
   scanResult: null,
   f: { category: new Set(), proof: new Set(), verified: false },
   sort: "new",
@@ -398,14 +444,14 @@ function filtersMarkup() {
 function promoActionMarkup(p) {
   const active = state.activated.has(p.id);
   if (isMine(p)) {
-    return `<a class="btn sm" href="#/v/${p.id}">Статистика</a>`;
+    return `<a class="btn sm" href="#/v/${p.id}">Подробнее</a>`;
   }
   if (p.proof === "qr") {
     return active
-      ? `<button class="btn sm" data-act="qr" data-id="${p.id}">QR-код</button>`
-      : `<button class="btn sm primary" data-act="activate" data-id="${p.id}">Получить QR</button>`;
+      ? `<button class="btn sm" data-act="qr" data-id="${p.id}">${icon("check")}Показать QR</button>`
+      : `<button class="btn sm" data-act="activate" data-id="${p.id}">Получить QR</button>`;
   }
-  return `<a class="btn sm primary" href="#/cashback/${p.id}">Чек</a>`;
+  return `<a class="btn sm" href="#/cashback/${p.id}">Загрузить чек</a>`;
 }
 
 function promoCard(p) {
@@ -556,55 +602,54 @@ function myPromosView() {
     return `<section class="head"><div class="wrap head-in"><div class="head-row"><a class="back" href="#/">${icon("back")}Все предложения</a></div><h1>Мои промокоды</h1><p class="lead">Войдите, чтобы открыть ваши активированные QR-коды и программы кэшбэка</p></div></section>
       <div class="wrap detail"><div class="empty">${icon("user", "lg")}<h3>Войдите в аккаунт</h3><p>Ваши сохранённые QR-коды и загруженные чеки появятся здесь после входа</p><button class="btn primary" data-act="login-my">${icon("login")}Войти в демороли</button></div></div>`;
   }
-  const ddMarkup = sectionDropdown({
-    id: "mypromo-sec",
-    label: "Статус промокодов",
-    items: [
-      { label: "Готовы", act: "mytab", data: { tab: "active" }, active: state.myTab === "active" },
-      { label: "Использованы", act: "mytab", data: { tab: "used" }, active: state.myTab === "used" },
-      { label: "Истекли", act: "mytab", data: { tab: "expired" }, active: state.myTab === "expired" },
-    ],
-  });
-  const tabs = `<div class="tabs has-sec-dd" role="tablist" aria-label="Статус промокодов">
-    <button type="button" class="tab" role="tab" aria-selected="${state.myTab === "active"}" data-act="mytab" data-tab="active">Готовы</button>
-    <button type="button" class="tab" role="tab" aria-selected="${state.myTab === "used"}" data-act="mytab" data-tab="used">Использованы</button>
-    <button type="button" class="tab" role="tab" aria-selected="${state.myTab === "expired"}" data-act="mytab" data-tab="expired">Истекли</button>
-  </div>${ddMarkup}`;
   const listByTab = {
     active: PROMOS.filter((p) => (state.activated.has(p.id) || p.id === "promo-002") && !state.usedIds.has(p.id) && !state.expiredIds.has(p.id)),
     used: PROMOS.filter((p) => state.usedIds.has(p.id)),
     expired: PROMOS.filter((p) => state.expiredIds.has(p.id)),
   };
+  const ddMarkup = sectionDropdown({
+    id: "mypromo-sec",
+    label: "Статус промокодов",
+    items: [
+      { label: "Готовы", count: listByTab.active.length, act: "mytab", data: { tab: "active" }, active: state.myTab === "active" },
+      { label: "Использованы", count: listByTab.used.length, act: "mytab", data: { tab: "used" }, active: state.myTab === "used" },
+      { label: "Истекли", count: listByTab.expired.length, act: "mytab", data: { tab: "expired" }, active: state.myTab === "expired" },
+    ],
+  });
+  const tabs = `<div class="tabs has-sec-dd" role="tablist" aria-label="Статус промокодов">
+    <button type="button" class="tab" role="tab" aria-selected="${state.myTab === "active"}" data-act="mytab" data-tab="active">Готовы<span class="count num">${listByTab.active.length}</span></button>
+    <button type="button" class="tab" role="tab" aria-selected="${state.myTab === "used"}" data-act="mytab" data-tab="used">Использованы<span class="count num">${listByTab.used.length}</span></button>
+    <button type="button" class="tab" role="tab" aria-selected="${state.myTab === "expired"}" data-act="mytab" data-tab="expired">Истекли<span class="count num">${listByTab.expired.length}</span></button>
+  </div>${ddMarkup}`;
   const items = listByTab[state.myTab] || [];
-  const noteByTab = {
-    active: "Покажите QR-код сотруднику до оплаты или загрузите чек",
-    used: "Код или чек подтверждён партнёром",
-    expired: "Срок действия истёк, можно перевыпустить",
-  };
   return `<section class="head"><div class="wrap head-in">
-      <div class="head-row">${tabs}<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${["partner", "employer"].includes(state.role) ? `<a class="btn" href="#/generator">${icon("zap")}Генератор</a>` : ""}<a class="btn" href="#/">Все акции</a></div></div>
+      <div class="head-row">${tabs}<div class="head-acts">${["partner", "employer"].includes(state.role) ? `<a class="btn" href="#/generator">${icon("zap")}Генератор</a>` : ""}<a class="btn" href="#/">Все акции</a></div></div>
       <h1>Мои промокоды</h1>
     </div></section>
-    <div class="wrap detail" style="padding-top:24px">
-      ${items.length ? `<div class="list">${items.map((p) => `<article class="card">
+    <div class="wrap detail my-list-wrap">
+      ${items.length ? `<div class="list">${items.map((p) => {
+        const code = getPromoCode(p);
+        const showInlineCode = state.myTab === "active" && p.proof === "qr";
+        return `<article class="card">
         <div class="c-main">
           <h2 class="c-title"><a href="#/v/${p.id}">${esc(p.title)}</a></h2>
           <div class="c-org">${esc(p.org)}${p.verified ? verifiedMark() : ""}</div>
-          <div class="meta"><span>${icon("pin")}${p.city}</span><span>${esc(p.until)}</span></div>
+          <div class="meta"><span>${icon("pin")}${p.city}</span><span>${icon("clock")}${esc(p.until)}</span>${showInlineCode ? `<button type="button" class="my-code-btn" data-act="copy-code" data-code="${esc(code)}" title="Скопировать промокод">${esc(code)}${icon("copy")}</button>` : ""}</div>
         </div>
         <div class="c-side">
           <div class="money num">${esc(p.benefit)}<small>${esc(p.benefitSub)}</small></div>
           <div class="c-actions">
             ${state.myTab === "active"
               ? (p.proof === "receipt"
-                ? `<a class="btn sm primary" href="#/cashback/${p.id}">Чек</a>`
-                : `<button class="btn sm primary" data-act="qr" data-id="${p.id}">QR-код</button>`)
+                ? `<a class="btn sm" href="#/cashback/${p.id}">Загрузить чек</a>`
+                : `<button class="btn sm" data-act="qr" data-id="${p.id}">Показать QR</button>`)
               : state.myTab === "expired"
                 ? `<button class="btn sm" data-act="reissue" data-id="${p.id}">Перевыпустить</button>`
                 : `<a class="btn sm" href="#/v/${p.id}">Условия</a>`}
           </div>
         </div>
-      </article>`).join("")}</div>` : `<div class="empty">${icon("zap", "lg")}<h3>Пока пусто</h3><p>Выберите акцию или кэшбэк в каталоге</p><a class="btn primary" href="#/">К предложениям</a></div>`}
+      </article>`;
+      }).join("")}</div>` : `<div class="empty">${icon("zap", "lg")}<h3>Пока пусто</h3><p>Выберите акцию или кэшбэк в каталоге</p><a class="btn primary" href="#/">К предложениям</a></div>`}
     </div>`;
 }
 
@@ -618,9 +663,8 @@ function scanView() {
     return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty">${icon("info", "lg")}<h3>Доступно партнёрам</h3><p>Этот раздел нужен для проверки QR-кодов клиентов на кассе. Ваши скидки находятся в разделе «Мои промокоды»</p><a class="btn primary" href="${pageHref("/promos/my")}">Мои промокоды</a></div></div>`;
   }
   const tabs = `<div class="tabs" role="tablist" aria-label="Режим работы с кодами">
-    <button type="button" class="tab" role="tab" aria-selected="${state.scanMode === "manual"}" data-act="scanmode" data-mode="manual">Ввод кода</button>
     <button type="button" class="tab" role="tab" aria-selected="${state.scanMode === "camera"}" data-act="scanmode" data-mode="camera">Камера</button>
-    <a class="tab" role="tab" aria-selected="false" href="#/generator">Генератор кодов</a>
+    <button type="button" class="tab" role="tab" aria-selected="${state.scanMode === "manual"}" data-act="scanmode" data-mode="manual">Ввести код</button>
   </div>`;
   const res = state.scanResult;
   return `<div class="wrap detail">
@@ -628,30 +672,33 @@ function scanView() {
     <div class="d-grid">
       <div class="d-main">
         <section class="panel">
-          <div class="head-row" style="margin-bottom:14px"><h1 style="font-size:clamp(28px,4vw,38px)">Сканер промокодов</h1>${tabs}</div>
-          ${state.scanMode === "manual" ? `<form class="m-body" style="padding:0" data-act-submit="scan-check">
-            <label class="field"><span>Код промокода или кэшбэка клиента</span><input class="input" id="scanCode" required placeholder="Например, SOUS-2026-8F42" value="${esc(state.scanCodePrefill || "SOUS-2026-8F42")}"></label>
-            <div><button class="btn primary" type="submit">${icon("search")}Проверить код</button></div>
-          </form>` : `<div class="scan-box">
-            ${icon("camera", "lg")}
+          <div class="scan-head"><h1>Сканер промокодов</h1><a class="btn sm" href="#/generator">Генератор кодов</a></div>
+          <div class="scan-tabs-row">${tabs}</div>
+          ${state.scanMode === "camera" ? `<div class="scan-vf">
+            <div class="scan-reticle"><i></i><i></i><i></i><i></i>${icon("camera", "lg")}</div>
             <p>Наведите камеру на QR-код клиента</p>
-            <button type="button" class="btn primary" data-act="scan-demo">Проверить демо-код</button>
-          </div>`}
+            <button type="button" class="btn primary" data-act="scan-demo">Проверить тестовый код</button>
+          </div>` : `<form class="scan-manual-row" data-act-submit="scan-check">
+            <label class="field"><span>Код промокода или кэшбэка</span><input class="input scan-code-in" id="scanCode" required placeholder="SOUS-2026-8F42" value="${esc(state.scanCodePrefill || "")}"></label>
+            <button class="btn primary" type="submit">Проверить</button>
+          </form>`}
         </section>
-        ${res ? `<section class="panel">
-          <div class="success" style="padding:12px 0">
-            <span class="ok-circle">${icon("check")}</span>
-            <h3>${res.ok ? "Промокод действителен" : "Код не найден"}</h3>
-            <p>${esc(res.text)}</p>
+        ${res ? `<section class="panel scan-res">
+          <div class="scan-res-head">
+            <div>
+              <div class="scan-res-st ${res.ok ? "ok" : "err"}">${icon(res.ok ? "check" : "warning")}<span>${res.ok ? "Промокод действителен" : "Код не найден"}</span></div>
+              ${res.ok && res.promo ? `<div class="scan-res-title">${esc(res.promo.title)}</div><div class="scan-res-sub">${esc(res.promo.org)}${res.promo.kind === "cashback" ? ", Кэшбэк" : ", Акция"}</div>` : `<div class="scan-res-sub">${esc(res.text)}</div>`}
+            </div>
+            ${res.ok && res.promo?.benefit ? `<div class="qr-pass-val num">${esc(res.promo.benefit)}</div>` : ""}
           </div>
-          ${res.ok ? `<div style="display:flex;justify-content:center;gap:10px;margin-top:8px"><button class="btn primary" data-act="scan-apply">Применить к заказу</button><button class="btn" data-act="scan-reset">Сбросить</button></div>` : ""}
+          ${res.ok ? `<div class="scan-res-acts"><button class="btn primary" data-act="scan-apply">Погасить код</button><button class="btn" data-act="scan-reset">Сбросить</button></div>` : ""}
         </section>` : ""}
       </div>
       <aside class="aside">
         <section class="panel">
           <h2>Последние активации</h2>
-          <div style="display:grid;gap:8px;margin-top:12px">
-            ${state.scanHistory.map((h) => `<div class="receipt-row"><div><b>${esc(h.title)}</b><div class="offer-sub" style="font-size:12px;color:var(--text-3)">${esc(h.note)}</div></div><span class="num" style="font-size:12px;color:var(--text-3)">${h.time}</span></div>`).join("")}
+          <div class="receipt-list">
+            ${state.scanHistory.map((h) => `<div class="receipt-row"><div><b>${esc(h.title)}</b><div class="receipt-sub">${esc(h.note)}</div></div><span class="num receipt-sub">${h.time}</span></div>`).join("")}
           </div>
         </section>
       </aside>
@@ -682,18 +729,21 @@ function cashbackView(id) {
         <section class="panel d-head">
           <h1>${esc(p.title)}</h1>
           <div class="d-org"><div><b>${esc(p.org)}</b><span class="parts">${p.verified ? `<span class="verified">${icon("badge")}Партнёр проверен</span>` : ""}<span>${esc(p.city)}</span></span></div></div>
-          <div style="margin-top:14px">
-            <div style="display:flex;justify-content:space-between;font-size:13px"><b>Подтверждено кэшбэка по программе: ${fmt(confirmedTotal)} ₽</b><span style="color:var(--text-3)">лимит ${esc(p.benefit)}</span></div>
+          <div class="cb-progress">
+            <div class="cb-progress-head"><b>Подтверждено кэшбэка: ${fmt(confirmedTotal)} ₽</b><span>лимит ${esc(p.benefit)}</span></div>
             <div class="cb-bar"><span style="width:${pct}%"></span></div>
-            <p style="font-size:12px;color:var(--text-3);margin-top:6px">Новые чеки переходят в статус «На проверке» и не считаются подтверждённой выплатой до проверки партнёром.</p>
+            <p class="cb-note">Новые чеки переходят в статус «На проверке» и засчитываются после подтверждения партнёром.</p>
           </div>
         </section>
         <section class="panel">
-          <h2>Ваши чеки по программе (${receipts.length})</h2>
-          <div style="margin-top:12px">
+          <h2>Ваши чеки (${receipts.length})</h2>
+          <div class="receipt-list">
             ${receipts.length ? receipts.map((r) => `<div class="receipt-row">
-              <div><b>${fmt(r.amount)} ₽</b><div style="font-size:12px;color:var(--text-3)">${esc(r.date)}, ${esc(r.org)}</div></div>
-              <span class="receipt-st ${r.status === "На проверке" ? "pending" : ""}">${esc(r.status)}</span>
+              <div><b>${fmt(r.amount)} ₽</b><div class="receipt-sub">${esc(r.date)}, ${esc(r.org)}</div></div>
+              <div class="receipt-r">
+                ${r.cashback ? `<span class="receipt-cb num">+${fmt(r.cashback)} ₽</span>` : ""}
+                <span class="receipt-st ${r.status === "На проверке" ? "pending" : ""}">${esc(r.status)}</span>
+              </div>
             </div>`).join("") : `<p class="muted" style="font-size:14px">По этой программе чеков пока нет. Загрузите первый чек справа.</p>`}
           </div>
         </section>
@@ -708,7 +758,7 @@ function cashbackView(id) {
       <aside class="aside">
         <section class="panel">
           <h2>Загрузить чек</h2>
-          <form class="m-body" style="padding:12px 0 0" data-act-submit="receipt-send" data-id="${p.id}">
+          <form class="cb-form" data-act-submit="receipt-send" data-id="${p.id}">
             <div class="field"><span>Дата услуги</span>${datePick({ key: "r-date", name: "date", value: isoDate(new Date()), min: "2026-11-01", label: "Дата услуги" })}</div>
             <label class="field"><span>Сумма чека, ₽</span><input class="input num" name="amount" inputmode="numeric" required placeholder="8 500"></label>
             <div class="field"><span>Фото или PDF чека</span>${filePick({ name: "receipt", accept: "image/*,.pdf", label: "Выбрать фото или PDF" })}</div>
@@ -930,20 +980,34 @@ function qrModal(id) {
   const p = PROMOS.find((x) => x.id === id);
   if (!p) return;
   const code = getPromoCode(p);
-  openModal(`${mHead("Ваш промокод и QR-код", `${esc(p.title)}, ${esc(p.org)}`)}
+  const mine = isMine(p);
+  const onMyPage = route().split("?")[0] === "/my";
+  const foot = onMyPage
+    ? `<button class="btn primary" data-act="close">Готово</button>`
+    : `<button class="btn" data-act="close">Закрыть</button><a class="btn primary" href="${pageHref("/promos/my")}" data-act="close">Мои коды</a>`;
+  openModal(`${mHead("Промокод и QR", "")}
     <div class="m-body">
-      <div class="qr-box">${qrSvgMarkup(code)}</div>
-      <div class="qr-code-row">
-        <span class="qr-code">${esc(code)}</span>
-        <button type="button" class="btn sm icon-only" data-act="copy-code" data-code="${esc(code)}" aria-label="Скопировать код" title="Скопировать">${icon("copy")}</button>
+      <div class="qr-pass">
+        <div class="qr-pass-top">
+          <div>
+            <h3>${esc(p.title)}</h3>
+            <div class="qr-pass-org">${esc(p.org)}, ${esc(p.city)}</div>
+          </div>
+          <div class="qr-pass-val num">${esc(p.benefit)}</div>
+        </div>
+        <div class="qr-pass-seam"></div>
+        <div class="qr-pass-body">
+          <div class="qr-frame">${qrSvgMarkup(code, 184)}</div>
+          <button type="button" class="qr-code-pill" data-act="copy-code" data-code="${esc(code)}" title="Нажмите, чтобы скопировать"><span>${esc(code)}</span>${icon("copy")}</button>
+          <p class="qr-pass-meta">Покажите QR-код сотруднику до оплаты. ${esc(p.until)}</p>
+          ${mine ? `<div class="qr-pass-tools">
+            <button type="button" class="btn sm" data-act="regen-qr" data-id="${p.id}">${icon("refresh")}Новый код</button>
+            <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(code)}">${icon("download")}Скачать SVG</button>
+          </div>` : ""}
+        </div>
       </div>
-      <div class="qr-acts">
-        <button type="button" class="btn sm" data-act="regen-qr" data-id="${p.id}">${icon("refresh")}Новый</button>
-        <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(code)}">${icon("download")}SVG</button>
-      </div>
-      <p class="qr-sub">Покажите QR-код сотруднику до оплаты. <a class="link accent" href="#/scan?code=${encodeURIComponent(code)}" data-act="close">Проверить в сканере</a></p>
     </div>
-    <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${pageHref("/promos/my")}">Мои промокоды</a></div>`);
+    <div class="m-foot">${foot}</div>`);
 }
 
 function generatorView() {
@@ -954,11 +1018,15 @@ function generatorView() {
       <div class="wrap detail"><div class="empty">${icon("user", "lg")}<h3>Доступно партнёрам</h3><p>Войдите как партнёр или руководитель студии, чтобы выпускать промокоды</p><button class="btn primary" data-act="login-scan">${icon("login")}Войти как партнёр</button></div></div>`;
   }
   const gd = state.genDraft;
+  const linked = PROMOS.find((p) => p.id === gd.promoId);
   const promoOpts = [
     ["custom", "Произвольный код / текст"],
     ...PROMOS.map((p) => [p.id, `${p.title} (${p.org})`])
   ];
   const code = String(gd.code || "SOUS-2026-8F42").trim() || "SOUS-2026-8F42";
+  const passTitle = linked ? linked.title : (gd.note || "Промокод СОУС");
+  const passOrg = linked ? `${linked.org}, ${linked.city}` : (ROLES[state.role]?.name || "Партнёр СОУС");
+  const passVal = linked ? linked.benefit : "";
   const batchHtml = gd.batch?.length
     ? `<section class="panel" style="margin-top:16px">
         <div class="panel-head"><h2>Выпущенная серия кодов</h2><button type="button" class="btn sm" data-act="gen-clear-batch">Очистить</button></div>
@@ -966,7 +1034,7 @@ function generatorView() {
           ${gd.batch.map((item) => `<div class="gen-batch-row">
             <div class="gen-batch-l">
               <div class="gen-batch-mini">${qrSvgMarkup(item.code, 44)}</div>
-              <div><div class="gen-batch-code">${esc(item.code)}</div>${item.note ? `<div style="font-size:12px;color:var(--text-3)">${esc(item.note)}</div>` : ""}</div>
+              <div><div class="gen-batch-code">${esc(item.code)}</div>${item.note ? `<div class="gen-batch-note">${esc(item.note)}</div>` : ""}</div>
             </div>
             <div class="gen-batch-acts">
               <button type="button" class="btn sm icon-only" data-act="copy-code" data-code="${esc(item.code)}" aria-label="Скопировать">${icon("copy")}</button>
@@ -983,20 +1051,20 @@ function generatorView() {
     <div class="d-grid">
       <div class="d-main">
         <section class="panel">
-          <div class="head-row" style="margin-bottom:14px">
-            <h1 style="font-size:clamp(28px,4vw,38px)">Генератор промокодов</h1>
+          <div class="scan-head">
+            <h1>Генератор промокодов</h1>
             <a class="btn sm" href="#/scan">Открыть сканер</a>
           </div>
-          <form class="m-body" style="padding:0" id="genform" data-act-submit="gen-save">
+          <form class="gen-form" id="genform" data-act-submit="gen-save">
             <div class="field"><span>Акция или основание</span>${dd({ key: "gen-promo", value: gd.promoId || "custom", options: promoOpts })}</div>
             <label class="field"><span>Промокод или данные для QR</span>
               <div class="gen-code-row">
-                <input class="input" id="genCodeIn" name="code" required maxlength="64" value="${esc(code)}" placeholder="Например, SOUS-2026-8F42">
+                <input class="input scan-code-in" id="genCodeIn" name="code" required maxlength="64" value="${esc(code)}" placeholder="SOUS-2026-8F42">
                 <button type="button" class="btn icon-only" data-act="gen-rand" aria-label="Случайный код" title="Случайный код">${icon("refresh")}</button>
               </div>
             </label>
             <label class="field"><span>Комментарий к серии</span><input class="input" id="genNoteIn" name="note" maxlength="90" value="${esc(gd.note || "")}" placeholder="Например, Скидка 20% новым клиентам"></label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <div class="gen-acts-row">
               <button type="submit" class="btn primary">Сохранить код</button>
               <button type="button" class="btn" data-act="gen-batch">+ 5 кодов</button>
             </div>
@@ -1005,15 +1073,25 @@ function generatorView() {
         ${batchHtml}
       </div>
       <aside class="aside">
-        <section class="panel gen-preview-card" id="genQrCard">
-          <h2>QR-код</h2>
-          <div class="qr-box" id="genQrBox">${qrSvgMarkup(code, 184)}</div>
-          <div class="qr-code" id="genQrText">${esc(code)}</div>
-          <div class="qr-acts" style="width:100%">
-            <button type="button" class="btn sm" data-act="copy-code" data-code="${esc(code)}" id="genCopyBtn">${icon("copy")}Копировать</button>
-            <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(code)}" id="genDlBtn">${icon("download")}SVG</button>
+        <section class="panel" id="genQrCard">
+          <div class="qr-pass">
+            <div class="qr-pass-top">
+              <div>
+                <h3 id="genPassTitle">${esc(passTitle)}</h3>
+                <div class="qr-pass-org">${esc(passOrg)}</div>
+              </div>
+              ${passVal ? `<div class="qr-pass-val num">${esc(passVal)}</div>` : ""}
+            </div>
+            <div class="qr-pass-seam"></div>
+            <div class="qr-pass-body">
+              <div class="qr-frame" id="genQrBox">${qrSvgMarkup(code, 184)}</div>
+              <button type="button" class="qr-code-pill" data-act="copy-code" data-code="${esc(code)}" id="genCopyBtn" title="Нажмите, чтобы скопировать"><span id="genQrText">${esc(code)}</span>${icon("copy")}</button>
+              <div class="qr-pass-tools">
+                <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(code)}" id="genDlBtn">${icon("download")}Скачать SVG</button>
+                <a class="btn sm" id="genScanLink" href="#/scan?code=${encodeURIComponent(code)}">Проверить в сканере</a>
+              </div>
+            </div>
           </div>
-          <a class="link accent" id="genScanLink" style="font-size:13px" href="#/scan?code=${encodeURIComponent(code)}">Проверить в сканере</a>
         </section>
       </aside>
     </div>
@@ -1341,6 +1419,7 @@ document.addEventListener("input", (e) => {
     const cp = $("#genCopyBtn"); if (cp) cp.dataset.code = val;
     const dl = $("#genDlBtn"); if (dl) dl.dataset.code = val;
     const lnk = $("#genScanLink"); if (lnk) lnk.href = `#/scan?code=${encodeURIComponent(val)}`;
+    const pt = $("#genPassTitle"); if (pt && gd.promoId === "custom") pt.textContent = gd.note || "Промокод СОУС";
     return;
   }
   const form = e.target.closest("#mform");
@@ -1432,6 +1511,7 @@ const PAGE = {
     const params = new URLSearchParams(q);
     if (r === "/scan" && params.get("code")) {
       state.scanCodePrefill = params.get("code");
+      state.scanMode = "manual";
     }
     if (r === "/new") {
       if (state.role !== "guest" && !canCreateAt("/promos#/new")) {
