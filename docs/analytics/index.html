@@ -19,16 +19,16 @@
 .an-wrap{padding:20px 0 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .an-wrap>*{min-width:0}
 .an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.an-kpi{padding:18px 20px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);display:grid;gap:8px;align-content:start}
+.an-kpi{padding:18px 20px;border-radius:var(--r-card);background:var(--surface);display:grid;gap:8px;align-content:start}
 .an-kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .an-kpi-lbl{font-size:12.5px;font-weight:500;color:var(--text-3)}
 .an-kpi-val{font:700 clamp(24px,2.4vw,30px)/1.05 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
 .an-kpi-sub{font-size:12.5px;color:var(--text-2)}
-.an-badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.an-badge.ok{background:rgba(66,201,122,.14);color:var(--ok)}
-.an-badge.warn{background:rgba(255,112,51,.15);color:var(--primary)}
-.an-badge.danger{background:rgba(255,105,97,.15);color:var(--danger)}
-.an-badge.muted{background:var(--fill);color:var(--text-2)}
+.an-delta{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-delta.ok{color:var(--ok)}
+.an-delta.warn{color:var(--primary)}
+.an-delta.danger{color:var(--danger)}
+.an-delta.muted{color:var(--text-3)}
 .an-main-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:stretch}
 .an-sec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
 .an-panel{display:flex;flex-direction:column;gap:14px}
@@ -41,9 +41,9 @@
 .an-chart-empty .icon{color:var(--text-3);width:24px;height:24px}
 .an-source{font-size:12px;color:var(--text-3);margin-top:auto}
 .an-dist-list{display:grid;gap:8px}
-.an-dist{display:grid;gap:8px;width:100%;padding:12px 14px;border-radius:12px;background:var(--fill);border:1px solid transparent;text-align:left;transition:background-color .14s var(--ease),border-color .14s var(--ease)}
+.an-dist{display:grid;gap:8px;width:100%;padding:12px 14px;border-radius:12px;background:var(--fill);text-align:left;transition:background-color .14s var(--ease)}
 .an-dist:hover{background:var(--fill-2)}
-.an-dist.is-on{background:var(--seg-on);border-color:var(--primary)}
+.an-dist.is-on{background:var(--seg-on)}
 .an-dist-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .an-dist-top b{font-size:14px;font-weight:600;color:var(--text)}
 .an-dist.is-on .an-dist-top b{color:var(--primary)}
@@ -67,10 +67,29 @@ a.an-item:hover .icon{color:var(--primary);transform:translateX(2px)}
 .an-pos-cell{display:grid;gap:3px}
 .an-pos-cell span{font-size:12px;color:var(--text-3)}
 .an-pos-cell b{font-size:15px;font-weight:600;color:var(--text)}
-.an-chat-box{display:grid;gap:10px;max-height:280px;overflow-y:auto;padding:12px;border-radius:12px;background:var(--fill);margin-bottom:12px}
-.an-msg{padding:10px 12px;border-radius:10px;background:var(--surface);font-size:14px;line-height:1.45}
-.an-msg.mine{background:var(--seg-on);justify-self:end;max-width:85%}
-.an-msg b{display:block;font-size:12px;color:var(--text-3);margin-bottom:4px}
+.an-rep-hero{padding:14px 16px;border-radius:12px;background:var(--fill);display:grid;gap:4px}
+.an-rep-hero b{font-size:15px;font-weight:600}
+.an-rep-hero span{font-size:13.5px;color:var(--text-2);line-height:1.45}
+.an-rep-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.an-rep-kpi{padding:12px 14px;border-radius:12px;background:var(--fill);display:grid;gap:4px}
+.an-rep-kpi span{font-size:12px;color:var(--text-3)}
+.an-rep-kpi b{font:700 22px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.an-rep-steps{display:grid;gap:8px}
+.an-rep-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:baseline;font-size:14px;line-height:1.5;color:var(--text-2)}
+.an-rep-step b{font-size:12px;font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums}
+.an-chat-box{display:grid;gap:8px;max-height:280px;overflow-y:auto;padding:4px 0}
+.an-msg{padding:10px 14px;border-radius:14px 14px 14px 4px;background:var(--fill);font-size:14px;line-height:1.5;max-width:88%}
+.an-msg.mine{border-radius:14px 14px 4px 14px;background:rgba(255,112,51,.18);justify-self:end}
+html[data-theme="light"] .an-msg.mine{background:rgba(217,65,10,.12)}
+.an-msg b{display:block;font-size:11.5px;color:var(--text-3);margin-bottom:3px}
+.an-chat-prompts{display:flex;flex-wrap:wrap;gap:6px}
+.an-chat-prompt{padding:6px 11px;border-radius:999px;background:var(--fill);font-size:12.5px;color:var(--text-2);cursor:pointer;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.an-chat-prompt:hover{background:var(--fill-2);color:var(--text)}
+.an-chat-pill{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 16px;border-radius:999px;background:var(--fill);transition:background-color .14s var(--ease),box-shadow .14s var(--ease)}
+.an-chat-pill:focus-within{background:var(--fill-2);box-shadow:var(--ring)}
+.an-chat-in{flex:1;min-width:0;height:36px;border:0;background:transparent;color:var(--text);font-size:14px;outline:none}
+.an-chat-in::placeholder{color:var(--text-3)}
+.an-chat-send{width:36px;height:36px;min-height:36px;padding:0;border-radius:999px;flex:none}
 .an-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--fill)}
 .an-row b{display:block;font-size:14px;font-weight:600}
 .an-row span{font-size:12px;color:var(--text-3)}
@@ -293,12 +312,12 @@ function renderOverview() {
     <div class="wrap an-wrap">
       <section class="an-kpis" aria-label="Ключевые показатели">
         <div class="an-kpi">
-          <div class="an-kpi-top"><span class="an-kpi-lbl">Заявки на услуги</span>${!cur.noData ? `<span class="an-badge ok">${esc(cur.chemGrowth)}</span>` : `<span class="an-badge muted">Нет данных</span>`}</div>
+          <div class="an-kpi-top"><span class="an-kpi-lbl">Заявки на услуги</span>${!cur.noData ? `<span class="an-delta ok">${esc(cur.chemGrowth)}</span>` : `<span class="an-delta muted">Нет данных</span>`}</div>
           <b class="an-kpi-val">${cur.noData ? "Нет данных" : fmt(cur.orders)}</b>
           <span class="an-kpi-sub">${cur.noData ? `Район «${esc(cur.name)}»` : `За ${esc(state.period.toLowerCase())}, ${esc(cur.name)}`}</span>
         </div>
         <div class="an-kpi">
-          <div class="an-kpi-top"><span class="an-kpi-lbl">Средний чек</span>${!cur.noData ? `<span class="an-badge warn">${esc(cur.diff)}</span>` : ""}</div>
+          <div class="an-kpi-top"><span class="an-kpi-lbl">Средний чек</span>${!cur.noData ? `<span class="an-delta warn">${esc(cur.diff)}</span>` : ""}</div>
           <b class="an-kpi-val">${cur.noData ? "Нет данных" : `${fmt(cur.check)} ₽`}</b>
           <span class="an-kpi-sub">${cur.noData ? "Недостаточно чеков" : `Зарплаты: ${esc(cur.salary.toLowerCase())}`}</span>
         </div>
@@ -355,7 +374,7 @@ function renderOverview() {
           ${cur.noData ? `<div class="an-chart-empty" style="padding:20px 12px"><p>Недостаточно данных по району «${esc(cur.name)}» для расчёта сезонности</p></div>` : `<div class="an-list">
             ${SEASONALITY.map((r) => `<div class="an-item">
               <div><b>${esc(r.service)}</b><small>Пик: ${esc(r.peak)}</small></div>
-              <span class="an-badge ${r.cls}">${esc(r.delta)}</span>
+              <span class="an-delta ${r.cls}">${esc(r.delta)}</span>
             </div>`).join("")}
           </div>`}
         </section>
@@ -407,23 +426,28 @@ function renderGuide() {
 
 function reportModal() {
   const cur = currentDistrictInfo();
+  const steps = [
+    `Усилить предложение химчистки для выборки ${state.city} (${cur.name}).`,
+    `Ориентироваться на чек около ${fmt(cur.check)} ₽ (${cur.diff}).`,
+    "Открыть две подменные смены на выходные.",
+    "Подготовить запасы к сезону.",
+    "Запустить акцию на озонирование: свободная ниша."
+  ];
   openModal(`${mHead("Отчёт AI", `${state.city}, ${cur.name}, ${state.period}`)}
     <div class="m-body">
       ${cur.noData
-        ? `<div class="note" style="margin:0 0 12px">${icon("info")}<p><b>Недостаточно данных по району «${esc(cur.name)}».</b> В выборке нет подтверждённых заявок и чеков, поэтому указывать конкретную цену или число заказов нельзя. Выберите соседний район или включите сбор заявок.</p></div>`
-        : `<div class="an-row" style="margin-bottom:14px"><div><b>Главная возможность</b><span>Химчистка в выборке (${esc(cur.name)}, ${esc(state.period)}): динамика ${esc(cur.chemGrowth)}, оптимальный чек ${fmt(cur.check)} ₽</span></div></div>
-      <div class="an-calc-grid" style="margin-bottom:14px">
-        <div class="an-row"><div><span>Заявок за ${esc(state.period.toLowerCase())}</span><b class="num" style="font-size:20px">${fmt(cur.orders)}</b></div></div>
-        <div class="an-row"><div><span>Конкурентов</span><b class="num" style="font-size:20px">${fmt(cur.competitors)}</b></div></div>
-      </div>
-      <h3 style="font-size:15px;margin-bottom:8px">Пять шагов</h3>
-      <ol style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;color:var(--text-2)">
-        <li>Усилить предложение химчистки для выборки ${esc(state.city)} (${esc(cur.name)}).</li>
-        <li>Ориентироваться на чек около ${fmt(cur.check)} ₽ (${esc(cur.diff)}).</li>
-        <li>Открыть две подменные смены на выходные.</li>
-        <li>Подготовить запасы к сезону.</li>
-        <li>Запустить акцию на озонирование: свободная ниша.</li>
-      </ol>`}
+        ? `<div class="note">${icon("info")}<p><b>Недостаточно данных по району «${esc(cur.name)}».</b> В выборке нет подтверждённых заявок и чеков, поэтому указывать конкретную цену или число заказов нельзя. Выберите соседний район или включите сбор заявок.</p></div>`
+        : `<div class="an-rep-hero">
+            <b>Главная возможность</b>
+            <span>Химчистка (${esc(cur.name)}, ${esc(state.period)}): динамика ${esc(cur.chemGrowth)}, оптимальный чек ${fmt(cur.check)} ₽</span>
+          </div>
+          <div class="an-rep-kpis">
+            <div class="an-rep-kpi"><span>Заявок за ${esc(state.period.toLowerCase())}</span><b>${fmt(cur.orders)}</b></div>
+            <div class="an-rep-kpi"><span>Конкурентов</span><b>${fmt(cur.competitors)}</b></div>
+          </div>
+          <div class="an-rep-steps">
+            ${steps.map((s, i) => `<div class="an-rep-step"><b>0${i + 1}</b><span>${esc(s)}</span></div>`).join("")}
+          </div>`}
     </div>
     <div class="m-foot">
       <button type="button" class="btn" data-act="close">Закрыть</button>
@@ -433,14 +457,18 @@ function reportModal() {
 
 function chatModal() {
   const cur = currentDistrictInfo();
+  const prompts = ["Какой средний чек?", "Где свободные ниши?", "Сколько конкурентов?"];
   openModal(`${mHead("AI-аналитик", `${state.city}, ${cur.name}, ${state.period}`)}
     <div class="m-body">
       <div class="an-chat-box" id="an-chat-box">
         ${state.chatLog.map((m) => `<div class="an-msg${m.mine ? " mine" : ""}"><b>${esc(m.author)}, ${esc(m.time)}</b>${esc(m.text)}</div>`).join("")}
       </div>
-      <form style="display:flex;gap:8px" data-act-submit="ask-ai">
-        <input class="input" name="q" required placeholder="Например, какую цену поставить?">
-        <button class="btn primary icon-only" type="submit" aria-label="Отправить">${icon("send")}</button>
+      <div class="an-chat-prompts">
+        ${prompts.map((pr) => `<button type="button" class="an-chat-prompt" data-act="quick-ask" data-q="${esc(pr)}">${esc(pr)}</button>`).join("")}
+      </div>
+      <form class="an-chat-pill" data-act-submit="ask-ai">
+        <input class="an-chat-in" name="q" required placeholder="Задайте вопрос по выборке">
+        <button class="btn primary icon-only an-chat-send" type="submit" aria-label="Отправить">${icon("send")}</button>
       </form>
     </div>`);
 }
@@ -513,6 +541,17 @@ const PAGE = {
     },
     "open-report": reportModal,
     "open-chat": chatModal,
+    "quick-ask": (el) => {
+      const q = el.dataset.q || "";
+      if (!q) return;
+      const cur = currentDistrictInfo();
+      state.chatLog.push({ mine: true, author: "Вы", text: q, time: "Только что" });
+      const ans = cur.noData
+        ? `По району «${cur.name}» (${state.city}, ${state.period}) пока нет данных о чеках и заявках, поэтому назвать точную цену нельзя.`
+        : `Для выборки ${state.city}, ${cur.name} (${state.period}) оптимальный чек сейчас ${fmt(cur.check)} ₽, заявок ${fmt(cur.orders)}, конкурентов ${fmt(cur.competitors)}.`;
+      state.chatLog.push({ mine: false, author: "AI-аналитик", text: ans, time: "Только что" });
+      chatModal();
+    },
     "download-report": () => {
       if (state.role === "guest") { needAuth("report"); return; }
       closeModal();

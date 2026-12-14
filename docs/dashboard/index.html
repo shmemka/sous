@@ -69,10 +69,43 @@
 .plan-price{font:700 24px/1 var(--font-display)}
 .st-ok{color:var(--ok);font-size:13px;font-weight:600}
 .st-muted{color:var(--text-3);font-size:13px;font-weight:500}
-.tariffs{display:grid;gap:10px}
-.tariff{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;border-radius:12px;background:var(--fill)}
-.tariff.is-cur{background:var(--seg-on)}
+.tariff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tariff-card{display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:14px;background:var(--fill)}
+.tariff-card.is-cur{background:var(--seg-on);box-shadow:inset 0 0 0 1.5px rgba(255,112,51,.35)}
+.tariff-top{display:grid;gap:4px}
+.tariff-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tariff-top b{font-size:16px;font-weight:700}
+.tariff-tag{font-size:11.5px;font-weight:600;color:var(--primary)}
+.tariff-price{font:700 24px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
+.tariff-price small{font-size:12.5px;font-weight:500;color:var(--text-3)}
+.tariff-feats{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--text-2);flex:1}
+.tariff-feats li{display:flex;align-items:flex-start;gap:8px;line-height:1.4}
+.tariff-feats .icon{width:15px;height:15px;color:var(--primary);margin-top:2px;flex:none}
+.bill-head-meta{font-size:13.5px;color:var(--text-3);margin-top:4px}
+.bill-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr) auto auto;gap:14px;align-items:center;padding:13px 16px;border-radius:12px;background:var(--fill)}
+.bill-row-main b{display:block;font-size:14.5px;font-weight:600;color:var(--text)}
+.bill-row-main span,.bill-row-meta span{display:block;font-size:12.5px;color:var(--text-3);margin-top:2px}
+.bill-row-meta b{display:block;font-size:13.5px;font-weight:500;color:var(--text-2)}
+.bill-st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.bill-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.bill-st.ok{color:var(--ok)}
+.bill-st.muted{color:var(--text-3)}
+.bill-row-end{display:flex;align-items:center;gap:12px;justify-self:end}
+.bill-row-end strong{font-size:15px;font-weight:700;white-space:nowrap}
+.set-list{display:grid;gap:10px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;border-radius:12px;background:var(--fill)}
+.set-row-info{min-width:0;display:grid;gap:2px}
+.set-row-info b{font-size:14px;font-weight:600;color:var(--text)}
+.set-row-info span{font-size:12.5px;color:var(--text-3);line-height:1.4}
+.danger-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .guest-box{max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start}
+@media (max-width:720px){
+  .tariff-grid{grid-template-columns:minmax(0,1fr)}
+  .bill-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+  .bill-row-meta{grid-column:1}
+  .bill-st{grid-column:2;grid-row:1;justify-self:end}
+  .bill-row-end{grid-column:2;grid-row:2}
+}
 @media (max-width:1100px){
   .dash-shell{grid-template-columns:196px minmax(0,1fr)}
   .dash-rail{grid-column:2}
@@ -348,7 +381,7 @@ function dashSidebar(d) {
     ...(isBiz && !isEmp ? [["team", "Команда", "apps"]] : []),
     ["profile", "Профиль", "user"],
     ...(isEmp ? [] : [["billing", "Подписка", "creditCard"]]),
-    ["privacy", "Безопасность", "flag"]
+    ["privacy", "Безопасность", "shield"]
   ];
   return `<div class="panel dash-side"><nav class="dash-nav" aria-label="Разделы кабинета">
     ${nav.map(([k, l, ico]) => `<button type="button" class="dash-nav-btn" data-act="tab" data-tab="${k}" aria-current="${state.tab === k ? "page" : "false"}">${icon(ico)}<span>${esc(l)}</span></button>`).join("")}
@@ -426,8 +459,50 @@ function itemsTab(d) {
   </section>`;
 }
 
+const ROLE_PREFS = {
+  employer: [
+    ["autoAcceptGigs", "Автоподтверждение постоянных мастеров", "Проверенные специалисты смогут брать срочные смены без ручного одобрения", true],
+    ["digestResponses", "Сводка откликов за день", "Уведомления о новых резюме и откликах приходят одним списком вечером", true],
+    ["hideZeroVacancies", "Скрывать закрытые вакансии из публичного профиля", "Клиенты и кандидаты видят только актуальный набор студии", false]
+  ],
+  worker: [
+    ["openToGigs", "Готов к срочным подработкам", "Студии рядом смогут приглашать вас на разовые смены", true],
+    ["salaryAlerts", "Подсказывать подходящие смены по ставке", "Уведомлять о подработках выше вашей минимальной ставки", true],
+    ["hidePhoneUntilReply", "Показывать телефон только после приглашения", "До подтверждения отклика общение идёт в чатах СОУС", true]
+  ],
+  client: [
+    ["notifyOffers", "Уведомлять о предложениях студий по заявкам", "Получать мгновенные уведомления, когда сервис назовёт цену и срок", true],
+    ["cashbackReminders", "Напоминать о загрузке чека по кэшбэку", "Присылать подсказку после записи в студию-партнёра", true],
+    ["preferredCityOnly", "Показывать акции только моего города", "Фильтровать каталог акций и кэшбэка по городу профиля", false]
+  ],
+  supplier: [
+    ["notifySupplyReq", "Новые заявки студий на закупку", "Мгновенные уведомления по категориям из вашего прайса", true],
+    ["autoInvoice", "Подставлять реквизиты юрлица в отклики", "Студии сразу видят условия оплаты и минимальную партию", true],
+    ["showMinOrder", "Показывать минимальный порог партии в каталоге", "Ускоряет сбор коллективных закупок", true]
+  ],
+  partner: [
+    ["notifyReceipt", "Уведомлять о новых чеках на проверку", "Подтверждайте чеки клиентов в разделе кэшбэка за 1 клик", true],
+    ["autoQrHistory", "Сохранять историю погашенных QR-кодов", "Вести журнал активаций по всем филиалам", true],
+    ["crossPromoInvite", "Открыть предложения для кросс-промо", "Другие партнёры смогут предлагать совместные акции", false]
+  ]
+};
+function loadRolePrefs() {
+  const defs = {};
+  (ROLE_PREFS[state.role] || ROLE_PREFS.employer).forEach(([k, , , d]) => { defs[k] = d; });
+  try {
+    const saved = JSON.parse(read(`sous-role-prefs-${state.role || "guest"}`, "null") || "null");
+    return saved && typeof saved === "object" ? { ...defs, ...saved } : defs;
+  } catch { return defs; }
+}
+function saveRolePrefs(p) {
+  write(`sous-role-prefs-${state.role || "guest"}`, JSON.stringify(p));
+}
+
 function profileTab(d) {
   const u = roleAccountProfile(state.role);
+  const prefs = loadRolePrefs();
+  const roleItemsList = ROLE_PREFS[state.role] || ROLE_PREFS.employer;
+  const isLight = document.documentElement.dataset.theme === "light";
   const defaultBio = state.role === "worker"
     ? "Опыт работы в детейлинге и автосервисе, аккуратный подход к материалам и срокам."
     : state.role === "client"
@@ -449,6 +524,19 @@ function profileTab(d) {
         <button class="btn primary" type="submit">Сохранить</button>
       </div>
     </form>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Настройки роли</h2></div>
+    <div class="set-list">
+      ${roleItemsList.map(([k, title, sub]) => `<label class="set-row">
+        <span class="set-row-info"><b>${esc(title)}</b><span>${esc(sub)}</span></span>
+        <input class="switch" type="checkbox" data-role-pref="${esc(k)}" ${prefs[k] ? "checked" : ""}>
+      </label>`).join("")}
+      <div class="set-row">
+        <div class="set-row-info"><b>Оформление интерфейса</b><span>${isLight ? "Светлая тема" : "Тёмная тема"}</span></div>
+        <button type="button" class="btn sm" data-act="toggle-theme">${icon(isLight ? "moon" : "sun")}${isLight ? "Включить тёмную" : "Включить светлую"}</button>
+      </div>
+    </div>
   </section>`;
 }
 
@@ -459,7 +547,7 @@ function billingTab() {
   const price = state.tariff === "Базовый" ? "0 ₽" : state.tariff === "Студия+" ? "5 990 ₽" : "2 990 ₽";
   const hist = allPayments();
   return `<section class="panel">
-      <div class="panel-head"><h2>Подписка</h2><a class="link" href="${pageHref("/payments")}" style="font-size:13px">Счета</a></div>
+      <div class="panel-head"><h2>Подписка</h2><a class="btn sm" href="${pageHref("/payments")}">Счета и оплата</a></div>
       <div class="plan-box">
         <div><h3>${esc(state.tariff)}</h3><p style="font-size:13px;color:var(--text-3);margin-top:4px">Следующее списание 15 декабря 2026, Mir 4242</p></div>
         <div class="plan-price num">${price} <small style="font-size:13px;color:var(--text-3);font-weight:500">/ мес</small></div>
@@ -471,33 +559,65 @@ function billingTab() {
     </section>
     <section class="panel">
       <div class="panel-head" style="margin-bottom:10px"><h2>Последние платежи</h2><a class="link" href="#/billing/history" style="font-size:13px">Все</a></div>
-      <div class="bill-rows">${hist.slice(0, 3).map((p) => `<div class="item-row"><div><b>${fmt(p.amount)} ₽</b><span>${esc(p.title || "Подписка")}, ${p.date}, ${p.method}</span></div><span class="st-${p.tone}">${esc(p.status)}</span></div>`).join("")}</div>
+      <div class="bill-rows">${hist.slice(0, 3).map((p) => `<div class="bill-row">
+        <div class="bill-row-main"><b>${esc(p.title || "Подписка")}</b><span>${esc(p.invoice || p.id)}</span></div>
+        <div class="bill-row-meta"><b>${esc(p.date)}</b><span>${esc(p.method)}</span></div>
+        <span class="bill-st ${p.tone === "ok" ? "ok" : "muted"}">${esc(p.status)}</span>
+        <div class="bill-row-end"><strong class="num">${fmt(p.amount)} ₽</strong><button type="button" class="btn sm icon-only" data-act="receipt" data-id="${esc(p.id)}" aria-label="Посмотреть квитанцию" title="Посмотреть квитанцию">${icon("receipt")}</button></div>
+      </div>`).join("")}</div>
     </section>`;
 }
 
 function privacyTab() {
   BLOCKED = loadBlocked();
   const reports = roleReports();
+  const u = roleAccountProfile(state.role);
   const rows = [
-    ["online", "Показывать статус в сети", state.privacy.online],
-    ["messages", "Разрешить личные сообщения от новых контактов", state.privacy.messages],
-    ["phoneAfter", "Показывать телефон только после подтверждения", state.privacy.phoneAfter],
-    ["push", "Уведомления о новых откликах и сообщениях", state.privacy.push]
+    ["online", "Показывать статус в сети", "Собеседники в чатах видят, что вы сейчас на платформе", state.privacy.online],
+    ["messages", "Личные сообщения от новых контактов", "Кандидаты, клиенты и партнёры могут написать первыми", state.privacy.messages],
+    ["phoneAfter", "Скрывать телефон до подтверждения", "Номер открывается только после отклика или согласия", state.privacy.phoneAfter]
   ];
   return `<section class="panel">
-      <div class="panel-head"><h2>Приватность и доступ</h2></div>
-      <div style="display:grid;gap:14px">${rows.map(([k, label, val]) => `<label class="toggle-row"><span>${esc(label)}</span><input class="switch" type="checkbox" data-priv="${k}" ${val ? "checked" : ""}></label>`).join("")}</div>
+      <div class="panel-head"><h2>Вход и активные сессии</h2></div>
+      <div class="set-list">
+        <div class="set-row">
+          <div class="set-row-info"><b>Телефон для входа</b><span>${esc(u.phone || "+7 (999) 000-00-00")}</span></div>
+          <span class="bill-st ok">Подтверждён</span>
+        </div>
+        <div class="set-row">
+          <div class="set-row-info"><b>Текущая сессия</b><span>Этот браузер, активна сейчас</span></div>
+          <button type="button" class="btn sm" data-act="end-sessions">Завершить другие</button>
+        </div>
+      </div>
     </section>
     <section class="panel">
-      <div class="panel-head"><h2>Блокировка контактов</h2><a class="btn sm" href="#/blocked">Список (${BLOCKED.length})</a></div>
-      <p style="font-size:14px;color:var(--text-2);margin-bottom:14px">Заблокированные контакты не могут писать вам в личные сообщения.</p>
-      ${isEmployeeSession() ? "" : `<button class="btn ghost" style="color:var(--danger)" data-act="del-acc">${icon("trash")}Удалить аккаунт</button>`}
+      <div class="panel-head"><h2>Приватность контактов</h2></div>
+      <div class="set-list">${rows.map(([k, label, sub, val]) => `<label class="set-row">
+        <span class="set-row-info"><b>${esc(label)}</b><span>${esc(sub)}</span></span>
+        <input class="switch" type="checkbox" data-priv="${k}" ${val ? "checked" : ""}>
+      </label>`).join("")}</div>
     </section>
     <section class="panel">
-      <div class="panel-head"><h2>Жалобы на публикации</h2></div>
-      ${reports.length ? `<div class="blk-list">${reports.map((rep) => `<div class="item-row"><div><b>${esc(rep.target)}: ${esc(rep.kind)}</b><span>${esc(rep.date)}${rep.reason ? `, ${esc(rep.reason)}` : ""}</span></div><span class="st-ok">${esc(rep.status)}</span></div>`).join("")}</div>`
-      : `<p style="font-size:14px;color:var(--text-2)">Отправленных жалоб на публикации пока нет.</p>`}
-    </section>`;
+      <div class="panel-head"><h2>Блокировки и жалобы</h2></div>
+      <div class="set-list">
+        <div class="set-row">
+          <div class="set-row-info"><b>Заблокированные контакты (${BLOCKED.length})</b><span>Не могут писать вам в личные сообщения</span></div>
+          <a class="btn sm" href="#/blocked">Открыть</a>
+        </div>
+        ${reports.length ? reports.map((rep) => `<div class="set-row">
+          <div class="set-row-info"><b>${esc(rep.target)}: ${esc(rep.kind)}</b><span>${esc(rep.date)}${rep.reason ? `, ${esc(rep.reason)}` : ""}</span></div>
+          <span class="bill-st ok">${esc(rep.status)}</span>
+        </div>`).join("") : `<div class="set-row">
+          <div class="set-row-info"><b>Жалобы на публикации</b><span>Отправленных жалоб пока нет</span></div>
+        </div>`}
+      </div>
+    </section>
+    ${isEmployeeSession() ? "" : `<section class="panel">
+      <div class="danger-row">
+        <div class="set-row-info"><b>Удаление аккаунта</b><span>Публикации, резюме и отклики будут скрыты из каталогов</span></div>
+        <button class="btn sm" style="color:var(--danger)" data-act="del-acc">${icon("trash")}Удалить аккаунт</button>
+      </div>
+    </section>`}`;
 }
 
 function blockedView() {
@@ -525,16 +645,22 @@ function billingHistoryView() {
   if (state.role === "guest") return guestView();
   if (isEmployeeSession()) return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}В кабинет</a><section class="panel"><h2>История платежей</h2><p class="prose">Доступна только владельцу аккаунта организации.</p></section></div>`;
   const list = allPayments().filter((p) => state.payStatusFilter === "Все" || p.status === state.payStatusFilter);
+  const totalPaid = list.filter((p) => p.status === "Оплачено").reduce((s, p) => s + (Number(p.amount) || 0), 0);
   return `<div class="wrap detail">
     <a class="back" href="#/billing">${icon("back")}Назад к подписке</a>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 20px">
-      <h1 style="font:700 32px/1.1 var(--font-display)">История платежей</h1>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 20px">
+      <div>
+        <h1 style="font:700 32px/1.1 var(--font-display)">История платежей</h1>
+        <p class="bill-head-meta">${plural(list.length, "операция", "операции", "операций")}, оплачено на ${fmt(totalPaid)} ₽</p>
+      </div>
       <div style="width:min(200px,100%)">${dd({ key: "pay-status", value: state.payStatusFilter, options: ["Все", "Оплачено", "Ожидает", "Отклонено", "Возврат"], label: "Статус" })}</div>
     </div>
     <section class="panel">
-      <div class="bill-rows">${list.length ? list.map((p) => `<div class="item-row">
-        <div><b>${fmt(p.amount)} ₽</b><span>${esc(p.invoice || p.id)}, ${esc(p.title || "Подписка")}, ${p.date}, ${p.method}</span></div>
-        <div class="item-side"><span class="st-${p.tone}">${esc(p.status)}</span><button type="button" class="btn sm icon-only" data-act="receipt" data-id="${esc(p.id)}" aria-label="Посмотреть квитанцию" title="Посмотреть квитанцию">${icon("receipt")}</button></div>
+      <div class="bill-rows">${list.length ? list.map((p) => `<div class="bill-row">
+        <div class="bill-row-main"><b>${esc(p.title || "Подписка")}</b><span>${esc(p.invoice || p.id)}</span></div>
+        <div class="bill-row-meta"><b>${esc(p.date)}</b><span>${esc(p.method)}</span></div>
+        <span class="bill-st ${p.tone === "ok" ? "ok" : "muted"}">${esc(p.status)}</span>
+        <div class="bill-row-end"><strong class="num">${fmt(p.amount)} ₽</strong><button type="button" class="btn sm icon-only" data-act="receipt" data-id="${esc(p.id)}" aria-label="Посмотреть квитанцию" title="Посмотреть квитанцию">${icon("receipt")}</button></div>
       </div>`).join("") : `<p class="muted" style="font-size:14px">Платежей с таким статусом нет</p>`}</div>
     </section>
   </div>`;
@@ -625,21 +751,38 @@ function dashboardView() {
 
 function tariffsModal() {
   const plans = [
-    ["Базовый", "0 ₽", "Публикация 1 объявления и базовый профиль"],
-    ["Профессиональный", "2 990 ₽", "Безлимитные отклики, аналитика и приоритет"],
-    ["Студия+", "5 990 ₽", "Команда до 10 человек, филиалы и продвижение"]
+    ["Базовый", "0 ₽", "", ["1 активная публикация", "Базовый профиль на карте", "Личные чаты и отклики"]],
+    ["Профессиональный", "2 990 ₽", "Популярный", ["Безлимитные отклики и заявки", "Аналитика рынка по районам", "Приоритет в каталогах"]],
+    ["Студия+", "5 990 ₽", "", ["Команда до 10 сотрудников", "Несколько филиалов на карте", "Продвижение и коллективные закупки"]]
   ];
   openModal(`${mHead("Сравнение тарифов", "Можно сменить в любой момент")}
-    <div class="m-body"><div class="tariffs">${plans.map(([name, price, desc]) => `<div class="tariff ${state.tariff === name ? "is-cur" : ""}">
-      <div><b>${name}</b><span style="display:block;font-size:12px;color:var(--text-3)">${desc}</span></div>
-      <div style="display:flex;align-items:center;gap:10px"><strong class="num" style="white-space:nowrap">${price}</strong>
-        ${state.tariff === name ? `<span class="verified">${icon("check")}Текущий</span>` : `<button class="btn sm primary" data-act="pick-tariff" data-name="${name}">Выбрать</button>`}
-      </div>
-    </div>`).join("")}</div></div>
+    <div class="m-body"><div class="tariff-grid">${plans.map(([name, price, tag, feats]) => {
+      const isCur = state.tariff === name;
+      const isRec = name === "Профессиональный";
+      return `<div class="tariff-card ${isCur ? "is-cur" : ""}">
+        <div class="tariff-top">
+          <div class="tariff-top-row"><b>${name}</b>${tag ? `<span class="tariff-tag">${tag}</span>` : ""}</div>
+          <div class="tariff-price num">${price} <small>/ мес</small></div>
+        </div>
+        <ul class="tariff-feats">${feats.map((f) => `<li>${icon("check")}<span>${esc(f)}</span></li>`).join("")}</ul>
+        ${isCur
+          ? `<button type="button" class="btn sm block" disabled>Текущий тариф</button>`
+          : `<button type="button" class="btn sm block ${isRec ? "primary" : ""}" data-act="pick-tariff" data-name="${name}">Выбрать</button>`}
+      </div>`;
+    }).join("")}</div></div>
     <div class="m-foot"><button class="btn" data-act="close">Закрыть</button></div>`);
+  $("#modal-root .modal")?.classList.add("wide");
 }
 
 document.addEventListener("change", (e) => {
+  const rp = e.target.dataset.rolePref;
+  if (rp) {
+    const prefs = loadRolePrefs();
+    prefs[rp] = e.target.checked;
+    saveRolePrefs(prefs);
+    toast("Настройка сохранена", "");
+    return;
+  }
   const p = e.target.dataset.priv;
   if (p) {
     state.privacy[p] = e.target.checked;
@@ -770,6 +913,17 @@ const PAGE = {
       toast(state.pausedIds.has(id) ? "Снято с публикации" : "Восстановлено", "");
     },
     "compare-tariffs": tariffsModal,
+    "toggle-theme": () => {
+      const root = document.documentElement;
+      const next = root.dataset.theme === "light" ? "dark" : "light";
+      root.dataset.theme = next;
+      write("sous-design-theme", next);
+      render();
+      toast(next === "light" ? "Светлая тема включена" : "Тёмная тема включена", "");
+    },
+    "end-sessions": () => {
+      toast("Другие сессии завершены", "Активна только текущая сессия в этом браузере", "ok");
+    },
     "pick-tariff": (el) => {
       state.tariff = el.dataset.name;
       write(`sous-tariff-${state.role || "guest"}`, state.tariff);
