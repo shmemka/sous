@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>СОУС | Экосистема сферы автоуслуг: автомойка, детейлинг, автосервис</title>
 <meta name="description" content="Заявки на услуги, вакансии и смены, оптовые закупки и проверенные студии на карте. Экосистема для автовладельцев, студий, мастеров и поставщиков.">
-<link rel="icon" type="image/png" href="assets/logo.png?v=20261214v87">
+<link rel="icon" type="image/png" href="assets/logo.png?v=20261214v88">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/sous.css?v=20261214v87">
+<link rel="stylesheet" href="shared/sous.css?v=20261214v88">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 :root{
@@ -38,8 +38,9 @@ html[data-theme="light"]{
 
 html{scroll-behavior:smooth}
 #app .icon{width:18px;height:18px;stroke-width:2}
-#app .btn.outline{background:transparent}
-#app .btn.outline:hover{background:var(--fill)}
+#app .btn.outline{background:var(--card-bg);border:0;box-shadow:var(--card-shadow)}
+#app .btn.outline::before{display:none}
+#app .btn.outline:hover{background:var(--card-bg-hover)}
 
 /* Shared Section Rhythm */
 .sec{padding:clamp(56px,7vw,92px) 0;border-top:1px solid var(--line)}
@@ -153,6 +154,24 @@ html[data-theme="light"] .hero-sheen::before{
 .manifest.is-closing summary .icon{transform:rotate(0deg);color:var(--text-3)}
 .is-animating{overflow:hidden}
 .m-body{display:grid;gap:10px;padding:0 18px 18px;font-size:14.5px;color:var(--text-2);line-height:1.62;max-width:860px}
+
+/* 5. Clean Split FAQ (Hairline Accordion) */
+.faq-wrap{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(28px,5vw,64px);align-items:start}
+.faq-aside{position:sticky;top:92px}
+.faq-aside p{margin-top:12px;font-size:15px;line-height:1.55;color:var(--text-2)}
+.faq-aside .link-go{margin-top:18px}
+
+.qa{border-top:1px solid var(--line)}
+.qa .rest[hidden]{display:none}
+.qa details{border-bottom:1px solid var(--line)}
+.qa summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:58px;padding:14px 0;font-size:15.5px;font-weight:600;line-height:1.35;cursor:pointer;list-style:none;color:var(--text);transition:color .16s var(--ease)}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary:hover{color:var(--primary)}
+.qa summary .icon{width:18px;height:18px;color:var(--text-3);flex:none;transition:transform .24s var(--ease-out),color .2s var(--ease)}
+.qa details[open] summary .icon{transform:rotate(45deg);color:var(--primary)}
+.qa details.is-closing summary .icon{transform:rotate(0deg);color:var(--text-3)}
+.qa details p{padding:0 28px 18px 0;font-size:14.5px;line-height:1.65;color:var(--text-2)}
+.show-more{margin-top:18px;min-height:42px}
 
 .end{padding:0 0 clamp(60px,7.5vw,92px)}
 .end-box{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;padding:clamp(28px,4.2vw,48px);border-radius:var(--r-lg);background:radial-gradient(64% 130% at 96% 0%,rgba(255,107,44,.22),transparent 62%),var(--card-bg);box-shadow:var(--shadow)}
@@ -557,8 +576,8 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="shared/pages.js?v=20261214v87"></script>
-<script src="shared/sous.js?v=20261214v87"></script>
+<script src="shared/pages.js?v=20261214v88"></script>
+<script src="shared/sous.js?v=20261214v88"></script>
 <script>
 const PAGE = {
   section: "/",
