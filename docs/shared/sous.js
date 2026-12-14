@@ -377,12 +377,15 @@ function openDD(el) {
     pop.innerHTML = `<div class="dd-search">${icon("search")}<input type="search" class="dd-search-in" placeholder="${isCity ? "Поиск города" : "Поиск..."}" autocomplete="off" aria-label="${isCity ? "Поиск города" : "Поиск по списку"}"></div><div class="dd-list">${ddOptsHtml(opts, el.dataset.value)}</div>`;
     const inp = $(".dd-search-in", pop);
     const listBox = $(".dd-list", pop);
+    const syncScroll = () => pop.classList.toggle("is-scrolled", pop.scrollTop > 2);
+    pop.addEventListener("scroll", syncScroll, { passive: true });
     inp.addEventListener("input", () => {
       const q = inp.value.trim().toLowerCase();
       const filtered = q ? opts.filter(([v, l, sub]) => `${l} ${sub || ""} ${v}`.toLowerCase().includes(q)) : opts;
       listBox.innerHTML = ddOptsHtml(filtered, el.dataset.value);
       const first = $(".dd-opt[aria-selected=true]", listBox) || $(".dd-opt", listBox);
       if (first) first.classList.add("active");
+      syncScroll();
     });
   } else {
     pop.innerHTML = ddOptsHtml(opts, el.dataset.value);
@@ -400,6 +403,7 @@ function openDD(el) {
   placeDD();
   const curOpt = $(".dd-opt[aria-selected=true]", pop) || $(".dd-opt", pop);
   if (curOpt) { curOpt.classList.add("active"); curOpt.scrollIntoView({ block: "nearest" }); }
+  if (searchable) pop.classList.toggle("is-scrolled", pop.scrollTop > 2);
   if (searchable && matchMedia("(hover: hover)").matches) {
     $(".dd-search-in", pop)?.focus({ preventScroll: true });
   }
