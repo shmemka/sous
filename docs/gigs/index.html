@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261214v84">
+<link rel="stylesheet" href="../shared/sous.css?v=20261214v85">
 <style>
 .when-line{display:flex;align-items:center;gap:12px;color:var(--text-2);font-size:15px;margin-top:12px}
 .when-line .icon{color:var(--text-3)}
@@ -24,14 +24,14 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261214v84"></script>
-<script src="../shared/sous.js?v=20261214v84"></script>
+<script src="../shared/pages.js?v=20261214v85"></script>
+<script src="../shared/sous.js?v=20261214v85"></script>
 <script>
 /* =========================================================
    Подработки и подмены: данные
    Общие функции, шапка, окна и списки в ../shared/sous.js
    ========================================================= */
-const SPECS = ["Мойка", "Полировка", "Химчистка", "Керамика", "Оклейка и PPF", "Прочее"];
+const SPECS = ["Автомойка", "Полировка", "Химчистка", "Керамика", "Оклейка и PPF", "Прочее"];
 const WHEN = [["today", "Сегодня"], ["tomorrow", "Завтра"], ["weekend", "На выходных"], ["later", "Позже"]];
 const whenKey = (day) => day === 0 ? "today" : day === 1 ? "tomorrow" : day === 3 || day === 4 ? "weekend" : "later";
 const PAY_STEPS = [["", "Любая"], ["3000", "от 3 000 ₽"], ["5000", "от 5 000 ₽"], ["8000", "от 8 000 ₽"]];
@@ -43,13 +43,13 @@ function fmtGigWhen(offset) {
 }
 
 let GIGS = [
-  { id: "gig-016", title: "Универсал на выходные", org: "Shine&Go", city: "Казань", area: "Сибирский тракт", spec: "Мойка", day: 3, when: `${fmtGigWhen(3)} (2 дня)`, time: "09:00–18:00", hours: 18, pay: 9500, unit: "за 2 смены", urgent: false, verified: true, posted: 3,
+  { id: "gig-016", title: "Универсал на выходные", org: "Shine&Go", city: "Казань", area: "Сибирский тракт", spec: "Автомойка", day: 3, when: `${fmtGigWhen(3)} (2 дня)`, time: "09:00–18:00", hours: 18, pay: 9500, unit: "за 2 смены", urgent: false, verified: true, posted: 3,
     desc: "Нужен универсальный детейлер на два дня: комплексная мойка, уборка салона и помощь мастерам. Работа по регламенту студии, старший мастер покажет пост и стандарт сдачи.",
     tasks: ["Комплексная мойка кузова и дисков", "Уборка салона и багажника", "Подготовка автомобиля к полировке"],
     bring: ["Опыт комплексной мойки от полугода", "Сменная обувь, форму выдаём", "Химия и инвентарь на месте"],
     place: "Казань, Сибирский тракт, филиал «Центральный»", payout: "на карту в конце каждой смены" },
-  { id: "gig-015", title: "Мойщик на смену завтра", org: "CleanLab", city: "Москва", area: "Варшавское шоссе", spec: "Мойка", day: 1, when: fmtGigWhen(1), time: "09:00–17:00", hours: 8, pay: 2500, unit: "за смену", urgent: true, verified: true, posted: 1,
-    desc: "Подмена основного мойщика. Работа по готовому регламенту, химия и инвентарь на месте.",
+  { id: "gig-015", title: "Специалист автомойки на смену завтра", org: "CleanLab", city: "Москва", area: "Варшавское шоссе", spec: "Автомойка", day: 1, when: fmtGigWhen(1), time: "09:00–17:00", hours: 8, pay: 2500, unit: "за смену", urgent: true, verified: true, posted: 1,
+    desc: "Подмена основного специалиста автомойки. Работа по готовому регламенту, химия и инвентарь на месте.",
     tasks: ["Двухфазная мойка кузова", "Сушка и уборка салона", "Порядок на посту"],
     bring: ["Опыт мойки", "Сменная обувь"],
     place: "Москва, Варшавское шоссе", payout: "наличными в конце смены" },
@@ -73,7 +73,7 @@ let GIGS = [
     tasks: ["Обезжиривание после полировки", "Нанесение керамики в два слоя", "Контроль под лампой"],
     bring: ["Опыт работы с керамикой от года", "Сертификат производителя будет плюсом"],
     place: "Москва, Ленинградский проспект", payout: "на карту после сдачи" },
-  { id: "gig-010", title: "Мойщик в ночную смену", org: "Мойка 24", city: "Казань", area: "проспект Победы", spec: "Мойка", day: 0, when: fmtGigWhen(0), time: "21:00–07:00", hours: 10, pay: 3500, unit: "за смену", urgent: true, verified: false, posted: 5,
+  { id: "gig-010", title: "Специалист автомойки в ночную смену", org: "Автомойка 24", city: "Казань", area: "проспект Победы", spec: "Автомойка", day: 0, when: fmtGigWhen(0), time: "21:00–07:00", hours: 10, pay: 3500, unit: "за смену", urgent: true, verified: false, posted: 5,
     desc: "Круглосуточная мойка, ночью поток небольшой. Подмена на одну ночь.",
     tasks: ["Мойка кузова и дисков", "Уборка салона по запросу"],
     bring: ["Опыт мойки", "Можно без опыта, если готовы учиться на месте"],
@@ -88,9 +88,9 @@ let GIGS = [
 /* Отклики на подработки работодателя Shine&Go */
 const RESP = {
   "gig-016": [
-    { id: "worker-006", name: "Артём Белов", role: "Универсал: мойка и салон", rating: "9", shifts: 9, rate: 9500, fresh: true, msg: "Могу оба дня. Есть опыт уборки салона и подготовки к полировке" },
+    { id: "worker-006", name: "Артём Белов", role: "Универсал: автомойка и салон", rating: "9", shifts: 9, rate: 9500, fresh: true, msg: "Могу оба дня. Есть опыт уборки салона и подготовки к полировке" },
     { id: "worker-002", name: "Александр Волков", role: "Мастер химчистки", rating: "10", shifts: 31, rate: 10000, fresh: true, msg: "Выйду на оба дня, если ставка 10 000 ₽. Химчистку салона могу взять полностью" },
-    { id: "worker-003", name: "Дмитрий Ким", role: "Мойщик", rating: "9", shifts: 14, rate: 9500, fresh: false, msg: "Готов выйти, живу рядом с филиалом" },
+    { id: "worker-003", name: "Дмитрий Ким", role: "Специалист автомойки", rating: "9", shifts: 14, rate: 9500, fresh: false, msg: "Готов выйти, живу рядом с филиалом" },
   ],
   "gig-009": [
     { id: "worker-005", name: "Елена Орлова", role: "Администратор студии", rating: "9", shifts: 4, rate: 3000, fresh: false, msg: "Работала в CRM студии, знаю приёмку с фотофиксацией" },
@@ -102,9 +102,9 @@ GIGS.forEach((g) => { g.responses = g.org === MY_ORG ? responses(g).length : g.r
 /* Исполнители со статусом «готов к подработке» */
 const WORKERS = [
   { id: "worker-001", name: "Михаил Соколов", role: "Полировка и PPF", city: "Москва", spec: "Полировка", rate: 6000, rating: "10", shifts: 23, free: ["weekend", "later"], freeText: "Свободен на выходных", verified: true, me: true },
-  { id: "worker-003", name: "Дмитрий Ким", role: "Мойщик", city: "Москва", spec: "Мойка", rate: 2500, rating: "9", shifts: 14, free: ["today", "tomorrow"], freeText: "Свободен сегодня и завтра", verified: false },
+  { id: "worker-003", name: "Дмитрий Ким", role: "Специалист автомойки", city: "Москва", spec: "Автомойка", rate: 2500, rating: "9", shifts: 14, free: ["today", "tomorrow"], freeText: "Свободен сегодня и завтра", verified: false },
   { id: "worker-002", name: "Александр Волков", role: "Мастер химчистки", city: "Казань", spec: "Химчистка", rate: 4000, rating: "10", shifts: 31, free: ["tomorrow", "weekend"], freeText: "Свободен завтра и на выходных", verified: true },
-  { id: "worker-006", name: "Артём Белов", role: "Универсал: мойка и салон", city: "Казань", spec: "Мойка", rate: 3000, rating: "9", shifts: 9, free: ["today", "weekend"], freeText: "Свободен сегодня и на выходных", verified: true },
+  { id: "worker-006", name: "Артём Белов", role: "Универсал: автомойка и салон", city: "Казань", spec: "Автомойка", rate: 3000, rating: "9", shifts: 9, free: ["today", "weekend"], freeText: "Свободен сегодня и на выходных", verified: true },
   { id: "worker-007", name: "Ильдар Сафин", role: "Оклейщик PPF", city: "Санкт-Петербург", spec: "Оклейка и PPF", rate: 5500, rating: "10", shifts: 12, free: ["later"], freeText: "Свободен со следующей недели", verified: true },
   { id: "worker-004", name: "Руслан Галиев", role: "Специалист по керамике", city: "Казань", spec: "Керамика", rate: 7000, rating: "10", shifts: 18, free: ["weekend"], freeText: "Свободен на выходных", verified: true },
 ];
@@ -516,7 +516,7 @@ function createModal(editId) {
     <form class="m-body" id="mform">
       <label class="field"><span>Что нужно сделать</span><input class="input" name="title" required placeholder="Например, полировщик на 1 день" value="${g ? esc(g.title) : esc(dr?.title || "")}" autofocus></label>
       <div class="grid2">
-        <div class="field"><span>Тип работ</span>${dd({ key: "f-spec", name: "spec", value: g?.spec || dr?.spec || "Мойка", options: SPECS })}</div>
+        <div class="field"><span>Тип работ</span>${dd({ key: "f-spec", name: "spec", value: g?.spec || dr?.spec || "Автомойка", options: SPECS })}</div>
         <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: g?.city || dr?.city || "Москва", options: CITIES.slice(1) })}</div>
       </div>
       <div class="grid2">

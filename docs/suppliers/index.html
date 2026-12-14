@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261214v84">
+<link rel="stylesheet" href="../shared/sous.css?v=20261214v85">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -25,6 +25,9 @@
 .p-head small{display:block;font-size:13px;color:var(--text-3);margin-top:2px}
 .meter{height:6px;border-radius:3px;background:var(--fill-2);overflow:hidden}
 .meter i{display:block;height:100%;border-radius:3px;background:var(--accent-fill);box-shadow:var(--accent-ring)}
+.c-progress{display:grid;gap:6px;margin-top:10px;max-width:440px}
+.c-progress-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:var(--text-2)}
+.c-progress-head b{color:var(--text);font-weight:600}
 .p-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--text-2)}
 @media (max-width:640px){
   .price{grid-template-columns:minmax(0,1fr) auto}
@@ -41,8 +44,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261214v84"></script>
-<script src="../shared/sous.js?v=20261214v84"></script>
+<script src="../shared/pages.js?v=20261214v85"></script>
+<script src="../shared/sous.js?v=20261214v85"></script>
 <script>
 /* =========================================================
    Поставщики и закупки: каталог (#/) и профиль поставщика (#/v/id)
@@ -110,7 +113,7 @@ const SUPPLIERS = [
       ["Ceramic Top, быстрый кварц", "1 л", 1650, true]
     ],
     reviewsList: [
-      ["АвтоПрофи, Москва", "Ноябрь 2026", "Хорошая цена за литр на потоковой мойке, пена держится плотно"]
+      ["АвтоПрофи, Москва", "Ноябрь 2026", "Хорошая цена за литр на потоковой автомойке, пена держится плотно"]
     ]
   },
   {
@@ -307,7 +310,8 @@ function purchaseCard(p) {
       ${mine ? `<span class="mine-tag">${icon("check")}Ваша партия</span>` : ""}
       <h2 class="c-title"><a href="#/v/${p.supplierId}">${esc(p.title)}</a></h2>
       <div class="c-org"><span>${esc(p.supplier)}</span>${verifiedMark()}</div>
-      <div class="meta"><span>${icon("pin")}${p.city}</span><span>${cur}/${p.total} ${p.unit} (${pct}%)</span><span>${closed ? "Сбор закрыт" : plural(p.daysLeft, "день", "дня", "дней")}</span>${joinedQty > 0 ? `<span style="color:var(--ok)">Ваш заказ: ${joinedQty} ${p.unit}</span>` : ""}</div>
+      <div class="meta"><span>${icon("pin")}${p.city}</span>${closed ? `<span>Сбор закрыт</span>` : ""}${joinedQty > 0 ? `<span style="color:var(--ok)">Ваш заказ: ${joinedQty} ${p.unit}</span>` : ""}</div>
+      <div class="c-progress"><div class="c-progress-head"><span>Собрано <b>${cur} из ${p.total} ${p.unit}</b></span><b class="num">${pct}%</b></div><div class="meter"><i style="width:${pct}%"></i></div></div>
       <p class="c-desc">${esc(p.desc)}</p>
     </div>
     <div class="c-side">
@@ -356,8 +360,8 @@ function catalogView() {
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">
         <div class="tabs" role="tablist" aria-label="Разделы закупок">
-          <button type="button" class="tab" role="tab" aria-selected="${!isPur}" data-act="tab" data-tab="suppliers">Поставщики <small class="num">${SUPPLIERS.length}</small></button>
           <button type="button" class="tab" role="tab" aria-selected="${isPur}" data-act="tab" data-tab="purchases">Коллективные закупки <small class="num">${PURCHASES.length}</small></button>
+          <button type="button" class="tab" role="tab" aria-selected="${!isPur}" data-act="tab" data-tab="suppliers">Поставщики <small class="num">${SUPPLIERS.length}</small></button>
         </div>
         ${headAction()}
       </div>

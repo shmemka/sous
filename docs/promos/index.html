@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261214v84">
+<link rel="stylesheet" href="../shared/sous.css?v=20261214v85">
 <style>
 .qr-box{width:208px;height:208px;margin:4px auto 12px;padding:12px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow)}
 .qr-box svg{width:100%;height:100%;display:block}
@@ -69,13 +69,13 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261214v84"></script>
-<script src="../shared/sous.js?v=20261214v84"></script>
+<script src="../shared/pages.js?v=20261214v85"></script>
+<script src="../shared/sous.js?v=20261214v85"></script>
 <script>
 /* =========================================================
    Кэшбэк и акции: данные и состояние
    ========================================================= */
-const CATEGORIES = ["Химчистка", "Керамика", "Мойка", "Полировка", "Диагностика", "Кросс-промо"];
+const CATEGORIES = ["Химчистка", "Керамика", "Автомойка", "Полировка", "Диагностика", "Кросс-промо"];
 const KINDS = [["promo", "Акция"], ["cashback", "Кэшбэк"]];
 const PROOFS = [["qr", "По QR-коду"], ["receipt", "По чеку"]];
 const PROMO_CITIES = ["Все города", "Вся Россия", ...CITIES.slice(1)];
@@ -151,7 +151,7 @@ const BASE_PROMOS = [
     org: "CleanLab",
     city: "Москва",
     verified: true,
-    category: "Мойка",
+    category: "Автомойка",
     kind: "promo",
     proof: "qr",
     benefit: "−500 ₽",
@@ -214,7 +214,7 @@ const BASE_PROMOS = [
     org: "Shine&Go",
     city: "Москва",
     verified: true,
-    category: "Мойка",
+    category: "Автомойка",
     kind: "cashback",
     proof: "qr",
     benefit: "500 ₽",
@@ -1062,7 +1062,7 @@ function fmtShortRuDate(iso) {
 const CAT_ACCUSATIVE = {
   "Химчистка": "химчистку",
   "Керамика": "керамику",
-  "Мойка": "мойку",
+  "Автомойка": "мойку",
   "Полировка": "полировку",
   "Диагностика": "диагностику",
   "Кросс-промо": "кросс-промо",

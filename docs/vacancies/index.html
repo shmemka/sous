@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=Geologica:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Onest:wght@500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Tektur:wght@600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261214v84">
-<link rel="stylesheet" href="designs.css?v=20261214v84">
+<link rel="stylesheet" href="../shared/sous.css?v=20261214v85">
+<link rel="stylesheet" href="designs.css?v=20261214v85">
 </head>
 <body>
 <a class="sr-only" href="#app">Перейти к содержимому</a>
@@ -21,14 +21,14 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261214v84"></script>
-<script src="../shared/sous.js?v=20261214v84"></script>
+<script src="../shared/pages.js?v=20261214v85"></script>
+<script src="../shared/sous.js?v=20261214v85"></script>
 <script>
 /* =========================================================
    Вакансии и резюме: данные
    Общие функции, шапка, окна и списки в ../shared/sous.js
    ========================================================= */
-const SPECS = ["Мойка", "Полировка", "Химчистка", "Керамика", "Плёнки и PPF", "Администратор"];
+const SPECS = ["Автомойка", "Полировка", "Химчистка", "Керамика", "Плёнки и PPF", "Администратор"];
 const EXPERIENCE = ["Без опыта", "От 1 года", "От 3 лет"];
 const SCHEDULES = ["Полный день", "Сменный", "Гибкий"];
 const SALARY_STEPS = [["", "Любая"], ["60000", "от 60 000 ₽"], ["80000", "от 80 000 ₽"], ["100000", "от 100 000 ₽"]];
@@ -42,7 +42,7 @@ let VACANCIES = [
     desc: "Полировка кузова и фар, восстановительная и защитная обработка. Работа в команде из шести мастеров.",
     duties: ["Абразивная и защитная полировка кузова", "Восстановление фар и оптики", "Нанесение защитных составов"],
     terms: ["График 2/2 по 12 часов", "Оклад и процент от выработки", "Оплачиваемое обучение керамике"], place: "Москва, Варшавское шоссе" },
-  { id: "vac-020", title: "Мойщик автомобилей", org: "CleanLab", city: "Санкт-Петербург", from: 65000, to: 80000, schedule: "Сменный", exp: "Без опыта", spec: "Мойка", days: 2, verified: true,
+  { id: "vac-020", title: "Специалист автомойки", org: "CleanLab", city: "Санкт-Петербург", from: 65000, to: 80000, schedule: "Сменный", exp: "Без опыта", spec: "Автомойка", days: 2, verified: true,
     desc: "Комплексная мойка, сушка и базовая уборка салона. Научим стандартам студии за первую неделю.",
     duties: ["Двухфазная мойка кузова", "Сушка и уборка салона", "Подготовка поста к следующему автомобилю"],
     terms: ["График 2/2", "Обучение за счёт компании", "Форма и химия выдаются"], place: "Санкт-Петербург, Приморский район" },
@@ -62,8 +62,8 @@ let VACANCIES = [
     desc: "Полная и частичная оклейка автомобилей виниловыми и полиуретановыми плёнками.",
     duties: ["Оклейка кузова винилом и PPF", "Демонтаж старых плёнок", "Контроль качества кромок"],
     terms: ["Пятидневка", "Сдельная оплата с минимальной ставкой", "Плёнки ведущих производителей"], place: "Санкт-Петербург, Выборгский район" },
-  { id: "vac-015", title: "Мойщик-универсал", org: "Мойка 24", city: "Казань", from: 55000, to: 70000, schedule: "Гибкий", exp: "Без опыта", spec: "Мойка", days: 9, verified: false,
-    desc: "Мойка кузова, уборка салона, работа на круглосуточной мойке. Можно совмещать с учёбой.",
+  { id: "vac-015", title: "Специалист автомойки (универсал)", org: "Автомойка 24", city: "Казань", from: 55000, to: 70000, schedule: "Гибкий", exp: "Без опыта", spec: "Автомойка", days: 9, verified: false,
+    desc: "Мойка кузова, уборка салона, работа на круглосуточной автомойке. Можно совмещать с учёбой.",
     duties: ["Мойка кузова и дисков", "Уборка салона", "Поддержание порядка на посту"],
     terms: ["Гибкий график, смены от 6 часов", "Выплаты каждую неделю", "Можно без опыта, научим"], place: "Казань, проспект Победы" },
 ];
@@ -466,6 +466,16 @@ function applySuccess(id) {
     <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${msgHref}">Сообщения</a></div>`;
 }
 
+function inferSpec(title) {
+  const t = String(title || "").toLowerCase();
+  if (/админ|менеджер|управ/.test(t)) return "Администратор";
+  if (/плёнк|пленк|ppf|винил|оклей/.test(t)) return "Плёнки и PPF";
+  if (/керам|кварц|жидк/.test(t)) return "Керамика";
+  if (/химчист|салон/.test(t)) return "Химчистка";
+  if (/полиров|детейл/.test(t)) return "Полировка";
+  return "Автомойка";
+}
+
 function createModal(editId) {
   const guest = state.role === "guest";
   const v = editId ? VACANCIES.find((x) => x.id === editId) : null;
@@ -474,19 +484,16 @@ function createModal(editId) {
   openModal(`${mHead(v ? "Изменить вакансию" : "Новая вакансия")}
     <form class="m-body" id="mform">
       <label class="field"><span>Должность</span><input class="input" name="title" required placeholder="Например, детейлер-полировщик" value="${v ? esc(v.title) : esc(dr?.title || "")}" autofocus></label>
+      <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: defCity, options: CITIES.slice(1) })}</div>
       <div class="grid2">
-        <div class="field"><span>Специализация</span>${dd({ key: "f-spec", name: "spec", value: v?.spec || dr?.spec, options: SPECS })}</div>
-        <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: defCity, options: CITIES.slice(1) })}</div>
+        <label class="field"><span>Зарплата от, ₽</span><input class="input num" name="from" inputmode="numeric" required placeholder="80 000" value="${v ? v.from : esc(dr?.from || "")}"></label>
+        <label class="field"><span>Зарплата до, ₽</span><input class="input num" name="to" inputmode="numeric" placeholder="120 000" value="${v?.to || esc(dr?.to || "")}"></label>
       </div>
       <div class="grid2">
         <div class="field"><span>График</span>${dd({ key: "f-schedule", name: "schedule", value: v?.schedule || dr?.schedule, options: SCHEDULES })}</div>
         <div class="field"><span>Опыт</span>${dd({ key: "f-exp", name: "exp", value: v?.exp || dr?.exp, options: EXPERIENCE })}</div>
       </div>
-      <div class="grid2">
-        <label class="field"><span>Зарплата от, ₽</span><input class="input num" name="from" inputmode="numeric" required placeholder="80 000" value="${v ? v.from : esc(dr?.from || "")}"></label>
-        <label class="field"><span>Зарплата до, ₽</span><input class="input num" name="to" inputmode="numeric" placeholder="120 000" value="${v?.to || esc(dr?.to || "")}"></label>
-      </div>
-      <label class="field"><span>Что делать и какие условия</span><textarea class="textarea" name="desc" required placeholder="Обязанности, график, что даёт компания">${v ? esc(v.desc) : esc(dr?.desc || "")}</textarea></label>
+      ${v ? `<label class="field"><span>Что делать и какие условия</span><textarea class="textarea" name="desc" required placeholder="Обязанности, график, что даёт компания">${esc(v.desc)}</textarea></label>` : ""}
     </form>
     <div class="m-foot">${guest ? `<button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">Сохранить и войти</button>`
       : `<button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send" data-edit="${editId || ""}">${v ? "Сохранить" : "Разместить"}</button>`}</div>`);
@@ -661,15 +668,18 @@ const PAGE = {
         if (cur) {
           const nextCity = d.city || "Москва";
           const nextPlace = cur.place && cur.city === nextCity ? cur.place : nextCity;
-          Object.assign(cur, { title: d.title, spec: d.spec, city: nextCity, place: nextPlace, schedule: d.schedule, exp: d.exp, from: num(d.from), to: num(d.to) || null, desc: d.desc });
+          const nextDesc = d.desc || cur.desc;
+          Object.assign(cur, { title: d.title, spec: d.spec || cur.spec || inferSpec(d.title), city: nextCity, place: nextPlace, schedule: d.schedule, exp: d.exp, from: num(d.from), to: num(d.to) || null, desc: nextDesc });
           saveVacState(cur);
         }
         closeModal(); toast("Вакансия обновлена", "Изменения уже видны в каталоге"); render(); return;
       }
       const orgName = roleAccountProfile("employer").name || ROLES.employer.name;
       const city = String(d.city || "Москва").split(",")[0].trim() || "Москва";
-      VACANCIES.unshift({ id: "vac-" + Date.now(), isCustom: true, paused: false, title: d.title, org: orgName, city, from: num(d.from), to: num(d.to) || null, schedule: d.schedule, exp: d.exp, spec: d.spec, days: 0, verified: true, responses: 0, fresh: 0,
-        desc: d.desc, duties: [d.desc], terms: ["Условия уточняются у работодателя"], place: d.city || city });
+      const desc = d.desc || "Обязанности и условия уточняются у работодателя.";
+      const duties = d.desc ? [d.desc] : ["Уточняются при отклике"];
+      VACANCIES.unshift({ id: "vac-" + Date.now(), isCustom: true, paused: false, title: d.title, org: orgName, city, from: num(d.from), to: num(d.to) || null, schedule: d.schedule, exp: d.exp, spec: d.spec || inferSpec(d.title), days: 0, verified: true, responses: 0, fresh: 0,
+        desc, duties, terms: ["Условия уточняются у работодателя"], place: d.city || city });
       saveVacState();
       closeModal(); location.hash = state.vacancyCatalogHref || "#/"; render(); toast("Вакансия размещена", `Опубликована в городе ${city}`);
     },
