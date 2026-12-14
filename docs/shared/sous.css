@@ -428,6 +428,10 @@ html[data-theme="light"] .squish-switch:not([data-on]) .squish-switch__thumb{
 .mine-tag{display:inline-flex;align-items:center;gap:6px;margin-bottom:4px;font-size:13px;font-weight:500;color:var(--primary)}
 .panel.mine-card:not(.action-card){padding:14px 20px;display:flex;align-items:center}
 .panel.mine-card .mine-tag{margin-bottom:0}
+.card:has(> .c-main > .mine-tag){margin-top:12px;padding-top:26px}
+.panel.action-card:has(> .mine-tag){position:relative;margin-top:12px;padding-top:26px}
+.card > .c-main > .mine-tag,.panel.action-card > .mine-tag{position:absolute;top:-13px;left:20px;z-index:4;margin:0;padding:7px 12px;border-radius:8px;background:var(--accent-fill);box-shadow:var(--accent-ring),0 4px 12px rgba(217,65,10,.26);font:600 12.5px/1 var(--font-display);letter-spacing:.01em;color:#fff;pointer-events:none;white-space:nowrap}
+.card > .c-main > .mine-tag .icon,.panel.action-card > .mine-tag .icon{display:none}
 .urgent{display:inline-flex;align-items:center;gap:6px;margin-bottom:4px;font-size:13px;font-weight:600;color:var(--text)}
 .urgent .icon{width:14px;height:14px;color:var(--primary)}
 /* Отклики на подработку или заявку: список у владельца */
@@ -899,6 +903,8 @@ a.pp-row:hover{background:var(--fill-2)}
   .card,.panel,.mini,.d-head,.d-main,.aside,.action-card,.auth-card,.empty{min-width:0;max-width:100%}
   .c-title,.d-head h1,.prose,.c-desc,.d-person h1{overflow-wrap:anywhere}
   .card{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px}
+  .card:has(> .c-main > .mine-tag){margin-top:10px;padding-top:24px}
+  .card > .c-main > .mine-tag,.panel.action-card > .mine-tag{left:16px;top:-12px;padding:6px 10px;font-size:12px}
   .card.person{grid-template-columns:40px minmax(0,1fr);gap:14px 12px}
   .tile{width:40px;height:40px;font-size:16px;border-radius:10px}
   .c-title{font-size:18px}
