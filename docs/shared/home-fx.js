@@ -192,25 +192,25 @@ void main() {
   function getSettings() {
     const isLight = document.documentElement.dataset.theme === 'light';
     return {
-      colorA: parseColor('#ff8c42'),
-      colorB: parseColor('#d9410a'),
-      blend: 0.48,
+      colorA: parseColor('#ff9b4e'),
+      colorB: parseColor('#f05218'),
+      blend: 0.45,
       frame: ORIGINS['top-right'],
       speed: 1.4 * 0.4,
-      intensity: (isLight ? 1.55 : 1.35) * 0.75,
+      intensity: (isLight ? 2.15 : 2.1) * 0.75,
       spread: clamp(2.6, 0.1, 8) * 0.225,
-      density: clamp(3.2, 1, 40),
-      sharpness: 0.22,
+      density: clamp(3.8, 1, 40),
+      sharpness: 0.34,
       tilt: 0,
-      falloff: 1.45,
-      glow: 0.85 * 1.2,
+      falloff: 1.3,
+      glow: 1.15 * 1.2,
       saturation: 0.92,
       dust: 0,
       followMouse: true,
       mouseInfluence: 0.35,
       intro: true,
       light: isLight,
-      opacity: isLight ? 0.42 : 0.58,
+      opacity: isLight ? 0.56 : 0.82,
       maxRatio: 2
     };
   }
