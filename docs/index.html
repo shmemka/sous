@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>СОУС | Экосистема сферы автоуслуг: автомойка, детейлинг, автосервис</title>
 <meta name="description" content="Заявки на услуги, вакансии и смены, оптовые закупки и проверенные студии на карте. Экосистема для автовладельцев, студий, мастеров и поставщиков.">
-<link rel="icon" type="image/png" href="assets/logo.png?v=20261214v86">
+<link rel="icon" type="image/png" href="assets/logo.png?v=20261214v87">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/sous.css?v=20261214v86">
+<link rel="stylesheet" href="shared/sous.css?v=20261214v87">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 :root{
@@ -18,9 +18,17 @@
   --r-lg:20px;
   --r-card:14px;
   --shadow-sm:0 6px 20px rgba(0,0,0,.28);
+  --card-bg:#1e130e;
+  --card-bg-hover:#281912;
+  --card-bg-active:linear-gradient(135deg,rgba(255,112,51,.24) 0%,rgba(255,112,51,.10) 60%,#261710 100%);
+  --card-shadow:none;
 }
 html[data-theme="light"]{
   --shadow-sm:0 4px 14px rgba(26,20,17,.05);
+  --card-bg:#ffffff;
+  --card-bg-hover:#f5efea;
+  --card-bg-active:linear-gradient(135deg,rgba(217,65,10,.14) 0%,rgba(217,65,10,.05) 60%,#ffffff 100%);
+  --card-shadow:0 2px 10px rgba(26,20,17,.06);
 }
 
 @keyframes panelIn{from{opacity:0;translate:0 10px}}
@@ -59,7 +67,7 @@ html[data-theme="light"] .hero-sheen::before{
     linear-gradient(122deg,transparent 24%,rgba(255,255,255,.55) 44%,rgba(217,65,10,.07) 50%,rgba(255,255,255,.35) 56%,transparent 72%);
 }
 .hero .wrap{position:relative;z-index:2}
-.h-card{background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--line-2),var(--line) 60%) border-box;border:1px solid transparent;border-radius:var(--r-card)}
+.h-card{background:var(--card-bg);border:0;border-radius:var(--r-card);box-shadow:var(--card-shadow)}
 .hero{position:relative;overflow:clip;background:transparent;color:var(--text);padding:clamp(40px,5vw,72px) 0 clamp(48px,6vw,80px)}
 .hero-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);align-items:center}
 .hero-copy{position:relative;z-index:2}
@@ -70,16 +78,16 @@ html[data-theme="light"] .hero-sheen::before{
 .roles{scroll-margin-top:80px}
 .role-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .role-tab:nth-child(5){grid-column:1 / -1}
-.role-tab{position:relative;overflow:hidden;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;min-height:54px;padding:12px 16px;border-radius:var(--r-card);font-size:15px;font-weight:600;line-height:1.2;text-align:left;color:var(--text);background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--line-2),var(--line) 60%) border-box;border:1px solid transparent;transition:background .22s var(--ease-out),color .22s var(--ease-out),transform .24s var(--ease-out),box-shadow .28s var(--ease-out)}
+.role-tab{position:relative;overflow:hidden;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;min-height:54px;padding:12px 16px;border-radius:var(--r-card);font-size:15px;font-weight:600;line-height:1.2;text-align:left;color:var(--text);background:var(--card-bg);border:0;box-shadow:var(--card-shadow);transition:background .22s var(--ease-out),color .22s var(--ease-out),transform .24s var(--ease-out),box-shadow .28s var(--ease-out)}
 .role-tab:active{transform:scale(.97)}
 .role-tab .ti{display:grid;place-items:center;flex:none;color:var(--primary);transition:color .2s var(--ease-out),transform .26s var(--ease-out)}
 #app .role-tab .icon{width:20px;height:20px}
-.role-tab:hover{background:linear-gradient(var(--surface-hover),var(--surface-hover)) padding-box,linear-gradient(180deg,var(--line-strong),var(--line-2)) border-box}
+.role-tab:hover{background:var(--card-bg-hover)}
 @media (hover:hover) and (pointer:fine){
   .role-tab:hover .ti{transform:scale(1.08)}
 }
 .role-tab:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.role-tab[aria-selected="true"]{background:linear-gradient(135deg,rgba(255,112,51,.22) 0%,rgba(255,112,51,.08) 55%,rgba(255,112,51,.03) 100%) padding-box,linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,rgba(255,112,51,.6),rgba(255,112,51,.22)) border-box;color:var(--text)}
+.role-tab[aria-selected="true"]{background:var(--card-bg-active);color:var(--text)}
 .role-tab[aria-selected="true"] .ti{color:var(--primary)}
 .role-panel{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;margin-top:clamp(32px,4vw,48px)}
 .role-panel[hidden]{display:none}
@@ -87,11 +95,13 @@ html[data-theme="light"] .hero-sheen::before{
 .checks{display:grid;gap:10px;margin-top:20px}
 .checks li{display:flex;gap:10px;font-size:15px;color:var(--text-2)}
 .checks .icon{color:var(--ok);margin-top:3px}
-.btn.reg{margin-top:22px;min-height:44px;box-shadow:inset 0 0 0 1px var(--line-2)}
+.btn.reg{margin-top:22px;min-height:44px;background:var(--card-bg);border:0;box-shadow:var(--card-shadow)}
+.btn.reg::before{display:none}
+.btn.reg:hover{background:var(--card-bg-hover)}
 #app .btn.reg .icon{width:16px;height:16px;color:var(--primary)}
 .role-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .role-tile{position:relative;overflow:hidden;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;transition:background .22s var(--ease-out),transform .26s var(--ease-out),box-shadow .28s var(--ease-out)}
-.role-tile:hover{background:linear-gradient(var(--surface-hover),var(--surface-hover)) padding-box,linear-gradient(180deg,var(--line-strong),var(--line-2)) border-box}
+.role-tile:hover{background:var(--card-bg-hover)}
 @media (hover:hover) and (pointer:fine){
   .role-tile:hover{transform:scale(1.012);box-shadow:var(--shadow-sm)}
   .role-tile:hover .ti{transform:scale(1.06)}
@@ -105,8 +115,8 @@ html[data-theme="light"] .hero-sheen::before{
 .role-tile.main .ti{background:var(--accent-fill);color:#fff;box-shadow:var(--accent-ring)}
 
 /* 2. Platform Directory (Linear-style Hairline Grid) */
-.dir-grid{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border-radius:var(--r-lg);overflow:hidden}
-.dir-col{background:var(--surface);padding:22px 18px 16px;display:flex;flex-direction:column}
+.dir-grid{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--card-shadow)}
+.dir-col{background:var(--card-bg);padding:22px 18px 16px;display:flex;flex-direction:column}
 .dir-col h3{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--primary);margin-bottom:14px}
 .dir-col h3 .icon{width:17px;height:17px;color:var(--text)}
 .dir-col a{display:block;padding:10px 0;border-top:1px solid var(--line);transition:color .16s var(--ease)}
@@ -125,17 +135,17 @@ html[data-theme="light"] .hero-sheen::before{
 .step-item h3{font-size:17px;font-weight:600;letter-spacing:-.015em;margin-bottom:6px}
 .step-item p{font-size:14.5px;line-height:1.55;color:var(--text-2)}
 
-.trust-grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-radius:var(--r-lg);overflow:hidden}
-.trust-cell{background:var(--surface);padding:22px 20px}
+.trust-grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--card-shadow)}
+.trust-cell{background:var(--card-bg);padding:22px 20px}
 .trust-cell .icon{width:20px;height:20px;color:var(--primary);margin-bottom:12px}
 .trust-cell b{display:block;font-size:15.5px;font-weight:600;margin-bottom:5px}
 .trust-cell p{font-size:13.5px;line-height:1.5;color:var(--text-2)}
 
 .trust-foot{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.org-pill{position:relative;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r-md);background:var(--surface);font-size:13.5px;font-weight:500;line-height:1.38;color:var(--text-2)}
+.org-pill{position:relative;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r-md);background:var(--card-bg);box-shadow:var(--card-shadow);font-size:13.5px;font-weight:500;line-height:1.38;color:var(--text-2)}
 .org-pill img{width:32px;height:32px;flex:none}
 
-.manifest{position:relative;margin-top:12px;border-radius:var(--r-md);background:var(--surface)}
+.manifest{position:relative;margin-top:12px;border-radius:var(--r-md);background:var(--card-bg);box-shadow:var(--card-shadow)}
 .manifest summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 18px;font-size:14.5px;font-weight:600;cursor:pointer;list-style:none;color:var(--text)}
 .manifest summary::-webkit-details-marker,.qa summary::-webkit-details-marker{display:none}
 .manifest summary .icon{color:var(--text-3);transition:transform .28s var(--ease-out),color .2s var(--ease)}
@@ -144,17 +154,9 @@ html[data-theme="light"] .hero-sheen::before{
 .is-animating{overflow:hidden}
 .m-body{display:grid;gap:10px;padding:0 18px 18px;font-size:14.5px;color:var(--text-2);line-height:1.62;max-width:860px}
 
-/* Signature top-fade specular borders for home sections */
-:is(.dir-grid,.trust-grid,.org-pill,.manifest,.end-box)::before{
-  content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(180deg,var(--edge-top) 0%,var(--edge-mid) 45%,transparent 100%);
-  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;
-  transition:background .2s var(--ease);
-}
-html[data-theme="light"] :is(.dir-grid,.trust-grid,.org-pill,.manifest,.end-box)::before{
-  background:var(--edge-top);
-}
+.end{padding:0 0 clamp(60px,7.5vw,92px)}
+.end-box{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;padding:clamp(28px,4.2vw,48px);border-radius:var(--r-lg);background:radial-gradient(64% 130% at 96% 0%,rgba(255,107,44,.22),transparent 62%),var(--card-bg);box-shadow:var(--shadow)}
+html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,rgba(217,65,10,.10),transparent 62%),#ffffff}
 .end-copy{max-width:560px}
 .end-copy p{margin-top:10px;font-size:15.5px;color:var(--text-2);line-height:1.5}
 .end-acts{display:flex;flex-wrap:wrap;gap:10px}
@@ -555,8 +557,8 @@ html[data-theme="light"] :is(.dir-grid,.trust-grid,.org-pill,.manifest,.end-box)
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="shared/pages.js?v=20261214v86"></script>
-<script src="shared/sous.js?v=20261214v86"></script>
+<script src="shared/pages.js?v=20261214v87"></script>
+<script src="shared/sous.js?v=20261214v87"></script>
 <script>
 const PAGE = {
   section: "/",
