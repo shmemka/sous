@@ -13,56 +13,65 @@
 <style>
 #app{min-width:0;width:100%;overflow-x:clip}
 .an-head-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.an-lead-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.an-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
-.an-controls .dd{min-width:170px}
-.an-wrap{padding:20px 0 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.an-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:4px}
+.an-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.an-filters .dd{min-width:160px}
+.an-q-link{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 10px;border-radius:var(--r-control);font-size:13.5px;font-weight:500;color:var(--text-3);transition:color .16s var(--ease),background-color .16s var(--ease)}
+.an-q-link:hover{color:var(--text);background:var(--fill)}
+.an-wrap{padding:16px 0 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .an-wrap>*{min-width:0}
-.an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.an-kpi{padding:18px 20px;border-radius:var(--r-card);background:var(--surface);display:grid;gap:8px;align-content:start}
-.an-kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.an-kpi-lbl{font-size:12.5px;font-weight:500;color:var(--text-3)}
-.an-kpi-val{font:700 clamp(24px,2.4vw,30px)/1.05 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
-.an-kpi-sub{font-size:12.5px;color:var(--text-2)}
-.an-delta{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-hero{padding:0;overflow:hidden}
+.an-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.an-metric{padding:20px 22px;display:grid;gap:6px;align-content:start;position:relative}
+.an-metric+.an-metric{border-left:1px solid var(--line)}
+.an-metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.an-metric-lbl{font-size:12.5px;font-weight:500;color:var(--text-3)}
+.an-metric-val{font:700 clamp(22px,2.3vw,28px)/1.08 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
+.an-metric-sub{font-size:12px;color:var(--text-3)}
+.an-delta{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .an-delta.ok{color:var(--ok)}
 .an-delta.warn{color:var(--primary)}
 .an-delta.danger{color:var(--danger)}
 .an-delta.muted{color:var(--text-3)}
-.an-main-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:stretch}
-.an-sec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
-.an-panel{display:flex;flex-direction:column;gap:14px}
-.an-panel .panel-head{margin-bottom:0}
-.an-q-link{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:var(--text-3);white-space:nowrap;transition:color .16s var(--ease)}
-.an-q-link:hover{color:var(--primary)}
-.an-chart-box{width:100%;overflow:hidden;border-radius:12px;background:var(--sunken);padding:14px 12px 10px;flex:1;display:grid;place-items:center}
-.an-chart-box svg{display:block;width:100%;height:auto;max-height:230px}
+.an-chart-area{padding:20px 22px 18px;display:grid;gap:12px}
+.an-chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.an-chart-head h2{font:600 15px/1.2 var(--font-display);color:var(--text)}
+.an-chart-head span{font-size:12.5px;color:var(--text-3)}
+.an-chart-svg{width:100%;overflow:hidden}
+.an-chart-svg svg{display:block;width:100%;height:auto;max-height:240px}
 .an-chart-empty{padding:32px 16px;text-align:center;color:var(--text-2);font-size:14px;display:grid;gap:6px;justify-items:center}
 .an-chart-empty .icon{color:var(--text-3);width:24px;height:24px}
-.an-source{font-size:12px;color:var(--text-3);margin-top:auto}
-.an-dist-list{display:grid;gap:8px}
-.an-dist{display:grid;gap:8px;width:100%;padding:12px 14px;border-radius:12px;background:var(--fill);text-align:left;transition:background-color .14s var(--ease)}
-.an-dist:hover{background:var(--fill-2)}
-.an-dist.is-on{background:var(--seg-on)}
-.an-dist-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.an-dist-top b{font-size:14px;font-weight:600;color:var(--text)}
-.an-dist.is-on .an-dist-top b{color:var(--primary)}
-.an-dist-top span{font-size:12.5px;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.an-dist-bar{height:5px;border-radius:999px;background:var(--fill-2);overflow:hidden}
-.an-dist-bar i{display:block;height:100%;border-radius:999px;background:var(--primary)}
-.an-dist.is-nodata .an-dist-bar i{background:var(--text-3);opacity:.25}
-.an-dist-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-3)}
-.an-list{display:grid;gap:8px}
-.an-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-radius:10px;background:var(--fill);transition:background-color .16s var(--ease)}
-a.an-item:hover{background:var(--fill-2)}
-a.an-item .icon{color:var(--text-3);flex:none;transition:transform .16s var(--ease),color .16s var(--ease)}
-a.an-item:hover .icon{color:var(--primary);transform:translateX(2px)}
-.an-item b{display:block;font-size:13.5px;font-weight:600;color:var(--text)}
-.an-item small{display:block;font-size:12px;color:var(--text-3);margin-top:2px}
-.an-calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.an-calc-res{margin-top:auto;padding:14px 16px;border-radius:12px;background:var(--sunken);display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.an-calc-res b{font:700 22px/1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--primary)}
-.an-calc-res span{font-size:12.5px;color:var(--text-2)}
+.an-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.an-panel{display:grid;gap:14px;align-content:start}
+.an-panel-hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.an-panel-hd h2{font:600 16px/1.2 var(--font-display)}
+.an-col-lbls{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:500;color:var(--text-3);padding:0 12px;margin-bottom:-4px}
+.an-bars{display:grid;gap:6px}
+.an-bar-row{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:42px;padding:8px 12px;border-radius:10px;background:transparent;text-align:left;cursor:pointer;transition:background-color .14s var(--ease)}
+.an-bar-row:hover{background:var(--fill)}
+.an-bar-row.is-on{box-shadow:inset 0 0 0 1.5px rgba(255,112,51,.45)}
+.an-bar-fill{position:absolute;inset:0 auto 0 0;background:var(--fill);border-radius:10px;pointer-events:none;transition:width .28s var(--ease-out),background-color .16s var(--ease)}
+.an-bar-row.is-on .an-bar-fill{background:rgba(255,112,51,.16)}
+.an-bar-l,.an-bar-r{position:relative;z-index:1;display:flex;align-items:baseline;gap:8px;min-width:0}
+.an-bar-l b{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-bar-row.is-on .an-bar-l b{color:var(--primary)}
+.an-bar-l span{font-size:12px;color:var(--text-3);white-space:nowrap}
+.an-bar-r b{font-size:13.5px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-bar-r span{font-size:12px;color:var(--text-3);white-space:nowrap}
+.an-rows{display:grid;gap:2px}
+.an-line-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px;border-radius:10px;transition:background-color .14s var(--ease)}
+a.an-line-row:hover{background:var(--fill)}
+.an-line-row b{display:block;font-size:14px;font-weight:600;color:var(--text)}
+.an-line-row small{display:block;font-size:12px;color:var(--text-3);margin-top:1px}
+a.an-line-row .icon{color:var(--text-3);flex:none;transition:transform .16s var(--ease),color .16s var(--ease)}
+a.an-line-row:hover .icon{color:var(--primary);transform:translateX(2px)}
+.an-sub-sep{height:1px;background:var(--line);margin:4px 0}
+.an-calc-panel{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:20px;align-items:center}
+.an-calc-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.an-calc-out{padding:18px 20px;border-radius:14px;background:var(--fill);display:grid;gap:6px}
+.an-calc-out span{font-size:12.5px;color:var(--text-3)}
+.an-calc-out b{font:700 clamp(24px,2.6vw,30px)/1.05 var(--font-display);font-variant-numeric:tabular-nums;color:var(--primary)}
+.an-calc-out small{font-size:13px;color:var(--text-2)}
 .an-pos-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px 20px}
 .an-pos-cell{display:grid;gap:3px}
 .an-pos-cell span{font-size:12px;color:var(--text-3)}
@@ -90,9 +99,6 @@ html[data-theme="light"] .an-msg.mine{background:rgba(217,65,10,.12)}
 .an-chat-in{flex:1;min-width:0;height:36px;border:0;background:transparent;color:var(--text);font-size:14px;outline:none}
 .an-chat-in::placeholder{color:var(--text-3)}
 .an-chat-send{width:36px;height:36px;min-height:36px;padding:0;border-radius:999px;flex:none}
-.an-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--fill)}
-.an-row b{display:block;font-size:14px;font-weight:600}
-.an-row span{font-size:12px;color:var(--text-3)}
 .guide-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
 .guide-link{padding:10px 14px;border-radius:10px;background:var(--fill);font-size:14px;font-weight:500;color:var(--text-2);transition:background-color .16s var(--ease),color .16s var(--ease)}
 .guide-link:hover{background:var(--fill-2);color:var(--text)}
@@ -101,12 +107,23 @@ html[data-theme="light"] .an-msg.mine{background:rgba(217,65,10,.12)}
 .guide-num{font-size:12px;font-weight:700;color:var(--primary)}
 .guide-sec p{font-size:14px;color:var(--text-2);line-height:1.55}
 @media (max-width:960px){
-  .an-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .an-main-grid,.an-sec-grid,.an-pos-strip{grid-template-columns:minmax(0,1fr)}
+  .an-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .an-metric:nth-child(odd){border-left:0}
+  .an-metric:nth-child(n+3){border-top:1px solid var(--line)}
+  .an-split,.an-calc-panel,.an-pos-strip{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
-  .an-kpis,.an-calc-grid,.guide-nav{grid-template-columns:minmax(0,1fr)}
-  .an-controls .dd{min-width:0;flex:1 1 150px}
+  .an-head-acts{width:100%}
+  .an-head-acts .btn{flex:1 1 0;justify-content:center}
+  .an-toolbar{flex-direction:column;align-items:stretch;gap:8px}
+  .an-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+  .an-filters .dd{min-width:0;width:100%}
+  .an-toolbar .tabs{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .an-metric{padding:14px 14px}
+  .an-metric-val{font-size:20px}
+  .an-chart-area{padding:16px 14px 14px}
+  .an-bar-l span{display:none}
+  .an-calc-inputs,.guide-nav{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
@@ -244,7 +261,7 @@ function trendChartSvg(cur) {
   const sumW = weights.reduce((s, w) => s + w, 0);
   const vals = weights.map((w) => Math.max(1, Math.round((cur.orders * w) / sumW)));
   const maxVal = Math.max(1, ...vals);
-  const W = 560, H = 200, padL = 28, padR = 38, padT = 20, padB = 28;
+  const W = 760, H = 210, padL = 36, padR = 20, padT = 18, padB = 28;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const n = vals.length;
   const pts = vals.map((v, i) => {
@@ -258,22 +275,21 @@ function trendChartSvg(cur) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Динамика заявок: ${esc(cur.name)}, ${esc(state.period)}">
     <defs>
       <linearGradient id="anArea" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#ff7033" stop-opacity="0.34"/>
+        <stop offset="0%" stop-color="#ff7033" stop-opacity="0.18"/>
         <stop offset="100%" stop-color="#ff7033" stop-opacity="0"/>
       </linearGradient>
     </defs>
-    <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--line)" stroke-dasharray="3 4" stroke-width="1"/>
-    <line x1="${padL}" y1="${padT + Math.round(plotH / 2)}" x2="${W - padR}" y2="${padT + Math.round(plotH / 2)}" stroke="var(--line)" stroke-dasharray="3 4" stroke-width="1"/>
+    <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--line)" stroke-width="1"/>
+    <line x1="${padL}" y1="${padT + Math.round(plotH / 2)}" x2="${W - padR}" y2="${padT + Math.round(plotH / 2)}" stroke="var(--line)" stroke-width="1"/>
     <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--line)" stroke-width="1"/>
-    <text x="${W - padR + 8}" y="${padT + 4}" fill="var(--text-3)" font-size="10.5">${maxVal}</text>
-    <text x="${W - padR + 8}" y="${padT + Math.round(plotH / 2) + 4}" fill="var(--text-3)" font-size="10.5">${midTick}</text>
-    <text x="${W - padR + 8}" y="${padT + plotH + 4}" fill="var(--text-3)" font-size="10.5">0</text>
+    <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" fill="var(--text-3)" font-size="11">${maxVal}</text>
+    <text x="${padL - 8}" y="${padT + Math.round(plotH / 2) + 4}" text-anchor="end" fill="var(--text-3)" font-size="11">${midTick}</text>
+    <text x="${padL - 8}" y="${padT + plotH + 4}" text-anchor="end" fill="var(--text-3)" font-size="11">0</text>
     <path d="${areaD}" fill="url(#anArea)"/>
-    <path d="${lineD}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${lineD}" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     ${pts.map((p) => `
-      <circle cx="${p.x}" cy="${p.y}" r="4" fill="var(--surface)" stroke="var(--primary)" stroke-width="2.2"/>
-      <text x="${p.x}" y="${Math.max(12, p.y - 9)}" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">${p.v}</text>
-      <text x="${p.x}" y="${H - 7}" text-anchor="middle" fill="var(--text-3)" font-size="10.5">${p.lbl}</text>
+      <circle cx="${p.x}" cy="${p.y}" r="3.5" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"><title>${p.lbl}: ${p.v}</title></circle>
+      <text x="${p.x}" y="${H - 6}" text-anchor="middle" fill="var(--text-3)" font-size="11">${p.lbl}</text>
     `).join("")}
   </svg>`;
 }
@@ -292,17 +308,17 @@ function renderOverview() {
       <div class="head-row">
         <h1>Аналитика рынка</h1>
         <div class="an-head-acts">
+          <a class="an-q-link" href="#/guide">${icon("info")}Справка</a>
           <button type="button" class="btn" data-act="open-chat">${icon("message")}AI-аналитик</button>
           <button type="button" class="btn primary" data-act="open-report">${icon("zap")}Отчёт AI</button>
         </div>
       </div>
-      <div class="an-lead-row">
-        <p class="lead">Спрос, конкуренция, средний чек и окупаемость по районам</p>
-        <a class="an-q-link" href="#/guide">${icon("info")}Справка</a>
-      </div>
-      <div class="an-controls">
-        ${dd({ key: "city", value: state.city, options: AN_CITIES, iconName: "pin", variant: "compact", label: "Город" })}
-        ${dd({ key: "district", value: state.district, options: districtOpts, variant: "compact", label: "Район" })}
+      <p class="lead">Спрос, конкуренция, средний чек и окупаемость по районам</p>
+      <div class="an-toolbar">
+        <div class="an-filters">
+          ${dd({ key: "city", value: state.city, options: AN_CITIES, iconName: "pin", variant: "compact", label: "Город" })}
+          ${dd({ key: "district", value: state.district, options: districtOpts, variant: "compact", label: "Район" })}
+        </div>
         <div class="tabs" role="group" aria-label="Период">
           ${PERIODS.map((p) => `<button type="button" class="tab" data-act="period" data-v="${p}" aria-selected="${state.period === p}">${p}</button>`).join("")}
         </div>
@@ -310,57 +326,37 @@ function renderOverview() {
     </div></section>
 
     <div class="wrap an-wrap">
-      <section class="an-kpis" aria-label="Ключевые показатели">
-        <div class="an-kpi">
-          <div class="an-kpi-top"><span class="an-kpi-lbl">Заявки на услуги</span>${!cur.noData ? `<span class="an-delta ok">${esc(cur.chemGrowth)}</span>` : `<span class="an-delta muted">Нет данных</span>`}</div>
-          <b class="an-kpi-val">${cur.noData ? "Нет данных" : fmt(cur.orders)}</b>
-          <span class="an-kpi-sub">${cur.noData ? `Район «${esc(cur.name)}»` : `За ${esc(state.period.toLowerCase())}, ${esc(cur.name)}`}</span>
+      <section class="panel an-hero" aria-label="Ключевые показатели и динамика">
+        <div class="an-metrics">
+          <div class="an-metric">
+            <div class="an-metric-top"><span class="an-metric-lbl">Заявки на услуги</span>${!cur.noData ? `<span class="an-delta ok">${esc(cur.chemGrowth)}</span>` : `<span class="an-delta muted">Нет данных</span>`}</div>
+            <b class="an-metric-val">${cur.noData ? "Нет данных" : fmt(cur.orders)}</b>
+            <span class="an-metric-sub">${cur.noData ? `Район «${esc(cur.name)}»` : `За ${esc(state.period.toLowerCase())}, ${esc(cur.name)}`}</span>
+          </div>
+          <div class="an-metric">
+            <div class="an-metric-top"><span class="an-metric-lbl">Средний чек</span>${!cur.noData ? `<span class="an-delta warn">${esc(cur.diff)}</span>` : ""}</div>
+            <b class="an-metric-val">${cur.noData ? "Нет данных" : `${fmt(cur.check)} ₽`}</b>
+            <span class="an-metric-sub">${cur.noData ? "Недостаточно чеков" : `Зарплаты: ${esc(cur.salary.toLowerCase())}`}</span>
+          </div>
+          <div class="an-metric">
+            <div class="an-metric-top"><span class="an-metric-lbl">Сервисы</span></div>
+            <b class="an-metric-val">${cur.noData ? "Нет данных" : fmt(cur.competitors)}</b>
+            <span class="an-metric-sub">${cur.noData ? "Нет активных точек" : `${fmt(cur.vacancies)} открытых вакансий`}</span>
+          </div>
+          <div class="an-metric">
+            <div class="an-metric-top"><span class="an-metric-lbl">${hasOrg ? "Позиция студии" : "Индекс спроса"}</span></div>
+            <b class="an-metric-val">${cur.noData ? "0 / 100" : (hasOrg ? esc(cur.rank) : `${cur.score} / 100`)}</b>
+            <span class="an-metric-sub">${esc(cur.label)}</span>
+          </div>
         </div>
-        <div class="an-kpi">
-          <div class="an-kpi-top"><span class="an-kpi-lbl">Средний чек</span>${!cur.noData ? `<span class="an-delta warn">${esc(cur.diff)}</span>` : ""}</div>
-          <b class="an-kpi-val">${cur.noData ? "Нет данных" : `${fmt(cur.check)} ₽`}</b>
-          <span class="an-kpi-sub">${cur.noData ? "Недостаточно чеков" : `Зарплаты: ${esc(cur.salary.toLowerCase())}`}</span>
-        </div>
-        <div class="an-kpi">
-          <div class="an-kpi-top"><span class="an-kpi-lbl">Сервисы и конкуренция</span></div>
-          <b class="an-kpi-val">${cur.noData ? "Нет данных" : fmt(cur.competitors)}</b>
-          <span class="an-kpi-sub">${cur.noData ? "Нет активных точек" : `${fmt(cur.vacancies)} открытых вакансий`}</span>
-        </div>
-        <div class="an-kpi">
-          <div class="an-kpi-top"><span class="an-kpi-lbl">${hasOrg ? "Позиция студии" : "Индекс спроса"}</span></div>
-          <b class="an-kpi-val">${cur.noData ? "0 / 100" : (hasOrg ? esc(cur.rank) : `${cur.score} / 100`)}</b>
-          <span class="an-kpi-sub">${esc(cur.label)}</span>
+        <div class="an-chart-area">
+          <div class="an-chart-head">
+            <h2>Динамика заявок</h2>
+            <span>${esc(state.city)}, ${esc(cur.name)}</span>
+          </div>
+          <div class="an-chart-svg">${trendChartSvg(cur)}</div>
         </div>
       </section>
-
-      <div class="an-main-grid">
-        <section class="panel an-panel">
-          <div class="panel-head">
-            <h2>Динамика заявок</h2>
-            <span style="font-size:12.5px;color:var(--text-3)">${esc(state.city)}, ${esc(cur.name)}</span>
-          </div>
-          <div class="an-chart-box">${trendChartSvg(cur)}</div>
-        </section>
-
-        <section class="panel an-panel">
-          <div class="panel-head">
-            <h2>Районы</h2>
-            ${state.district !== "Все районы" ? `<button type="button" class="link" data-act="pick-district" data-district="Все районы" style="font-size:12.5px">Сбросить</button>` : ""}
-          </div>
-          <div class="an-dist-list">
-            ${DISTRICTS.map((d) => {
-              const active = state.district === d.name;
-              const ord = d.noData ? "Нет данных" : plural(Math.round(d.orders * scale * pScale), "заявка", "заявки", "заявок");
-              const srv = d.noData ? "-" : plural(Math.max(1, Math.round(d.competitors * scale)), "студия", "студии", "студий");
-              return `<button type="button" class="an-dist${active ? " is-on" : ""}${d.noData ? " is-nodata" : ""}" data-act="pick-district" data-district="${esc(d.name)}" aria-pressed="${active}">
-                <div class="an-dist-top"><b>${esc(d.name)}</b><span>${ord}</span></div>
-                <div class="an-dist-bar"><i style="width:${d.noData ? 12 : d.score}%"></i></div>
-                <div class="an-dist-meta"><span>${esc(d.label)}</span><span>${d.noData ? "Нет данных" : srv}</span></div>
-              </button>`;
-            }).join("")}
-          </div>
-        </section>
-      </div>
 
       ${hasOrg ? `<section class="panel an-pos-strip" aria-label="Мои позиции">
         <div class="an-pos-cell"><span>Моя студия в районе</span><b>${esc(ROLES[state.role]?.name || "")}, ${esc(cur.name)}</b></div>
@@ -368,39 +364,59 @@ function renderOverview() {
         <div class="an-pos-cell"><span>Ориентир зарплат</span><b>${esc(cur.salary)}</b></div>
       </section>` : ""}
 
-      <div class="an-sec-grid">
+      <div class="an-split">
         <section class="panel an-panel">
-          <div class="panel-head"><h2>Сезонность</h2></div>
-          ${cur.noData ? `<div class="an-chart-empty" style="padding:20px 12px"><p>Недостаточно данных по району «${esc(cur.name)}» для расчёта сезонности</p></div>` : `<div class="an-list">
-            ${SEASONALITY.map((r) => `<div class="an-item">
-              <div><b>${esc(r.service)}</b><small>Пик: ${esc(r.peak)}</small></div>
-              <span class="an-delta ${r.cls}">${esc(r.delta)}</span>
-            </div>`).join("")}
-          </div>`}
+          <div class="an-panel-hd">
+            <h2>Районы</h2>
+            ${state.district !== "Все районы" ? `<button type="button" class="link" data-act="pick-district" data-district="Все районы" style="font-size:12.5px">Сбросить</button>` : ""}
+          </div>
+          <div class="an-col-lbls"><span>Район</span><span>Заявки</span></div>
+          <div class="an-bars">
+            ${DISTRICTS.map((d) => {
+              const active = state.district === d.name;
+              const ord = d.noData ? "Нет данных" : plural(Math.round(d.orders * scale * pScale), "заявка", "заявки", "заявок");
+              const srv = d.noData ? "" : plural(Math.max(1, Math.round(d.competitors * scale)), "студия", "студии", "студий");
+              return `<button type="button" class="an-bar-row${active ? " is-on" : ""}" data-act="pick-district" data-district="${esc(d.name)}" aria-pressed="${active}">
+                <span class="an-bar-fill" style="width:${d.noData ? 0 : d.score}%"></span>
+                <span class="an-bar-l"><b>${esc(d.name)}</b>${srv ? `<span>${srv}</span>` : ""}</span>
+                <span class="an-bar-r"><b>${ord}</b></span>
+              </button>`;
+            }).join("")}
+          </div>
         </section>
 
         <section class="panel an-panel">
-          <div class="panel-head"><h2>Свободные ниши</h2></div>
-          ${cur.noData ? `<div class="an-chart-empty" style="padding:20px 12px"><p>По району «${esc(cur.name)}» пока нет оценок спроса и ниш</p></div>` : `<div class="an-list">
-            ${NICHES.map(([title, sub, href]) => `<a class="an-item" href="${pageHref(href)}">
+          <div class="an-panel-hd"><h2>Рынок и ниши</h2></div>
+          ${cur.noData ? `<div class="an-chart-empty" style="padding:20px 12px"><p>Недостаточно данных по району «${esc(cur.name)}» для расчёта сезонности и ниш</p></div>` : `<div class="an-rows">
+            ${SEASONALITY.map((r) => `<div class="an-line-row">
+              <div><b>${esc(r.service)}</b><small>Пик: ${esc(r.peak)}</small></div>
+              <span class="an-delta ${r.cls}">${esc(r.delta)}</span>
+            </div>`).join("")}
+          </div>
+          <div class="an-sub-sep"></div>
+          <div class="an-rows">
+            ${NICHES.map(([title, sub, href]) => `<a class="an-line-row" href="${pageHref(href)}">
               <div><b>${esc(title)}</b><small>${esc(sub)}</small></div>
               ${icon("right")}
             </a>`).join("")}
           </div>`}
         </section>
+      </div>
 
-        <section class="panel an-panel">
-          <div class="panel-head"><h2>Калькулятор точки</h2><span style="font-size:12px;color:var(--text-3)">${esc(cur.name)}</span></div>
-          <div class="an-calc-grid">
+      <section class="panel an-calc-panel">
+        <div>
+          <div class="an-panel-hd"><h2>Калькулятор окупаемости</h2><span style="font-size:12.5px;color:var(--text-3)">${esc(cur.name)}</span></div>
+          <div class="an-calc-inputs">
             <label class="field"><span>Аренда в месяц, ₽</span><input class="input num" type="number" min="0" step="10000" data-calc="rent" value="${state.rent}"></label>
             <label class="field"><span>Средний чек, ₽</span><input class="input num" type="number" min="1000" step="500" data-calc="avgCheck" value="${state.avgCheck}"></label>
           </div>
-          <div class="an-calc-res">
-            <div><span style="display:block;font-size:12px;color:var(--text-3)">Прибыль в месяц</span><b class="num" id="calc-profit">${calc.noData ? "Нет данных" : `${fmt(calc.profit)} ₽`}</b></div>
-            <span id="calc-payback">${calc.noData ? "Выберите активный район" : (calc.payback ? `Окупаемость ${calc.payback} мес.` : "Увеличьте чек или снизьте аренду")}</span>
-          </div>
-        </section>
-      </div>
+        </div>
+        <div class="an-calc-out">
+          <span>Прибыль в месяц</span>
+          <b class="num" id="calc-profit">${calc.noData ? "Нет данных" : `${fmt(calc.profit)} ₽`}</b>
+          <small id="calc-payback">${calc.noData ? "Выберите активный район" : (calc.payback ? `Окупаемость ${calc.payback} мес.` : "Увеличьте чек или снизьте аренду")}</small>
+        </div>
+      </section>
     </div>`;
 }
 
