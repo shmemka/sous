@@ -21,7 +21,7 @@
 .qr-frame{width:212px;height:212px;padding:14px;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.22)}
 html[data-theme="light"] .qr-frame{box-shadow:0 2px 12px rgba(24,18,14,.08),0 0 0 1px rgba(24,18,14,.06)}
 .qr-frame svg{width:100%;height:100%;display:block}
-.qr-code-pill{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--surface-2);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px;font-weight:600;letter-spacing:.07em;cursor:pointer;transition:background-color .16s var(--ease)}
+.qr-code-pill{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--surface-2);color:var(--text);font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-size:14.5px;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:background-color .16s var(--ease)}
 .qr-code-pill:hover{background:var(--fill-2)}
 .qr-code-pill .icon{width:15px;height:15px;color:var(--text-3);transition:color .16s var(--ease)}
 .qr-code-pill:hover .icon{color:var(--text)}
@@ -41,7 +41,7 @@ html[data-theme="light"] .qr-frame{box-shadow:0 2px 12px rgba(24,18,14,.08),0 0 
 .scan-vf p{font-size:14px;margin:0}
 .scan-manual-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
 .scan-manual-row .btn{min-height:44px}
-.scan-code-in{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.scan-code-in{font-family:var(--font-sans);font-variant-numeric:tabular-nums;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
 .scan-res{display:grid;gap:14px}
 .scan-res-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
 .scan-res-st{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
@@ -60,12 +60,12 @@ html[data-theme="light"] .qr-frame{box-shadow:0 2px 12px rgba(24,18,14,.08),0 0 
 .gen-batch-l{display:flex;align-items:center;gap:12px;min-width:0}
 .gen-batch-mini{width:44px;height:44px;padding:3px;border-radius:7px;background:#fff;flex:none}
 .gen-batch-mini svg{width:100%;height:100%;display:block}
-.gen-batch-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;font-weight:600;letter-spacing:.05em;color:var(--text)}
+.gen-batch-code{font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:600;letter-spacing:.04em;color:var(--text)}
 .gen-batch-note{font-size:12px;color:var(--text-3);margin-top:2px}
 .gen-batch-acts{display:flex;align-items:center;gap:6px;flex:none}
 .head-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .my-list-wrap{padding-top:24px}
-.my-code-btn{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:7px;background:var(--fill);color:var(--text-2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;letter-spacing:.05em;cursor:pointer;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.my-code-btn{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:7px;background:var(--fill);color:var(--text-2);font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;letter-spacing:.03em;cursor:pointer;transition:background-color .14s var(--ease),color .14s var(--ease)}
 .my-code-btn:hover{background:var(--fill-2);color:var(--text)}
 .my-code-btn .icon{width:13px;height:13px}
 .cb-progress{margin-top:16px}
@@ -1224,7 +1224,7 @@ function previewHtml(d) {
     ${s.conditions ? `<p class="promo-preview-cond">${esc(s.conditions)}</p>` : ""}
     ${s.proof === "qr" ? `<div class="promo-preview-qr">
       <div class="qr-mini">${qrSvgMarkup(pCode, 60)}</div>
-      <div style="min-width:0"><div style="font-size:11.5px;color:var(--text-3)">Рабочий QR-промокод</div><b style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px">${esc(pCode)}</b></div>
+      <div style="min-width:0"><div style="font-size:11.5px;color:var(--text-3)">Рабочий QR-промокод</div><b style="font-variant-numeric:tabular-nums;letter-spacing:.03em;font-size:13.5px">${esc(pCode)}</b></div>
     </div>` : ""}
   </div>`;
 }
