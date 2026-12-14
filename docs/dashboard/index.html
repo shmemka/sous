@@ -112,29 +112,31 @@
 .set-row-info span{font-size:12.5px;color:var(--text-3);line-height:1.4}
 .danger-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .guest-box{max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start}
-.app-list{display:grid;gap:10px}
-.app-card{display:grid;gap:10px;padding:16px;border-radius:12px;background:var(--fill)}
-.app-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.app-user{display:flex;align-items:center;gap:12px;min-width:0}
-.app-user .tile{width:40px;height:40px;font-size:13px;flex:none}
-.app-user-info{min-width:0;display:grid;gap:2px}
+.app-list{display:grid}
+.app-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 0}
+.app-row+.app-row{border-top:1px solid var(--line)}
+.app-row:first-child{padding-top:4px}
+.app-row:last-child{padding-bottom:0}
+.app-row .tile{width:40px;height:40px;border-radius:50%;font-size:13px}
+.app-body{min-width:0;display:grid;gap:4px}
+.app-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .app-name{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:600;color:var(--text)}
 .app-name a{color:inherit;text-decoration:none}
 .app-name a:hover{color:var(--primary)}
-.app-vac{font-size:12.5px;color:var(--primary);text-decoration:none;font-weight:500}
+.app-vac{color:var(--primary);text-decoration:none;font-weight:500}
 .app-vac:hover{text-decoration:underline}
-.app-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--text-3)}
-.app-note{font-size:14px;line-height:1.5;color:var(--text-2);margin:0}
-.app-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.app-st{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
-.app-st.new{background:rgba(255,112,51,.14);color:var(--primary)}
-.app-st.ok{background:rgba(66,201,122,.14);color:var(--ok)}
-.app-st.muted{background:var(--fill-2);color:var(--text-3)}
+.app-meta{font-size:13px;color:var(--text-3);line-height:1.4}
+.app-note{font-size:14px;line-height:1.5;color:var(--text-2);margin:4px 0 0;max-width:60ch}
+.app-acts{display:flex;align-items:center;gap:6px;flex:none}
+.app-st{font-size:12.5px;font-weight:600;white-space:nowrap}
+.app-st.new{color:var(--primary)}
+.app-st.ok{color:var(--ok)}
+.app-st.muted{color:var(--text-3)}
 .tm-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .tm-list{display:grid;gap:8px}
 .tm-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto;gap:12px 16px;align-items:center;padding:14px 16px;border-radius:12px;background:var(--fill)}
 .tm-user{display:flex;align-items:center;gap:12px;min-width:0}
-.tm-user .tile{width:38px;height:38px;font-size:13px;flex:none}
+.tm-user .tile{width:38px;height:38px;border-radius:50%;font-size:13px;flex:none}
 .tm-user-info{min-width:0;display:grid;gap:2px}
 .tm-user-info b{font-size:14.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tm-user-info span{font-size:12.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -177,8 +179,9 @@
   .dash-wrap{padding:20px 0 48px;gap:16px}
   .item-row{flex-direction:column;align-items:flex-start}
   .item-side{width:100%;justify-content:space-between}
-  .app-card{padding:14px}
-  .app-acts .btn{flex:1 1 auto;justify-content:center}
+  .app-row{grid-template-columns:36px minmax(0,1fr);gap:10px 12px}
+  .app-row .tile{width:36px;height:36px}
+  .app-acts{grid-column:2;justify-content:flex-start;margin-top:4px}
 }
 </style>
 </head>
@@ -445,24 +448,20 @@ function appStatusBadge(status) {
 function renderDashApplicantCard(a) {
   const resumeHref = pageHref(`/specialists/${a.workerId}`);
   const vacHref = pageHref(`/vacancies/${a.vacId}`);
-  return `<article class="app-card">
-    <div class="app-head">
-      <div class="app-user">
-        <span class="tile">${initials(a.name)}</span>
-        <div class="app-user-info">
-          <div class="app-name"><a href="${resumeHref}">${esc(a.name)}</a>${a.verified ? verifiedMark("person") : ""}</div>
-          <a class="app-vac" href="${vacHref}">${esc(a.vacTitle)}</a>
-          <div class="app-meta"><span>${esc(a.city)}</span><span>${esc(a.exp)}</span><span class="num">${esc(a.rating)}</span><span>${esc(a.when)}</span></div>
-        </div>
+  return `<article class="app-row">
+    <span class="tile round" title="${esc(a.name)}">${initials(a.name)}</span>
+    <div class="app-body">
+      <div class="app-top">
+        <span class="app-name"><a href="${resumeHref}">${esc(a.name)}</a>${a.verified ? verifiedMark("person") : ""}</span>
+        ${appStatusBadge(a.status)}
       </div>
-      ${appStatusBadge(a.status)}
+      <div class="app-meta"><a class="app-vac" href="${vacHref}">${esc(a.vacTitle)}</a>, ${esc(a.city)}, ${esc(a.exp)}, ${esc(a.when)}</div>
+      ${a.note ? `<p class="app-note">${esc(a.note)}</p>` : ""}
     </div>
-    ${a.note ? `<p class="app-note">${esc(a.note)}</p>` : ""}
     <div class="app-acts">
-      ${a.status !== "invited" ? `<button type="button" class="btn sm primary" data-act="app-status" data-id="${esc(a.id)}" data-status="invited">Пригласить</button>` : ""}
-      <a class="btn sm" href="${pageHref("/chats")}">${icon("message")}Чат</a>
-      <a class="btn sm ghost" href="${resumeHref}">Резюме</a>
-      ${a.status !== "rejected" ? `<button type="button" class="btn sm ghost" data-act="app-status" data-id="${esc(a.id)}" data-status="rejected">Отклонить</button>` : ""}
+      ${a.status !== "invited" ? `<button type="button" class="btn sm" data-act="app-status" data-id="${esc(a.id)}" data-status="invited">Пригласить</button>` : ""}
+      <a class="btn sm ghost icon-only" href="${pageHref("/chats")}" aria-label="Написать в чат" title="Написать в чат">${icon("message")}</a>
+      ${a.status !== "rejected" ? `<button type="button" class="btn sm ghost icon-only" data-act="app-status" data-id="${esc(a.id)}" data-status="rejected" aria-label="Отклонить" title="Отклонить">${icon("x")}</button>` : ""}
     </div>
   </article>`;
 }
@@ -845,7 +844,7 @@ function teamTab() {
     body = TEAM_MEMBERS.length
       ? `<div class="tm-list">${TEAM_MEMBERS.map((m) => `<div class="tm-row">
           <div class="tm-user">
-            <span class="tile">${initials(m.name)}</span>
+            <span class="tile round" title="${esc(m.name)}">${initials(m.name)}</span>
             <div class="tm-user-info">
               <b>${esc(m.name)}</b>
               <span>${esc(m.phone || "+7 (999) 000-00-00")}, филиал «${esc(m.branch)}»</span>
