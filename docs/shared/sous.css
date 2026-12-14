@@ -854,15 +854,12 @@ a.pp-row:hover{background:var(--fill-2)}
 /* ---------- Телефон: первая вакансия на первом экране ---------- */
 @media (max-width:640px){
   .wrap{width:calc(100% - 32px)}
-  .top{min-height:56px;background:var(--top-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .top{min-height:56px}
   .top-in,.menu-in{width:calc(100% - 32px)}
   .top-in{height:56px;gap:12px}
   .logo{font-size:20px}.logo img{width:24px;height:24px}
   .top-actions .hide-m{display:none}
-  .top-actions .btn.icon-only{width:36px;height:36px;min-height:36px;border-radius:8px;background:transparent;color:var(--text)}
-  .top-actions .btn.icon-only:hover{background:var(--fill)}
-  :root:not([data-vacancy-design]) .top-actions .btn.icon-only::before{display:none}
-  .top-actions .avatar{width:36px;height:36px;border-radius:8px}
+  .top-actions .btn.icon-only,.top-actions .avatar{width:36px;height:36px;min-height:36px}
   .drawer{width:100%}
   .drawer-head{height:56px}
   .drawer-body{padding:12px 16px 32px}

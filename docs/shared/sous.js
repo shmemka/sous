@@ -675,18 +675,18 @@ function mobileMenu() {
   wrap.dataset.act = "close-drawer";
   const r = state.role, cur = navCurrent();
   /* Все группы в общем меню всегда свёрнуты по умолчанию (включая «Работа»): раскрываются только по клику пользователя */
-  const acc = (title, itemsHtml, isCurrent = false, accIcon = "") => `<div class="m-acc">
-    <button type="button" class="m-acc-btn${isCurrent ? " is-current" : ""}" data-act="m-acc" aria-expanded="false"${isCurrent ? ' aria-current="true"' : ""}><span class="m-acc-title">${accIcon ? icon(accIcon) : ""}<span>${title}</span>${isCurrent ? '<span class="sr-only"> (текущий раздел)</span>' : ""}</span>${icon("down", "chev")}</button>
+  const acc = (title, itemsHtml, isCurrent = false) => `<div class="m-acc">
+    <button type="button" class="m-acc-btn${isCurrent ? " is-current" : ""}" data-act="m-acc" aria-expanded="false"${isCurrent ? ' aria-current="true"' : ""}><span class="m-acc-title"><span>${title}</span>${isCurrent ? '<span class="sr-only"> (текущий раздел)</span>' : ""}</span>${icon("down", "chev")}</button>
     <div class="m-acc-body" inert><div class="m-acc-in">${itemsHtml}</div></div>
   </div>`;
   const mItems = (items) => items[0]?.group
     ? items.map((g) => `<span class="m-group">${g.group}</span>${g.items.map(([path, l, sub]) => {
         const here = navItemHere(path);
-        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span></a>`;
+        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go"><span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span></a>`;
       }).join("")}`).join("")
     : items.map(([path, l, sub]) => {
         const here = navItemHere(path);
-        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go">${navIcon(path)}<span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span></a>`;
+        return `<a href="${pageHref(path)}" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} data-act="drawer-go"><span class="m-item-txt"><span>${l}</span>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span></a>`;
       }).join("");
   const mapHere = PAGE.section === "/sous-map";
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
@@ -708,14 +708,14 @@ function mobileMenu() {
           </div>`}
       ${NAV.map(([t, items], i) => typeof items === "string"
         ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}"${items === PAGE.section ? ' aria-current="page"' : ""} href="${pageHref(items)}" data-act="drawer-go"><span>${t}</span></a>`
-        : acc(t, mItems(items), i === cur, NAV_GROUP_ICONS[i] || "")).join("")}
+        : acc(t, mItems(items), i === cur)).join("")}
       ${acc("Информация", [
         ["/contacts", "Контакты"],
         ["/terms", "Оферта"],
         ["/privacy", "Приватность"],
         ["/consent", "Согласие на данные"],
-      ].map(([path, l]) => `<a href="${pageHref(path)}" class="${navItemHere(path) ? "here" : ""}" data-act="drawer-go"><span>${l}</span></a>`).join(""), false, "info")}
-      <a class="m-map-link${mapHere ? " here" : ""}"${mapHere ? ' aria-current="page"' : ""} href="${pageHref("/sous-map")}" data-act="drawer-go"><span class="m-acc-title">${icon("pin")}<span>СОУС Карты</span></span></a>
+      ].map(([path, l]) => `<a href="${pageHref(path)}" class="${navItemHere(path) ? "here" : ""}" data-act="drawer-go"><span>${l}</span></a>`).join(""), false)}
+      <a class="m-map-link${mapHere ? " here" : ""}"${mapHere ? ' aria-current="page"' : ""} href="${pageHref("/sous-map")}" data-act="drawer-go"><span class="m-acc-title"><span>СОУС Карты</span></span></a>
     </div></aside>`;
   document.body.appendChild(wrap);
   document.body.classList.add("lock");
