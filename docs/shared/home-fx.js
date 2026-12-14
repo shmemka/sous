@@ -191,26 +191,27 @@ void main() {
 
   function getSettings() {
     const isLight = document.documentElement.dataset.theme === 'light';
+    const isMobile = window.innerWidth <= 640;
     return {
       colorA: parseColor('#ff9b4e'),
       colorB: parseColor('#f05218'),
       blend: 0.45,
       frame: ORIGINS['top-right'],
       speed: 1.4 * 0.4,
-      intensity: (isLight ? 2.15 : 2.1) * 0.75,
-      spread: clamp(2.6, 0.1, 8) * 0.225,
+      intensity: (isLight ? (isMobile ? 1.7 : 2.15) : (isMobile ? 1.65 : 2.1)) * 0.75,
+      spread: clamp(isMobile ? 1.55 : 2.6, 0.1, 8) * 0.225,
       density: clamp(3.8, 1, 40),
       sharpness: 0.34,
       tilt: 0,
-      falloff: 1.3,
-      glow: 1.15 * 1.2,
+      falloff: isMobile ? 2.45 : 1.3,
+      glow: (isMobile ? 0.7 : 1.15) * 1.2,
       saturation: 0.92,
       dust: 0,
       followMouse: true,
       mouseInfluence: 0.35,
       intro: true,
       light: isLight,
-      opacity: isLight ? 0.56 : 0.82,
+      opacity: isLight ? (isMobile ? 0.45 : 0.56) : (isMobile ? 0.68 : 0.82),
       maxRatio: 2
     };
   }
@@ -257,6 +258,7 @@ void main() {
     if (!setupGL()) return;
 
     const applyResize = () => {
+      settings = getSettings();
       const rect = container.getBoundingClientRect();
       const cssWidth = Math.max(1, rect.width);
       const cssHeight = Math.max(1, rect.height);
