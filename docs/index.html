@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>СОУС | Экосистема сферы автоуслуг: автомойка, детейлинг, автосервис</title>
 <meta name="description" content="Заявки на услуги, вакансии и смены, оптовые закупки и проверенные студии на карте. Экосистема для автовладельцев, студий, мастеров и поставщиков.">
-<link rel="icon" type="image/png" href="assets/logo.png?v=20261214v93">
+<link rel="icon" type="image/png" href="assets/logo.png?v=20261214v94">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/sous.css?v=20261214v93">
+<link rel="stylesheet" href="shared/sous.css?v=20261214v94">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 :root{
@@ -32,8 +32,8 @@ html[data-theme="light"]{
 }
 
 @keyframes panelIn{from{opacity:0;translate:0 10px}}
-@keyframes blurFadeUp{from{opacity:0;filter:blur(12px);transform:translateY(20px) scale(.988)}to{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
-@keyframes blurTileIn{from{opacity:0;filter:blur(8px);transform:translateY(14px) scale(.985)}to{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
+@keyframes blurFadeUp{from{opacity:0;filter:blur(14px);transform:translateY(24px) scale(.985)}to{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
+@keyframes blurTileIn{from{opacity:0;filter:blur(10px);transform:translateY(16px) scale(.985)}to{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
 @keyframes ambientDrift{0%,100%{transform:translate3d(0,0,0) scale(1);opacity:1}50%{transform:translate3d(-1.5%,1.5%,0) scale(1.04);opacity:.85}}
 
 html{scroll-behavior:smooth}
@@ -221,24 +221,24 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 }
 @media (prefers-reduced-motion:no-preference){
   body::before{animation:ambientDrift 18s ease-in-out infinite}
-  .hero-copy h1{animation:blurFadeUp .95s var(--ease-out) .04s both}
-  .hero-copy .lead{animation:blurFadeUp .95s var(--ease-out) .14s both}
-  .hero-roles{animation:blurFadeUp .95s var(--ease-out) .22s both}
-  .roles{animation:blurFadeUp 1s var(--ease-out) .30s both}
-  .role-panel:not([hidden]) .p-info{animation:blurFadeUp .68s var(--ease-out) both}
-  .role-panel:not([hidden]) .role-tiles .role-tile{animation:blurTileIn .72s var(--ease-out) both}
-  .role-panel:not([hidden]) .role-tiles .role-tile:nth-child(2){animation-delay:55ms}
-  .role-panel:not([hidden]) .role-tiles .role-tile:nth-child(3){animation-delay:110ms}
-  .role-panel:not([hidden]) .role-tiles .role-tile:nth-child(4){animation-delay:165ms}
-  .role-panel:not([hidden]) .role-tiles .role-tile:nth-child(5){animation-delay:220ms}
-  .qa .rest:not([hidden]) details{animation:blurTileIn .68s var(--ease-out) both}
-  .qa .rest:not([hidden]) details:nth-child(2){animation-delay:55ms}
-  .qa .rest:not([hidden]) details:nth-child(3){animation-delay:110ms}
-  .qa .rest:not([hidden]) details:nth-child(4){animation-delay:165ms}
-  .qa .rest:not([hidden]) details:nth-child(5){animation-delay:220ms}
-  .qa .rest:not([hidden]) details:nth-child(6){animation-delay:275ms}
-  [data-reveal="wait"]{opacity:0;filter:blur(10px);transform:translateY(22px) scale(.985);will-change:opacity,transform,filter}
-  [data-reveal="in"]{opacity:1;filter:blur(0);transform:none;transition:opacity .92s var(--ease-out),transform .96s var(--ease-out),filter .88s var(--ease-out)}
+  .hero-copy h1{animation:blurFadeUp 2.2s var(--ease-out) .06s both}
+  .hero-copy .lead{animation:blurFadeUp 2.2s var(--ease-out) .24s both}
+  .hero-roles{animation:blurFadeUp 2.2s var(--ease-out) .40s both}
+  .roles{animation:blurFadeUp 2.4s var(--ease-out) .56s both}
+  .role-panel:not([hidden]) .p-info{animation:blurFadeUp 1.5s var(--ease-out) both}
+  .role-panel:not([hidden]) .role-tiles .role-tile{animation:blurTileIn 1.6s var(--ease-out) both}
+  .role-panel:not([hidden]) .role-tiles .role-tile:nth-child(2){animation-delay:110ms}
+  .role-panel:not([hidden]) .role-tiles .role-tile:nth-child(3){animation-delay:220ms}
+  .role-panel:not([hidden]) .role-tiles .role-tile:nth-child(4){animation-delay:330ms}
+  .role-panel:not([hidden]) .role-tiles .role-tile:nth-child(5){animation-delay:440ms}
+  .qa .rest:not([hidden]) details{animation:blurTileIn 1.5s var(--ease-out) both}
+  .qa .rest:not([hidden]) details:nth-child(2){animation-delay:110ms}
+  .qa .rest:not([hidden]) details:nth-child(3){animation-delay:220ms}
+  .qa .rest:not([hidden]) details:nth-child(4){animation-delay:330ms}
+  .qa .rest:not([hidden]) details:nth-child(5){animation-delay:440ms}
+  .qa .rest:not([hidden]) details:nth-child(6){animation-delay:550ms}
+  [data-reveal="wait"]{opacity:0;filter:blur(12px);transform:translateY(26px) scale(.985);will-change:opacity,transform,filter}
+  [data-reveal="in"]{opacity:1;filter:blur(0);transform:none;transition:opacity 2.2s var(--ease-out),transform 2.4s var(--ease-out),filter 2.1s var(--ease-out)}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto!important}
@@ -502,7 +502,7 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 
       <div class="trust-foot">
         <div class="org-pill"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="flex:none"><rect width="32" height="32" rx="9" fill="rgba(255,112,51,.12)" stroke="rgba(255,112,51,.35)"/><path d="M16 7l7 3.2v5.4c0 4.6-2.9 7.7-7 9.4-4.1-1.7-7-4.8-7-9.4v-5.4L16 7z" stroke="#ff7033" stroke-width="1.7" stroke-linejoin="round"/><path d="M12.5 16l2.3 2.3 4.7-4.7" stroke="#ff7033" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
-        <div class="org-pill"><img src="assets/logo.png?v=20261214v89" alt="" width="32" height="32"><span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
+        <div class="org-pill"><img src="assets/logo.png?v=20261214v94" alt="" width="32" height="32"><span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
       </div>
 
       <details class="manifest">
@@ -565,8 +565,8 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="shared/pages.js?v=20261214v93"></script>
-<script src="shared/sous.js?v=20261214v93"></script>
+<script src="shared/pages.js?v=20261214v94"></script>
+<script src="shared/sous.js?v=20261214v94"></script>
 <script>
 const PAGE = {
   section: "/",
@@ -624,13 +624,13 @@ start();
       var endH=sum.offsetHeight;
       if(body){
         det._bodyAnim=body.animate(
-          [{opacity:1,filter:'blur(0px)',transform:'translateY(0)'},{opacity:0,filter:'blur(4px)',transform:'translateY(-4px)'}],
-          {duration:260,easing:'ease',fill:'forwards'}
+          [{opacity:1,filter:'blur(0px)',transform:'translateY(0)'},{opacity:0,filter:'blur(5px)',transform:'translateY(-4px)'}],
+          {duration:360,easing:'ease',fill:'forwards'}
         );
       }
       var anim=det.animate(
         [{height:startH+'px'},{height:endH+'px'}],
-        {duration:340,easing:'cubic-bezier(.22,1,.36,1)'}
+        {duration:480,easing:'cubic-bezier(.22,1,.36,1)'}
       );
       det._anim=anim;
       anim.onfinish=function(){
@@ -648,13 +648,13 @@ start();
       var endH2=det.offsetHeight;
       if(body){
         det._bodyAnim=body.animate(
-          [{opacity:0,filter:'blur(4px)',transform:'translateY(-5px)'},{opacity:1,filter:'blur(0px)',transform:'translateY(0)'}],
-          {duration:400,easing:'cubic-bezier(.16,1,.3,1)'}
+          [{opacity:0,filter:'blur(5px)',transform:'translateY(-5px)'},{opacity:1,filter:'blur(0px)',transform:'translateY(0)'}],
+          {duration:620,easing:'cubic-bezier(.16,1,.3,1)'}
         );
       }
       var anim2=det.animate(
         [{height:startH2+'px'},{height:endH2+'px'}],
-        {duration:440,easing:'cubic-bezier(.16,1,.3,1)'}
+        {duration:680,easing:'cubic-bezier(.16,1,.3,1)'}
       );
       det._anim=anim2;
       anim2.onfinish=function(){
@@ -682,7 +682,7 @@ start();
       entries.forEach(function(en){
         if(!en.isIntersecting)return;
         en.target.dataset.reveal='in';
-        setTimeout(function(){en.target.style.willChange='auto'},1100);
+        setTimeout(function(){en.target.style.willChange='auto'},2800);
         obs.unobserve(en.target);
       });
     },{rootMargin:'0px 0px -2% 0px',threshold:0.04});
@@ -691,13 +691,13 @@ start();
       if(r.top>vh*0.96){
         var sibIdx=el.parentElement?[].indexOf.call(el.parentElement.children,el):0;
         el.dataset.reveal='wait';
-        el.style.transitionDelay=((Math.max(0,sibIdx)%5)*70)+'ms';
+        el.style.transitionDelay=((Math.max(0,sibIdx)%5)*140)+'ms';
         obs.observe(el);
       }
     });
   }
 })();
 </script>
-<script src="shared/home-fx.js?v=20261214v93" defer></script>
+<script src="shared/home-fx.js?v=20261214v94" defer></script>
 </body>
 </html>

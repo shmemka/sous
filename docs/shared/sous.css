@@ -129,7 +129,7 @@ input[type="number"]{-moz-appearance:textfield}
 .dd.compact{width:auto}
 .dd.compact .dd-btn{min-height:40px;gap:6px;background:transparent;color:var(--text-2);font-weight:500}
 .dd.compact .dd-btn:hover{background:var(--fill);color:var(--text)}
-.dd-pop{position:fixed;z-index:200;max-height:300px;overflow:auto;padding:4px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);animation:popIn .26s var(--ease-out);transform-origin:top center}
+.dd-pop{position:fixed;z-index:200;max-height:300px;overflow:auto;padding:4px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);animation:popIn .42s var(--ease-out);transform-origin:top center}
 .dd-pop.has-search{display:block;overflow:auto;padding:0 4px 4px;max-height:320px}
 .dd-search{position:sticky;top:0;z-index:2;display:flex;align-items:center;padding:6px 2px 4px;background:var(--surface-2)}
 .dd-search::after{content:"";position:absolute;left:-4px;right:-4px;top:100%;height:18px;background:linear-gradient(180deg,var(--surface-2) 0%,transparent 100%);pointer-events:none}
@@ -382,7 +382,7 @@ html[data-theme="light"] .squish-switch:not([data-on]) .squish-switch__thumb{
 
 .list{display:grid;gap:10px}
 /* Карточка без логотипа: акцент на заголовке. .card.person: карточка человека с аватаркой */
-.card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;padding:22px 24px;border-radius:var(--r-card);background:linear-gradient(155deg,rgba(255,108,42,.11) 0%,rgba(24,13,8,.96) 58%);transform-origin:center center;transition:background .36s var(--ease-out),transform .42s var(--ease-out),box-shadow .42s var(--ease-out)}
+.card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;padding:22px 24px;border-radius:var(--r-card);background:linear-gradient(155deg,rgba(255,108,42,.11) 0%,rgba(24,13,8,.96) 58%);transform-origin:center center;transition:background .52s var(--ease-out),transform .62s var(--ease-out),box-shadow .62s var(--ease-out)}
 .card:hover{background:linear-gradient(155deg,rgba(255,118,52,.16) 0%,rgba(34,18,11,.98) 60%);box-shadow:0 12px 32px rgba(217,65,10,.14);transform:scale(1.006)}
 .card .btn:not(.primary):not(.ghost){background:rgba(255,224,204,.075)}
 .card .btn:not(.primary):not(.ghost):hover{background:rgba(255,224,204,.13)}
@@ -581,10 +581,10 @@ body.lb-scroll-lock{position:fixed;inset:var(--lb-page-top) 0 auto}
 .mbar{display:none}
 
 /* ---------- Модальные окна ---------- */
-.backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px 24px calc(24px + var(--modal-keyboard,0px));background:var(--backdrop);animation:fade .34s var(--ease-out)}
-.backdrop.is-closing{animation:fadeOut .28s var(--ease) forwards;pointer-events:none}
-.modal{width:min(520px,100%);max-height:min(88dvh,calc(var(--modal-viewport,100dvh) - 24px),860px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;border-radius:var(--r-panel);background:var(--surface-2);box-shadow:var(--shadow);animation:modalIn .44s var(--ease-out)}
-.backdrop.is-closing .modal{animation:modalOut .28s var(--ease) forwards}
+.backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px 24px calc(24px + var(--modal-keyboard,0px));background:var(--backdrop);animation:fade .54s var(--ease-out)}
+.backdrop.is-closing{animation:fadeOut .42s var(--ease) forwards;pointer-events:none}
+.modal{width:min(520px,100%);max-height:min(88dvh,calc(var(--modal-viewport,100dvh) - 24px),860px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;border-radius:var(--r-panel);background:var(--surface-2);box-shadow:var(--shadow);animation:modalIn .68s var(--ease-out)}
+.backdrop.is-closing .modal{animation:modalOut .42s var(--ease) forwards}
 .modal.is-swapping .m-body,.modal.is-swapping .m-head,.modal.is-swapping .m-foot{animation:rise .36s var(--ease-out)}
 .modal:not(:has(.m-foot)):not(:has(.pm-composer)){grid-template-rows:auto minmax(0,1fr)}
 .modal.wide{width:min(680px,100%)}
@@ -612,8 +612,8 @@ body.lb-scroll-lock{position:fixed;inset:var(--lb-page-top) 0 auto}
 
 /* ---------- Тосты и панель прототипа ---------- */
 .toasts{position:fixed;right:24px;top:80px;z-index:120;display:grid;gap:8px;width:min(360px,calc(100vw - 32px))}
-.toast{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow);font-size:14px;animation:toastIn .42s var(--ease-out)}
-.toast.is-closing{animation:toastOut .32s var(--ease) forwards;pointer-events:none}
+.toast{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow);font-size:14px;animation:toastIn .66s var(--ease-out)}
+.toast.is-closing{animation:toastOut .46s var(--ease) forwards;pointer-events:none}
 .toast .icon{margin-top:2px;color:var(--ok)}
 .toast.info .icon{color:var(--text-3)}
 .toast b{display:block;font-weight:600}
@@ -719,7 +719,7 @@ a.pp-row:hover{background:var(--fill-2)}
 .st.st-review{background:var(--primary);box-shadow:none;opacity:1}
 .st.st-wip{background:var(--text-3);box-shadow:none;opacity:1}
 .proto-btn{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:18px;background:var(--surface-2);color:var(--text-2);font-size:12px;font-weight:500;box-shadow:var(--shadow)}
-.proto-panel{position:absolute;right:0;bottom:44px;width:max-content;min-width:300px;max-width:calc(100vw - 32px);padding:16px;border-radius:var(--r-card);background:var(--surface-2);box-shadow:var(--shadow);display:grid;gap:12px;animation:popIn .26s var(--ease-out);transform-origin:bottom right}
+.proto-panel{position:absolute;right:0;bottom:44px;width:max-content;min-width:300px;max-width:calc(100vw - 32px);padding:16px;border-radius:var(--r-card);background:var(--surface-2);box-shadow:var(--shadow);display:grid;gap:12px;animation:popIn .42s var(--ease-out);transform-origin:bottom right}
 .proto-panel h3{font-size:14px;font-weight:600}
 .proto-panel p{font-size:12px;color:var(--text-3)}
 .roles{display:grid;gap:4px}
@@ -728,10 +728,10 @@ a.pp-row:hover{background:var(--fill-2)}
 .roles button[aria-pressed="true"]{background:var(--fill-2);color:var(--text)}
 .roles button span{font-size:12px;color:var(--text-3);white-space:nowrap}
 
-.drawer-wrap{position:fixed;inset:0;z-index:100;background:var(--backdrop);animation:fade .34s var(--ease-out)}
-.drawer-wrap.is-closing{animation:fadeOut .3s var(--ease) forwards;pointer-events:none}
-.drawer{position:absolute;top:0;right:0;bottom:0;width:min(360px,100%);display:flex;flex-direction:column;background:var(--bg);animation:slide .44s var(--ease-out)}
-.drawer-wrap.is-closing .drawer{animation:slideOut .3s var(--ease) forwards}
+.drawer-wrap{position:fixed;inset:0;z-index:100;background:var(--backdrop);animation:fade .52s var(--ease-out)}
+.drawer-wrap.is-closing{animation:fadeOut .44s var(--ease) forwards;pointer-events:none}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(360px,100%);display:flex;flex-direction:column;background:var(--bg);animation:slide .68s var(--ease-out)}
+.drawer-wrap.is-closing .drawer{animation:slideOut .44s var(--ease) forwards}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px;border-bottom:0}
 .drawer-head .btn.icon-only{width:36px;height:36px;min-height:36px;border-radius:8px;background:transparent;color:var(--text)}
 .drawer-head .btn.icon-only:hover{background:var(--fill)}
@@ -790,17 +790,17 @@ a.pp-row:hover{background:var(--fill-2)}
 @keyframes fade{from{opacity:0}}
 @keyframes fadeOut{to{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(4px)}}
-@keyframes modalIn{from{opacity:0;transform:translateY(6px) scale(.99)}}
-@keyframes modalOut{to{opacity:0;transform:translateY(5px) scale(.99)}}
-@keyframes popIn{from{opacity:0;transform:translateY(-2px) scale(.99)}}
-@keyframes toastIn{from{opacity:0;transform:translateX(10px) scale(.99)}}
+@keyframes modalIn{from{opacity:0;filter:blur(6px);transform:translateY(10px) scale(.985)}to{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
+@keyframes modalOut{to{opacity:0;filter:blur(4px);transform:translateY(6px) scale(.99)}}
+@keyframes popIn{from{opacity:0;filter:blur(4px);transform:translateY(-3px) scale(.985)}to{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
+@keyframes toastIn{from{opacity:0;filter:blur(4px);transform:translateX(12px) scale(.99)}to{opacity:1;filter:blur(0);transform:translateX(0) scale(1)}}
 @keyframes toastOut{to{opacity:0;transform:translateX(10px) scale(.99)}}
 @keyframes okPop{from{opacity:0;transform:scale(.9)}}
 @keyframes checkPop{from{opacity:0;transform:translateY(-1px) rotate(-45deg) scale(.7)}}
-@keyframes slide{from{transform:translateX(16px);opacity:0}}
+@keyframes slide{from{transform:translateX(20px);filter:blur(4px);opacity:0}to{transform:translateX(0);filter:blur(0);opacity:1}}
 @keyframes slideOut{to{transform:translateX(16px);opacity:0}}
-@keyframes sousEnter{from{opacity:0;translate:0 12px}}
-@keyframes cardIn{from{opacity:0;translate:0 10px;scale:.992}}
+@keyframes sousEnter{from{opacity:0;filter:blur(8px);translate:0 14px}to{opacity:1;filter:blur(0);translate:0 0}}
+@keyframes cardIn{from{opacity:0;filter:blur(6px);translate:0 12px;scale:.99}to{opacity:1;filter:blur(0);translate:0 0;scale:1}}
 .fav .icon{transition:transform .38s var(--ease-out),color .26s var(--ease-out)}
 .fav[aria-pressed="true"] .icon{animation:okPop .44s var(--ease-out)}
 .meter>i,.an-dist-bar>i{transition:width .72s var(--ease-out)}
@@ -815,22 +815,23 @@ a.pp-row:hover{background:var(--fill-2)}
   #app.is-entering .calc-grid,
   #app.is-entering .ev-hero,
   #app.is-entering .pay-card,
-  #app.is-entering .empty{animation:sousEnter .56s var(--ease-out) both}
-  #app.is-entering .aside{animation-delay:.06s}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(1){animation:cardIn .52s var(--ease-out) .03s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(2){animation:cardIn .52s var(--ease-out) .07s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(3){animation:cardIn .52s var(--ease-out) .11s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(4){animation:cardIn .52s var(--ease-out) .15s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(5){animation:cardIn .52s var(--ease-out) .19s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(6){animation:cardIn .52s var(--ease-out) .23s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(7){animation:cardIn .52s var(--ease-out) .27s both}
-  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(n+8){animation:cardIn .50s var(--ease-out) .30s both}
-  [data-reveal="wait"]{opacity:0;translate:0 8px}
-  [data-reveal="in"]{opacity:1;translate:0 0;transition:opacity .65s var(--ease-out),translate .68s var(--ease-out)}
+  #app.is-entering .empty{animation:sousEnter .95s var(--ease-out) both}
+  #app.is-entering .aside{animation-delay:.12s}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(1){animation:cardIn .92s var(--ease-out) .05s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(2){animation:cardIn .92s var(--ease-out) .12s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(3){animation:cardIn .92s var(--ease-out) .19s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(4){animation:cardIn .92s var(--ease-out) .26s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(5){animation:cardIn .92s var(--ease-out) .33s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(6){animation:cardIn .92s var(--ease-out) .40s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(7){animation:cardIn .92s var(--ease-out) .47s both}
+  #app.is-entering:not(.is-searching) :is(.list,.posters,.feed-list,.adm-list,.an-kpis,.related-grid,.theory-grid,.n-list)>*:nth-child(n+8){animation:cardIn .90s var(--ease-out) .52s both}
+  [data-reveal="wait"]{opacity:0;filter:blur(7px);translate:0 12px}
+  [data-reveal="in"]{opacity:1;filter:blur(0);translate:0 0;transition:opacity 1.15s var(--ease-out),translate 1.2s var(--ease-out),filter 1.05s var(--ease-out)}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .backdrop,.modal,.drawer,.toast,.dd-pop,.dl-panel,.pages-panel,.proto-panel,.ok-circle,.fav[aria-pressed="true"] .icon,.check input:checked::after{animation:none!important}
+  [data-reveal="wait"]{opacity:1!important;filter:none!important;translate:none!important}
   .card:hover,.mini:hover,.btn.primary:hover,.btn:active{transform:none!important}
   .menu,.v-tip-pop,.v-tip-pop.is-above{transform:none!important}
 }
