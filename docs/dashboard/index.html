@@ -112,6 +112,24 @@
 .set-row-info span{font-size:12.5px;color:var(--text-3);line-height:1.4}
 .danger-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .guest-box{max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start}
+.app-list{display:grid;gap:10px}
+.app-card{display:grid;gap:10px;padding:16px;border-radius:12px;background:var(--fill)}
+.app-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.app-user{display:flex;align-items:center;gap:12px;min-width:0}
+.app-user .tile{width:40px;height:40px;font-size:13px;flex:none}
+.app-user-info{min-width:0;display:grid;gap:2px}
+.app-name{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:600;color:var(--text)}
+.app-name a{color:inherit;text-decoration:none}
+.app-name a:hover{color:var(--primary)}
+.app-vac{font-size:12.5px;color:var(--primary);text-decoration:none;font-weight:500}
+.app-vac:hover{text-decoration:underline}
+.app-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--text-3)}
+.app-note{font-size:14px;line-height:1.5;color:var(--text-2);margin:0}
+.app-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.app-st{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.app-st.new{background:rgba(255,112,51,.14);color:var(--primary)}
+.app-st.ok{background:rgba(66,201,122,.14);color:var(--ok)}
+.app-st.muted{background:var(--fill-2);color:var(--text-3)}
 @media (max-width:720px){
   .tariff-grid{grid-template-columns:minmax(0,1fr)}
   .bill-row{grid-template-columns:minmax(0,1fr) auto;gap:10px 12px}
@@ -135,6 +153,8 @@
   .dash-wrap{padding:20px 0 48px;gap:16px}
   .item-row{flex-direction:column;align-items:flex-start}
   .item-side{width:100%;justify-content:space-between}
+  .app-card{padding:14px}
+  .app-acts .btn{flex:1 1 auto;justify-content:center}
 }
 </style>
 </head>
@@ -367,12 +387,70 @@ function roleItems(d) {
   return [...list, ...(d.items || [])];
 }
 
+const DEFAULT_APPLICANTS = [
+  { id: "app-1", vacId: "vac-022", vacTitle: "Мастер по PPF", name: "Илья Соколов", workerId: "worker-001", city: "Казань", exp: "5 лет опыта", rating: "10/10", verified: true, when: "2 часа назад", note: "Работаю с SunTek и Llumar, готов выйти на тестовую смену на этой неделе.", status: "new" },
+  { id: "app-2", vacId: "vac-022", vacTitle: "Мастер по PPF", name: "Артём Громов", workerId: "worker-002", city: "Казань", exp: "4 года опыта", rating: "9/10", verified: true, when: "Вчера", note: "Полная и частичная оклейка, есть портфолио в профиле.", status: "new" },
+  { id: "app-3", vacId: "vac-022", vacTitle: "Мастер по PPF", name: "Денис Захаров", workerId: "worker-003", city: "Казань", exp: "3 года опыта", rating: "9/10", verified: false, when: "2 дня назад", note: "Интересует пятидневка и стабильный поток по PPF.", status: "invited" },
+  { id: "app-4", vacId: "vac-017", vacTitle: "Администратор детейлинг-студии", name: "Мария Белова", workerId: "worker-004", city: "Казань", exp: "2 года опыта", rating: "10/10", verified: true, when: "3 дня назад", note: "Опыт работы в YCLIENTS и приёма авто, готова к графику 2/2.", status: "new" },
+  { id: "app-5", vacId: "vac-017", vacTitle: "Администратор детейлинг-студии", name: "Екатерина Орлова", workerId: "worker-005", city: "Казань", exp: "1 год опыта", rating: "9/10", verified: false, when: "4 дня назад", note: "Живу рядом с Сибирским трактом, быстро учусь.", status: "rejected" }
+];
+function loadAppStatuses() {
+  try {
+    const s = JSON.parse(read("sous-vac-applicants", "{}") || "{}");
+    return s && typeof s === "object" ? s : {};
+  } catch { return {}; }
+}
+function saveAppStatus(id, status) {
+  const s = loadAppStatuses();
+  s[id] = status;
+  write("sous-vac-applicants", JSON.stringify(s));
+}
+function allApplicants() {
+  let custom = [];
+  try {
+    const raw = JSON.parse(read("sous-vac-custom-applicants", "[]") || "[]");
+    if (Array.isArray(raw)) custom = raw;
+  } catch {}
+  const st = loadAppStatuses();
+  return [...custom, ...DEFAULT_APPLICANTS].map((a) => ({ ...a, status: st[a.id] || a.status || "new" }));
+}
+function appStatusBadge(status) {
+  if (status === "invited") return `<span class="app-st ok">Приглашён</span>`;
+  if (status === "rejected") return `<span class="app-st muted">Отклонён</span>`;
+  return `<span class="app-st new">Новый</span>`;
+}
+function renderDashApplicantCard(a) {
+  const resumeHref = pageHref(`/specialists/${a.workerId}`);
+  const vacHref = pageHref(`/vacancies/${a.vacId}`);
+  return `<article class="app-card">
+    <div class="app-head">
+      <div class="app-user">
+        <span class="tile">${initials(a.name)}</span>
+        <div class="app-user-info">
+          <div class="app-name"><a href="${resumeHref}">${esc(a.name)}</a>${a.verified ? verifiedMark("person") : ""}</div>
+          <a class="app-vac" href="${vacHref}">${esc(a.vacTitle)}</a>
+          <div class="app-meta"><span>${esc(a.city)}</span><span>${esc(a.exp)}</span><span class="num">${esc(a.rating)}</span><span>${esc(a.when)}</span></div>
+        </div>
+      </div>
+      ${appStatusBadge(a.status)}
+    </div>
+    ${a.note ? `<p class="app-note">${esc(a.note)}</p>` : ""}
+    <div class="app-acts">
+      ${a.status !== "invited" ? `<button type="button" class="btn sm primary" data-act="app-status" data-id="${esc(a.id)}" data-status="invited">Пригласить</button>` : ""}
+      <a class="btn sm" href="${pageHref("/chats")}">${icon("message")}Чат</a>
+      <a class="btn sm ghost" href="${resumeHref}">Резюме</a>
+      ${a.status !== "rejected" ? `<button type="button" class="btn sm ghost" data-act="app-status" data-id="${esc(a.id)}" data-status="rejected">Отклонить</button>` : ""}
+    </div>
+  </article>`;
+}
+
 Object.assign(state, {
   tab: "overview",
   syncedRole: read("sous-role", "guest"),
   tariff: read(`sous-tariff-${read("sous-role", "guest")}`, "Профессиональный"),
   autoPay: read(`sous-autopay-${read("sous-role", "guest")}`, "1") !== "0",
   payStatusFilter: "Все",
+  appFilter: "all",
   pausedIds: loadPausedIds(read("sous-role", "guest")),
   privacy: loadPrivacy()
 });
@@ -572,7 +650,16 @@ function profileTab(d) {
         <button type="button" class="btn sm" data-act="toggle-theme">${icon(isLight ? "moon" : "sun")}${isLight ? "Включить тёмную" : "Включить светлую"}</button>
       </div>
     </div>
-  </section>`;
+  </section>${state.role === "employer" ? (() => {
+    const apps = allApplicants().filter((a) => state.appFilter === "all" || a.status === state.appFilter);
+    return `<section class="panel" id="emp-responses">
+      <div class="panel-head">
+        <h2>Отклики кандидатов</h2>
+        <div style="width:min(190px,100%)">${dd({ key: "app-filter", value: state.appFilter, options: [["all", "Все"], ["new", "Новые"], ["invited", "Приглашённые"], ["rejected", "Отклонённые"]], label: "Статус" })}</div>
+      </div>
+      ${apps.length ? `<div class="app-list">${apps.map(renderDashApplicantCard).join("")}</div>` : `<p class="muted" style="font-size:14px">Откликов с таким статусом нет</p>`}
+    </section>`;
+  })() : ""}`;
 }
 
 function billingTab() {
@@ -900,6 +987,7 @@ const PAGE = {
   },
   onDD(key, value) {
     if (key === "pay-status") { state.payStatusFilter = value; render(); }
+    if (key === "app-filter") { state.appFilter = value; render(); }
   },
   authText: {
     login: ["Войдите в личный кабинет", "Откроются ваши публикации, отклики и настройки"],
@@ -916,6 +1004,12 @@ const PAGE = {
   actions: {
     login: () => needAuth("login"),
     tab: (el) => { state.tab = el.dataset.tab; render(); },
+    "app-status": (el) => {
+      const st = el.dataset.status;
+      saveAppStatus(el.dataset.id, st);
+      render();
+      toast(st === "invited" ? "Кандидат приглашён" : "Отклик отклонён", st === "invited" ? "Специалист получит уведомление и ссылку на чат" : "Статус обновлён");
+    },
     "task-done": (el) => { markTaskDone(el.dataset.tid); render(); toast("Задача выполнена", ""); },
     "task-go": (el) => { markTaskDone(el.dataset.tid); },
     "toggle-pause": (el) => {
