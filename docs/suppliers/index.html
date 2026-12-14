@@ -524,7 +524,7 @@ function purchaseDetailModal(id) {
     if (joinedQty > 0) footAct = `<span class="verified">${icon("check")}Участвуете (${joinedQty} ${p.unit})</span>`;
     else if (!closed) footAct = `<button class="btn primary" data-act="join-purchase" data-id="${p.id}">Участвовать</button>`;
   }
-  openModal(`${mHead(esc(p.title), `${esc(p.city)} · ${esc(p.cat)}`)}
+  openModal(`${mHead(esc(p.title), `${esc(p.city)}, ${esc(p.cat)}`)}
     <div class="m-body">
       <div class="c-org" style="margin-bottom:4px"><a href="#/v/${p.supplierId}" class="link" data-act="close">${esc(p.supplier)}</a>${verifiedMark()}</div>
       <div class="c-progress" style="max-width:none;margin-top:0">
@@ -570,15 +570,39 @@ function joinPurchaseModal(id) {
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="join-send" data-id="${id}">${icon("check")}Подтвердить участие</button></div>`);
 }
 
+function purchaseParticipants(p) {
+  const base = [
+    { name: "Shine&Go", city: "Казань", qty: p.minPart || 5 },
+    { name: "Detail House", city: "Екатеринбург", qty: (p.minPart || 5) + 3 },
+    { name: "Гараж 77", city: "Москва", qty: p.minPart || 5 },
+    { name: "Wrap Lab", city: "Санкт-Петербург", qty: (p.minPart || 5) + 2 }
+  ];
+  const count = Math.min(base.length, Math.max(1, purchasedStudios(p) - (getJoinedQty(p.id) > 0 ? 1 : 0)));
+  const list = base.slice(0, count);
+  const myQty = getJoinedQty(p.id);
+  if (myQty > 0) list.unshift({ name: "Ваша студия", city: p.city, qty: myQty, isMe: true });
+  return list;
+}
+
 function managePurchaseModal(id) {
   const p = PURCHASES.find((x) => x.id === id);
   if (!p) return;
   const cur = purchasedTotal(p);
   const rem = purchaseRemaining(p);
+  const pct = Math.min(100, Math.round((cur / p.total) * 100));
   const closed = isClosedPurchase(p);
+  const parts = purchaseParticipants(p);
   openModal(`${mHead("Управление партией", p.title)}
     <div class="m-body">
-      <p class="muted" style="font-size:14px">Собрано ${cur} из ${p.total} ${p.unit}, участников: ${purchasedStudios(p)}. ${rem <= 0 ? "Объём полностью собран." : closed ? "Сбор закрыт." : "Можно закрыть сбор досрочно."}</p>
+      <div class="c-progress" style="max-width:none;margin-top:0">
+        <div class="c-progress-head"><span>Собрано <b>${cur} из ${p.total} ${p.unit}</b>, участников: ${purchasedStudios(p)}</span><b class="num">${pct}%</b></div>
+        <div class="meter"><i style="width:${pct}%"></i></div>
+      </div>
+      <div style="display:grid;gap:8px">${parts.map((x) => `<div class="org-line" style="align-items:center;padding:10px 12px;border-radius:10px;background:var(--fill)">
+        <div><b style="display:block;font-size:14px">${esc(x.name)}</b><span style="font-size:12px;color:var(--text-3)">${esc(x.city)}, ${x.qty} ${p.unit} (${fmt(x.qty * p.price)} ₽)</span></div>
+        ${x.isMe ? `<span class="verified" style="font-size:12px">${icon("check")}Вы</span>` : `<a class="btn sm" href="${pageHref("/chats")}">${icon("message")}Чат</a>`}
+      </div>`).join("")}</div>
+      <p class="muted" style="font-size:13px">${rem <= 0 ? "Объём полностью собран." : closed ? "Сбор закрыт." : `Свободный остаток: ${rem} ${p.unit}. Можно закрыть сбор досрочно.`}</p>
     </div>
     <div class="m-foot">
       <button class="btn" data-act="close">Закрыть</button>

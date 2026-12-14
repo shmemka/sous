@@ -209,7 +209,7 @@ input[type="number"]{-moz-appearance:textfield}
 .burger{display:none}
 
 /* ---------- Шапка страницы ---------- */
-.head{position:relative;isolation:isolate;overflow:hidden;background:transparent}
+.head{position:relative;isolation:isolate;overflow:visible;background:transparent}
 .head::after{display:none}
 
 .head-in{padding:20px 0 12px;display:grid;gap:14px}
@@ -433,6 +433,7 @@ html[data-theme="light"] .squish-switch:not([data-on]) .squish-switch__thumb{
 .panel.mine-card .mine-tag{margin-bottom:0}
 .card:has(> .c-main > .mine-tag){margin-top:12px;padding-top:26px}
 .panel.action-card:has(> .mine-tag){position:relative;margin-top:12px;padding-top:26px}
+.aside>.panel.action-card:first-child:has(> .mine-tag){margin-top:0}
 .card > .c-main > .mine-tag,.panel.action-card > .mine-tag{position:absolute;top:-13px;left:20px;z-index:4;margin:0;padding:7px 12px;border-radius:8px;background:var(--accent-fill);box-shadow:var(--accent-ring),0 4px 12px rgba(217,65,10,.26);font:600 12.5px/1 var(--font-display);letter-spacing:.01em;color:#fff;pointer-events:none;white-space:nowrap}
 .card > .c-main > .mine-tag .icon,.panel.action-card > .mine-tag .icon{display:none}
 .urgent{display:inline-flex;align-items:center;gap:6px;margin-bottom:4px;font-size:13px;font-weight:600;color:var(--text)}
@@ -499,7 +500,7 @@ html[data-theme="light"] .squish-switch:not([data-on]) .squish-switch__thumb{
 .stat-row b{font:700 32px/1 var(--font-display)}
 .stat-row span{font-size:12px;color:var(--text-3)}
 .org-card{display:grid;gap:12px}
-.org-line{display:flex;justify-content:space-between;font-size:14px;color:var(--text-2)}
+.org-line{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--text-2)}
 .org-line b{color:var(--text);font-weight:600}
 /* Профиль человека или компании: шапка, навыки, опыт, портфолио, сертификаты, отзывы */
 .d-person{display:flex;align-items:center;gap:20px}
@@ -990,7 +991,7 @@ a.pp-row:hover{background:var(--fill-2)}
   .gallery{grid-template-columns:1fr 1fr}
   .cert{grid-template-columns:32px minmax(0,1fr)}.cert .btn{grid-column:2}
   .resp-row{grid-template-columns:40px minmax(0,1fr)}
-  .resp-side{grid-column:1/-1;grid-auto-flow:column;justify-content:space-between;align-items:center;text-align:left}
+  .resp-side{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;text-align:left}
   .mbar{flex-wrap:wrap;gap:8px 12px}
   .mbar .btn{max-width:100%;white-space:normal;text-align:center;line-height:1.2}
   .toasts{top:auto;bottom:calc(20px + env(safe-area-inset-bottom));right:16px}

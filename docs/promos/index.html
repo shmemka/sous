@@ -523,6 +523,61 @@ function catalogView() {
     </div>`;
 }
 
+const OWNER_RECEIPTS = [
+  { id: "rc-1", client: "Алексей Волков", date: "Сегодня, 11:20", amount: 6500, service: "Комплексная мойка + воск" },
+  { id: "rc-2", client: "Дмитрий Орлов", date: "Вчера, 18:45", amount: 9200, service: "Химчистка салона" },
+  { id: "rc-3", client: "Марина Крылова", date: "12.12.2026", amount: 4800, service: "Полировка фар" }
+];
+const OWNER_QR_LOGS = [
+  { id: "ql-1", client: "Игорь Смирнов", date: "Сегодня, 12:05", code: "SOUS-2026-8F42" },
+  { id: "ql-2", client: "Ольга Петрова", date: "Вчера, 16:30", code: "SOUS-2026-3A19" },
+  { id: "ql-3", client: "Сергей Кузнецов", date: "11.12.2026", code: "SOUS-2026-9C04" }
+];
+function loadOwnerReceiptDecisions() {
+  try {
+    const s = JSON.parse(read("sous-promo-receipt-decisions", "{}") || "{}");
+    return s && typeof s === "object" ? s : {};
+  } catch { return {}; }
+}
+function saveOwnerReceiptDecision(id, status) {
+  const s = loadOwnerReceiptDecisions();
+  s[id] = status;
+  write("sous-promo-receipt-decisions", JSON.stringify(s));
+}
+function ownerActivityPanel(p) {
+  if (p.proof === "qr") {
+    return `<section class="panel" id="owner-activity">
+      <div class="panel-head"><h2>Активации по QR</h2><a class="btn sm" href="#/scan">${icon("camera")}Сканер</a></div>
+      <div style="display:grid;gap:8px">${OWNER_QR_LOGS.map((l) => `<div class="org-line" style="align-items:center;padding:12px 14px;border-radius:12px;background:var(--fill)">
+        <div><b style="display:block;font-size:14px">${esc(l.client)}</b><span style="font-size:12.5px;color:var(--text-3)">${esc(l.date)}</span></div>
+        <b class="num" style="font-size:12.5px;color:var(--ok)">${esc(l.code)}</b>
+      </div>`).join("")}</div>
+    </section>`;
+  }
+  const dec = loadOwnerReceiptDecisions();
+  return `<section class="panel" id="owner-activity">
+    <div class="panel-head"><h2>Чеки на проверке</h2><span style="font-size:13px;color:var(--text-3)">${OWNER_RECEIPTS.length} чека</span></div>
+    <div style="display:grid;gap:10px">${OWNER_RECEIPTS.map((r) => {
+      const st = dec[r.id] || "pending";
+      const badge = st === "approved"
+        ? `<span style="font-size:12px;font-weight:600;color:var(--ok)">Одобрен</span>`
+        : st === "rejected"
+          ? `<span style="font-size:12px;font-weight:600;color:var(--text-3)">Отклонён</span>`
+          : `<span style="font-size:12px;font-weight:600;color:var(--primary)">На проверке</span>`;
+      return `<div style="display:grid;gap:8px;padding:14px;border-radius:12px;background:var(--fill)">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div><b style="display:block;font-size:14.5px">${esc(r.client)}</b><span style="font-size:12.5px;color:var(--text-3)">${esc(r.service)}, ${esc(r.date)}</span></div>
+          <div style="text-align:right"><b class="num" style="display:block;font-size:15px">${fmt(r.amount)} ₽</b>${badge}</div>
+        </div>
+        ${st === "pending" ? `<div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn sm primary" data-act="receipt-decide" data-id="${esc(r.id)}" data-status="approved">Одобрить</button>
+          <button type="button" class="btn sm ghost" data-act="receipt-decide" data-id="${esc(r.id)}" data-status="rejected">Отклонить</button>
+        </div>` : ""}
+      </div>`;
+    }).join("")}</div>
+  </section>`;
+}
+
 function detailView(id) {
   document.body.className = "detail-page";
   const p = PROMOS.find((x) => x.id === id);
@@ -540,7 +595,7 @@ function detailView(id) {
     card = `<section class="panel action-card mine-card">
       <span class="mine-tag">${icon("check")}${p.kind === "cashback" ? "Ваш кэшбэк" : "Ваша акция"}</span>
       <div class="stat-row"><div><b class="num">${esc(p.benefit)}</b><span>выгода</span></div><div><b class="num">${esc(p.city)}</b><span>регион</span></div></div>
-      ${p.proof === "qr" ? `<button class="btn block" data-act="qr" data-id="${p.id}">Показать QR-код</button>` : ""}
+      ${p.proof === "qr" ? `<a class="btn primary block" href="#/scan">${icon("camera")}Сканер QR</a><button class="btn block" data-act="qr" data-id="${p.id}">Показать QR-код</button>` : ""}
       <button class="btn block" data-act="unpublish" data-id="${p.id}">Снять публикацию</button>
     </section>`;
   } else {
@@ -575,6 +630,7 @@ function detailView(id) {
             <div><b>${esc(p.until)}</b><span>срок действия</span></div>
           </div>
         </section>
+        ${mine ? ownerActivityPanel(p) : ""}
         <section class="panel"><h2>${p.kind === "cashback" ? "Как начисляется кэшбэк" : "Выгода и описание"}</h2><p class="prose">${esc(p.desc)}${p.purchaseRule ? ` Условие: ${esc(p.purchaseRule)}.` : ""}${p.payoutTerm ? ` Начисление или применение: ${esc(p.payoutTerm)}.` : ""}</p></section>
         <section class="panel"><h2>Условия и как воспользоваться</h2><ul class="bullets">${p.terms.map((t) => `<li>${icon("check")}<span>${esc(t)}</span></li>`).join("")}</ul></section>
         <section class="panel"><h2>Где действует</h2><p class="place">${icon("pin", "lg")}<span>${esc(p.city)}. ${p.proof === "receipt" ? `После оплаты загрузите чек в разделе программы <a class="link accent" href="#/cashback/${p.id}">«${esc(p.title)}»</a>` : "Покажите QR-код сотруднику до оплаты услуги"}</span></p></section>
@@ -1874,6 +1930,12 @@ const PAGE = {
       if (route() === "/new") location.hash = "#/";
       render();
       toast(spec.kind === "cashback" ? "Кэшбэк опубликован" : "Акция опубликована", "Предложение уже видно в каталоге");
+    },
+    "receipt-decide": (el) => {
+      const st = el.dataset.status;
+      saveOwnerReceiptDecision(el.dataset.id, st);
+      render();
+      toast(st === "approved" ? "Чек одобрен" : "Чек отклонён", st === "approved" ? "Кэшбэк начислен клиенту" : "Клиент получит уведомление");
     },
     unpublish: (el, e, id) => {
       const p = PROMOS.find((x) => x.id === id);
