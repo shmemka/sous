@@ -36,9 +36,9 @@ const NAV_ICONS = {
   "/specialists": "user",
   "/gigs": "zap",
   "/supply-requests": "pages",
-  "/suppliers?tab=purchases": "apps",
+  "/suppliers": "apps",
   "/purchases/new": "plus",
-  "/suppliers": "buildingBank",
+  "/suppliers?tab=suppliers": "buildingBank",
   "/orders": "edit",
   "/orders#/new": "edit",
   "/promos": "star",
@@ -66,8 +66,8 @@ const NAV = [
   ]],
   ["Закупки и поставщики", [
     ["/supply-requests", "Заявки на закупку", "Запросы студий на товары"],
-    ["/suppliers?tab=purchases", "Коллективные закупки", "Партии от поставщиков"],
-    ["/suppliers", "Каталог поставщиков", "Прайсы и дистрибьюторы"],
+    ["/suppliers", "Коллективные закупки", "Партии от поставщиков"],
+    ["/suppliers?tab=suppliers", "Каталог поставщиков", "Прайсы и дистрибьюторы"],
   ]],
   ["Сервисы", [
     ["/calculator", "Калькулятор расхода химии"],
@@ -327,7 +327,7 @@ function pageHref(path) {
   const sameFolder = dir === folder;
   const finalHash = hashPart ? (hashPart.startsWith("#") ? hashPart : "#" + hashPart) : (targetMatch ? targetMatch[2] : "#/");
   if (window.parent !== window) {
-    const bundleHash = queryPart === "tab=purchases" && !hashPart ? "#/purchases" : finalHash;
+    const bundleHash = queryPart === "tab=suppliers" && !hashPart ? "#/suppliers" : finalHash;
     return sameFolder ? bundleHash : `../${dir}/${bundleHash}`;
   }
   if (queryPart) {
@@ -341,7 +341,7 @@ function pageHref(path) {
 function soon(path) {
   const page = window.SOUS_FIND_PAGE(path);
   const name = page ? page.title : "Этот экран";
-  toast(`«${name}» ещё в работе`, "Экран появится в прототипе после согласования. Список всех страниц открывается круглой кнопкой внизу", "info");
+  toast(`«${name}» ещё в работе`, "Раздел готовится к запуску", "info");
 }
 
 /* ---------- Кастомный выпадающий список ---------- */
@@ -620,10 +620,10 @@ function navItemHere(path) {
     return path === "/orders";
   }
   if (PAGE.section === "/suppliers") {
-    const isPur = (typeof state !== "undefined" && state.tab === "purchases") || location.search.includes("tab=purchases") || route() === "/purchases";
-    return isPur ? path === "/suppliers?tab=purchases" : path === "/suppliers";
+    const isSup = (typeof state !== "undefined" && state.tab === "suppliers") || location.search.includes("tab=suppliers") || route() === "/suppliers";
+    return isSup ? path === "/suppliers?tab=suppliers" : path === "/suppliers";
   }
-  if (PAGE.section === "/purchases") return path === "/suppliers?tab=purchases";
+  if (PAGE.section === "/purchases") return path === "/suppliers";
   return navBasePath(path) === PAGE.section;
 }
 function navCurrent() {

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261214v85">
+<link rel="stylesheet" href="../shared/sous.css?v=20261214v86">
 <style>
 .meta .on{color:var(--ok)}
 .action-card .status-line{font-size:13px}
@@ -23,8 +23,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261214v85"></script>
-<script src="../shared/sous.js?v=20261214v85"></script>
+<script src="../shared/pages.js?v=20261214v86"></script>
+<script src="../shared/sous.js?v=20261214v86"></script>
 <script>
 /* =========================================================
    Специалисты: данные
@@ -454,6 +454,16 @@ function offerModal(id, selectedGigId) {
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="offer-send" data-id="${id}">Предложить</button></div>`);
 }
 
+function inferSpec(title) {
+  const t = String(title || "").toLowerCase();
+  if (/админ|менеджер|управ/.test(t)) return "Администратор";
+  if (/плёнк|пленк|ppf|винил|оклей/.test(t)) return "Оклейка и PPF";
+  if (/керам|кварц|жидк/.test(t)) return "Керамика";
+  if (/химчист|салон/.test(t)) return "Химчистка";
+  if (/полиров|детейл/.test(t)) return "Полировка";
+  return "Автомойка";
+}
+
 function createGigModal(workerId) {
   const s = byId(workerId);
   const minD = isoDate(new Date()), defD = addDays(minD, 1);
@@ -461,15 +471,13 @@ function createGigModal(workerId) {
     <form class="m-body" id="mform">
       <label class="field"><span>Что нужно сделать</span><input class="input" name="title" required placeholder="Например, Оклейка передней части PPF" autofocus></label>
       <div class="grid2">
-        <div class="field"><span>Тип работ</span>${dd({ key: "ng-spec", name: "spec", value: s?.spec || SPECS[0], options: SPECS })}</div>
         <div class="field"><span>Город</span>${dd({ key: "ng-city", name: "city", value: s?.city || "Москва", options: CITIES.slice(1) })}</div>
+        <label class="field"><span>Оплата за смену, ₽</span><input class="input num" name="pay" inputmode="numeric" required placeholder="5 000" value="${s?.gigRate || 5000}"></label>
       </div>
       <div class="grid2">
         <div class="field"><span>Дата смены</span>${datePick({ key: "ng-date", name: "date", value: defD, min: minD, label: "Дата смены" })}</div>
         <label class="field"><span>Время</span><input class="input num" name="time" required placeholder="09:00–18:00" value="09:00–18:00"></label>
       </div>
-      <label class="field"><span>Оплата за смену, ₽</span><input class="input num" name="pay" inputmode="numeric" required placeholder="5 000" value="${s?.gigRate || 5000}"></label>
-      <label class="field"><span>Условия и требования</span><textarea class="textarea" name="desc" placeholder="Что именно нужно делать и что взять с собой"></textarea></label>
     </form>
     <div class="m-foot">${employerGigs().length ? `<button type="button" class="btn" data-act="offer" data-id="${workerId}">Назад</button>` : `<button type="button" class="btn" data-act="close">Отмена</button>`}<button type="button" class="btn primary" data-act="create-gig-send" data-id="${workerId}">Создать и выбрать</button></div>`);
 }
@@ -629,7 +637,7 @@ const PAGE = {
         place: city,
         area: "Центральный филиал",
         title: String(d.title).trim(),
-        spec: d.spec || "Автомойка",
+        spec: d.spec || inferSpec(d.title),
         day,
         when: `${whenWord}, ${dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}`,
         time: String(d.time || "09:00–18:00").trim(),

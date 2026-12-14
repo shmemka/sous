@@ -866,7 +866,7 @@ a.pp-row:hover{background:var(--fill-2)}
   .head-in{padding:20px 0 10px;gap:10px}
   .detail{padding-top:20px}
   .head h1{font-size:32px}
-  .lead{display:none}
+  .lead{font-size:14.5px;line-height:1.45;margin-top:6px}
   .head-row .btn{min-height:36px;padding:0 12px;font-size:13px}
   .tab{height:34px;padding:0 12px;font-size:13px;flex:none}
   .l-full{display:none}.l-short{display:inline}

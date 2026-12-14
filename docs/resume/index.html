@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261214v85">
+<link rel="stylesheet" href="../shared/sous.css?v=20261214v86">
 <style>
 /* Быстрый старт */
 .rs-new{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;padding:8px 0 96px}
@@ -135,8 +135,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261214v85"></script>
-<script src="../shared/sous.js?v=20261214v85"></script>
+<script src="../shared/pages.js?v=20261214v86"></script>
+<script src="../shared/sous.js?v=20261214v86"></script>
 <script>
 /* =========================================================
    Резюме: быстрый старт (#/new) и редактор (#/edit)
@@ -271,9 +271,8 @@ function newView() {
         <label class="field"><span>Имя и фамилия</span><input class="input" name="name" required autocomplete="name" placeholder="Например, Михаил Соколов" value="${val(d.name)}"></label>
         <div class="field"><span>Город</span>${dd({ key: "n-city", name: "city", value: d.city || "Москва", options: CITIES.slice(1) })}</div>
       </div>
-      <label class="field"><span>Кем работаете</span><input class="input" name="role" required placeholder="Например, детейлер: полировка и PPF" value="${val(d.role)}"></label>
       <div class="grid2">
-        <div class="field"><span>Специализация</span>${dd({ key: "n-spec", name: "spec", value: d.spec || "Полировка", options: SPECS })}</div>
+        <label class="field"><span>Кем работаете</span><input class="input" name="role" required placeholder="Например, детейлер: полировка и PPF" value="${val(d.role)}"></label>
         <div class="field"><span>Опыт в профессии</span>${stepper("years", d.years || 0)}</div>
       </div>
       <div class="field"><span>Что ищете</span>${seekPlates(state.nseek, "nseek")}</div>
@@ -565,6 +564,16 @@ document.addEventListener("keydown", (e) => {
 
 /* ---------- Страница ---------- */
 const isEdit = () => route().startsWith("/edit");
+function inferSpec(role) {
+  const t = String(role || "").toLowerCase();
+  if (/админ|менеджер|управ/.test(t)) return "Администратор";
+  if (/плёнк|пленк|ppf|винил|оклей/.test(t)) return "Оклейка и PPF";
+  if (/керам|кварц|жидк/.test(t)) return "Керамика";
+  if (/химчист|салон/.test(t)) return "Химчистка";
+  if (/полиров|детейл/.test(t)) return "Полировка";
+  return "Автомойка";
+}
+
 const PAGE = {
   section: "/resume",
   currentPath: () => isEdit() ? "/resume/:id/edit" : "/resume/new",
@@ -590,7 +599,7 @@ const PAGE = {
   afterLogin(p) {
     if (p.kind !== "resume" || !state.draft) return;
     const d = state.draft;
-    state.resume = { ...myResume(), photo: false, name: d.name, role: d.role, spec: d.spec, city: d.city, years: d.years || "0", job: d.job, gig: d.gig, off: d.off,
+    state.resume = { ...myResume(), photo: false, name: d.name, role: d.role, spec: d.spec || inferSpec(d.role), city: d.city, years: d.years || "0", job: d.job, gig: d.gig, off: d.off,
       salary: "", schedule: "Полный день", gigWhen: "на выходных", gigRate: "", desc: "", skills: [], jobs: [], certs: [], works: [], email: "", tg: "", langs: "", trips: false, visible: true };
     state.draft = null;
     persistResume();

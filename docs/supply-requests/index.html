@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261214v85">
+<link rel="stylesheet" href="../shared/sous.css?v=20261214v86">
 <style>
 .head-row h1{margin:0}
 .offer-list{display:grid;gap:10px;margin-top:14px}
@@ -39,8 +39,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261214v85"></script>
-<script src="../shared/sous.js?v=20261214v85"></script>
+<script src="../shared/pages.js?v=20261214v86"></script>
+<script src="../shared/sous.js?v=20261214v86"></script>
 <script>
 /* =========================================================
    Заявки на закупку: доска (#/), создание (#/new) и тендер (#/v/id)
@@ -342,14 +342,14 @@ function newView() {
             <div class="field"><span>Город доставки</span>${dd({ key: "n-city", name: "city", value: d.city, options: CITIES.slice(1) })}</div>
           </div>
           <div class="grid2">
+            <label class="field"><span>Желаемая цена за единицу, ₽</span><input class="input num" name="targetPrice" inputmode="numeric" placeholder="Необязательно, например 1 900" value="${esc(d.targetPrice)}"></label>
             <div class="field"><span>Количество</span>${numPick({ name: "qty", value: d.qty, min: 1, label: "Количество" })}</div>
-            <div class="field"><span>Единица</span>${dd({ key: "n-unit", name: "unit", value: d.unit, options: UNITS })}</div>
           </div>
           <div class="grid2">
-            <label class="field"><span>Желаемая цена за единицу, ₽</span><input class="input num" name="targetPrice" inputmode="numeric" placeholder="Необязательно, например 1 900" value="${esc(d.targetPrice)}"></label>
+            <div class="field"><span>Единица</span>${dd({ key: "n-unit", name: "unit", value: d.unit, options: UNITS })}</div>
             <div class="field"><span>Нужно до</span>${datePick({ key: "n-date", name: "deadline", value: d.deadline, min: "2026-12-01", label: "Нужно до" })}</div>
           </div>
-          <label class="field"><span>Требования к товару и доставке</span><textarea class="textarea" name="desc" required placeholder="Укажите оригинальность, документы, форму оплаты и условия отгрузки">${esc(d.desc)}</textarea></label>
+          <label class="field"><span>Требования к товару и доставке</span><textarea class="textarea" name="desc" placeholder="Необязательно: оригинальность, документы, форма оплаты и условия отгрузки">${esc(d.desc)}</textarea></label>
           <div class="new-actions">
             <a class="btn" href="#/">Отмена</a>
             <button class="btn primary" type="submit">${guest ? "Войти и опубликовать" : "Опубликовать заявку"}</button>
@@ -511,7 +511,7 @@ function publishDraftFromForm(form) {
     daysLeft: 7,
     daysAgo: 0,
     status: "open",
-    desc: String(fd.get("desc") || state.draft.desc).trim(),
+    desc: String(fd.get("desc") || state.draft.desc || "").trim() || "Условия доставки и оплаты уточняются.",
     offers: []
   };
   REQUESTS.unshift(item);

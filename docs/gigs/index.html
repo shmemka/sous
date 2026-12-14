@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261214v85">
+<link rel="stylesheet" href="../shared/sous.css?v=20261214v86">
 <style>
 .when-line{display:flex;align-items:center;gap:12px;color:var(--text-2);font-size:15px;margin-top:12px}
 .when-line .icon{color:var(--text-3)}
@@ -24,8 +24,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261214v85"></script>
-<script src="../shared/sous.js?v=20261214v85"></script>
+<script src="../shared/pages.js?v=20261214v86"></script>
+<script src="../shared/sous.js?v=20261214v86"></script>
 <script>
 /* =========================================================
    Подработки и подмены: данные
@@ -507,6 +507,15 @@ function applySuccess(id) {
     <div class="m-foot"><button class="btn" data-act="close">Готово</button><a class="btn primary" href="${gigMsgHref("org-" + g.org, g.org, g)}">Сообщения</a></div>`;
 }
 
+function inferSpec(title) {
+  const t = String(title || "").toLowerCase();
+  if (/плёнк|пленк|ppf|винил|оклей/.test(t)) return "Оклейка и PPF";
+  if (/керам|кварц|жидк/.test(t)) return "Керамика";
+  if (/химчист|салон/.test(t)) return "Химчистка";
+  if (/полиров|детейл/.test(t)) return "Полировка";
+  return "Автомойка";
+}
+
 function createModal(editId) {
   const guest = state.role === "guest";
   const g = editId ? GIGS.find((x) => x.id === editId) : null;
@@ -516,16 +525,15 @@ function createModal(editId) {
     <form class="m-body" id="mform">
       <label class="field"><span>Что нужно сделать</span><input class="input" name="title" required placeholder="Например, полировщик на 1 день" value="${g ? esc(g.title) : esc(dr?.title || "")}" autofocus></label>
       <div class="grid2">
-        <div class="field"><span>Тип работ</span>${dd({ key: "f-spec", name: "spec", value: g?.spec || dr?.spec || "Автомойка", options: SPECS })}</div>
         <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: g?.city || dr?.city || "Москва", options: CITIES.slice(1) })}</div>
+        <label class="field"><span>Оплата за смену, ₽</span><input class="input num" name="pay" inputmode="numeric" required placeholder="5 000" value="${g ? g.pay : esc(dr?.pay || "")}"></label>
       </div>
       <div class="grid2">
         <div class="field"><span>Дата смены</span>${datePick({ key: "f-date", name: "date", value: defD, min: minD, label: "Дата смены" })}</div>
         <label class="field"><span>Время</span><input class="input num" name="time" required placeholder="09:00–18:00" value="${g ? g.time : esc(dr?.time || "09:00–18:00")}"></label>
       </div>
-      <label class="field"><span>Оплата за смену, ₽</span><input class="input num" name="pay" inputmode="numeric" required placeholder="5 000" value="${g ? g.pay : esc(dr?.pay || "")}"></label>
       <label class="check"><input type="checkbox" name="urgent" ${(g?.urgent || dr?.urgent) ? "checked" : ""}><span>Срочная смена (выделить в каталоге)</span></label>
-      <label class="field"><span>Описание и требования</span><textarea class="textarea" name="desc" required placeholder="Что именно нужно делать, требования к исполнителю, что взять с собой">${g ? esc(g.desc) : esc(dr?.desc || "")}</textarea></label>
+      ${g ? `<label class="field"><span>Описание и требования</span><textarea class="textarea" name="desc" placeholder="Что именно нужно делать, требования к исполнителю, что взять с собой">${esc(g.desc === "Обязанности и условия уточняются у заказчика." ? "" : g.desc)}</textarea></label>` : ""}
     </form>
     <div class="m-foot">${guest ? `<button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">Сохранить и войти</button>`
       : `${state.pendingOfferWorkerId && !editId && myGigs().some((x) => !state.chosen[x.id] && !x.closed) ? `<button type="button" class="btn" data-act="offer-back">Назад</button>` : `<button class="btn" data-act="close">Отмена</button>`}<button class="btn primary" data-act="create-send" data-edit="${editId || ""}">${g ? "Сохранить" : state.pendingOfferWorkerId ? "Создать и выбрать" : "Опубликовать"}</button>`}</div>`);
@@ -746,9 +754,10 @@ const PAGE = {
       const day = Math.max(0, Math.round((dt - parseDate(isoDate(new Date()))) / 864e5));
       const when = day === 0 ? "Сегодня" : day === 1 ? "Завтра" : dt.toLocaleDateString("ru-RU", { weekday: "short" }).replace(/^./, (c) => c.toUpperCase());
       const city = String(d.city || "Москва").split(",")[0].trim() || "Москва";
-      const fields = { title: d.title, spec: d.spec, city, place: city, time: d.time, hours, pay, urgent: !!d.urgent, desc: d.desc, day, when: `${when}, ${dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}` };
+      const cur = el.dataset.edit ? GIGS.find((g) => g.id === el.dataset.edit) : null;
+      const desc = String(d.desc || "").trim() || (cur?.desc || "Обязанности и условия уточняются у заказчика.");
+      const fields = { title: d.title, spec: d.spec || cur?.spec || inferSpec(d.title), city, place: city, time: d.time, hours, pay, urgent: !!d.urgent, desc, day, when: `${when}, ${dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}` };
       if (el.dataset.edit) {
-        const cur = GIGS.find((g) => g.id === el.dataset.edit);
         if (cur) {
           const nextPlace = cur.place && cur.city === city ? cur.place : city;
           Object.assign(cur, { ...fields, place: nextPlace });
@@ -757,7 +766,7 @@ const PAGE = {
         closeModal(); toast("Подработка обновлена", "Откликнувшимся придёт уведомление об изменениях"); render(); return;
       }
       const newGig = { id: "gig-" + Date.now(), isCustom: true, closed: false, org: MY_ORG, area: "Центральный филиал", unit: "за смену", verified: true, posted: 0, responses: 0,
-        tasks: [d.desc], bring: ["Условия уточняются у заказчика"], payout: "по договорённости", ...fields };
+        tasks: d.desc ? [desc] : ["Уточняются у заказчика"], bring: ["Условия уточняются у заказчика"], payout: "по договорённости", ...fields };
       GIGS.unshift(newGig);
       saveGigState();
       if (state.pendingOfferWorkerId) {

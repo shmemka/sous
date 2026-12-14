@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261214v85">
+<link rel="stylesheet" href="../shared/sous.css?v=20261214v86">
 <style>
 .head-row h1{margin:0}
 .d-person .tile.sq{border-radius:20px}
@@ -44,8 +44,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261214v85"></script>
-<script src="../shared/sous.js?v=20261214v85"></script>
+<script src="../shared/pages.js?v=20261214v86"></script>
+<script src="../shared/sous.js?v=20261214v86"></script>
 <script>
 /* =========================================================
    Поставщики и закупки: каталог (#/) и профиль поставщика (#/v/id)
@@ -177,7 +177,7 @@ function loadMap(k) { try { const o = JSON.parse(read(k, "{}") || "{}"); return 
 function saveMap(k, o) { write(k, JSON.stringify(o)); }
 
 Object.assign(state, {
-  tab: "suppliers",
+  tab: "purchases",
   q: "",
   city: "Все города",
   sort: "rating",
@@ -308,8 +308,8 @@ function purchaseCard(p) {
   return `<article class="card ${mine ? "mine" : ""}">
     <div class="c-main">
       ${mine ? `<span class="mine-tag">${icon("check")}Ваша партия</span>` : ""}
-      <h2 class="c-title"><a href="#/v/${p.supplierId}">${esc(p.title)}</a></h2>
-      <div class="c-org"><span>${esc(p.supplier)}</span>${verifiedMark()}</div>
+      <h2 class="c-title"><a href="#" data-act="open-purchase" data-id="${p.id}">${esc(p.title)}</a></h2>
+      <div class="c-org"><a href="#/v/${p.supplierId}" class="link">${esc(p.supplier)}</a>${verifiedMark()}</div>
       <div class="meta"><span>${icon("pin")}${p.city}</span>${closed ? `<span>Сбор закрыт</span>` : ""}${joinedQty > 0 ? `<span style="color:var(--ok)">Ваш заказ: ${joinedQty} ${p.unit}</span>` : ""}</div>
       <div class="c-progress"><div class="c-progress-head"><span>Собрано <b>${cur} из ${p.total} ${p.unit}</b></span><b class="num">${pct}%</b></div><div class="meter"><i style="width:${pct}%"></i></div></div>
       <p class="c-desc">${esc(p.desc)}</p>
@@ -507,6 +507,39 @@ function detailView(id) {
 /* =========================================================
    Модальные окна
    ========================================================= */
+function purchaseDetailModal(id) {
+  const p = PURCHASES.find((x) => x.id === id);
+  if (!p) return;
+  const cur = purchasedTotal(p);
+  const rem = purchaseRemaining(p);
+  const pct = Math.min(100, Math.round((cur / p.total) * 100));
+  const joinedQty = getJoinedQty(p.id);
+  const mine = isMyPurchase(p);
+  const closed = isClosedPurchase(p);
+  let footAct = "";
+  if (mine) {
+    footAct = `<button class="btn primary" data-act="manage-purchase" data-id="${p.id}">Управление</button>`;
+  } else if (state.role !== "client") {
+    if (joinedQty > 0) footAct = `<span class="verified">${icon("check")}Участвуете (${joinedQty} ${p.unit})</span>`;
+    else if (!closed) footAct = `<button class="btn primary" data-act="join-purchase" data-id="${p.id}">Участвовать</button>`;
+  }
+  openModal(`${mHead(esc(p.title), `${esc(p.city)} · ${esc(p.cat)}`)}
+    <div class="m-body">
+      <div class="c-org" style="margin-bottom:4px"><a href="#/v/${p.supplierId}" class="link" data-act="close">${esc(p.supplier)}</a>${verifiedMark()}</div>
+      <div class="c-progress" style="max-width:none;margin-top:0">
+        <div class="c-progress-head"><span>Собрано <b>${cur} из ${p.total} ${p.unit}</b> (осталось ${rem} ${p.unit})</span><b class="num">${pct}%</b></div>
+        <div class="meter"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="facts" style="margin-top:4px">
+        <div><b class="num">${fmt(p.price)} ₽</b><span>за ${p.unit} (розница ${fmt(p.retail)} ₽)</span></div>
+        <div><b class="num">${p.minPart} ${p.unit}</b><span>минимум</span></div>
+        <div><b class="num">${purchasedStudios(p)}</b><span>участников</span></div>
+      </div>
+      <p class="prose">${esc(p.desc)}</p>
+    </div>
+    <div class="m-foot"><button class="btn" data-act="close">Закрыть</button>${footAct}</div>`);
+}
+
 function askPriceModal(id) {
   const s = SUPPLIERS.find((x) => x.id === id);
   openModal(`${mHead("Запросить оптовый прайс", s.name)}
@@ -595,7 +628,7 @@ const PAGE = {
   section: "/suppliers",
   currentPath: () => route().startsWith("/v/") ? "/suppliers/:id" : (state.tab === "purchases" ? "/suppliers?tab=purchases" : "/suppliers"),
   onRoute() {
-    state.tab = (location.search.includes("tab=purchases") || route() === "/purchases" || location.hash.includes("tab=purchases")) ? "purchases" : "suppliers";
+    state.tab = (location.search.includes("tab=suppliers") || route() === "/suppliers" || location.hash.includes("tab=suppliers")) ? "suppliers" : "purchases";
   },
   render() {
     const m = route().match(/^\/v\/([\w-]+)/);
@@ -637,15 +670,16 @@ const PAGE = {
       try {
         if (location.protocol !== "file:") {
           const url = new URL(location.href);
-          if (state.tab === "purchases") url.searchParams.set("tab", "purchases");
+          if (state.tab === "suppliers") url.searchParams.set("tab", "suppliers");
           else url.searchParams.delete("tab");
           history.replaceState(null, "", url.pathname + url.search + (location.hash || "#/"));
         } else {
-          location.hash = state.tab === "purchases" ? "#/purchases" : "#/";
+          location.hash = state.tab === "suppliers" ? "#/suppliers" : "#/";
         }
       } catch {}
       render();
     },
+    "open-purchase": (el, e) => { e.preventDefault(); purchaseDetailModal(el.dataset.id); },
     sheet: filtersSheet,
     reset: () => { resetFilters(); if (modalOpen()) filtersSheet(); },
     unchip: (el) => {
@@ -677,7 +711,7 @@ const PAGE = {
       saveSet("sous-sup-price", state.requestedPrice);
       closeModal();
       render();
-      toast("Запрос отправлен", "Ответ появится после подключения бэкенда");
+      toast("Запрос отправлен", "Поставщик получил запрос и свяжется с вами в чате");
     },
     "join-purchase": (el) => {
       const id = el.dataset.id;

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261214v85">
+<link rel="stylesheet" href="../shared/sous.css?v=20261214v86">
 <style>
 .c-car{font-size:13px;font-weight:500;color:var(--text-2);margin-top:2px}
 .offer-list{display:grid;gap:10px;margin-top:14px}
@@ -37,8 +37,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261214v85"></script>
-<script src="../shared/sous.js?v=20261214v85"></script>
+<script src="../shared/pages.js?v=20261214v86"></script>
+<script src="../shared/sous.js?v=20261214v86"></script>
 <script>
 /* =========================================================
    Заявки автовладельцев: данные и состояние
@@ -465,21 +465,24 @@ function createModal() {
   const minD = isoDate(new Date()), defD = dr?.date || addDays(minD, 3);
   openModal(`${mHead("Новая заявка")}
     <form class="m-body" id="mform">
-      <div class="grid2">
-        <div class="field"><span>Услуга</span>${dd({ key: "f-service", name: "service", value: dr?.service || SERVICES[0], options: SERVICES })}</div>
-        <div class="field"><span>Тип авто</span>${dd({ key: "f-cartype", name: "carType", value: dr?.carType || CAR_TYPES[2], options: CAR_TYPES })}</div>
-      </div>
+      <div class="field"><span>Услуга</span>${dd({ key: "f-service", name: "service", value: dr?.service || SERVICES[0], options: SERVICES })}</div>
       <label class="field"><span>Автомобиль</span><input class="input" name="car" required placeholder="Например, Toyota RAV4, 2023" value="${esc(dr?.car || "")}" autofocus></label>
       <div class="grid2">
         <div class="field"><span>Город</span>${dd({ key: "f-city", name: "city", value: dr?.city || "Москва", options: CITIES.slice(1) })}</div>
-        <label class="field"><span>Район</span><input class="input" name="area" placeholder="Например, Центральный" value="${esc(dr?.area || "")}"></label>
-      </div>
-      <div class="grid2">
         <div class="field"><span>Желаемая дата</span>${datePick({ key: "f-date", name: "date", value: defD, min: minD, label: "Желаемая дата" })}</div>
-        <label class="field"><span>Бюджет до, ₽</span><input class="input num" name="budget" inputmode="numeric" placeholder="18 000" value="${esc(dr?.budget || "")}"></label>
       </div>
-      <label class="field"><span>Описание задачи</span><textarea class="textarea" name="desc" required placeholder="Что нужно сделать и в каком состоянии автомобиль">${esc(dr?.desc || "")}</textarea></label>
-      <div class="field"><span>Фото или видео</span>${filePick({ name: "media", accept: "image/*,video/*", multiple: true, label: dr?.media?.length ? `Выбрано: ${dr.media.join(", ")}` : "Выбрать файлы" })}</div>
+      <label class="field"><span>Описание задачи</span><textarea class="textarea" name="desc" placeholder="Что нужно сделать и в каком состоянии автомобиль">${esc(dr?.desc || "")}</textarea></label>
+      <details style="border:1px solid var(--line);border-radius:12px;padding:10px 14px">
+        <summary style="cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text-2);list-style:none">Дополнительно (необязательно)</summary>
+        <div style="display:grid;gap:12px;margin-top:12px">
+          <div class="grid2">
+            <div class="field"><span>Тип авто</span>${dd({ key: "f-cartype", name: "carType", value: dr?.carType || CAR_TYPES[2], options: CAR_TYPES })}</div>
+            <label class="field"><span>Район</span><input class="input" name="area" placeholder="Например, Центральный" value="${esc(dr?.area || "")}"></label>
+          </div>
+          <label class="field"><span>Бюджет до, ₽</span><input class="input num" name="budget" inputmode="numeric" placeholder="18 000" value="${esc(dr?.budget || "")}"></label>
+          <div class="field"><span>Фото или видео</span>${filePick({ name: "media", accept: "image/*,video/*", multiple: true, label: dr?.media?.length ? `Выбрано: ${dr.media.join(", ")}` : "Выбрать файлы" })}</div>
+        </div>
+      </details>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">${guest ? "Войти и создать" : "Опубликовать"}</button></div>`);
 }
@@ -644,7 +647,7 @@ const PAGE = {
         date: d.date,
         days: 0,
         media,
-        desc: d.desc,
+        desc: String(d.desc || "").trim() || d.service,
         details: [`Тип кузова: ${d.carType}`],
         place: `${d.city}${d.area ? `, ${d.area}` : ""}`,
         exactAddress: `${d.area || "Центральный район"}, адрес уточняется в переписке`,

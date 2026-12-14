@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=Geologica:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Onest:wght@500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Tektur:wght@600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261214v85">
-<link rel="stylesheet" href="designs.css?v=20261214v85">
+<link rel="stylesheet" href="../shared/sous.css?v=20261214v86">
+<link rel="stylesheet" href="designs.css?v=20261214v86">
 </head>
 <body>
 <a class="sr-only" href="#app">Перейти к содержимому</a>
@@ -21,8 +21,8 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 
-<script src="../shared/pages.js?v=20261214v85"></script>
-<script src="../shared/sous.js?v=20261214v85"></script>
+<script src="../shared/pages.js?v=20261214v86"></script>
+<script src="../shared/sous.js?v=20261214v86"></script>
 <script>
 /* =========================================================
    Вакансии и резюме: данные
@@ -493,7 +493,7 @@ function createModal(editId) {
         <div class="field"><span>График</span>${dd({ key: "f-schedule", name: "schedule", value: v?.schedule || dr?.schedule, options: SCHEDULES })}</div>
         <div class="field"><span>Опыт</span>${dd({ key: "f-exp", name: "exp", value: v?.exp || dr?.exp, options: EXPERIENCE })}</div>
       </div>
-      ${v ? `<label class="field"><span>Что делать и какие условия</span><textarea class="textarea" name="desc" required placeholder="Обязанности, график, что даёт компания">${esc(v.desc)}</textarea></label>` : ""}
+      ${v ? `<label class="field"><span>Что делать и какие условия</span><textarea class="textarea" name="desc" placeholder="Обязанности, график, что даёт компания">${esc(v.desc === "Обязанности и условия уточняются у работодателя." ? "" : v.desc)}</textarea></label>` : ""}
     </form>
     <div class="m-foot">${guest ? `<button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">Сохранить и войти</button>`
       : `<button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send" data-edit="${editId || ""}">${v ? "Сохранить" : "Разместить"}</button>`}</div>`);
