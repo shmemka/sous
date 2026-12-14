@@ -256,6 +256,7 @@ html[data-theme="light"] .tabs-thumb{
 .tab small{font-size:13px;font-weight:500;color:var(--text-3)}
 .head h1{font:700 clamp(34px,4.4vw,52px)/1 var(--font-display);letter-spacing:-.025em}
 .lead{max-width:620px;color:var(--text-2);font-size:15px}
+.head-in>.lead{margin-top:-6px;margin-bottom:10px}
 .search{display:flex;align-items:stretch;width:100%;padding:4px;border-radius:var(--r-card);background:linear-gradient(155deg,rgba(255,108,42,.11) 0%,rgba(24,13,8,.96) 60%);box-shadow:var(--shadow);transition:box-shadow .16s var(--ease)}
 .search:focus-within{box-shadow:var(--shadow),var(--ring)}
 .s-field{position:relative;display:flex;align-items:center;flex:1;min-width:0}
@@ -871,7 +872,8 @@ a.pp-row:hover{background:var(--fill-2)}
   .head-in{padding:20px 0 10px;gap:10px}
   .detail{padding-top:20px}
   .head h1{font-size:32px}
-  .lead{font-size:14.5px;line-height:1.45;margin-top:6px}
+  .lead{font-size:14.5px;line-height:1.45}
+  .head-in>.lead{margin-top:-4px;margin-bottom:8px}
   .head-row .btn{min-height:36px;padding:0 12px;font-size:13px}
   .tab{height:34px;padding:0 12px;font-size:13px;flex:none}
   .l-full{display:none}.l-short{display:inline}
