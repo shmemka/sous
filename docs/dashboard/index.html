@@ -68,6 +68,9 @@
 .plan-box h3{font-size:18px;font-weight:700}
 .plan-price{font:700 24px/1 var(--font-display)}
 .st-ok{color:var(--ok);font-size:13px;font-weight:600}
+.st-warn{color:#f5a623;font-size:13px;font-weight:600}
+:root[data-theme="light"] .st-warn{color:#c97a00}
+.st-danger{color:var(--danger);font-size:13px;font-weight:600}
 .st-muted{color:var(--text-3);font-size:13px;font-weight:500}
 .modal.tariffs-modal{width:min(760px,100%)}
 .tariff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:10px}
@@ -83,10 +86,19 @@
 .tariff-feats li{display:flex;align-items:flex-start;gap:8px;line-height:1.4}
 .tariff-feats .icon{width:15px;height:15px;color:var(--primary);margin-top:2px;flex:none}
 .bill-head-meta{font-size:13.5px;color:var(--text-3);margin-top:4px}
-.bill-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr) auto auto;gap:14px;align-items:center;padding:13px 16px;border-radius:12px;background:var(--fill)}
+.bill-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) auto;gap:14px;align-items:center;padding:13px 16px;border-radius:12px;background:var(--fill)}
+.bill-row-main{display:flex;align-items:center;gap:12px;min-width:0}
+.bill-row-text{min-width:0}
 .bill-row-main b{display:block;font-size:14.5px;font-weight:600;color:var(--text)}
 .bill-row-main span,.bill-row-meta span{display:block;font-size:12.5px;color:var(--text-3);margin-top:2px}
 .bill-row-meta b{display:block;font-size:13.5px;font-weight:500;color:var(--text-2)}
+.bill-ico{width:34px;height:34px;border-radius:10px;display:inline-grid;place-items:center;flex:none}
+.bill-ico .icon{width:16px;height:16px}
+.bill-ico.ok{color:var(--ok);background:rgba(66,201,122,.13)}
+.bill-ico.warn{color:#f5a623;background:rgba(245,166,35,.14)}
+:root[data-theme="light"] .bill-ico.warn{color:#c97a00;background:rgba(201,122,0,.11)}
+.bill-ico.danger{color:var(--danger);background:rgba(255,105,97,.14)}
+.bill-ico.muted{color:var(--text-2);background:var(--fill-2)}
 .bill-st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .bill-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
 .bill-st.ok{color:var(--ok)}
@@ -102,9 +114,9 @@
 .guest-box{max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start}
 @media (max-width:720px){
   .tariff-grid{grid-template-columns:minmax(0,1fr)}
-  .bill-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+  .bill-row{grid-template-columns:minmax(0,1fr) auto;gap:10px 12px}
+  .bill-row-main{grid-column:1 / -1}
   .bill-row-meta{grid-column:1}
-  .bill-st{grid-column:2;grid-row:1;justify-self:end}
   .bill-row-end{grid-column:2;grid-row:2}
 }
 @media (max-width:1100px){
@@ -221,8 +233,10 @@ let BLOCKED = loadBlocked();
 function saveBlocked() { write(`sous-blocked-${state.role || "guest"}`, JSON.stringify(BLOCKED)); }
 
 const BASE_PAYMENTS = [
-  { id: "pay-4", invoice: "payment-001", title: "Тариф «Профессиональный»", date: "15.11.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Оплачено", tone: "ok" },
-  { id: "pay-3", invoice: "payment-001", title: "Тариф «Профессиональный»", date: "15.10.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Оплачено", tone: "ok" },
+  { id: "pay-6", invoice: "payment-006", title: "Тариф «Профессиональный»", date: "15.12.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Оплачено", tone: "ok" },
+  { id: "pay-5", invoice: "payment-005", title: "Продвижение в каталоге", date: "14.12.2026", amount: 1490, period: "7 дней", method: "СБП", status: "В процессе", tone: "warn" },
+  { id: "pay-4", invoice: "payment-004", title: "Пакет откликов", date: "10.12.2026", amount: 990, period: "Разовый", method: "Mir 4242", status: "Ошибка", tone: "danger" },
+  { id: "pay-3", invoice: "payment-003", title: "Тариф «Профессиональный»", date: "15.11.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Оплачено", tone: "ok" },
   { id: "pay-2", invoice: "payment-002", title: "Пакет откликов", date: "15.09.2026", amount: 990, period: "Разовый", method: "СБП", status: "Оплачено", tone: "ok" },
   { id: "pay-1", invoice: "payment-001", title: "Тариф «Профессиональный»", date: "15.08.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Возврат", tone: "muted" }
 ];
@@ -231,6 +245,26 @@ function allPayments() {
     const extra = JSON.parse(read("sous-pay-history", "[]") || "[]");
     return [...(Array.isArray(extra) ? extra : []), ...BASE_PAYMENTS];
   } catch { return [...BASE_PAYMENTS]; }
+}
+function paymentStatusMeta(p) {
+  const st = String(p?.status || "");
+  if (st === "Оплачено" || st === "Выполнено") return { iconName: "check", tone: "ok", label: st || "Оплачено" };
+  if (st === "В процессе" || st === "Ожидает" || st === "В обработке") return { iconName: "clock", tone: "warn", label: st || "В процессе" };
+  if (st === "Ошибка") return { iconName: "warning", tone: "danger", label: "Ошибка" };
+  if (st === "Отклонено") return { iconName: "x", tone: "danger", label: "Отклонено" };
+  if (st === "Возврат") return { iconName: "refresh", tone: "muted", label: "Возврат" };
+  return { iconName: "info", tone: p?.tone || "muted", label: st || "Статус неизвестен" };
+}
+function renderPaymentRow(p) {
+  const meta = paymentStatusMeta(p);
+  return `<div class="bill-row">
+    <div class="bill-row-main">
+      <span class="bill-ico ${meta.tone}" title="${esc(meta.label)}" aria-label="${esc(meta.label)}">${icon(meta.iconName)}</span>
+      <div class="bill-row-text"><b>${esc(p.title || "Подписка")}</b><span>${esc(p.invoice || p.id)}</span></div>
+    </div>
+    <div class="bill-row-meta"><b>${esc(p.date)}</b><span>${esc(p.method)}</span></div>
+    <div class="bill-row-end"><strong class="num">${fmt(p.amount)} ₽</strong><button type="button" class="btn sm icon-only" data-act="receipt" data-id="${esc(p.id)}" aria-label="Посмотреть квитанцию" title="Посмотреть квитанцию">${icon("receipt")}</button></div>
+  </div>`;
 }
 function loadPrivacy() {
   try {
@@ -560,12 +594,7 @@ function billingTab() {
     </section>
     <section class="panel">
       <div class="panel-head" style="margin-bottom:10px"><h2>Последние платежи</h2><a class="link" href="#/billing/history" style="font-size:13px">Все</a></div>
-      <div class="bill-rows">${hist.slice(0, 3).map((p) => `<div class="bill-row">
-        <div class="bill-row-main"><b>${esc(p.title || "Подписка")}</b><span>${esc(p.invoice || p.id)}</span></div>
-        <div class="bill-row-meta"><b>${esc(p.date)}</b><span>${esc(p.method)}</span></div>
-        <span class="bill-st ${p.tone === "ok" ? "ok" : "muted"}">${esc(p.status)}</span>
-        <div class="bill-row-end"><strong class="num">${fmt(p.amount)} ₽</strong><button type="button" class="btn sm icon-only" data-act="receipt" data-id="${esc(p.id)}" aria-label="Посмотреть квитанцию" title="Посмотреть квитанцию">${icon("receipt")}</button></div>
-      </div>`).join("")}</div>
+      <div class="bill-rows">${hist.slice(0, 4).map(renderPaymentRow).join("")}</div>
     </section>`;
 }
 
@@ -654,15 +683,10 @@ function billingHistoryView() {
         <h1 style="font:700 32px/1.1 var(--font-display)">История платежей</h1>
         <p class="bill-head-meta">${plural(list.length, "операция", "операции", "операций")}, оплачено на ${fmt(totalPaid)} ₽</p>
       </div>
-      <div style="width:min(200px,100%)">${dd({ key: "pay-status", value: state.payStatusFilter, options: ["Все", "Оплачено", "Ожидает", "Отклонено", "Возврат"], label: "Статус" })}</div>
+      <div style="width:min(200px,100%)">${dd({ key: "pay-status", value: state.payStatusFilter, options: ["Все", "Оплачено", "В процессе", "Ошибка", "Возврат"], label: "Статус" })}</div>
     </div>
     <section class="panel">
-      <div class="bill-rows">${list.length ? list.map((p) => `<div class="bill-row">
-        <div class="bill-row-main"><b>${esc(p.title || "Подписка")}</b><span>${esc(p.invoice || p.id)}</span></div>
-        <div class="bill-row-meta"><b>${esc(p.date)}</b><span>${esc(p.method)}</span></div>
-        <span class="bill-st ${p.tone === "ok" ? "ok" : "muted"}">${esc(p.status)}</span>
-        <div class="bill-row-end"><strong class="num">${fmt(p.amount)} ₽</strong><button type="button" class="btn sm icon-only" data-act="receipt" data-id="${esc(p.id)}" aria-label="Посмотреть квитанцию" title="Посмотреть квитанцию">${icon("receipt")}</button></div>
-      </div>`).join("") : `<p class="muted" style="font-size:14px">Платежей с таким статусом нет</p>`}</div>
+      <div class="bill-rows">${list.length ? list.map(renderPaymentRow).join("") : `<p class="muted" style="font-size:14px">Платежей с таким статусом нет</p>`}</div>
     </section>
   </div>`;
 }
@@ -949,7 +973,7 @@ const PAGE = {
           <div class="org-line"><span>Сумма</span><b class="num">${fmt(p.amount)} ₽</b></div>
           <div class="org-line"><span>Способ</span><b>${esc(p.method)}</b></div>
           <div class="org-line"><span>Дата</span><b>${esc(p.date)}</b></div>
-          <div class="org-line"><span>Статус</span><b class="st-${p.tone}">${esc(p.status)}</b></div>
+          <div class="org-line"><span>Статус</span><b class="st-${paymentStatusMeta(p).tone}">${esc(p.status)}</b></div>
         </div>
         <div class="m-foot"><button class="btn primary" data-act="close">Закрыть</button></div>`);
     },
