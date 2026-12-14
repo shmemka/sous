@@ -948,13 +948,14 @@ a.pp-row:hover{background:var(--fill-2)}
 }
   .grid2{grid-template-columns:minmax(0,1fr)}
   .head-row{min-width:0}
-  /* Переключатель и основное действие в шапках каталогов: заголовок -> переключатель (вся ширина) -> кнопка (отдельной строкой) -> фильтры и результаты */
+  /* Переключатель и основное действие в шапках каталогов: заголовок -> описание -> переключатель -> кнопка -> фильтры и результаты */
   body.catalog-page section.head .head-in{gap:10px}
   body.catalog-page section.head .head-in > .head-row{display:contents}
   body.catalog-page section.head .head-in > .head-row > span:empty{display:none}
   body.catalog-page section.head .head-in h1{order:1}
+  body.catalog-page section.head .head-in > .lead{order:2}
   body.catalog-page section.head .head-in .tabs,
-  body.catalog-page section.head .head-in .sec-dd{order:2;width:100%}
+  body.catalog-page section.head .head-in .sec-dd{order:3;width:100%}
   body.catalog-page section.head .head-in .sec-dd,.adm-mob-pick .sec-dd{display:block}
   body.catalog-page section.head .head-in .tabs.has-sec-dd{display:none}
   body.catalog-page section.head .head-in .tabs:not(.has-sec-dd){
@@ -970,18 +971,17 @@ a.pp-row:hover{background:var(--fill-2)}
   }
   body.catalog-page section.head .head-in > .head-row > .btn,
   body.catalog-page section.head .head-in > .head-row > a.btn{
-    order:3;width:100%;min-height:44px;padding:10px 16px;
+    order:4;width:100%;min-height:44px;padding:10px 16px;
     justify-content:center;white-space:normal;text-align:center;font-size:14px;
   }
   body.catalog-page section.head .head-in > .head-row > .btn .l-full,
   body.catalog-page section.head .head-in > .head-row > a.btn .l-full{display:inline}
   body.catalog-page section.head .head-in > .head-row > .btn .l-short,
   body.catalog-page section.head .head-in > .head-row > a.btn .l-short{display:none}
-  body.catalog-page section.head .head-in > .lead,
   body.catalog-page section.head .head-in > .presets,
   body.catalog-page section.head .head-in > .reference-tools,
   body.catalog-page section.head .head-in > .search,
-  body.catalog-page section.head .head-in > .calc-templates{order:4}
+  body.catalog-page section.head .head-in > .calc-templates{order:5}
   /* Вне шапок каталогов (формы, карточки, окна) вкладки остаются прокручиваемыми без навязывания сетки */
   :not(section.head .head-in) > .tabs,.panel .tabs,.modal .tabs{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
   :not(section.head .head-in) > .tabs::-webkit-scrollbar,.panel .tabs::-webkit-scrollbar,.modal .tabs::-webkit-scrollbar{display:none}
