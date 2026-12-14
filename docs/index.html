@@ -39,7 +39,6 @@ html[data-theme="light"]{
 html{scroll-behavior:smooth}
 #app .icon{width:18px;height:18px;stroke-width:2}
 #app .btn.outline{background:var(--card-bg);border:0;box-shadow:var(--card-shadow)}
-#app .btn.outline::before{display:none}
 #app .btn.outline:hover{background:var(--card-bg-hover)}
 
 /* Shared Section Rhythm */
@@ -50,15 +49,16 @@ html{scroll-behavior:smooth}
 .link-go{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--primary);transition:gap .18s var(--ease)}
 .link-go:hover{gap:10px}
 
-/* 1. Первый экран + WebGL2 SideRays + прозрачный навбар в начале */
-.top{background:transparent}
-.top::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--top-grad);opacity:0;pointer-events:none;transition:opacity .28s var(--ease)}
-.top.is-scrolled::before{opacity:1}
-.hero-rays{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 72%,transparent 100%)}
-.side-rays__canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+/* 1. Первый экран — спокойный статичный градиент и контуры в стиле всего сайта */
 .hero .wrap{position:relative;z-index:2}
-.h-card{background:var(--card-bg);border:0;border-radius:var(--r-card);box-shadow:var(--card-shadow)}
-.hero{position:relative;overflow:clip;background:transparent;color:var(--text);margin-top:-64px;padding:calc(64px + clamp(40px,5vw,72px)) 0 clamp(48px,6vw,80px)}
+.h-card{position:relative;background:var(--card-bg);border:0;border-radius:var(--r-card);box-shadow:var(--card-shadow)}
+.hero{position:relative;overflow:clip;background:radial-gradient(80% 70% at 72% 18%,rgba(255,108,42,.13) 0%,rgba(255,108,42,.04) 44%,transparent 72%);color:var(--text);padding:clamp(40px,5vw,72px) 0 clamp(48px,6vw,80px)}
+html[data-theme="light"] .hero{background:radial-gradient(80% 70% at 72% 18%,rgba(217,65,10,.08) 0%,rgba(217,65,10,.02) 44%,transparent 72%)}
+:is(.role-tab,.h-card,.dir-col,.org-pill,.manifest,.end-box){position:relative}
+:is(.role-tab,.h-card,.dir-col,.org-pill,.manifest,.end-box)::before{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,var(--edge-top) 0%,var(--edge-mid) 45%,transparent 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:background .18s var(--ease)}
+:is(.role-tab,.h-card):hover::before,.role-tab[aria-selected="true"]::before{background:linear-gradient(180deg,var(--edge-hover-top) 0%,var(--edge-hover-mid) 50%,transparent 100%)}
+html[data-theme="light"] :is(.role-tab,.h-card,.dir-col,.org-pill,.manifest,.end-box)::before{background:var(--edge-top)}
+html[data-theme="light"] :is(.role-tab,.h-card):hover::before,html[data-theme="light"] .role-tab[aria-selected="true"]::before{background:var(--edge-hover-top)}
 .hero-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);align-items:center}
 .hero-copy{position:relative;z-index:2}
 .hero h1{font:600 clamp(2.05rem,1.25rem + 2.6vw,3.35rem)/1.06 var(--font-display);letter-spacing:-.03em}
@@ -86,7 +86,6 @@ html{scroll-behavior:smooth}
 .checks li{display:flex;gap:10px;font-size:15px;color:var(--text-2)}
 .checks .icon{color:var(--ok);margin-top:3px}
 .btn.reg{margin-top:22px;min-height:44px;background:var(--card-bg);border:0;box-shadow:var(--card-shadow)}
-.btn.reg::before{display:none}
 .btn.reg:hover{background:var(--card-bg-hover)}
 #app .btn.reg .icon{width:16px;height:16px;color:var(--primary)}
 .role-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -188,8 +187,7 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
   .trust-foot{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
-  .hero{margin-top:-56px;padding:calc(56px + 24px) 0 36px}
-  .hero-rays{height:400px;bottom:auto;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 42%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 42%,transparent 100%)}
+  .hero{padding:24px 0 36px}
   .hero .lead{display:block;margin-top:12px;font-size:14.5px}
   .r-head{margin:20px 0 10px;font-size:14px}
   .role-tab{min-height:50px;padding:11px 12px;font-size:14px}
@@ -288,15 +286,14 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 <main id="app" tabindex="-1">
   <!-- 1. Что это за платформа и действия для каждого участника -->
   <section class="hero">
-    <div class="hero-rays" id="hero-rays" aria-hidden="true"><canvas class="side-rays__canvas"></canvas></div>
     <div class="wrap">
       <div class="hero-top">
         <div class="hero-copy">
-          <h1>Экосистема сферы автоуслуг: <span>автомойка, детейлинг, автосервис</span></h1>
-          <p class="lead">Объединяет автовладельцев, студии, мастеров, поставщиков и партнёров. Заявки на услуги, работа, закупки и проверенные компании в одном месте.</p>
+          <h1>Экосистема сферы автоуслуг : <span>Автомойка. Детейлинг. Автосервис</span></h1>
+          <p class="lead">Объединяет автовладельцев, работодателей, мастеров, поставщиков и партнёров. Заявки на услуги, работа, закупки и проверенные компании в одном месте.</p>
         </div>
         <div class="hero-roles">
-          <p class="r-head" id="r-head">Ваша роль</p>
+          <p class="r-head" id="r-head">Выберите вашу роль</p>
           <div class="role-tabs" role="tablist" aria-labelledby="r-head">
             <button class="role-tab" role="tab" id="t-biz" aria-controls="p-biz" aria-selected="true"><span class="ti"><svg class="icon"><use href="#i-store"/></svg></span>Руководитель</button>
             <button class="role-tab" role="tab" id="t-own" aria-controls="p-own" aria-selected="false" tabindex="-1"><span class="ti"><svg class="icon"><use href="#i-car"/></svg></span>Автовладелец</button>
@@ -466,7 +463,7 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
           <a href="analytics/"><b>Аналитика для бизнеса<svg class="icon"><use href="#i-chev"/></svg></b><small>Спрос, ставки и цены по регионам</small></a>
         </div>
         <div class="dir-col">
-          <h3><svg class="icon"><use href="#i-chat"/></svg>Сообщество</h3>
+          <h3><svg class="icon"><use href="#i-chat"/></svg>Сообщество и общение</h3>
           <a href="feed/"><b>Лента новостей<svg class="icon"><use href="#i-chev"/></svg></b><small>Новости участников и отрасли</small></a>
           <a href="chats/"><b>Чаты и общение<svg class="icon"><use href="#i-chev"/></svg></b><small>Личные диалоги и каналы</small></a>
           <a href="blacklist/"><b>Чёрные списки<svg class="icon"><use href="#i-chev"/></svg></b><small>Предупреждения по городам и ролям</small></a>
@@ -492,8 +489,8 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
       </div>
 
       <div class="trust-foot">
-        <div class="org-pill"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="flex:none"><circle cx="16" cy="16" r="15" fill="rgba(255,112,51,.12)" stroke="rgba(255,112,51,.36)" stroke-width="1.2"/><circle cx="16" cy="16" r="12.2" stroke="rgba(255,112,51,.22)" stroke-width="0.8" stroke-dasharray="1.5 1.8"/><path d="M16 7.8L23.5 11.6V13H8.5V11.6L16 7.8Z" fill="#ff7033"/><rect x="10.2" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#ff7033"/><rect x="14.9" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#ff7033"/><rect x="19.6" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#ff7033"/><rect x="8.5" y="22" width="15" height="1.8" rx="0.7" fill="#ff7033"/></svg><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
-        <div class="org-pill"><img src="assets/logo.png?v=20261214v102" alt="" width="32" height="32"><span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
+        <div class="org-pill"><img src="assets/logo.png?v=20261214v102" alt="" width="32" height="32"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
+        <div class="org-pill"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="flex:none"><circle cx="16" cy="16" r="15" fill="rgba(255,112,51,.12)" stroke="rgba(255,112,51,.36)" stroke-width="1.2"/><circle cx="16" cy="16" r="12.2" stroke="rgba(255,112,51,.22)" stroke-width="0.8" stroke-dasharray="1.5 1.8"/><path d="M16 7.8L23.5 11.6V13H8.5V11.6L16 7.8Z" fill="#ff7033"/><rect x="10.2" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#ff7033"/><rect x="14.9" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#ff7033"/><rect x="19.6" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#ff7033"/><rect x="8.5" y="22" width="15" height="1.8" rx="0.7" fill="#ff7033"/></svg><span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
       </div>
 
       <details class="manifest">
@@ -693,6 +690,5 @@ start();
   }
 })();
 </script>
-<script src="shared/home-fx.js?v=20261214v102" defer></script>
 </body>
 </html>

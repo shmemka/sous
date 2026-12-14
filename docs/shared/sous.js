@@ -73,7 +73,7 @@ const NAV = [
     ["/calculator", "Калькулятор расхода химии"],
     ["/analytics", "Аналитика для бизнеса"],
   ]],
-  ["Сообщество", [
+  ["Сообщество и общение", [
     ["/feed", "Лента новостей"],
     ["/chats", "Чаты и общение"],
     ["/blacklist", "Чёрные списки"],
@@ -718,13 +718,12 @@ function mobileMenu() {
       ${NAV.map(([t, items], i) => typeof items === "string"
         ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}"${items === PAGE.section ? ' aria-current="page"' : ""} href="${pageHref(items)}" data-act="drawer-go"><span>${t}</span></a>`
         : acc(t, mItems(items), i === cur)).join("")}
-      ${acc("Информация", [
+      ${acc("Правовая информация", [
         ["/contacts", "Контакты"],
         ["/terms", "Оферта"],
         ["/privacy", "Приватность"],
         ["/consent", "Согласие на данные"],
       ].map(([path, l]) => `<a href="${pageHref(path)}" class="${navItemHere(path) ? "here" : ""}" data-act="drawer-go"><span>${l}</span></a>`).join(""), false)}
-      <a class="m-map-link${mapHere ? " here" : ""}"${mapHere ? ' aria-current="page"' : ""} href="${pageHref("/sous-map")}" data-act="drawer-go"><span class="m-acc-title"><span>СОУС Карты</span></span></a>
     </div></aside>`;
   document.body.appendChild(wrap);
   document.body.classList.add("lock");

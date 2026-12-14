@@ -297,7 +297,7 @@ function resultCardHtml() {
     </div>
     <p style="font-size:13px;color:var(--text-2)">${sub}</p>
     <div class="res-rows">${breakdown || `<span style="font-size:13px;color:var(--text-3)">Выберите хотя бы один продукт</span>`}</div>
-    <a class="btn primary lg block" href="${pageHref("/supply-requests#/new")}">${icon("plus")}Заказать у поставщиков</a>
+    <a class="btn primary lg block" href="${pageHref("/supply-requests")}">${icon("plus")}Сделать закупку</a>
     <button class="btn block" data-act="save-open">${icon("bookmark")}Сохранить расчёт</button>
   </section>`;
 }
@@ -429,7 +429,7 @@ function renderPage() {
         <aside class="aside calc-aside-foot">${resultCardHtml()}${savedPanel()}</aside>
       </div>
     </div>
-    <div class="mbar"><div class="money num">${numStr} ${unitStr}<small>${fmt(Math.round(res.cost))} ₽</small></div><a class="btn primary" href="${pageHref("/supply-requests#/new")}">Заказать</a></div>`;
+    <div class="mbar"><div class="money num">${numStr} ${unitStr}<small>${fmt(Math.round(res.cost))} ₽</small></div><a class="btn primary" href="${pageHref("/supply-requests")}">Сделать закупку</a></div>`;
 }
 
 function updateResultOnly() {
