@@ -152,7 +152,7 @@ function mapCompanyHref(c) {
 }
 
 function listHtml(items, cur) {
-  return items.length ? items.map((c) => `<button type="button" class="map-item ${cur?.id === c.id ? "is-active" : ""}" data-act="pick" data-id="${c.id}">
+  return items.length ? items.map((c) => `<div role="button" tabindex="0" class="map-item ${cur?.id === c.id ? "is-active" : ""}" data-act="pick" data-id="${c.id}">
     <div class="map-item-top">
       <span class="map-item-name"><b>${esc(c.name)}</b>${c.verified ? verifiedMark() : ""}</span>
       ${c.directory ? `<span class="map-item-rate is-dir">Реестр</span>` : `<span class="map-item-rate num">${c.rating}/10</span>`}
@@ -161,7 +161,7 @@ function listHtml(items, cur) {
       <span class="map-item-addr">${esc(c.city)}, ${esc(c.address)}</span>
       <span class="map-open ${c.open ? "" : "closed"}">${c.open ? "Открыто" : "Закрыто"}</span>
     </div>
-  </button>`).join("") : `<div class="empty" style="padding:32px 16px"><h3>Ничего не найдено</h3><button class="btn sm" data-act="reset">Сбросить</button></div>`;
+  </div>`).join("") : `<div class="empty" style="padding:32px 16px"><h3>Ничего не найдено</h3><button class="btn sm" data-act="reset">Сбросить</button></div>`;
 }
 
 function cardHtml(cur) {
@@ -311,6 +311,13 @@ document.addEventListener("change", (e) => {
   if (e.target.dataset.actChange === "verified") { state.verified = e.target.checked; syncMap(true); }
 });
 document.addEventListener("submit", (e) => { e.preventDefault(); });
+document.addEventListener("keydown", (e) => {
+  const item = e.target.closest?.(".map-item[role='button']");
+  if (item && e.target === item && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    item.click();
+  }
+});
 
 const PAGE = {
   section: "/sous-map",
