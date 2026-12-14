@@ -69,13 +69,14 @@
 .plan-price{font:700 24px/1 var(--font-display)}
 .st-ok{color:var(--ok);font-size:13px;font-weight:600}
 .st-muted{color:var(--text-3);font-size:13px;font-weight:500}
-.tariff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.tariff-card{display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:14px;background:var(--fill)}
+.modal.tariffs-modal{width:min(760px,100%)}
+.tariff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:10px}
+.tariff-card{position:relative;display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:14px;background:var(--fill)}
 .tariff-card.is-cur{background:var(--seg-on);box-shadow:inset 0 0 0 1.5px rgba(255,112,51,.35)}
 .tariff-top{display:grid;gap:4px}
-.tariff-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tariff-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .tariff-top b{font-size:16px;font-weight:700}
-.tariff-tag{font-size:11.5px;font-weight:600;color:var(--primary)}
+.tariff-tag{position:absolute;top:-11px;left:16px;display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:6px;background:var(--accent-fill);color:#fff;font-size:11px;font-weight:600;line-height:1;box-shadow:var(--accent-ring),0 4px 12px rgba(217,65,10,.28)}
 .tariff-price{font:700 24px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
 .tariff-price small{font-size:12.5px;font-weight:500;color:var(--text-3)}
 .tariff-feats{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--text-2);flex:1}
@@ -760,8 +761,9 @@ function tariffsModal() {
       const isCur = state.tariff === name;
       const isRec = name === "Профессиональный";
       return `<div class="tariff-card ${isCur ? "is-cur" : ""}">
+        ${tag ? `<span class="tariff-tag">${tag}</span>` : ""}
         <div class="tariff-top">
-          <div class="tariff-top-row"><b>${name}</b>${tag ? `<span class="tariff-tag">${tag}</span>` : ""}</div>
+          <div class="tariff-top-row"><b>${name}</b></div>
           <div class="tariff-price num">${price} <small>/ мес</small></div>
         </div>
         <ul class="tariff-feats">${feats.map((f) => `<li>${icon("check")}<span>${esc(f)}</span></li>`).join("")}</ul>
@@ -771,7 +773,7 @@ function tariffsModal() {
       </div>`;
     }).join("")}</div></div>
     <div class="m-foot"><button class="btn" data-act="close">Закрыть</button></div>`);
-  $("#modal-root .modal")?.classList.add("wide");
+  $("#modal-root .modal")?.classList.add("wide", "tariffs-modal");
 }
 
 document.addEventListener("change", (e) => {
