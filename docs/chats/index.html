@@ -129,6 +129,9 @@ html[data-theme="light"] .bubble.mine{background:rgba(217,65,10,.12)}
 .ch-pick-row small{display:block;font-size:12px;color:var(--text-3)}
 .ch-roster{display:grid;gap:6px;max-height:180px;overflow:auto}
 .ch-roster-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--fill);font-size:13px}
+.chat-side-guest{padding:24px 16px;text-align:center;display:grid;gap:10px;justify-items:center}
+.chat-side-guest p{font-size:13.5px;line-height:1.5;color:var(--text-3);margin:0}
+.chat-side-guest-cta{display:none}
 @media (hover:none),(max-width:860px){
   .msg-more{display:none}
   .bubble{user-select:none}
@@ -140,6 +143,7 @@ html[data-theme="light"] .bubble.mine{background:rgba(217,65,10,.12)}
   .chat-shell.is-thread .chat-side{display:none}
   .chat-shell:not(.is-thread) .chat-main{display:none}
   .chat-back{display:inline-flex}
+  .chat-side-guest-cta{display:inline-flex}
   body:has(.chat-shell.is-thread) .proto{display:none}
 }
 @media (max-width:640px){
@@ -378,7 +382,7 @@ function scrollChatBottom() {
 function renderSidebarItems(curKind, curId) {
   const isGuest = state.role === "guest";
   if (isGuest && state.chatFilter === "dm") {
-    return `<div class="empty" style="padding:28px 14px"><h2>Личные сообщения</h2><p>Войдите по телефону, чтобы видеть переписки со студиями, мастерами и поставщиками</p><button type="button" class="btn sm primary" data-act="login">Войти</button></div>`;
+    return `<div class="chat-side-guest"><p>Личные переписки появятся здесь после входа</p><button type="button" class="btn sm primary chat-side-guest-cta" data-act="login">Войти</button></div>`;
   }
   const q = state.q.trim().toLowerCase();
   const dms = (isGuest || state.chatFilter === "channels") ? [] : DIALOGS.filter((d) =>

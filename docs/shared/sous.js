@@ -702,7 +702,7 @@ function mobileMenu() {
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
     <div class="drawer-head"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : `<img src="${siteRoot()}assets/logo.png?v=2" alt="">`}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
     <div class="drawer-body">
-      ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}">Войти</a><a class="btn primary" href="${pageHref("/register")}">Регистрация</a></div>`
+      ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}" data-act="auth-full">Войти</a><a class="btn primary" href="${pageHref("/register")}" data-act="auth-full">Регистрация</a></div>`
         : `<div class="drawer-auth-list">
             <div class="drawer-quick">
               <a class="drawer-q-card${PAGE.section === "/chats" ? " is-current" : ""}" href="${pageHref("/chats")}" data-act="drawer-go">
@@ -985,38 +985,40 @@ function reviewsModal({ title = "Отзывы", rating = "", subtitle = "", revi
   $("#modal-root .modal")?.classList.add("wide");
 }
 
+function saveAuthReturn() {
+  try {
+    if (PAGE.section === "/login" || PAGE.section === "/register") return;
+    const ret = window.parent !== window
+      ? `../${(PAGE.section || "dashboard").replace(/^\//, "")}/${location.hash || "#/"}`
+      : location.href;
+    sessionStorage.setItem("sous-auth-return", ret);
+  } catch {}
+}
 /* Вход в момент действия: смотреть можно без регистрации, вход нужен для действия */
 function authModal(kind, id) {
   const base = {
     login: ["Вход", ""],
-    register: ["Регистрация", ""],
+    register: ["Вход", ""],
   };
   const custom = typeof PAGE.authText === "function" ? PAGE.authText(kind, id) : PAGE.authText?.[kind];
   const text = custom || base[kind] || base.login;
-  const isReg = kind === "register";
-  const org = state.authOrg === true;
   const savedPhone = read("sous-auth-phone", "");
   state.pendingAction = { kind, id };
   const roleHint = PAGE.loginRole?.(state.pendingAction) || "";
   const regHref = `${pageHref("/login/#/register")}${roleHint ? `?role=${encodeURIComponent(roleHint)}` : ""}`;
   openModal(`${mHead(text[0], text[1])}
     <div class="m-body">
-      ${isReg ? `<div class="auth-tabs" role="tablist">
-        <button type="button" class="tab" role="tab" aria-selected="${!org}" data-act="auth-tab" data-org="0">Физлицо / специалист</button>
-        <button type="button" class="tab" role="tab" aria-selected="${org}" data-act="auth-tab" data-org="1">Юрлицо / ИП</button>
-      </div>` : ""}
       <form class="auth-form" id="auth-form">
-        ${isReg && org ? `<label class="field"><span>Выписка из ЕГРЮЛ / ЕГРИП</span>${filePick({ name: "egrul", accept: ".pdf,.jpg,.png", label: "Прикрепить выписку ЕГРЮЛ / ЕГРИП" })}</label>` : ""}
         <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(savedPhone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"></label>
-        <label class="field"><span>Пароль</span><input class="input" type="password" name="password" placeholder="Минимум 6 символов" required minlength="6" autocomplete="${isReg ? "new-password" : "current-password"}"></label>
+        <label class="field"><span>Пароль</span><input class="input" type="password" name="password" placeholder="Минимум 6 символов" required minlength="6" autocomplete="current-password"></label>
       </form>
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px">
-        <a class="link" href="${regHref}" data-act="auth-full">Полная регистрация</a>
+        <a class="link" href="${pageHref("/login/#/sms")}" data-act="auth-full">По коду из СМС</a>
         <a class="link" href="${pageHref("/login/#/employee")}" data-act="auth-full">Вход сотрудника</a>
         <a class="link" href="${pageHref("/login/#/recover")}" data-act="auth-full">Забыли пароль?</a>
       </div>
     </div>
-    <div class="m-foot">${isReg ? "" : `<button class="btn" data-act="auth-register">Регистрация</button>`}<button class="btn primary" data-act="auth-login" autofocus>${isReg ? "Продолжить" : "Войти"}</button></div>`);
+    <div class="m-foot"><a class="btn" href="${regHref}" data-act="auth-full">Регистрация</a><button class="btn primary" data-act="auth-login" autofocus>Войти</button></div>`);
 }
 function needAuth(kind, id) { if (state.role === "guest") { authModal(kind, id); return true; } return false; }
 
@@ -1825,7 +1827,7 @@ const SHARED_ACTIONS = {
   "m-acc": (el) => { const acc = el.closest(".m-acc"); const open = acc.classList.toggle("open"); el.setAttribute("aria-expanded", open); $(".m-acc-body", acc)?.toggleAttribute("inert", !open); },
   "close-drawer": closeDrawer,
   login: (el, e) => { e.preventDefault(); closeDrawer(); authModal("login"); },
-  register: () => { closeDrawer(); authModal("register"); },
+  register: () => { closeDrawer(); saveAuthReturn(); location.href = pageHref("/login/#/register"); },
   "legal-go": () => {
     try { sessionStorage.setItem("sous-legal-return", location.href); } catch {}
   },
@@ -1833,8 +1835,8 @@ const SHARED_ACTIONS = {
     try {
       const ph = $("#auth-form input[name=phone]")?.value?.trim();
       if (ph) write("sous-auth-phone", ph);
-      sessionStorage.setItem("sous-auth-return", location.href);
     } catch {}
+    saveAuthReturn();
   },
   "auth-login": () => {
     const f = $("#auth-form");
@@ -1858,8 +1860,7 @@ const SHARED_ACTIONS = {
     PAGE.afterLogin?.(p);
     state.pendingAction = null;
   },
-  "auth-register": () => { closeModal(); authModal("register"); },
-  "auth-tab": (el) => { state.authOrg = el.dataset.org === "1"; authModal("register", state.pendingAction?.id); },
+  "auth-register": () => { closeModal(); saveAuthReturn(); location.href = pageHref("/login/#/register"); },
   close: closeModal,
   "close-bg": closeModal,
   "lb-prev": () => stepPhotoPreview(-1),
@@ -1985,6 +1986,8 @@ document.addEventListener("click", (e) => {
   }
   const link = e.target.closest('a[href^="#!"]');
   if (link) { e.preventDefault(); closeDrawer(); closeNav(); soon(link.getAttribute("href").slice(2)); return; }
+  const authLink = e.target.closest('a[href*="/login/"]');
+  if (authLink) saveAuthReturn();
   const el = e.target.closest("[data-act]");
   if (el?.dataset.act === "verification") {
     e.preventDefault();

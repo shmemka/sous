@@ -727,6 +727,7 @@ const PAGE = {
     state.step = "form";
     const r = route();
     state.flow = r.startsWith("/recover") ? "forgot" : mode();
+    if (r.startsWith("/sms")) state.loginMethod = "sms";
     const params = readUrlAuthParams();
     if (params.role) {
       state.regRole = params.role;
