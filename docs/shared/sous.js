@@ -155,6 +155,7 @@ function write(k, v) {
 }
 const state = {
   role: read("sous-role", "guest"),
+  subActive: read("sous-sub", "1") !== "0",
   protoOpen: false,
   pagesOpen: false,
   pendingAction: null,
@@ -1245,7 +1246,9 @@ function renderProto() {
   const pagesFocused = document.activeElement?.matches(".proto-pages");
   root.innerHTML = `<div class="proto">
     ${state.protoOpen ? `<section class="proto-panel"><h3>Роль пользователя</h3><p>Служебная панель прототипа. Показывает, как страница меняется для каждой роли</p>
-      <div class="roles">${Object.entries(ROLES).map(([id, r]) => `<button data-act="role" data-role="${id}" aria-pressed="${state.role === id}">${r.label}<span>${hints[id] || ""}</span></button>`).join("")}</div></section>` : ""}
+      <div class="roles">${Object.entries(ROLES).map(([id, r]) => `<button data-act="role" data-role="${id}" aria-pressed="${state.role === id}">${r.label}<span>${hints[id] || ""}</span></button>`).join("")}</div>
+      ${state.role !== "guest" ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:12px;color:var(--text-3)">Подписка (демо)</span><button type="button" class="btn sm" data-act="proto-sub" aria-pressed="${state.subActive}">${state.subActive ? "Активна" : "Нет подписки"}</button></div>` : ""}
+    </section>` : ""}
     ${state.dlOpen ? dlPanel() : ""}
     ${state.pagesOpen ? pagesPanel() : ""}
     <button class="proto-dl" data-act="dl-menu" aria-label="Скачать" title="Скачать" aria-expanded="${Boolean(state.dlOpen)}">${icon("download")}</button>
@@ -1852,6 +1855,13 @@ const SHARED_ACTIONS = {
   "lb-prev": () => stepPhotoPreview(-1),
   "lb-next": () => stepPhotoPreview(1),
   proto: () => { state.protoOpen = !state.protoOpen; state.pagesOpen = false; state.dlOpen = false; renderProto(); },
+  "proto-sub": () => {
+    state.subActive = !state.subActive;
+    write("sous-sub", state.subActive ? "1" : "0");
+    renderProto();
+    PAGE.render();
+    syncMobileSearchFilters();
+  },
   "dl-menu": () => { state.dlOpen = !state.dlOpen; state.pagesOpen = false; state.protoOpen = false; renderProto(); },
   "dl-self": () => {
     downloadHtmlFile("sous-all.html", "<!doctype html>\n" + window.parent.document.documentElement.outerHTML);

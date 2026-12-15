@@ -113,11 +113,25 @@ html[data-theme="light"] .an-msg.mine{background:rgba(217,65,10,.12)}
   .an-split,.an-calc-panel,.an-pos-strip{grid-template-columns:minmax(0,1fr)}
 }
 .an-mode-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:4px}
+.an-state-card{padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 24px;align-items:center}
+.an-state-main{display:grid;gap:8px;min-width:0}
+.an-state-tag{display:inline-flex;align-items:center;width:max-content;padding:4px 10px;border-radius:999px;background:rgba(255,112,51,.14);color:var(--primary);font-size:12px;font-weight:600}
+.an-state-main h2{font:700 18px/1.2 var(--font-display);margin:0}
+.an-state-main p{font-size:14px;line-height:1.5;color:var(--text-2);margin:0}
+.an-state-side{display:grid;gap:8px;justify-items:end;text-align:right}
+.an-state-price{font:700 22px/1.1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
+.an-state-price small{font-size:13px;font-weight:500;color:var(--text-3)}
+.an-recs-card{display:grid;gap:14px}
+.an-recs-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.an-recs-head h2{font:600 16px/1.2 var(--font-display);margin:0}
 .an-paywall-wrap{position:relative}
 .an-blur{filter:blur(7px);pointer-events:none;user-select:none;opacity:.45}
-.an-paywall{position:absolute;inset:24px 0 auto;z-index:5;max-width:480px;margin:0 auto;padding:28px 24px;border-radius:var(--r-panel);background:var(--surface-2);box-shadow:0 24px 64px rgba(0,0,0,.55),inset 0 0 0 1px var(--edge-top);display:grid;gap:12px;justify-items:center;text-align:center}
+.an-paywall{position:absolute;inset:24px 0 auto;z-index:5;max-width:500px;margin:0 auto;padding:28px 24px;border-radius:var(--r-panel);background:var(--surface-2);box-shadow:0 24px 64px rgba(0,0,0,.55),inset 0 0 0 1px var(--edge-top);display:grid;gap:12px;justify-items:center;text-align:center}
 .an-paywall h2{font:700 22px/1.2 var(--font-display);margin:0}
 .an-paywall p{font-size:14px;line-height:1.5;color:var(--text-2);margin:0}
+.an-paywall .bullets{text-align:left;width:100%}
+.an-paywall-price{font:700 22px/1.1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
+.an-paywall-price small{font-size:13px;font-weight:500;color:var(--text-3)}
 .an-paywall-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
 .an-req-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:16px;align-items:start}
 .an-req-form{display:grid;gap:14px}
@@ -139,6 +153,8 @@ html[data-theme="light"] .an-msg.mine{background:rgba(217,65,10,.12)}
   .an-chart-area{padding:16px 14px 14px}
   .an-bar-l span{display:none}
   .an-calc-inputs,.guide-nav{grid-template-columns:minmax(0,1fr)}
+  .an-state-card{grid-template-columns:minmax(0,1fr);padding:16px}
+  .an-state-side{justify-items:start;text-align:left}
   .an-paywall{inset:12px 0 auto;padding:22px 16px}
 }
 </style>
@@ -203,8 +219,7 @@ Object.assign(state, {
   city: AN_CITIES.includes(savedScope.city) ? savedScope.city : "Москва",
   district: savedScope.district || "Все районы",
   period: PERIODS.includes(savedScope.period) ? savedScope.period : "Месяц",
-  anTab: read("sous-role", "guest") === "guest" ? "report" : "request",
-  subActive: true,
+  anTab: "overview",
   locRequest: null,
   rent: 180000,
   avgCheck: 12000,
@@ -332,7 +347,7 @@ function renderAddressRequest() {
         <h3>Отчёт по локации готовится</h3>
         <p>Адрес: <b>${esc(req.address)}</b>. Период прогноза: <b>${esc(req.period)}</b>. Вводные учтены (${esc(req.cars)} авто/день, средний чек ${fmt(req.check)} ₽). Персональный отчёт и прогноз по трафику и выручке будут готовы <b>в течение 3 часов</b> и появятся в личном кабинете.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
-          <button type="button" class="btn primary" data-act="an-tab" data-tab="report">Посмотреть пример готового отчёта</button>
+          <button type="button" class="btn primary" data-act="an-tab" data-tab="overview">Открыть показатели по району</button>
           <button type="button" class="btn" data-act="req-new">Новый запрос</button>
         </div>
       </div>`
@@ -363,14 +378,14 @@ function renderAddressRequest() {
         <li>${icon("check")}<span>Какие услуги выгодно включать в прайс, а какие не окупятся</span></li>
         <li>${icon("check")}<span>Готовность отчёта в течение 3 часов после отправки вводных</span></li>
       </ul>
-      <button type="button" class="btn block" data-act="an-tab" data-tab="report">Открыть пример отчёта</button>
+      <button type="button" class="btn block" data-act="an-tab" data-tab="overview">Открыть показатели по району</button>
     </aside>
   </div>`;
 }
 
 function renderOverview() {
   document.body.className = "catalog-page";
-  document.title = "Аналитика для бизнеса · СОУС";
+  document.title = "Аналитика рынка · СОУС";
   saveAnScope();
   const cur = currentDistrictInfo();
   const calc = calcProfit();
@@ -378,50 +393,102 @@ function renderOverview() {
   const hasOrg = state.role === "employer" || state.role === "partner";
   const districtOpts = ["Все районы", ...DISTRICTS.map((d) => d.name)];
   const isGuest = state.role === "guest";
-  const isReq = state.anTab === "request";
-  const showPaywall = isGuest ? isReq : !state.subActive;
+  const hasSub = !isGuest && state.subActive;
+  const isReq = !isGuest && state.anTab === "request";
+  const showPaywall = !isGuest && !hasSub && isReq;
+
+  const guestBanner = !isGuest ? "" : `<section class="panel an-state-card" aria-label="Пример отчёта и вход">
+    <div class="an-state-main">
+      <span class="an-state-tag">Пример отчёта</span>
+      <h2>Оцените спрос и цены до открытия точки</h2>
+      <p>В ознакомительном режиме доступны показатели по районам, средний чек, сезонность и свободные ниши. Войдите в аккаунт, чтобы рассчитать прогноз по конкретному адресу и скачать отчёт.</p>
+    </div>
+    <div class="an-state-side">
+      <a class="btn primary lg" href="${pageHref("/login")}">Войти</a>
+    </div>
+  </section>`;
+
+  const subBanner = (isGuest || hasSub || isReq) ? "" : `<section class="panel an-state-card" aria-label="Подключение подписки">
+    <div class="an-state-main">
+      <span class="an-state-tag">Пример отчёта</span>
+      <h2>Откройте полную аналитику по подписке</h2>
+      <ul class="bullets">
+        <li>${icon("check")}<span>Спрос, средний чек и конкуренты по всем районам города</span></li>
+        <li>${icon("check")}<span>Персональный прогноз по вашему адресу за 3 часа</span></li>
+        <li>${icon("check")}<span>Рекомендации по услугам и выгрузка отчёта в PDF</span></li>
+      </ul>
+    </div>
+    <div class="an-state-side">
+      <div class="an-state-price num">2 990 ₽ <small>/ мес</small></div>
+      <a class="btn primary lg" href="${pageHref("/dashboard/#/billing")}">Подключить подписку</a>
+    </div>
+  </section>`;
 
   const paywallHtml = !showPaywall ? "" : `<div class="an-paywall">
-    <h2>${isGuest ? "Персональный прогноз по адресу" : "Аналитика доступна по подписке"}</h2>
-    <p>${isGuest ? "Войдите в аккаунт и подключите подписку, чтобы заказать персональный отчёт по вашей локации. Без входа открыт пример отчёта." : "Прогноз спроса, проходимости и выручки по конкретному адресу открывается на ежемесячной подписке СОУС."}</p>
+    <h2>Прогноз по адресу по подписке</h2>
+    <p>Укажите адрес вашей студии или бокса и получите расчёт потока, среднего чека и выручки по району.</p>
+    <ul class="bullets">
+      <li>${icon("check")}<span>Трафик и плотность конкурентов вокруг адреса</span></li>
+      <li>${icon("check")}<span>Рекомендации по услугам и оптимальному прайсу</span></li>
+      <li>${icon("check")}<span>Готовый PDF-отчёт в личном кабинете за 3 часа</span></li>
+    </ul>
+    <div class="an-paywall-price num">2 990 ₽ <small>/ мес</small></div>
     <div class="an-paywall-acts">
-      ${isGuest
-        ? `<a class="btn primary" href="${pageHref("/login")}">Войти</a><button type="button" class="btn" data-act="an-tab" data-tab="report">Открыть пример отчёта</button>`
-        : `<a class="btn primary" href="${pageHref("/dashboard/#/billing")}">Подключить подписку</a><button type="button" class="btn" data-act="toggle-sub">Показать с подпиской</button>`}
+      <a class="btn primary lg" href="${pageHref("/dashboard/#/billing")}">Подключить подписку</a>
     </div>
   </div>`;
 
+  const recSteps = cur.noData ? [] : [
+    `Усилить предложение химчистки для выборки ${state.city} (${cur.name}): рост ${cur.chemGrowth}.`,
+    `Ориентироваться на средний чек около ${fmt(cur.check)} ₽ (${cur.diff}).`,
+    "Открыть две подменные смены на выходные и подготовить запасы к пиковому сезону.",
+    "Запустить акцию на озонирование: спрос в нише есть при минимальной конкуренции."
+  ];
+
+  const recsSection = !hasSub ? "" : `<section class="panel an-recs-card" aria-label="Рекомендации и отчёт">
+    <div class="an-recs-head">
+      <div>
+        <h2>Рекомендации и отчёт</h2>
+        <span style="font-size:13px;color:var(--text-3)">${esc(state.city)}, ${esc(cur.name)} · ${esc(state.period)}</span>
+      </div>
+      ${cur.noData ? "" : `<button type="button" class="btn primary" data-act="download-report">${icon("download")}Скачать отчёт</button>`}
+    </div>
+    ${cur.noData
+      ? `<div class="note">${icon("info")}<p>По району «${esc(cur.name)}» недостаточно данных для формирования рекомендаций. Выберите другой район или закажите расчёт по точному адресу.</p></div>`
+      : `<div class="an-rep-steps">${recSteps.map((s, i) => `<div class="an-rep-step"><b>0${i + 1}</b><span>${esc(s)}</span></div>`).join("")}</div>`}
+  </section>`;
+
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">
-        <h1>Аналитика для бизнеса</h1>
+        <h1>Аналитика рынка</h1>
         <div class="an-head-acts">
           <a class="an-q-link" href="#/guide">${icon("info")}Справка</a>
-          <button type="button" class="btn" data-act="open-chat">${icon("message")}AI-аналитик</button>
-          <button type="button" class="btn primary" data-act="open-report">${icon("zap")}Отчёт AI</button>
+          ${hasSub ? `<button type="button" class="btn primary" data-act="open-report">${icon("zap")}Сформировать отчёт</button>` : ""}
         </div>
       </div>
-      <p class="lead">Прогноз спроса, трафика, среднего чека и доходов по вашей локации</p>
-      <div class="an-mode-bar">
-        <div class="tabs" role="tablist" aria-label="Режим аналитики">
-          <button type="button" class="tab" role="tab" aria-selected="${!isReq}" data-act="an-tab" data-tab="report">Пример отчёта</button>
-          <button type="button" class="tab" role="tab" aria-selected="${isReq}" data-act="an-tab" data-tab="request">Запрос по адресу</button>
+      <p class="lead">${hasSub ? "Выбор адреса, период анализа, показатели и рекомендации для вашей точки" : "Спрос, средний чек, сезонность и свободные ниши по районам города"}</p>
+      ${isGuest ? "" : `<div class="an-mode-bar">
+        <div class="tabs" role="tablist" aria-label="Разделы аналитики">
+          <button type="button" class="tab" role="tab" aria-selected="${!isReq}" data-act="an-tab" data-tab="overview">${hasSub ? "Показатели по району" : "Пример отчёта"}</button>
+          <button type="button" class="tab" role="tab" aria-selected="${isReq}" data-act="an-tab" data-tab="request">Прогноз по адресу</button>
         </div>
-        ${isGuest ? `<span style="font-size:13px;color:var(--text-3)">Пример отчёта для ознакомления</span>` : `<button type="button" class="btn sm ghost" data-act="toggle-sub">${state.subActive ? "Вид без подписки" : "Вернуть доступ по подписке"}</button>`}
-      </div>
+      </div>`}
       ${isReq ? "" : `<div class="an-toolbar">
         <div class="an-filters">
           ${dd({ key: "city", value: state.city, options: AN_CITIES, iconName: "pin", variant: "compact", label: "Город" })}
           ${dd({ key: "district", value: state.district, options: districtOpts, variant: "compact", label: "Район" })}
         </div>
-        <div class="tabs" role="group" aria-label="Период">
+        <div class="tabs" role="group" aria-label="Период анализа">
           ${PERIODS.map((p) => `<button type="button" class="tab" data-act="period" data-v="${p}" aria-selected="${state.period === p}">${p}</button>`).join("")}
         </div>
       </div>`}
     </div></section>
 
     <div class="wrap an-wrap an-paywall-wrap">
+      ${guestBanner}
+      ${subBanner}
       ${paywallHtml}
-      <div class="${showPaywall ? "an-blur" : ""}" style="display:grid;gap:16px">
+      <div class="${showPaywall ? "an-blur" : ""}"${showPaywall ? ' inert aria-hidden="true"' : ""} style="display:grid;gap:16px">
       ${isReq ? renderAddressRequest() : `<section class="panel an-hero" aria-label="Ключевые показатели и динамика">
         <div class="an-metrics">
           <div class="an-metric">
@@ -512,7 +579,8 @@ function renderOverview() {
           <b class="num" id="calc-profit">${calc.noData ? "Нет данных" : `${fmt(calc.profit)} ₽`}</b>
           <small id="calc-payback">${calc.noData ? "Выберите активный район" : (calc.payback ? `Окупаемость ${calc.payback} мес.` : "Увеличьте чек или снизьте аренду")}</small>
         </div>
-      </section>`}
+      </section>
+      ${recsSection}`}
       </div>
     </div>`;
 }
@@ -660,11 +728,7 @@ const PAGE = {
   },
   actions: {
     "an-tab": (el) => {
-      state.anTab = el.dataset.tab || "request";
-      render();
-    },
-    "toggle-sub": () => {
-      state.subActive = !state.subActive;
+      state.anTab = el.dataset.tab || "overview";
       render();
     },
     "req-new": () => {
