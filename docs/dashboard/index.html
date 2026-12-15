@@ -18,7 +18,8 @@
 .dash-avatar{width:48px;height:48px;border-radius:14px;background:var(--accent-fill);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
 .dash-user h1{font:700 clamp(24px,3vw,32px)/1.1 var(--font-display);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dash-user p{font-size:14px;color:var(--text-2);margin-top:2px}
-.dash-acts{display:flex;gap:8px;flex-wrap:wrap}
+.dash-acts{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:none;max-width:100%}
+@media (max-width:480px){.dash-acts{flex-wrap:wrap;width:100%}}
 .dash-shell{display:grid;grid-template-columns:196px minmax(0,1fr) 304px;gap:20px;align-items:start}
 .dash-shell.no-rail{grid-template-columns:196px minmax(0,1fr)}
 .dash-side{padding:8px;align-self:start;margin-top:0;min-width:0}
