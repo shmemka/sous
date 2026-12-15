@@ -280,8 +280,8 @@ Object.assign(state, {
   consent: Boolean(initDraft.consent),
   step: "form", // "form" | "code" | "newpass" | "done"
   flow: "login", // "login" | "employee" | "register" | "forgot"
-  otp: ["1", "2", "3", "4"],
-  otpActive: 3,
+  otp: ["", "", "", ""],
+  otpActive: 0,
   otpFocus: false,
   otpStatus: "idle", // "idle" | "error" | "success"
   otpErr: "",
@@ -352,7 +352,6 @@ function otpView(title) {
       </div>
       ${errHtml}
       <button class="btn primary lg block" type="submit">${isReg ? "Подтвердить и создать аккаунт" : "Подтвердить"}</button>
-      <p class="auth-demo">Демо-код: 1234</p>
     </form>
     <div class="auth-foot">
       <span>Не пришёл код? ${state.timer > 0 ? `<span data-otp-timer>Повторно через ${state.timer} с</span>` : `<button type="button" data-act="resend">Отправить повторно</button>`}</span>
@@ -471,7 +470,7 @@ function registerView() {
         <div id="reg-role-hint">${roleHintHtml()}</div>
       </div>
       <div id="reg-org-slot">${orgSlotHtml()}</div>
-      <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"><small class="field-hint">Формат: +7 (999) 000-00-00. Нужен для подтверждения по СМС</small></label>
+      <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"><small class="field-hint">Нужен для подтверждения по СМС</small></label>
       ${pwField("password", "Минимум 6 символов", "new-password")}
       <label class="check consent-check" style="align-items:flex-start;line-height:1.45"><input type="checkbox" name="consent" required ${state.consent ? "checked" : ""}><span>Принимаю <a href="${pageHref("/terms")}" data-act="legal-go">условия</a>, <a href="${pageHref("/privacy")}" data-act="legal-go">политику</a> и <a href="${pageHref("/consent")}" data-act="legal-go">согласие на данные</a></span></label>
       <button class="btn primary lg block" type="submit">Перейти к подтверждению</button>
@@ -546,18 +545,15 @@ function finishAuth(role, opts = {}) {
   const title = opts.title || (state.flow === "register" ? "Аккаунт создан" : "Вход выполнен");
   const sub = opts.sub || (state.flow === "employee" ? "Сотрудник организации" : `${ROLES[role].name}, ${ROLES[role].label.toLowerCase()}`);
   toast(title, sub);
-  state.step = "done";
-  render();
   let ret = "";
   try { ret = sessionStorage.getItem("sous-auth-return") || ""; sessionStorage.removeItem("sous-auth-return"); } catch {}
   if (isSafeReturnUrl(ret)) {
-    redirectId = setTimeout(() => navigateAfterAuth(ret), 350);
+    navigateAfterAuth(ret);
     return;
   }
-  const [path] = state.flow === "employee" ? ["/dashboard"] : (NEXT_BY_ROLE[role] || ["/vacancies"]);
-  const target = pageHref(path);
+  const target = pageHref("/dashboard/#/profile");
   if (target && !target.startsWith("#!")) {
-    redirectId = setTimeout(() => navigateAfterAuth(target), 350);
+    navigateAfterAuth(target);
   }
 }
 
@@ -616,6 +612,10 @@ function csInsert(raw, from = state.otpActive) {
   }
   state.otpActive = Math.min(i, 3);
   syncCodeSlots(from);
+  if (state.otp.every((c) => c !== "")) {
+    clearTimeout(otpSuccessTimer);
+    otpSuccessTimer = setTimeout(() => PAGE.actions["code-send"](), 90);
+  }
 }
 function csClear(idx, stepBack = false) {
   if (otpDraining || state.otpStatus === "success") return;
@@ -788,9 +788,9 @@ const PAGE = {
     "code-send": () => {
       if (otpDraining || state.otpStatus === "success") return;
       const code = state.otp.join("");
-      if (code !== "1234") {
+      if (code.length < 4) {
         state.otpStatus = "error";
-        state.otpErr = "Неверный код. Для демо используйте 1234";
+        state.otpErr = "Введите 4 цифры кода";
         const filled = state.otp.map((c, i) => (c ? i : -1)).filter((i) => i >= 0).reverse();
         syncCodeSlots();
         otpDraining = true;
@@ -825,7 +825,7 @@ const PAGE = {
         }
         const role = resolveLoginRole(state.flow);
         finishAuth(role);
-      }, 620);
+      }, 420);
     },
     "step-back": () => { clearInterval(timerId); clearTimeout(otpDrainTimer); clearTimeout(otpSuccessTimer); otpDraining = false; state.otpStatus = "idle"; state.step = "form"; state.otpErr = ""; render(); },
     resend: () => {
@@ -834,7 +834,7 @@ const PAGE = {
       state.otpActive = 0;
       state.otpStatus = "idle";
       state.otpErr = "";
-      toast("Код отправлен повторно", "Демо-код: 1234", "info");
+      toast("Код отправлен повторно", `На ${state.phone}`, "info");
       render();
       setTimeout(() => { $("#cs-input")?.focus(); }, 40);
     },

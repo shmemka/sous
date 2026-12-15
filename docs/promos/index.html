@@ -659,7 +659,7 @@ function myPromosView() {
   document.title = "Мои промокоды · СОУС";
   if (state.role === "guest") {
     return `<section class="head"><div class="wrap head-in"><div class="head-row"><a class="back" href="#/">${icon("back")}Все предложения</a></div><h1>Мои промокоды</h1><p class="lead">Войдите, чтобы открыть ваши активированные QR-коды и программы кэшбэка</p></div></section>
-      <div class="wrap detail"><div class="empty">${icon("user", "lg")}<h3>Войдите в аккаунт</h3><p>Ваши сохранённые QR-коды и загруженные чеки появятся здесь после входа</p><button class="btn primary" data-act="login-my">${icon("login")}Войти в демороли</button></div></div>`;
+      <div class="wrap detail"><div class="empty">${icon("user", "lg")}<h3>Войдите в аккаунт</h3><p>Ваши сохранённые QR-коды и загруженные чеки появятся здесь после входа</p><button class="btn primary" data-act="login-my">${icon("login")}Войти</button></div></div>`;
   }
   const listByTab = {
     active: PROMOS.filter((p) => (state.activated.has(p.id) || p.id === "promo-002") && !state.usedIds.has(p.id) && !state.expiredIds.has(p.id)),
@@ -773,7 +773,7 @@ function cashbackView(id) {
   }
   document.title = `${p.title} · Кэшбэк · СОУС`;
   if (state.role === "guest") {
-    return `<div class="wrap detail"><a class="back" href="#/v/${p.id}">${icon("back")}К предложению</a><div class="empty">${icon("user", "lg")}<h3>Войдите, чтобы участвовать в кэшбэке</h3><p>После входа сможете загружать чеки и отслеживать статусы по программе «${esc(p.title)}»</p><button class="btn primary" data-act="login-cb" data-id="${p.id}">${icon("login")}Войти в демороли</button></div></div>`;
+    return `<div class="wrap detail"><a class="back" href="#/v/${p.id}">${icon("back")}К предложению</a><div class="empty">${icon("user", "lg")}<h3>Войдите, чтобы участвовать в кэшбэке</h3><p>После входа сможете загружать чеки и отслеживать статусы по программе «${esc(p.title)}»</p><button class="btn primary" data-act="login-cb" data-id="${p.id}">${icon("login")}Войти</button></div></div>`;
   }
   const receipts = getReceipts(p.id);
   const confirmedTotal = receipts

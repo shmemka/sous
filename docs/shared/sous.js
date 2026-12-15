@@ -805,7 +805,7 @@ function renderFooter() {
       <a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : `<img src="${siteRoot()}assets/logo.png?v=2" alt="">`}<span>СОУС</span></a>
       <p>Профессиональное сообщество детейлинга, автосервиса и автомойки</p>
       <div class="footer-contacts"><a class="num" href="${SOUS_CONTACTS.tel}">${SOUS_CONTACTS.phone}</a><a href="mailto:${SOUS_CONTACTS.email}">${SOUS_CONTACTS.email}</a></div>
-      <span class="footer-copy">© 2026 СОУС, демонстрационный стенд</span>
+      <span class="footer-copy">© 2026 СОУС</span>
     </div>
     <nav class="footer-col" aria-label="Профессионалам">
       <b>Профессионалам</b>
@@ -1015,7 +1015,7 @@ function authModal(kind, id) {
         <a class="link" href="${pageHref("/login/#/recover")}" data-act="auth-full">Забыли пароль?</a>
       </div>
     </div>
-    <div class="m-foot">${isReg ? "" : `<button class="btn" data-act="auth-register">Регистрация</button>`}<button class="btn primary" data-act="auth-login" autofocus>${isReg ? "Продолжить в демороли" : "Войти в демороли"}</button></div>`);
+    <div class="m-foot">${isReg ? "" : `<button class="btn" data-act="auth-register">Регистрация</button>`}<button class="btn primary" data-act="auth-login" autofocus>${isReg ? "Продолжить" : "Войти"}</button></div>`);
 }
 function needAuth(kind, id) { if (state.role === "guest") { authModal(kind, id); return true; } return false; }
 

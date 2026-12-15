@@ -1130,7 +1130,7 @@ const PAGE = {
       state.role = "guest";
       closeModal();
       render();
-      toast("Аккаунт удалён", "Демо-сессия завершена");
+      toast("Аккаунт удалён", "Сессия завершена");
     },
     "share-profile": () => {
       const pub = ROLE_DATA[state.role]?.publicHref || "/companies";
