@@ -612,6 +612,14 @@ body.lb-scroll-lock{position:fixed;inset:var(--lb-page-top) 0 auto}
 .success .ok-circle .icon{width:34px;height:34px}
 .success h1,.success h3{font:700 32px/1.08 var(--font-display)}
 .success p{max-width:440px;font-size:15px;color:var(--text-2);line-height:1.5}
+.modal:has(.success){width:min(420px,100%)}
+.modal:has(.success) .m-head{padding:18px 18px 0;justify-content:flex-end}
+.modal:has(.success) .m-head>div{display:none}
+.modal:has(.success) .m-body{padding:4px 28px 12px}
+.modal:has(.success) .success{padding:4px 0 8px;gap:10px}
+.modal:has(.success) .success h3{font-size:26px}
+.modal:has(.success) .m-foot{justify-content:center;padding:8px 28px 24px}
+.modal:has(.success) .m-foot .btn{flex:1 1 0;min-width:0}
 .sheet-filters{display:grid;gap:24px}
 
 /* ---------- Тосты и панель прототипа ---------- */
