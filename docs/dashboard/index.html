@@ -721,7 +721,7 @@ function privacyTab() {
       <div class="panel-head"><h2>Вход и активные сессии</h2></div>
       <div class="set-list">
         <div class="set-row">
-          <div class="set-row-info"><b>Телефон для входа</b><span>${esc(u.phone || "+7 (999) 000-00-00")}</span></div>
+          <div class="set-row-info"><b>Телефон для входа</b><span>${esc(u.phone || read("sous-auth-phone", "") || "Не указан")}</span></div>
           <span class="bill-st ok">Подтверждён</span>
         </div>
         <div class="set-row">
@@ -847,7 +847,7 @@ function teamTab() {
             <span class="tile round" title="${esc(m.name)}">${initials(m.name)}</span>
             <div class="tm-user-info">
               <b>${esc(m.name)}</b>
-              <span>${esc(m.phone || "+7 (999) 000-00-00")}, филиал «${esc(m.branch)}»</span>
+              <span>${esc(m.phone || "Телефон не указан")}, филиал «${esc(m.branch)}»</span>
             </div>
           </div>
           <div class="tm-role">

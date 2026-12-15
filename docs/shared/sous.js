@@ -1006,8 +1006,8 @@ function authModal(kind, id) {
       </div>` : ""}
       <form class="auth-form" id="auth-form">
         ${isReg && org ? `<label class="field"><span>Выписка из ЕГРЮЛ / ЕГРИП</span>${filePick({ name: "egrul", accept: ".pdf,.jpg,.png", label: "Прикрепить выписку ЕГРЮЛ / ЕГРИП" })}</label>` : ""}
-        <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(savedPhone)}" placeholder="+7 (999) 000-00-00" autocomplete="tel"></label>
-        <label class="field"><span>Пароль</span><input class="input" type="password" name="password" placeholder="Придумайте или введите пароль" autocomplete="${isReg ? "new-password" : "current-password"}"></label>
+        <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(savedPhone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"></label>
+        <label class="field"><span>Пароль</span><input class="input" type="password" name="password" placeholder="Минимум 6 символов" required minlength="6" autocomplete="${isReg ? "new-password" : "current-password"}"></label>
       </form>
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px">
         <a class="link" href="${regHref}" data-act="auth-full">Полная регистрация</a>
@@ -1235,10 +1235,15 @@ function dlPanel() {
     <button type="button" class="dl-item" data-act="dl-page"><span><b>Активная страница</b><small>${esc(pageTitle)}${isBundled ? "" : ", из текущей версии"}</small></span>${icon("download")}</button>
   </section>`;
 }
+const isDevMode = () => /(?:^|[?&])dev=1(?:&|$)/.test(location.search) || read("sous-dev", "0") === "1";
+if (/(?:^|[?&])dev=1(?:&|$)/.test(location.search)) write("sous-dev", "1");
 function renderProto() {
+  const root = $("#proto-root");
+  if (!root) return;
+  if (!isDevMode()) { root.innerHTML = ""; return; }
   const hints = PAGE.roleHints || {};
   const pagesFocused = document.activeElement?.matches(".proto-pages");
-  $("#proto-root").innerHTML = `<div class="proto">
+  root.innerHTML = `<div class="proto">
     ${state.protoOpen ? `<section class="proto-panel"><h3>Роль пользователя</h3><p>Служебная панель прототипа. Показывает, как страница меняется для каждой роли</p>
       <div class="roles">${Object.entries(ROLES).map(([id, r]) => `<button data-act="role" data-role="${id}" aria-pressed="${state.role === id}">${r.label}<span>${hints[id] || ""}</span></button>`).join("")}</div></section>` : ""}
     ${state.dlOpen ? dlPanel() : ""}
@@ -1819,8 +1824,17 @@ const SHARED_ACTIONS = {
     } catch {}
   },
   "auth-login": () => {
+    const f = $("#auth-form");
+    if (f && !f.reportValidity()) return;
     const p = state.pendingAction || {};
-    const ph = $("#auth-form input[name=phone]")?.value?.trim();
+    const phEl = $("#auth-form input[name=phone]");
+    const ph = phEl?.value?.trim() || "";
+    const digits = ph.replace(/\D/g, "");
+    if (phEl && digits.length < 10) {
+      phEl.setCustomValidity("Введите корректный номер телефона");
+      phEl.reportValidity();
+      return;
+    }
     if (ph) write("sous-auth-phone", ph);
     let savedAcc = null;
     try { savedAcc = JSON.parse(read("sous-demo-account", "null") || "null"); } catch {}
@@ -2175,7 +2189,7 @@ function decorateAvatars(root = document) {
     if (isPerson) {
       const pool = isFemaleName(ctx) ? FEMALE_AVATARS : MALE_AVATARS;
       el.removeAttribute("data-av");
-      el.innerHTML = `<img src="${esc(assetUrl(pool[h % pool.length]))}" alt="">`;
+      el.innerHTML = `<img src="${esc(assetUrl(pool[h % pool.length]))}" alt="" loading="lazy" decoding="async">`;
     } else {
       el.dataset.av = String(h % 10);
       el.innerHTML = `<img class="av-mark" src="${esc(assetUrl("company-mark.png"))}" alt="">`;

@@ -282,7 +282,7 @@ function listMarkup() {
   const items = filtered();
   return items.length
     ? `<div style="margin-bottom:12px;font-size:13px;color:var(--text-3)">${countHtml(items.length, "запись", "записи", "записей", "")}</div><div class="bl-list">${items.map(cardHtml).join("")}</div>`
-    : `<div class="empty">${icon("search", "lg")}<h3>Записей не найдено</h3><p>Попробуйте выбрать другой город или категорию</p><button type="button" class="btn" data-act="reset">Сбросить фильтры</button></div>`;
+    : `<div class="empty">${icon("search", "lg")}<h2>Записей не найдено</h2><p>Попробуйте выбрать другой город или категорию</p><button type="button" class="btn" data-act="reset">Сбросить фильтры</button></div>`;
 }
 
 function refreshListOnly() {

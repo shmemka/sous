@@ -242,7 +242,7 @@ function renderSectionBody() {
             <button type="button" class="btn sm primary" data-act="m-decision" data-id="${x.id}">Решение</button>
             <button type="button" class="btn sm" data-act="m-${x.act}" data-id="${x.targetId || x.id}" data-qid="${x.id}">Проверить</button>
           </div>
-        </article>`).join("") : `<div class="empty"><h3>Очередь пуста</h3><p>По вашему запросу записей нет</p></div>`}</div>`;
+        </article>`).join("") : `<div class="empty"><h2>Очередь пуста</h2><p>По вашему запросу записей нет</p></div>`}</div>`;
   }
 
   if (tab === "directory-claims") {
@@ -258,7 +258,7 @@ function renderSectionBody() {
           <button type="button" class="btn sm primary" data-act="m-decision" data-id="${x.id}">Решение</button>
           <button type="button" class="btn sm" data-act="m-recheck" data-id="${x.id}">Доп. проверка</button>
         </div>
-      </article>`).join("") : `<div class="empty"><h3>Ничего не найдено</h3><p>По вашему запросу записей нет</p></div>`}</div>`;
+      </article>`).join("") : `<div class="empty"><h2>Ничего не найдено</h2><p>По вашему запросу записей нет</p></div>`}</div>`;
   }
 
   if (tab === "reports") {
@@ -276,7 +276,7 @@ function renderSectionBody() {
           <button type="button" class="btn sm" data-act="m-report-restriction" data-id="${x.id}">Ограничить</button>
           <button type="button" class="btn sm" data-act="m-ban" data-id="${x.id}">Блокировка</button>
         </div>
-      </article>`).join("") : `<div class="empty"><h3>Жалоб нет</h3><p>По вашему запросу записей нет</p></div>`}</div>`;
+      </article>`).join("") : `<div class="empty"><h2>Жалоб нет</h2><p>По вашему запросу записей нет</p></div>`}</div>`;
   }
 
   if (tab === "users") {
@@ -294,7 +294,7 @@ function renderSectionBody() {
           <button type="button" class="btn sm" data-act="m-recheck" data-id="${u.id}">Проверить</button>
           <button type="button" class="btn sm" data-act="m-ban" data-id="${u.id}">Блокировка</button>
         </div>
-      </article>`).join("") : `<div class="empty"><h3>Пользователи не найдены</h3><p>Попробуйте изменить запрос</p></div>`}</div>`;
+      </article>`).join("") : `<div class="empty"><h2>Пользователи не найдены</h2><p>Попробуйте изменить запрос</p></div>`}</div>`;
   }
 
   if (tab === "reviews") {
@@ -347,7 +347,7 @@ function renderSectionBody() {
           <div><div class="adm-row-title">${esc(a.text)}</div><div class="adm-row-meta"><span>${esc(a.actor)}</span><span>${esc(a.time)}</span></div></div>
           ${stPill("Записано", "muted")}
         </div>
-      </article>`).join("") : `<div class="empty"><h3>Записей не найдено</h3><p>По вашему запросу событий нет</p></div>`}</div>`;
+      </article>`).join("") : `<div class="empty"><h2>Записей не найдено</h2><p>По вашему запросу событий нет</p></div>`}</div>`;
   }
 
   if (tab === "broadcast" || tab === "create-post") {

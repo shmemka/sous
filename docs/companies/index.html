@@ -330,7 +330,7 @@ function detailView(id) {
         <section class="panel" id="jobs"><h2>Вакансии и подработки<span class="count">${c.jobs.length}</span></h2>
           ${c.jobs.length ? `<div class="jobs">${c.jobs.map((j) => `<a class="job" href="${jobHref(j)}"><div><b>${esc(j[2])}</b><span>${j[0] === "gig" ? "Подработка" : "Вакансия"}</span></div><span class="num">${j[3]}</span>${icon("right")}</a>`).join("")}</div>` : `<p class="prose">Сейчас открытых вакансий нет</p>`}
         </section>
-        <section class="panel"><h2>Портфолио</h2><div class="gallery">${c.works.map((w) => `<figure><img src="${esc(workPhotoUrl(`${c.id}|${w}`))}" alt="${esc(w)}" loading="lazy"><figcaption>${esc(w)}</figcaption></figure>`).join("")}</div></section>
+        <section class="panel"><h2>Портфолио</h2><div class="gallery">${c.works.map((w) => `<figure><img src="${esc(workPhotoUrl(`${c.id}|${w}`))}" alt="${esc(w)}" loading="lazy" decoding="async"><figcaption>${esc(w)}</figcaption></figure>`).join("")}</div></section>
         <section class="panel"><div class="panel-head"><h2>Отзывы</h2>${c.reviews ? `<button class="btn sm ghost" type="button" data-act="all-reviews" data-id="${c.id}">Все</button>` : ""}</div>
           <div class="reviews">${c.reviewsList.map(([au, d, t, rep], idx) => `<article class="review"><p>${esc(t)}</p>${rep ? `<p style="margin-top:8px;font-size:13.5px;color:var(--text-2)"><b>Ответ компании:</b> ${esc(rep)}</p>` : ""}<footer><b>${esc(au)}</b><span>${d}</span>${mine && !rep ? `<button type="button" class="link" data-act="review-reply" data-id="${c.id}" data-idx="${idx}" style="margin-left:auto;font-size:13px">Ответить</button>` : ""}</footer></article>`).join("")}</div>
         </section>
