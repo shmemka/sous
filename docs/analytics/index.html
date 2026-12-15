@@ -72,10 +72,6 @@ a.an-line-row:hover .icon{color:var(--primary);transform:translateX(2px)}
 .an-calc-out span{font-size:12.5px;color:var(--text-3)}
 .an-calc-out b{font:700 clamp(24px,2.6vw,30px)/1.05 var(--font-display);font-variant-numeric:tabular-nums;color:var(--primary)}
 .an-calc-out small{font-size:13px;color:var(--text-2)}
-.an-pos-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px 20px}
-.an-pos-cell{display:grid;gap:3px}
-.an-pos-cell span{font-size:12px;color:var(--text-3)}
-.an-pos-cell b{font-size:15px;font-weight:600;color:var(--text)}
 .an-rep-hero{padding:14px 16px;border-radius:12px;background:var(--fill);display:grid;gap:4px}
 .an-rep-hero b{font-size:15px;font-weight:600}
 .an-rep-hero span{font-size:13.5px;color:var(--text-2);line-height:1.45}
@@ -83,22 +79,11 @@ a.an-line-row:hover .icon{color:var(--primary);transform:translateX(2px)}
 .an-rep-kpi{padding:12px 14px;border-radius:12px;background:var(--fill);display:grid;gap:4px}
 .an-rep-kpi span{font-size:12px;color:var(--text-3)}
 .an-rep-kpi b{font:700 22px/1 var(--font-display);font-variant-numeric:tabular-nums}
-.an-rep-steps{display:grid;gap:8px}
-.an-rep-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:baseline;font-size:14px;line-height:1.5;color:var(--text-2)}
-.an-rep-step b{font-size:12px;font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums}
-.an-chat-box{display:grid;gap:8px;max-height:280px;overflow-y:auto;padding:4px 0}
-.an-msg{padding:10px 14px;border-radius:14px 14px 14px 4px;background:var(--fill);font-size:14px;line-height:1.5;max-width:88%}
-.an-msg.mine{border-radius:14px 14px 4px 14px;background:rgba(255,112,51,.18);justify-self:end}
-html[data-theme="light"] .an-msg.mine{background:rgba(217,65,10,.12)}
-.an-msg b{display:block;font-size:11.5px;color:var(--text-3);margin-bottom:3px}
-.an-chat-prompts{display:flex;flex-wrap:wrap;gap:6px}
-.an-chat-prompt{padding:6px 11px;border-radius:999px;background:var(--fill);font-size:12.5px;color:var(--text-2);cursor:pointer;transition:background-color .14s var(--ease),color .14s var(--ease)}
-.an-chat-prompt:hover{background:var(--fill-2);color:var(--text)}
-.an-chat-pill{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 16px;border-radius:999px;background:var(--fill);transition:background-color .14s var(--ease),box-shadow .14s var(--ease)}
-.an-chat-pill:focus-within{background:var(--fill-2);box-shadow:var(--ring)}
-.an-chat-in{flex:1;min-width:0;height:36px;border:0;background:transparent;color:var(--text);font-size:14px;outline:none}
-.an-chat-in::placeholder{color:var(--text-3)}
-.an-chat-send{width:36px;height:36px;min-height:36px;padding:0;border-radius:999px;flex:none}
+.an-rep-steps{display:grid}
+.an-rep-step{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--text-2)}
+.an-rep-step:first-child{border-top:0;padding-top:0}
+.an-rep-step:last-child{padding-bottom:0}
+.an-rep-step b{font-size:12px;font-weight:600;color:var(--text-3);font-variant-numeric:tabular-nums}
 .guide-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
 .guide-link{padding:10px 14px;border-radius:10px;background:var(--fill);font-size:14px;font-weight:500;color:var(--text-2);transition:background-color .16s var(--ease),color .16s var(--ease)}
 .guide-link:hover{background:var(--fill-2);color:var(--text)}
@@ -110,29 +95,28 @@ html[data-theme="light"] .an-msg.mine{background:rgba(217,65,10,.12)}
   .an-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .an-metric:nth-child(odd){border-left:0}
   .an-metric:nth-child(n+3){border-top:1px solid var(--line)}
-  .an-split,.an-calc-panel,.an-pos-strip{grid-template-columns:minmax(0,1fr)}
+  .an-split,.an-calc-panel{grid-template-columns:minmax(0,1fr)}
 }
 .an-mode-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:4px}
-.an-state-card{padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 24px;align-items:center}
-.an-state-main{display:grid;gap:8px;min-width:0}
-.an-state-tag{display:inline-flex;align-items:center;width:max-content;padding:4px 10px;border-radius:999px;background:rgba(255,112,51,.14);color:var(--primary);font-size:12px;font-weight:600}
-.an-state-main h2{font:700 18px/1.2 var(--font-display);margin:0}
+.an-state-card{padding:18px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center}
+.an-state-main{display:grid;gap:6px;min-width:0}
+.an-state-kicker{font-size:12px;font-weight:600;color:var(--text-3);letter-spacing:.02em}
+.an-state-main h2{font:600 17px/1.25 var(--font-display);margin:0}
 .an-state-main p{font-size:14px;line-height:1.5;color:var(--text-2);margin:0}
 .an-state-side{display:grid;gap:8px;justify-items:end;text-align:right}
-.an-state-price{font:700 22px/1.1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
+.an-state-price{font:700 20px/1.1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
 .an-state-price small{font-size:13px;font-weight:500;color:var(--text-3)}
 .an-recs-card{display:grid;gap:14px}
 .an-recs-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .an-recs-head h2{font:600 16px/1.2 var(--font-display);margin:0}
 .an-paywall-wrap{position:relative}
 .an-blur{filter:blur(7px);pointer-events:none;user-select:none;opacity:.45}
-.an-paywall{position:absolute;inset:24px 0 auto;z-index:5;max-width:500px;margin:0 auto;padding:28px 24px;border-radius:var(--r-panel);background:var(--surface-2);box-shadow:0 24px 64px rgba(0,0,0,.55),inset 0 0 0 1px var(--edge-top);display:grid;gap:12px;justify-items:center;text-align:center}
-.an-paywall h2{font:700 22px/1.2 var(--font-display);margin:0}
+.an-paywall{position:absolute;inset:24px 0 auto;z-index:5;max-width:480px;margin:0 auto;padding:24px;border-radius:var(--r-panel);background:var(--surface-2);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;gap:14px;text-align:left}
+.an-paywall h2{font:700 20px/1.2 var(--font-display);margin:0}
 .an-paywall p{font-size:14px;line-height:1.5;color:var(--text-2);margin:0}
-.an-paywall .bullets{text-align:left;width:100%}
-.an-paywall-price{font:700 22px/1.1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
+.an-paywall-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.an-paywall-price{font:700 20px/1.1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
 .an-paywall-price small{font-size:13px;font-weight:500;color:var(--text-3)}
-.an-paywall-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
 .an-req-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:16px;align-items:start}
 .an-req-form{display:grid;gap:14px}
 .an-req-status{display:grid;gap:12px;padding:20px;border-radius:12px;background:var(--fill)}
@@ -200,8 +184,8 @@ const GUIDE_SECTIONS = [
   ["Сезонность", "Индекс спроса по каждому месяцу помогает планировать закупки и акции."],
   ["Свободные ниши", "Услуги, по которым есть заявки, но пока нет предложения в каталоге."],
   ["Калькулятор точки", "Оценка выручки, прибыли и окупаемости по реальным данным района."],
-  ["AI-аналитик", "Ответы на вопросы словами на основе данных выбранного города и района."],
-  ["Отчёт AI", "Полный отчёт с цифрами, рисками и пятью конкретными шагами."]
+  ["Прогноз по адресу", "Персональный расчёт трафика, среднего чека и выручки для конкретной локации."],
+  ["Отчёт и рекомендации", "Сводка с цифрами по району, выводами и выгрузкой в PDF."]
 ];
 
 function loadAnScope() {
@@ -222,10 +206,7 @@ Object.assign(state, {
   anTab: "overview",
   locRequest: null,
   rent: 180000,
-  avgCheck: 12000,
-  chatLog: [
-    { mine: false, author: "AI-аналитик", text: "Выберите район или задайте вопрос: покажу средний чек, спрос и свободные ниши по текущей выборке.", time: "Сейчас" }
-  ]
+  avgCheck: 12000
 });
 
 function cityScale() {
@@ -362,7 +343,7 @@ function renderAddressRequest() {
           <label class="field"><span>Основной сегмент авто</span><input class="input" name="segment" placeholder="Например, средний+ и премиум" value="Средний+ и премиум"></label>
         </div>
         <label class="field"><span>Часто запрашиваемые услуги</span><input class="input" name="services" placeholder="Мойка, химчистка, полировка, PPF" value="Комплексная мойка, химчистка, полировка"></label>
-        <div><button type="submit" class="btn primary lg">${icon("zap")}Заказать расчёт по локации</button></div>
+        <div><button type="submit" class="btn primary lg">Заказать расчёт по локации</button></div>
       </form>`;
   return `<div class="an-req-grid">
     <section class="panel">
@@ -399,62 +380,62 @@ function renderOverview() {
 
   const guestBanner = !isGuest ? "" : `<section class="panel an-state-card" aria-label="Пример отчёта и вход">
     <div class="an-state-main">
-      <span class="an-state-tag">Пример отчёта</span>
-      <h2>Оцените спрос и цены до открытия точки</h2>
-      <p>В ознакомительном режиме доступны показатели по районам, средний чек, сезонность и свободные ниши. Войдите в аккаунт, чтобы рассчитать прогноз по конкретному адресу и скачать отчёт.</p>
+      <span class="an-state-kicker">Пример отчёта · ${esc(state.city)}</span>
+      <h2>Прогноз по вашему адресу доступен после входа</h2>
+      <p>Сейчас показана сводка по районам города. Войдите в аккаунт, чтобы рассчитать показатели для конкретной точки и выгрузить отчёт.</p>
     </div>
     <div class="an-state-side">
-      <a class="btn primary lg" href="${pageHref("/login")}" data-act="auth-full">Войти</a>
+      <a class="btn primary" href="${pageHref("/login")}" data-act="auth-full">Войти</a>
     </div>
   </section>`;
 
   const subBanner = (isGuest || hasSub || isReq) ? "" : `<section class="panel an-state-card" aria-label="Подключение подписки">
     <div class="an-state-main">
-      <span class="an-state-tag">Пример отчёта</span>
-      <h2>Откройте полную аналитику по подписке</h2>
+      <span class="an-state-kicker">Пример отчёта · Тариф «Профессиональный»</span>
+      <h2>Полная аналитика и прогноз по адресу</h2>
       <ul class="bullets">
-        <li>${icon("check")}<span>Спрос, средний чек и конкуренты по всем районам города</span></li>
-        <li>${icon("check")}<span>Персональный прогноз по вашему адресу за 3 часа</span></li>
-        <li>${icon("check")}<span>Рекомендации по услугам и выгрузка отчёта в PDF</span></li>
+        <li>${icon("check")}<span>Спрос, средний чек и конкуренты по всем районам</span></li>
+        <li>${icon("check")}<span>Расчёт трафика и выручки по конкретному адресу за 3 часа</span></li>
+        <li>${icon("check")}<span>Рекомендации по услугам и выгрузка PDF-отчёта</span></li>
       </ul>
     </div>
     <div class="an-state-side">
       <div class="an-state-price num">2 990 ₽ <small>/ мес</small></div>
-      <a class="btn primary lg" href="${pageHref("/dashboard/#/billing")}">Подключить подписку</a>
+      <a class="btn primary" href="${pageHref("/dashboard/#/billing")}">Подключить подписку</a>
     </div>
   </section>`;
 
   const paywallHtml = !showPaywall ? "" : `<div class="an-paywall">
-    <h2>Прогноз по адресу по подписке</h2>
-    <p>Укажите адрес вашей студии или бокса и получите расчёт потока, среднего чека и выручки по району.</p>
+    <h2>Прогноз по адресу</h2>
+    <p>Расчёт потока автомобилей, среднего чека и выручки по конкретной локации входит в подписку «Профессиональный».</p>
     <ul class="bullets">
-      <li>${icon("check")}<span>Трафик и плотность конкурентов вокруг адреса</span></li>
-      <li>${icon("check")}<span>Рекомендации по услугам и оптимальному прайсу</span></li>
+      <li>${icon("check")}<span>Трафик и плотность конкурентов вокруг точки</span></li>
+      <li>${icon("check")}<span>Какие услуги выгодно включить в прайс</span></li>
       <li>${icon("check")}<span>Готовый PDF-отчёт в личном кабинете за 3 часа</span></li>
     </ul>
-    <div class="an-paywall-price num">2 990 ₽ <small>/ мес</small></div>
-    <div class="an-paywall-acts">
-      <a class="btn primary lg" href="${pageHref("/dashboard/#/billing")}">Подключить подписку</a>
+    <div class="an-paywall-foot">
+      <div class="an-paywall-price num">2 990 ₽ <small>/ мес</small></div>
+      <a class="btn primary" href="${pageHref("/dashboard/#/billing")}">Подключить подписку</a>
     </div>
   </div>`;
 
   const recSteps = cur.noData ? [] : [
-    `Усилить предложение химчистки для выборки ${state.city} (${cur.name}): рост ${cur.chemGrowth}.`,
-    `Ориентироваться на средний чек около ${fmt(cur.check)} ₽ (${cur.diff}).`,
-    "Открыть две подменные смены на выходные и подготовить запасы к пиковому сезону.",
-    "Запустить акцию на озонирование: спрос в нише есть при минимальной конкуренции."
+    `Химчистка в районе «${cur.name}» растёт быстрее остальных услуг (${cur.chemGrowth}) — имеет смысл сделать на неё упор.`,
+    `Ориентир по среднему чеку: ${fmt(cur.check)} ₽ (${cur.diff}).`,
+    "На выходные заложите две подменные смены и подготовьте расходники к сезонному пику.",
+    "Озонирование остаётся свободной нишей — удобно продавать доп-услугой к химчистке."
   ];
 
   const recsSection = !hasSub ? "" : `<section class="panel an-recs-card" aria-label="Рекомендации и отчёт">
     <div class="an-recs-head">
       <div>
-        <h2>Рекомендации и отчёт</h2>
+        <h2>Рекомендации по району</h2>
         <span style="font-size:13px;color:var(--text-3)">${esc(state.city)}, ${esc(cur.name)} · ${esc(state.period)}</span>
       </div>
-      ${cur.noData ? "" : `<button type="button" class="btn primary" data-act="download-report">${icon("download")}Скачать отчёт</button>`}
+      ${cur.noData ? "" : `<button type="button" class="btn sm" data-act="open-report">Открыть отчёт</button>`}
     </div>
     ${cur.noData
-      ? `<div class="note">${icon("info")}<p>По району «${esc(cur.name)}» недостаточно данных для формирования рекомендаций. Выберите другой район или закажите расчёт по точному адресу.</p></div>`
+      ? `<div class="note">${icon("info")}<p>По району «${esc(cur.name)}» недостаточно данных для рекомендаций. Выберите другой район или закажите расчёт по точному адресу.</p></div>`
       : `<div class="an-rep-steps">${recSteps.map((s, i) => `<div class="an-rep-step"><b>0${i + 1}</b><span>${esc(s)}</span></div>`).join("")}</div>`}
   </section>`;
 
@@ -463,10 +444,10 @@ function renderOverview() {
         <h1>Аналитика рынка</h1>
         <div class="an-head-acts">
           <a class="an-q-link" href="#/guide">${icon("info")}Справка</a>
-          ${hasSub ? `<button type="button" class="btn primary" data-act="open-report">${icon("zap")}Сформировать отчёт</button>` : ""}
+          ${hasSub ? `<button type="button" class="btn primary" data-act="open-report">${icon("download")}Скачать отчёт</button>` : ""}
         </div>
       </div>
-      <p class="lead">${hasSub ? "Выбор адреса, период анализа, показатели и рекомендации для вашей точки" : "Спрос, средний чек, сезонность и свободные ниши по районам города"}</p>
+      <p class="lead">${hasSub ? "Спрос, средний чек и динамика заявок по районам города" : "Спрос, средний чек, сезонность и свободные ниши по районам города"}</p>
       ${isGuest ? "" : `<div class="an-mode-bar">
         <div class="tabs" role="tablist" aria-label="Разделы аналитики">
           <button type="button" class="tab" role="tab" aria-selected="${!isReq}" data-act="an-tab" data-tab="overview">${hasSub ? "Показатели по району" : "Пример отчёта"}</button>
@@ -520,12 +501,6 @@ function renderOverview() {
           <div class="an-chart-svg">${trendChartSvg(cur)}</div>
         </div>
       </section>
-
-      ${hasOrg ? `<section class="panel an-pos-strip" aria-label="Мои позиции">
-        <div class="an-pos-cell"><span>Моя студия в районе</span><b>${esc(ROLES[state.role]?.name || "")}, ${esc(cur.name)}</b></div>
-        <div class="an-pos-cell"><span>Место по спросу и рейтингу</span><b>${esc(cur.rank)}</b></div>
-        <div class="an-pos-cell"><span>Ориентир зарплат</span><b>${esc(cur.salary)}</b></div>
-      </section>` : ""}
 
       <div class="an-split">
         <section class="panel an-panel">
@@ -601,26 +576,25 @@ function renderGuide() {
         <p>${text}</p>
       </section>`).join("")}
     </div>
-    <div style="margin-top:20px"><a class="btn primary" href="#/">${icon("zap")}Открыть аналитику</a></div>
+    <div style="margin-top:20px"><a class="btn primary" href="#/">Вернуться к аналитике</a></div>
   </div>`;
 }
 
 function reportModal() {
   const cur = currentDistrictInfo();
   const steps = [
-    `Усилить предложение химчистки для выборки ${state.city} (${cur.name}).`,
-    `Ориентироваться на чек около ${fmt(cur.check)} ₽ (${cur.diff}).`,
-    "Открыть две подменные смены на выходные.",
-    "Подготовить запасы к сезону.",
-    "Запустить акцию на озонирование: свободная ниша."
+    `Химчистка в районе «${cur.name}» растёт быстрее остальных услуг (${cur.chemGrowth}).`,
+    `Ориентир по среднему чеку: ${fmt(cur.check)} ₽ (${cur.diff}).`,
+    "На выходные заложите две подменные смены и подготовьте расходники к сезону.",
+    "Запустите озонирование как доп-услугу — спрос есть при минимальной конкуренции."
   ];
-  openModal(`${mHead("Отчёт AI", `${state.city}, ${cur.name}, ${state.period}`)}
+  openModal(`${mHead("Отчёт по району", `${state.city}, ${cur.name} · ${state.period}`)}
     <div class="m-body">
       ${cur.noData
-        ? `<div class="note">${icon("info")}<p><b>Недостаточно данных по району «${esc(cur.name)}».</b> В выборке нет подтверждённых заявок и чеков, поэтому указывать конкретную цену или число заказов нельзя. Выберите соседний район или включите сбор заявок.</p></div>`
+        ? `<div class="note">${icon("info")}<p><b>Недостаточно данных по району «${esc(cur.name)}».</b> В районе нет подтверждённых заявок и чеков. Выберите соседний район или закажите расчёт по точному адресу.</p></div>`
         : `<div class="an-rep-hero">
-            <b>Главная возможность</b>
-            <span>Химчистка (${esc(cur.name)}, ${esc(state.period)}): динамика ${esc(cur.chemGrowth)}, оптимальный чек ${fmt(cur.check)} ₽</span>
+            <b>Ключевой вывод</b>
+            <span>Химчистка (${esc(cur.name)}, ${esc(state.period)}): динамика ${esc(cur.chemGrowth)}, средний чек ${fmt(cur.check)} ₽</span>
           </div>
           <div class="an-rep-kpis">
             <div class="an-rep-kpi"><span>Заявок за ${esc(state.period.toLowerCase())}</span><b>${fmt(cur.orders)}</b></div>
@@ -632,25 +606,7 @@ function reportModal() {
     </div>
     <div class="m-foot">
       <button type="button" class="btn" data-act="close">Закрыть</button>
-      ${cur.noData ? "" : `<button type="button" class="btn primary" data-act="download-report">Скачать отчёт</button>`}
-    </div>`);
-}
-
-function chatModal() {
-  const cur = currentDistrictInfo();
-  const prompts = ["Какой средний чек?", "Где свободные ниши?", "Сколько конкурентов?"];
-  openModal(`${mHead("AI-аналитик", `${state.city}, ${cur.name}, ${state.period}`)}
-    <div class="m-body">
-      <div class="an-chat-box" id="an-chat-box">
-        ${state.chatLog.map((m) => `<div class="an-msg${m.mine ? " mine" : ""}"><b>${esc(m.author)}, ${esc(m.time)}</b>${esc(m.text)}</div>`).join("")}
-      </div>
-      <div class="an-chat-prompts">
-        ${prompts.map((pr) => `<button type="button" class="an-chat-prompt" data-act="quick-ask" data-q="${esc(pr)}">${esc(pr)}</button>`).join("")}
-      </div>
-      <form class="an-chat-pill" data-act-submit="ask-ai">
-        <input class="an-chat-in" name="q" required placeholder="Задайте вопрос по выборке">
-        <button class="btn primary icon-only an-chat-send" type="submit" aria-label="Отправить">${icon("send")}</button>
-      </form>
+      ${cur.noData ? "" : `<button type="button" class="btn primary" data-act="download-report">${icon("download")}Скачать PDF</button>`}
     </div>`);
 }
 
@@ -663,20 +619,6 @@ document.addEventListener("input", (e) => {
   const bEl = $("#calc-payback");
   if (pEl) pEl.textContent = calc.noData ? "Нет данных" : `${fmt(calc.profit)} ₽`;
   if (bEl) bEl.textContent = calc.noData ? "Выберите активный район" : (calc.payback ? `Окупаемость ${calc.payback} мес.` : "Увеличьте чек или снизьте аренду");
-});
-
-document.addEventListener("submit", (e) => {
-  if (e.target.dataset.actSubmit !== "ask-ai") return;
-  e.preventDefault();
-  const q = e.target.q.value.trim();
-  if (!q) return;
-  const cur = currentDistrictInfo();
-  state.chatLog.push({ mine: true, author: "Вы", text: q, time: "Только что" });
-  const ans = cur.noData
-    ? `По району «${cur.name}» (${state.city}, ${state.period}) пока нет данных о чеках и заявках, поэтому назвать точную цену нельзя.`
-    : `Для выборки ${state.city}, ${cur.name} (${state.period}) оптимальный чек сейчас ${fmt(cur.check)} ₽, заявок ${fmt(cur.orders)}, конкурентов ${fmt(cur.competitors)}.`;
-  state.chatLog.push({ mine: false, author: "AI-аналитик", text: ans, time: "Только что" });
-  chatModal();
 });
 
 document.addEventListener("submit", (e) => {
@@ -748,18 +690,6 @@ const PAGE = {
       document.getElementById(el.dataset.target)?.scrollIntoView({ behavior: "smooth", block: "start" });
     },
     "open-report": reportModal,
-    "open-chat": chatModal,
-    "quick-ask": (el) => {
-      const q = el.dataset.q || "";
-      if (!q) return;
-      const cur = currentDistrictInfo();
-      state.chatLog.push({ mine: true, author: "Вы", text: q, time: "Только что" });
-      const ans = cur.noData
-        ? `По району «${cur.name}» (${state.city}, ${state.period}) пока нет данных о чеках и заявках, поэтому назвать точную цену нельзя.`
-        : `Для выборки ${state.city}, ${cur.name} (${state.period}) оптимальный чек сейчас ${fmt(cur.check)} ₽, заявок ${fmt(cur.orders)}, конкурентов ${fmt(cur.competitors)}.`;
-      state.chatLog.push({ mine: false, author: "AI-аналитик", text: ans, time: "Только что" });
-      chatModal();
-    },
     "download-report": () => {
       if (state.role === "guest") { needAuth("report"); return; }
       closeModal();
