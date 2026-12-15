@@ -1238,12 +1238,9 @@ function dlPanel() {
     <button type="button" class="dl-item" data-act="dl-page"><span><b>Активная страница</b><small>${esc(pageTitle)}${isBundled ? "" : ", из текущей версии"}</small></span>${icon("download")}</button>
   </section>`;
 }
-const isDevMode = () => /(?:^|[?&])dev=1(?:&|$)/.test(location.search) || read("sous-dev", "0") === "1";
-if (/(?:^|[?&])dev=1(?:&|$)/.test(location.search)) write("sous-dev", "1");
 function renderProto() {
   const root = $("#proto-root");
   if (!root) return;
-  if (!isDevMode()) { root.innerHTML = ""; return; }
   const hints = PAGE.roleHints || {};
   const pagesFocused = document.activeElement?.matches(".proto-pages");
   root.innerHTML = `<div class="proto">
