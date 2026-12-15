@@ -203,7 +203,7 @@ Object.assign(state, {
   city: AN_CITIES.includes(savedScope.city) ? savedScope.city : "Москва",
   district: savedScope.district || "Все районы",
   period: PERIODS.includes(savedScope.period) ? savedScope.period : "Месяц",
-  anTab: "request",
+  anTab: read("sous-role", "guest") === "guest" ? "report" : "request",
   subActive: true,
   locRequest: null,
   rent: 180000,
@@ -377,14 +377,17 @@ function renderOverview() {
   const scale = cityScale(), pScale = periodScale();
   const hasOrg = state.role === "employer" || state.role === "partner";
   const districtOpts = ["Все районы", ...DISTRICTS.map((d) => d.name)];
+  const isGuest = state.role === "guest";
   const isReq = state.anTab === "request";
+  const showPaywall = isGuest ? isReq : !state.subActive;
 
-  const paywallHtml = state.subActive ? "" : `<div class="an-paywall">
-    <h2>Аналитика доступна по подписке</h2>
-    <p>Прогноз спроса, проходимости и выручки по конкретному адресу открывается на ежемесячной подписке СОУС.</p>
+  const paywallHtml = !showPaywall ? "" : `<div class="an-paywall">
+    <h2>${isGuest ? "Персональный прогноз по адресу" : "Аналитика доступна по подписке"}</h2>
+    <p>${isGuest ? "Войдите в аккаунт и подключите подписку, чтобы заказать персональный отчёт по вашей локации. Без входа открыт пример отчёта." : "Прогноз спроса, проходимости и выручки по конкретному адресу открывается на ежемесячной подписке СОУС."}</p>
     <div class="an-paywall-acts">
-      <a class="btn primary" href="${pageHref("/dashboard/#/billing")}">Подключить подписку</a>
-      <button type="button" class="btn" data-act="toggle-sub">Показать с подпиской</button>
+      ${isGuest
+        ? `<a class="btn primary" href="${pageHref("/login")}">Войти</a><button type="button" class="btn" data-act="an-tab" data-tab="report">Открыть пример отчёта</button>`
+        : `<a class="btn primary" href="${pageHref("/dashboard/#/billing")}">Подключить подписку</a><button type="button" class="btn" data-act="toggle-sub">Показать с подпиской</button>`}
     </div>
   </div>`;
 
@@ -400,10 +403,10 @@ function renderOverview() {
       <p class="lead">Прогноз спроса, трафика, среднего чека и доходов по вашей локации</p>
       <div class="an-mode-bar">
         <div class="tabs" role="tablist" aria-label="Режим аналитики">
-          <button type="button" class="tab" role="tab" aria-selected="${isReq}" data-act="an-tab" data-tab="request">Запрос по адресу</button>
           <button type="button" class="tab" role="tab" aria-selected="${!isReq}" data-act="an-tab" data-tab="report">Пример отчёта</button>
+          <button type="button" class="tab" role="tab" aria-selected="${isReq}" data-act="an-tab" data-tab="request">Запрос по адресу</button>
         </div>
-        <button type="button" class="btn sm ghost" data-act="toggle-sub">${state.subActive ? "Вид без подписки" : "Вернуть доступ по подписке"}</button>
+        ${isGuest ? `<span style="font-size:13px;color:var(--text-3)">Пример отчёта для ознакомления</span>` : `<button type="button" class="btn sm ghost" data-act="toggle-sub">${state.subActive ? "Вид без подписки" : "Вернуть доступ по подписке"}</button>`}
       </div>
       ${isReq ? "" : `<div class="an-toolbar">
         <div class="an-filters">
@@ -418,7 +421,7 @@ function renderOverview() {
 
     <div class="wrap an-wrap an-paywall-wrap">
       ${paywallHtml}
-      <div class="${state.subActive ? "" : "an-blur"}" style="display:grid;gap:16px">
+      <div class="${showPaywall ? "an-blur" : ""}" style="display:grid;gap:16px">
       ${isReq ? renderAddressRequest() : `<section class="panel an-hero" aria-label="Ключевые показатели и динамика">
         <div class="an-metrics">
           <div class="an-metric">

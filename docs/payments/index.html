@@ -327,6 +327,14 @@ function failView() {
 
 function renderPage() {
   document.body.className = "catalog-page";
+  if (state.role === "guest") {
+    document.title = "Счета и оплата · СОУС";
+    return `<div class="wrap" style="padding:36px 0"><section class="panel" style="max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start">
+      <h1>Счета и оплата</h1>
+      <p class="prose">Войдите в аккаунт, чтобы видеть выставленные счета, тариф и историю платежей.</p>
+      <button type="button" class="btn primary" data-act="login">${icon("login")}Войти в аккаунт</button>
+    </section></div>`;
+  }
   if (state.route === "stub") return stubView();
   if (state.route === "success") return successView();
   if (state.route === "fail") return failView();

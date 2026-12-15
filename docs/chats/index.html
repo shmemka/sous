@@ -336,10 +336,19 @@ function findOrStageContact(c, extra = {}) {
 }
 
 function ensureValidActive() {
-  if (state.chatFilter === "channels") {
-    if (state.activeKind !== "channel" || !CHANNELS.some((c) => c.id === state.active)) {
+  const isGuest = state.role === "guest";
+  const openChannels = isGuest ? CHANNELS.filter((c) => !c.locked) : CHANNELS;
+  if (isGuest && state.chatFilter !== "dm") {
+    if (state.activeKind !== "channel" || !openChannels.some((c) => c.id === state.active)) {
       state.activeKind = "channel";
-      state.active = CHANNELS[0]?.id || "detailing";
+      state.active = openChannels[0]?.id || "detailing";
+    }
+    return;
+  }
+  if (state.chatFilter === "channels") {
+    if (state.activeKind !== "channel" || !openChannels.some((c) => c.id === state.active)) {
+      state.activeKind = "channel";
+      state.active = openChannels[0]?.id || "detailing";
     }
     return;
   }
@@ -351,13 +360,13 @@ function ensureValidActive() {
     return;
   }
   if (state.activeKind === "channel") {
-    if (!CHANNELS.some((c) => c.id === state.active)) {
+    if (!openChannels.some((c) => c.id === state.active)) {
       state.activeKind = "dm";
-      state.active = DIALOGS[0]?.id || CHANNELS[0]?.id;
+      state.active = DIALOGS[0]?.id || openChannels[0]?.id;
     }
   } else if (!(state.pendingDialog && state.pendingDialog.id === state.active) && !DIALOGS.some((d) => d.id === state.active)) {
     if (DIALOGS.length) { state.activeKind = "dm"; state.active = DIALOGS[0].id; }
-    else { state.activeKind = "channel"; state.active = CHANNELS[0].id; }
+    else { state.activeKind = "channel"; state.active = openChannels[0].id; }
   }
 }
 
@@ -367,11 +376,16 @@ function scrollChatBottom() {
 }
 
 function renderSidebarItems(curKind, curId) {
+  const isGuest = state.role === "guest";
+  if (isGuest && state.chatFilter === "dm") {
+    return `<div class="empty" style="padding:28px 14px"><h2>Личные сообщения</h2><p>Войдите по телефону, чтобы видеть переписки со студиями, мастерами и поставщиками</p><button type="button" class="btn sm primary" data-act="login">Войти</button></div>`;
+  }
   const q = state.q.trim().toLowerCase();
-  const dms = state.chatFilter === "channels" ? [] : DIALOGS.filter((d) =>
+  const dms = (isGuest || state.chatFilter === "channels") ? [] : DIALOGS.filter((d) =>
     !q || d.name.toLowerCase().includes(q) || (d.role || "").toLowerCase().includes(q) || (d.last || "").toLowerCase().includes(q) || (d.topic || "").toLowerCase().includes(q)
   );
-  const chs = state.chatFilter === "dm" ? [] : CHANNELS.filter((c) =>
+  const chPool = isGuest ? CHANNELS.filter((c) => !c.locked) : CHANNELS;
+  const chs = state.chatFilter === "dm" ? [] : chPool.filter((c) =>
     !q || c.name.toLowerCase().includes(q) || (c.topic || "").toLowerCase().includes(q) || (c.last || "").toLowerCase().includes(q)
   );
 
@@ -406,7 +420,7 @@ function renderSidebarItems(curKind, curId) {
           <b><span class="chat-item-name">${esc(item.name)}</span></b>
           <p>${esc(item.last)}</p>
         </span>
-        ${item.unread ? `<span class="chat-unread num">${item.unread}</span>` : ""}
+        ${!isGuest && item.unread ? `<span class="chat-unread num">${item.unread}</span>` : ""}
       </button>
     </div>`;
   }).join("");
@@ -417,14 +431,13 @@ function renderDmPane(cur) {
     return `<header class="chat-head">
         <div class="chat-head-l">
           <button type="button" class="btn sm ghost icon-only chat-back" data-act="back-list" aria-label="Назад">${icon("back")}</button>
-          <span class="tile${cur.isPerson ? " round" : ""}">${esc(cur.init)}</span>
-          <div><b>${esc(cur.name)}</b><small>${esc(cur.role || "Личный чат")}</small></div>
+          <div><b>Личные сообщения</b><small>Доступны после входа</small></div>
         </div>
       </header>
       <div class="chat-guest-pane">
         <span class="tile">${icon("message", "lg")}</span>
         <h2>Личные чаты и компании</h2>
-        <p>Войдите по телефону, чтобы писать специалистам, студиям и поставщикам. Каналы сообщества доступны слева без входа.</p>
+        <p>Войдите по телефону, чтобы писать специалистам, студиям и поставщикам. Публичные каналы сообщества доступны слева без входа.</p>
         <button type="button" class="btn primary" data-act="login">${icon("login")}Войти по телефону</button>
       </div>`;
   }
@@ -530,8 +543,9 @@ function renderPage() {
     ? currentDialog()
     : (CHANNELS.find((c) => c.id === state.active) || CHANNELS[0]);
 
-  const dmUnread = DIALOGS.reduce((s, d) => s + (d.unread || 0), 0);
-  const chUnread = CHANNELS.reduce((s, c) => s + (c.unread || 0), 0);
+  const isGuest = state.role === "guest";
+  const dmUnread = isGuest ? 0 : DIALOGS.reduce((s, d) => s + (d.unread || 0), 0);
+  const chUnread = isGuest ? 0 : CHANNELS.reduce((s, c) => s + (c.unread || 0), 0);
   const allUnread = dmUnread + chUnread;
 
   return `<div class="wrap chat-wrap">
@@ -902,6 +916,7 @@ const PAGE = {
     },
     "back-list": () => { state.mobileThread = false; state.editingId = null; render(); },
     "compose-hub": () => {
+      if (needAuth("login")) return;
       state.dlgPickerQ = "";
       state.chDraft = null;
       state.composeMode = state.chatFilter === "channels" ? "channel" : "dm";
