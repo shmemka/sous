@@ -19,7 +19,12 @@
 .dash-user h1{font:700 clamp(24px,3vw,32px)/1.1 var(--font-display);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dash-user p{font-size:14px;color:var(--text-2);margin-top:2px}
 .dash-acts{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:none;max-width:100%}
-@media (max-width:480px){.dash-acts{flex-wrap:wrap;width:100%}}
+@media (max-width:640px){
+  .dash-acts{width:100%;gap:6px;flex-wrap:nowrap}
+  .dash-acts .btn{padding:0 10px;font-size:13px;gap:6px;min-height:38px}
+  .dash-acts .btn.icon-only{width:38px;min-width:38px;padding:0;flex:none}
+  .dash-acts .btn.primary{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+}
 .dash-shell{display:grid;grid-template-columns:196px minmax(0,1fr) 304px;gap:20px;align-items:start}
 .dash-shell.no-rail{grid-template-columns:196px minmax(0,1fr)}
 .dash-side{padding:8px;align-self:start;margin-top:0;min-width:0}
