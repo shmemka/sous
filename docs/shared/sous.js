@@ -1422,6 +1422,16 @@ function initRubberSegments() {
       thumb.style.bottom = "auto";
       requestAnimationFrame(() => { thumb.style.transition = ""; });
     }
+    if (tabs.scrollWidth > tabs.clientWidth + 2 && curBtn) {
+      const pad = 8;
+      const left = curBtn.offsetLeft - pad;
+      const right = curBtn.offsetLeft + curBtn.offsetWidth + pad;
+      if (left < tabs.scrollLeft) {
+        tabs.scrollTo({ left: Math.max(0, left), behavior: prev ? "smooth" : "auto" });
+      } else if (right > tabs.scrollLeft + tabs.clientWidth) {
+        tabs.scrollTo({ left: right - tabs.clientWidth, behavior: prev ? "smooth" : "auto" });
+      }
+    }
     if (tabs.dataset.rsBound) return;
     tabs.dataset.rsBound = "1";
     let drag = null;
@@ -2162,6 +2172,13 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener("scroll", syncVV);
   syncVV();
 }
+document.addEventListener("focusin", (e) => {
+  const el = e.target;
+  if (!el?.matches?.(".modal input, .modal textarea, .modal select")) return;
+  setTimeout(() => {
+    if (document.activeElement === el) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, 120);
+});
 
 const MALE_AVATARS = ["avatars/p1.jpg", "avatars/p3.jpg", "avatars/p4.jpg", "avatars/p6.jpg", "avatars/p7.jpg"];
 const FEMALE_AVATARS = ["avatars/p2.jpg", "avatars/p5.jpg"];
