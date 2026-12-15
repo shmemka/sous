@@ -1868,9 +1868,7 @@ const SHARED_ACTIONS = {
   "proto-sub": () => {
     state.subActive = !state.subActive;
     write("sous-sub", state.subActive ? "1" : "0");
-    renderProto();
-    PAGE.render();
-    syncMobileSearchFilters();
+    render();
   },
   "dl-menu": () => { state.dlOpen = !state.dlOpen; state.pagesOpen = false; state.protoOpen = false; renderProto(); },
   "dl-self": () => {
