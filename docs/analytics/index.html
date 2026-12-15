@@ -112,6 +112,21 @@ html[data-theme="light"] .an-msg.mine{background:rgba(217,65,10,.12)}
   .an-metric:nth-child(n+3){border-top:1px solid var(--line)}
   .an-split,.an-calc-panel,.an-pos-strip{grid-template-columns:minmax(0,1fr)}
 }
+.an-mode-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:4px}
+.an-paywall-wrap{position:relative}
+.an-blur{filter:blur(7px);pointer-events:none;user-select:none;opacity:.45}
+.an-paywall{position:absolute;inset:24px 0 auto;z-index:5;max-width:480px;margin:0 auto;padding:28px 24px;border-radius:var(--r-panel);background:var(--surface-2);box-shadow:0 24px 64px rgba(0,0,0,.55),inset 0 0 0 1px var(--edge-top);display:grid;gap:12px;justify-items:center;text-align:center}
+.an-paywall h2{font:700 22px/1.2 var(--font-display);margin:0}
+.an-paywall p{font-size:14px;line-height:1.5;color:var(--text-2);margin:0}
+.an-paywall-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.an-req-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:16px;align-items:start}
+.an-req-form{display:grid;gap:14px}
+.an-req-status{display:grid;gap:12px;padding:20px;border-radius:12px;background:var(--fill)}
+.an-req-status h3{font-size:18px;font-weight:700;margin:0}
+.an-req-status p{font-size:14px;line-height:1.5;color:var(--text-2);margin:0}
+@media (max-width:960px){
+  .an-req-grid{grid-template-columns:minmax(0,1fr)}
+}
 @media (max-width:640px){
   .an-head-acts{width:100%}
   .an-head-acts .btn{flex:1 1 0;justify-content:center}
@@ -124,6 +139,7 @@ html[data-theme="light"] .an-msg.mine{background:rgba(217,65,10,.12)}
   .an-chart-area{padding:16px 14px 14px}
   .an-bar-l span{display:none}
   .an-calc-inputs,.guide-nav{grid-template-columns:minmax(0,1fr)}
+  .an-paywall{inset:12px 0 auto;padding:22px 16px}
 }
 </style>
 </head>
@@ -140,7 +156,7 @@ html[data-theme="light"] .an-msg.mine{background:rgba(217,65,10,.12)}
 <script src="../shared/sous.js?v=20261214v102"></script>
 <script>
 const AN_CITIES = CITIES.slice(1);
-const PERIODS = ["Месяц", "Квартал"];
+const PERIODS = ["Неделя", "Месяц", "Квартал", "Полгода"];
 const DISTRICTS = [
   { name: "Центральный", score: 100, label: "Самый высокий спрос", rank: "4 из 18", check: 12400, diff: "+8% к рынку", salary: "На уровне медианы", orders: 94, competitors: 32, vacancies: 16, chemGrowth: "+22%" },
   { name: "Северный", score: 78, label: "Высокий спрос", rank: "3 из 14", check: 11200, diff: "+4% к рынку", salary: "На уровне медианы", orders: 72, competitors: 25, vacancies: 12, chemGrowth: "+16%" },
@@ -187,6 +203,9 @@ Object.assign(state, {
   city: AN_CITIES.includes(savedScope.city) ? savedScope.city : "Москва",
   district: savedScope.district || "Все районы",
   period: PERIODS.includes(savedScope.period) ? savedScope.period : "Месяц",
+  anTab: "request",
+  subActive: true,
+  locRequest: null,
   rent: 180000,
   avgCheck: 12000,
   chatLog: [
@@ -199,7 +218,10 @@ function cityScale() {
   return Math.max(0.65, 1 - idx * 0.08);
 }
 function periodScale() {
-  return state.period === "Квартал" ? 2.7 : 1;
+  if (state.period === "Неделя") return 0.25;
+  if (state.period === "Квартал") return 2.7;
+  if (state.period === "Полгода") return 5.2;
+  return 1;
 }
 
 function currentDistrictInfo() {
@@ -252,12 +274,20 @@ function trendChartSvg(cur) {
   if (cur.noData) {
     return `<div class="an-chart-empty">${icon("info")}<b>Нет данных за период</b><span>По району «${esc(cur.name)}» наблюдений нет. Выберите другой район справа.</span></div>`;
   }
-  const labels = state.period === "Квартал"
-    ? ["Октябрь", "Ноябрь", "Декабрь"]
-    : ["Неделя 1", "Неделя 2", "Неделя 3", "Неделя 4", "Неделя 5", "Неделя 6"];
-  const weights = state.period === "Квартал"
-    ? [0.74, 0.89, 1.0]
-    : [0.62, 0.71, 0.68, 0.83, 0.91, 1.0];
+  const labels = state.period === "Неделя"
+    ? ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+    : state.period === "Квартал"
+      ? ["Октябрь", "Ноябрь", "Декабрь"]
+      : state.period === "Полгода"
+        ? ["Июль", "Авг", "Сент", "Окт", "Нояб", "Дек"]
+        : ["Неделя 1", "Неделя 2", "Неделя 3", "Неделя 4", "Неделя 5", "Неделя 6"];
+  const weights = state.period === "Неделя"
+    ? [0.65, 0.72, 0.78, 0.84, 0.96, 1.0, 0.91]
+    : state.period === "Квартал"
+      ? [0.74, 0.89, 1.0]
+      : state.period === "Полгода"
+        ? [0.58, 0.64, 0.72, 0.81, 0.92, 1.0]
+        : [0.62, 0.71, 0.68, 0.83, 0.91, 1.0];
   const sumW = weights.reduce((s, w) => s + w, 0);
   const vals = weights.map((w) => Math.max(1, Math.round((cur.orders * w) / sumW)));
   const maxVal = Math.max(1, ...vals);
@@ -294,27 +324,88 @@ function trendChartSvg(cur) {
   </svg>`;
 }
 
+function renderAddressRequest() {
+  const req = state.locRequest;
+  const formOrStatus = req
+    ? `<div class="an-req-status">
+        <span class="verified" style="color:var(--ok);font-weight:600">${icon("check")}Запрос принят в обработку</span>
+        <h3>Отчёт по локации готовится</h3>
+        <p>Адрес: <b>${esc(req.address)}</b>. Период прогноза: <b>${esc(req.period)}</b>. Вводные учтены (${esc(req.cars)} авто/день, средний чек ${fmt(req.check)} ₽). Персональный отчёт и прогноз по трафику и выручке будут готовы <b>в течение 3 часов</b> и появятся в личном кабинете.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+          <button type="button" class="btn primary" data-act="an-tab" data-tab="report">Посмотреть пример готового отчёта</button>
+          <button type="button" class="btn" data-act="req-new">Новый запрос</button>
+        </div>
+      </div>`
+    : `<form class="an-req-form" id="loc-req-form" data-act-submit="loc-req-send">
+        <label class="field"><span>Адрес объекта</span><input class="input" name="address" required placeholder="Например, Москва, Мичуринский проспект, 59" value="${esc(state.city)}, "></label>
+        <div class="grid2">
+          <div class="field"><span>Период прогноза</span>${dd({ key: "req-period", name: "period", value: state.period, options: PERIODS, label: "Период прогноза" })}</div>
+          <label class="field"><span>Средний чек в день, ₽</span><input class="input num" name="check" inputmode="numeric" required value="11500" placeholder="11 500"></label>
+        </div>
+        <div class="grid2">
+          <label class="field"><span>Средняя проходимость, авто/день</span><input class="input num" name="cars" inputmode="numeric" required value="22" placeholder="22"></label>
+          <label class="field"><span>Основной сегмент авто</span><input class="input" name="segment" placeholder="Например, средний+ и премиум" value="Средний+ и премиум"></label>
+        </div>
+        <label class="field"><span>Часто запрашиваемые услуги</span><input class="input" name="services" placeholder="Мойка, химчистка, полировка, PPF" value="Комплексная мойка, химчистка, полировка"></label>
+        <div><button type="submit" class="btn primary lg">${icon("zap")}Заказать расчёт по локации</button></div>
+      </form>`;
+  return `<div class="an-req-grid">
+    <section class="panel">
+      <div class="panel-head"><h2>Персональный прогноз по адресу</h2></div>
+      <p class="prose" style="margin-bottom:16px">Укажите адрес точки и текущие показатели. Система сопоставит их с трафиком, погодой, плотностью конкурентов и платёжеспособностью в округе.</p>
+      ${formOrStatus}
+    </section>
+    <aside class="panel" style="display:grid;gap:12px">
+      <h2 style="margin:0">Что войдёт в отчёт</h2>
+      <ul class="bullets">
+        <li>${icon("check")}<span>Прогноз потока автомобилей на неделю, месяц, квартал или полгода</span></li>
+        <li>${icon("check")}<span>Оценка возможной выручки и оптимального среднего чека по локации</span></li>
+        <li>${icon("check")}<span>Какие услуги выгодно включать в прайс, а какие не окупятся</span></li>
+        <li>${icon("check")}<span>Готовность отчёта в течение 3 часов после отправки вводных</span></li>
+      </ul>
+      <button type="button" class="btn block" data-act="an-tab" data-tab="report">Открыть пример отчёта</button>
+    </aside>
+  </div>`;
+}
+
 function renderOverview() {
   document.body.className = "catalog-page";
-  document.title = "Аналитика рынка · СОУС";
+  document.title = "Аналитика для бизнеса · СОУС";
   saveAnScope();
   const cur = currentDistrictInfo();
   const calc = calcProfit();
   const scale = cityScale(), pScale = periodScale();
   const hasOrg = state.role === "employer" || state.role === "partner";
   const districtOpts = ["Все районы", ...DISTRICTS.map((d) => d.name)];
+  const isReq = state.anTab === "request";
+
+  const paywallHtml = state.subActive ? "" : `<div class="an-paywall">
+    <h2>Аналитика доступна по подписке</h2>
+    <p>Прогноз спроса, проходимости и выручки по конкретному адресу открывается на ежемесячной подписке СОУС.</p>
+    <div class="an-paywall-acts">
+      <a class="btn primary" href="${pageHref("/dashboard/#/billing")}">Подключить подписку</a>
+      <button type="button" class="btn" data-act="toggle-sub">Показать демо с подпиской</button>
+    </div>
+  </div>`;
 
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">
-        <h1>Аналитика рынка</h1>
+        <h1>Аналитика для бизнеса</h1>
         <div class="an-head-acts">
           <a class="an-q-link" href="#/guide">${icon("info")}Справка</a>
           <button type="button" class="btn" data-act="open-chat">${icon("message")}AI-аналитик</button>
           <button type="button" class="btn primary" data-act="open-report">${icon("zap")}Отчёт AI</button>
         </div>
       </div>
-      <p class="lead">Спрос, конкуренция, средний чек и окупаемость по районам</p>
-      <div class="an-toolbar">
+      <p class="lead">Прогноз спроса, трафика, среднего чека и доходов по вашей локации</p>
+      <div class="an-mode-bar">
+        <div class="tabs" role="tablist" aria-label="Режим аналитики">
+          <button type="button" class="tab" role="tab" aria-selected="${isReq}" data-act="an-tab" data-tab="request">Запрос по адресу</button>
+          <button type="button" class="tab" role="tab" aria-selected="${!isReq}" data-act="an-tab" data-tab="report">Пример отчёта</button>
+        </div>
+        <button type="button" class="btn sm ghost" data-act="toggle-sub">${state.subActive ? "Демо: вид без подписки" : "Вернуть доступ по подписке"}</button>
+      </div>
+      ${isReq ? "" : `<div class="an-toolbar">
         <div class="an-filters">
           ${dd({ key: "city", value: state.city, options: AN_CITIES, iconName: "pin", variant: "compact", label: "Город" })}
           ${dd({ key: "district", value: state.district, options: districtOpts, variant: "compact", label: "Район" })}
@@ -322,11 +413,13 @@ function renderOverview() {
         <div class="tabs" role="group" aria-label="Период">
           ${PERIODS.map((p) => `<button type="button" class="tab" data-act="period" data-v="${p}" aria-selected="${state.period === p}">${p}</button>`).join("")}
         </div>
-      </div>
+      </div>`}
     </div></section>
 
-    <div class="wrap an-wrap">
-      <section class="panel an-hero" aria-label="Ключевые показатели и динамика">
+    <div class="wrap an-wrap an-paywall-wrap">
+      ${paywallHtml}
+      <div class="${state.subActive ? "" : "an-blur"}" style="display:grid;gap:16px">
+      ${isReq ? renderAddressRequest() : `<section class="panel an-hero" aria-label="Ключевые показатели и динамика">
         <div class="an-metrics">
           <div class="an-metric">
             <div class="an-metric-top"><span class="an-metric-lbl">Заявки на услуги</span>${!cur.noData ? `<span class="an-delta ok">${esc(cur.chemGrowth)}</span>` : `<span class="an-delta muted">Нет данных</span>`}</div>
@@ -416,7 +509,8 @@ function renderOverview() {
           <b class="num" id="calc-profit">${calc.noData ? "Нет данных" : `${fmt(calc.profit)} ₽`}</b>
           <small id="calc-payback">${calc.noData ? "Выберите активный район" : (calc.payback ? `Окупаемость ${calc.payback} мес.` : "Увеличьте чек или снизьте аренду")}</small>
         </div>
-      </section>
+      </section>`}
+      </div>
     </div>`;
 }
 
@@ -514,6 +608,24 @@ document.addEventListener("submit", (e) => {
   chatModal();
 });
 
+document.addEventListener("submit", (e) => {
+  if (e.target.dataset.actSubmit === "loc-req-send") {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const num = (v) => Number(String(v || "").replace(/\D/g, "")) || 0;
+    state.locRequest = {
+      address: String(fd.get("address") || "").trim() || `${state.city}, центральный район`,
+      period: String(fd.get("period") || state.period),
+      check: num(fd.get("check")) || 11500,
+      cars: num(fd.get("cars")) || 22,
+      segment: String(fd.get("segment") || "").trim(),
+      services: String(fd.get("services") || "").trim()
+    };
+    render();
+    toast("Запрос отправлен", "Персональный отчёт будет готов в течение 3 часов");
+  }
+});
+
 const PAGE = {
   section: "/analytics",
   currentPath: () => route().startsWith("/guide") ? "/analytics/guide" : "/analytics",
@@ -523,6 +635,7 @@ const PAGE = {
   onDD(key, value) {
     if (key === "city") { state.city = value; render(); }
     if (key === "district") { state.district = value; render(); }
+    if (key === "req-period") { state.period = value; }
   },
   authText: {
     report: ["Войдите, чтобы скачать отчёт", "Отчёт сформируется в PDF и сохранится в личном кабинете"]
@@ -543,6 +656,18 @@ const PAGE = {
     client: "ознакомительный просмотр"
   },
   actions: {
+    "an-tab": (el) => {
+      state.anTab = el.dataset.tab || "request";
+      render();
+    },
+    "toggle-sub": () => {
+      state.subActive = !state.subActive;
+      render();
+    },
+    "req-new": () => {
+      state.locRequest = null;
+      render();
+    },
     period: (el) => {
       state.period = el.dataset.v || "Месяц";
       render();

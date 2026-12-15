@@ -96,6 +96,7 @@ html[data-theme="light"] .res-rows{background:var(--fill)}
 .saved-item-go small{color:var(--text-3);font-size:12px}
 .saved-item-del{flex:none;color:var(--text-3)}
 .saved-item-del:hover{color:var(--text);background:var(--fill-2)}
+.mbar{border-top:1px solid var(--line-2)}
 @media (max-width:960px){.calc-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
   .body-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -317,8 +318,8 @@ function programSheet() {
     <div><b>${esc(p.name)}</b><small>${esc(progSummaryText(p))}</small></div>
     <span class="prog-opt-check" aria-hidden="true">${icon("check", "sm")}</span>
   </button>`).join("");
-  openModal(`${mHead("Программа мойки", "Выбранный тип кузова сохранится")}
-    <div class="m-body"><div class="prog-opts" role="radiogroup" aria-label="Программа мойки">${opts}</div></div>
+  openModal(`${mHead("Набор услуг", "Выбранный тип кузова сохранится")}
+    <div class="m-body"><div class="prog-opts" role="radiogroup" aria-label="Набор услуг">${opts}</div></div>
     <div class="m-foot"><button type="button" class="btn" data-act="close">Отмена</button><button type="button" class="btn primary" data-act="prog-apply" ${chosen ? "" : "disabled"}>Применить</button></div>`);
 }
 
@@ -328,10 +329,10 @@ function singleForm() {
     ${bodyImg(b)}<b>${b.name}</b><small class="num">${b.area.toLocaleString("ru-RU")} м²</small>
   </button>`).join("");
 
-  const currentProg = state.activePreset && PRESETS[state.activePreset] ? PRESETS[state.activePreset].name : "Свой набор";
+  const currentProg = state.activePreset && PRESETS[state.activePreset] ? PRESETS[state.activePreset].name : "Свой набор услуг";
   const progRowHtml = `<div class="prog-row">
-    <div><span class="prog-lbl">Готовая программа</span><b class="prog-val">${esc(currentProg)}</b></div>
-    <button type="button" class="btn sm" data-act="prog-open">Выбрать программу</button>
+    <div><span class="prog-lbl">Набор услуг</span><b class="prog-val" id="prog-val">${esc(currentProg)}</b></div>
+    <button type="button" class="btn sm" data-act="prog-open">Выбрать набор</button>
   </div>`;
 
   const zoneGrp = (grp, title) => `<div class="zone-group"><h3>${title}</h3><div class="zone-grid">${ZONES.filter((z) => z[4] === grp).map(([id, name, area]) => `
@@ -419,7 +420,7 @@ function renderPage() {
   const [numStr, unitStr] = fmtVol(mainVol);
 
   return `<section class="head"><div class="wrap head-in">
-      <div class="head-row">${tabs}<button type="button" class="btn" data-act="reset-calc">Сбросить</button></div>
+      <div class="head-row">${tabs}<button type="button" class="btn" data-act="reset-calc">Сбросить расчёт</button></div>
       <h1>Калькулятор расхода химии</h1>
       <p class="lead">Расчёт расхода и себестоимости автохимии на авто или парк</p>
     </div></section>
@@ -489,24 +490,34 @@ const PAGE = {
   },
   actions: {
     mode: (el) => { state.mode = el.dataset.mode; render(); },
-    body: (el) => { state.body = el.dataset.id; render(); },
+    body: (el) => {
+      state.body = el.dataset.id;
+      $$('.body-card[role="radio"]').forEach((c) => c.setAttribute("aria-checked", String(c.dataset.id === state.body)));
+      updateResultOnly();
+    },
     zone: (el) => {
       const id = el.dataset.id;
       state.zones.has(id) ? state.zones.delete(id) : state.zones.add(id);
       state.activePreset = null;
-      render();
+      el.setAttribute("aria-pressed", String(state.zones.has(id)));
+      const pv = $("#prog-val"); if (pv) pv.textContent = "Свой набор услуг";
+      updateResultOnly();
     },
     prod: (el) => {
       const id = el.value;
       state.products.has(id) ? state.products.delete(id) : state.products.add(id);
       state.activePreset = null;
-      render();
+      el.closest(".prod-row")?.classList.toggle("is-on", state.products.has(id));
+      const pv = $("#prog-val"); if (pv) pv.textContent = "Свой набор услуг";
+      updateResultOnly();
     },
     eq: (el) => {
       state.equipment = el.dataset.id;
       state.ratioWater = Number(el.dataset.ratio);
       state.normsOpen = true;
-      render();
+      $$(".eq-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === state.equipment)));
+      const rw = document.querySelector('input[name="ratioWater"]'); if (rw) rw.value = String(state.ratioWater);
+      updateResultOnly();
     },
     period: (el) => { state.period = el.dataset.id; render(); },
     "prog-open": () => {

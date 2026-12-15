@@ -44,7 +44,7 @@ html{scroll-behavior:smooth}
 /* Shared Section Rhythm */
 .sec{padding:clamp(56px,7vw,92px) 0;border-top:1px solid var(--line)}
 .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:clamp(24px,3vw,36px)}
-.h2{font:700 clamp(26px,1.25rem + 1.45vw,38px)/1.08 var(--font-display);letter-spacing:-.03em}
+.h2{font:700 clamp(24px,4.8vw,38px)/1.08 var(--font-display);letter-spacing:-.03em}
 .sec-note{font-size:14.5px;color:var(--text-3);max-width:420px;line-height:1.5}
 .link-go{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--primary);transition:gap .18s var(--ease)}
 .link-go:hover{gap:10px}
@@ -61,7 +61,7 @@ html[data-theme="light"] :is(.role-tab,.h-card,.dir-col,.org-pill,.manifest,.end
 html[data-theme="light"] :is(.role-tab,.h-card):hover::before,html[data-theme="light"] .role-tab[aria-selected="true"]::before{background:var(--edge-hover-top)}
 .hero-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);align-items:center}
 .hero-copy{position:relative;z-index:2}
-.hero h1{font:600 clamp(2.05rem,1.25rem + 2.6vw,3.35rem)/1.06 var(--font-display);letter-spacing:-.03em}
+.hero h1{font:600 clamp(28px,6.2vw,52px)/1.08 var(--font-display);letter-spacing:-.03em}
 .hero h1 span{color:var(--primary)}
 .hero .lead{display:block;margin-top:16px;font-size:16.5px;line-height:1.55;color:var(--text-2);max-width:540px}
 .r-head{margin:0 0 14px;font-size:15px;font-weight:600;color:var(--text-2)}
@@ -77,7 +77,8 @@ html[data-theme="light"] :is(.role-tab,.h-card):hover::before,html[data-theme="l
   .role-tab:hover .ti{transform:scale(1.08)}
 }
 .role-tab:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.role-tab[aria-selected="true"]{background:var(--card-bg-active);color:var(--text)}
+.role-tab[aria-selected="true"]{background:var(--card-bg-active);color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,112,51,.34),0 6px 18px rgba(255,108,42,.12)}
+.role-tiles-head{display:none;margin:0 0 8px;font-size:14px;font-weight:600;color:var(--text-2)}
 .role-tab[aria-selected="true"] .ti{color:var(--primary)}
 .role-panel{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;margin-top:clamp(32px,4vw,48px)}
 .role-panel[hidden]{display:none}
@@ -174,7 +175,8 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 }
 @media (max-width:960px){
   .hero-top{grid-template-columns:minmax(0,1fr)}
-  .role-panel{grid-template-columns:minmax(0,1fr)}
+  .role-panel{grid-template-columns:minmax(0,1fr);gap:24px}
+  .role-tiles-head{display:block;grid-column:1 / -1}
   .r-head{margin:24px 0 12px}
   .steps-row{grid-template-columns:minmax(0,1fr);gap:20px}
   .trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -191,6 +193,7 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
   .hero .lead{display:block;margin-top:12px;font-size:14.5px}
   .r-head{margin:20px 0 10px;font-size:14px}
   .role-tab{min-height:50px;padding:11px 12px;font-size:14px}
+  .btn.reg{width:100%;max-width:100%;white-space:normal;text-align:center;line-height:1.25;padding:12px 16px}
   .role-tiles{grid-template-columns:minmax(0,1fr)}
   .role-tile.main{grid-column:auto}
   .dir-grid{grid-template-columns:minmax(0,1fr)}
@@ -293,7 +296,7 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
           <p class="lead">Объединяет автовладельцев, работодателей, мастеров, поставщиков и партнёров. Заявки на услуги, работа, закупки и проверенные компании в одном месте.</p>
         </div>
         <div class="hero-roles">
-          <p class="r-head" id="r-head">Выберите вашу роль</p>
+          <p class="r-head" id="r-head">Выберите вашу роль:</p>
           <div class="role-tabs" role="tablist" aria-labelledby="r-head">
             <button class="role-tab" role="tab" id="t-biz" aria-controls="p-biz" aria-selected="true"><span class="ti"><svg class="icon"><use href="#i-store"/></svg></span>Руководитель</button>
             <button class="role-tab" role="tab" id="t-own" aria-controls="p-own" aria-selected="false" tabindex="-1"><span class="ti"><svg class="icon"><use href="#i-car"/></svg></span>Автовладелец</button>
@@ -317,10 +320,11 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
           <a class="btn reg" href="login/?role=client#/register">Зарегистрироваться как автовладелец<svg class="icon"><use href="#i-arrow"/></svg></a>
         </div>
         <div class="role-tiles">
+          <p class="role-tiles-head">Быстрые действия</p>
           <a class="role-tile h-card main" href="orders/#/new"><span class="ti"><svg class="icon"><use href="#i-send"/></svg></span><span><b>Создать заявку на услугу</b><small>Опишите задачу, студии предложат цену и время</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
-          <a class="role-tile h-card" href="sous-map/"><span class="ti"><svg class="icon"><use href="#i-pin"/></svg></span><span><b>Студии на карте</b><small>Часы работы и отзывы</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
-          <a class="role-tile h-card" href="companies/"><span class="ti"><svg class="icon"><use href="#i-shield"/></svg></span><span><b>Каталог компаний</b><small>Только проверенные</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
-          <a class="role-tile h-card" href="promos/"><span class="ti"><svg class="icon"><use href="#i-tag"/></svg></span><span><b>Акции и кэшбэк</b><small>Скидки по QR-коду</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
+          <a class="role-tile h-card" href="sous-map/"><span class="ti"><svg class="icon"><use href="#i-pin"/></svg></span><span><b>Исполнители на карте</b><small>Репутация и отзывы</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
+          <a class="role-tile h-card" href="companies/"><span class="ti"><svg class="icon"><use href="#i-shield"/></svg></span><span><b>Каталог исполнителей</b><small>Надёжная база</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
+          <a class="role-tile h-card" href="promos/"><span class="ti"><svg class="icon"><use href="#i-tag"/></svg></span><span><b>Акции и кэшбэк</b><small>Скидки и кросс-промо на локации</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
           <a class="role-tile h-card" href="orders/"><span class="ti"><svg class="icon"><use href="#i-doc"/></svg></span><span><b>Мои заявки</b><small>Отклики студий</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
         </div>
       </div>
@@ -332,15 +336,17 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
             <li><svg class="icon"><use href="#i-check"/></svg>Вакансии и срочные подмены на смену</li>
             <li><svg class="icon"><use href="#i-check"/></svg>Мультиаккаунт: администратор работает без вашего пароля</li>
             <li><svg class="icon"><use href="#i-check"/></svg>Бесплатное продвижение через акции</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>Прогноз спроса, трафика и загрузки по локации на неделю, месяц и квартал</li>
           </ul>
           <a class="btn reg" href="login/?role=employer#/register">Зарегистрировать компанию<svg class="icon"><use href="#i-arrow"/></svg></a>
         </div>
         <div class="role-tiles">
-          <a class="role-tile h-card main" href="vacancies/#/new"><span class="ti"><svg class="icon"><use href="#i-brief"/></svg></span><span><b>Разместить вакансию</b><small>Постоянная работа в студии, отклики мастеров с сертификатами</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
+          <p class="role-tiles-head">Быстрые действия</p>
+          <a class="role-tile h-card main" href="vacancies/#/new"><span class="ti"><svg class="icon"><use href="#i-brief"/></svg></span><span><b>Разместить вакансию</b><small>Постоянная работа, отклики мастеров с сертификатами</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
           <a class="role-tile h-card" href="gigs/#/new"><span class="ti"><svg class="icon"><use href="#i-clock"/></svg></span><span><b>Найти подмену</b><small>Мастер на смену</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
           <a class="role-tile h-card" href="specialists/"><span class="ti"><svg class="icon"><use href="#i-users"/></svg></span><span><b>База специалистов</b><small>Резюме и квалификация</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
           <a class="role-tile h-card" href="orders/"><span class="ti"><svg class="icon"><use href="#i-send"/></svg></span><span><b>Заявки клиентов</b><small>Откликайтесь со своей ценой</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
-          <a class="role-tile h-card" href="calculator/"><span class="ti"><svg class="icon"><use href="#i-calc"/></svg></span><span><b>Калькулятор расхода</b><small>Себестоимость одной машины</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
+          <a class="role-tile h-card" href="calculator/"><span class="ti"><svg class="icon"><use href="#i-calc"/></svg></span><span><b>Калькулятор расхода</b><small>Расчёт химии на месяц или на одно авто</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
         </div>
       </div>
 
@@ -355,8 +361,9 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
           <a class="btn reg" href="login/?role=worker#/register">Зарегистрироваться как специалист<svg class="icon"><use href="#i-arrow"/></svg></a>
         </div>
         <div class="role-tiles">
+          <p class="role-tiles-head">Быстрые действия</p>
           <a class="role-tile h-card main" href="vacancies/"><span class="ti"><svg class="icon"><use href="#i-brief"/></svg></span><span><b>Найти работу</b><small>Вакансии автомоек, детейлинга и автосервисов</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
-          <a class="role-tile h-card" href="gigs/"><span class="ti"><svg class="icon"><use href="#i-clock"/></svg></span><span><b>Взять смену</b><small>Расчёт в конце дня</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
+          <a class="role-tile h-card" href="gigs/"><span class="ti"><svg class="icon"><use href="#i-clock"/></svg></span><span><b>Взять подменную смену</b><small>Расчёт в конце дня</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
           <a class="role-tile h-card" href="resume/#/new"><span class="ti"><svg class="icon"><use href="#i-doc"/></svg></span><span><b>Создать резюме</b><small>Его увидят студии</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
           <a class="role-tile h-card" href="orders/"><span class="ti"><svg class="icon"><use href="#i-send"/></svg></span><span><b>Прямые заказы</b><small>Заявки автовладельцев</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
           <a class="role-tile h-card" href="training/"><span class="ti"><svg class="icon"><use href="#i-cap"/></svg></span><span><b>Учебный центр</b><small>Курсы с сертификатом</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
@@ -365,20 +372,21 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 
       <div class="role-panel" role="tabpanel" id="p-sup" aria-labelledby="t-sup" hidden>
         <div class="p-info">
-          <p>Прямые запросы студий на материалы и сбор коллективных оптовых партий.</p>
+          <p>Прямые запросы исполнителей на материалы и сбор коллективных оптовых партий.</p>
           <ul class="checks">
-            <li><svg class="icon"><use href="#i-check"/></svg>Студии сами публикуют, что им нужно купить</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>Исполнители сами публикуют, что им нужно купить</li>
             <li><svg class="icon"><use href="#i-check"/></svg>Коллективные партии без посредников</li>
             <li><svg class="icon"><use href="#i-check"/></svg>Спрос по районам в аналитике</li>
           </ul>
           <a class="btn reg" href="login/?role=supplier#/register">Зарегистрироваться как поставщик<svg class="icon"><use href="#i-arrow"/></svg></a>
         </div>
         <div class="role-tiles">
-          <a class="role-tile h-card main" href="supply-requests/"><span class="ti"><svg class="icon"><use href="#i-doc"/></svg></span><span><b>Заявки студий на закупку</b><small>Откликайтесь на запросы материалов</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
-          <a class="role-tile h-card" href="purchases/#/new"><span class="ti"><svg class="icon"><use href="#i-box"/></svg></span><span><b>Собрать оптовую партию</b><small>Коллективная закупка</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
+          <p class="role-tiles-head">Быстрые действия</p>
+          <a class="role-tile h-card main" href="supply-requests/"><span class="ti"><svg class="icon"><use href="#i-doc"/></svg></span><span><b>Заявки исполнителей на закупку</b><small>Откликайтесь на запросы бизнеса</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
+          <a class="role-tile h-card" href="purchases/#/new"><span class="ti"><svg class="icon"><use href="#i-box"/></svg></span><span><b>Предложить оптовую партию</b><small>Коллективная закупка</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
           <a class="role-tile h-card" href="suppliers/"><span class="ti"><svg class="icon"><use href="#i-cart"/></svg></span><span><b>Каталог поставщиков</b><small>Ваша карточка</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
           <a class="role-tile h-card" href="analytics/"><span class="ti"><svg class="icon"><use href="#i-chart"/></svg></span><span><b>Аналитика спроса</b><small>По районам</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
-          <a class="role-tile h-card" href="promos/#/new"><span class="ti"><svg class="icon"><use href="#i-tag"/></svg></span><span><b>Создать акцию</b><small>Предложение для студий</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
+          <a class="role-tile h-card" href="promos/#/new"><span class="ti"><svg class="icon"><use href="#i-tag"/></svg></span><span><b>Создать акцию</b><small>Предложение для исполнителей</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
         </div>
       </div>
 
@@ -393,11 +401,11 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
           <a class="btn reg" href="login/?role=partner#/register">Стать партнёром<svg class="icon"><use href="#i-arrow"/></svg></a>
         </div>
         <div class="role-tiles">
+          <p class="role-tiles-head">Быстрые действия</p>
           <a class="role-tile h-card main" href="promos/#/new"><span class="ti"><svg class="icon"><use href="#i-tag"/></svg></span><span><b>Разместить промокод</b><small>Предложение для автовладельцев</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
-          <a class="role-tile h-card" href="promos/"><span class="ti"><svg class="icon"><use href="#i-percent"/></svg></span><span><b>Акции участников</b><small>Что уже предлагают</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
-          <a class="role-tile h-card" href="analytics/"><span class="ti"><svg class="icon"><use href="#i-chart"/></svg></span><span><b>Аналитика</b><small>Показы и конверсии</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
-          <a class="role-tile h-card" href="events/"><span class="ti"><svg class="icon"><use href="#i-cal"/></svg></span><span><b>Мероприятия</b><small>Совместные события</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
+          <a class="role-tile h-card" href="promos/#/new"><span class="ti"><svg class="icon"><use href="#i-percent"/></svg></span><span><b>Создать кросс-промо</b><small>Предложить исполнителям акцию на локации</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
           <a class="role-tile h-card" href="contacts/"><span class="ti"><svg class="icon"><use href="#i-chat"/></svg></span><span><b>Обсудить сотрудничество</b><small>Контакты сообщества</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
+          <a class="role-tile h-card" href="promos/"><span class="ti"><svg class="icon"><use href="#i-tag"/></svg></span><span><b>Акции участников</b><small>Что уже предлагают</small></span><svg class="icon"><use href="#i-chev"/></svg></a>
         </div>
       </div>
       </div>
@@ -448,19 +456,19 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
           <h3><svg class="icon"><use href="#i-car"/></svg>Автовладельцам</h3>
           <a href="orders/"><b>Заявки на услуги<svg class="icon"><use href="#i-chev"/></svg></b><small>Исполнители откликаются со своей ценой</small></a>
           <a href="promos/"><b>Акции и кэшбэк<svg class="icon"><use href="#i-chev"/></svg></b><small>Скидки по QR-коду</small></a>
-          <a href="companies/"><b>Точки сервиса<svg class="icon"><use href="#i-chev"/></svg></b><small>Автомойки, детейлинг, автосервисы</small></a>
-          <a href="sous-map/"><b>СОУС Карты<svg class="icon"><use href="#i-chev"/></svg></b><small>Студии и сервисы на карте</small></a>
+          <a href="companies/"><b>Точки обслуживания<svg class="icon"><use href="#i-chev"/></svg></b><small>Автомойки, детейлинг, автосервисы</small></a>
+          <a href="sous-map/"><b>СОУС Карты<svg class="icon"><use href="#i-chev"/></svg></b><small>Исполнители на карте</small></a>
         </div>
         <div class="dir-col">
           <h3><svg class="icon"><use href="#i-box"/></svg>Закупки</h3>
-          <a href="supply-requests/"><b>Заявки на закупку<svg class="icon"><use href="#i-chev"/></svg></b><small>Запросы студий на товары</small></a>
-          <a href="suppliers/"><b>Коллективные закупки<svg class="icon"><use href="#i-chev"/></svg></b><small>Партии от поставщиков</small></a>
+          <a href="supply-requests/"><b>Заявки на закупку<svg class="icon"><use href="#i-chev"/></svg></b><small>Запросы исполнителей на товары</small></a>
+          <a href="suppliers/"><b>Коллективные закупки<svg class="icon"><use href="#i-chev"/></svg></b><small>Предложения от поставщиков</small></a>
           <a href="suppliers/?tab=suppliers"><b>Каталог поставщиков<svg class="icon"><use href="#i-chev"/></svg></b><small>Прайсы и дистрибьюторы</small></a>
         </div>
         <div class="dir-col">
           <h3><svg class="icon"><use href="#i-layers"/></svg>Сервисы</h3>
-          <a href="calculator/"><b>Калькулятор расхода химии<svg class="icon"><use href="#i-chev"/></svg></b><small>Себестоимость одной машины</small></a>
-          <a href="analytics/"><b>Аналитика для бизнеса<svg class="icon"><use href="#i-chev"/></svg></b><small>Спрос, ставки и цены по регионам</small></a>
+          <a href="calculator/"><b>Калькулятор расхода химии<svg class="icon"><use href="#i-chev"/></svg></b><small>Расчёт химии на месяц или на одно авто</small></a>
+          <a href="analytics/"><b>Аналитика для бизнеса<svg class="icon"><use href="#i-chev"/></svg></b><small>Прогноз спроса и доходов по локации</small></a>
         </div>
         <div class="dir-col">
           <h3><svg class="icon"><use href="#i-chat"/></svg>Сообщество и общение</h3>
@@ -540,7 +548,7 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
           <p>Зарегистрируйтесь по своей роли и получите доступ к заявкам, работе, закупкам и аналитике.</p>
         </div>
         <div class="end-acts">
-          <a class="btn lg primary" id="end-auth-btn" href="login/#/register">Создать аккаунт</a>
+          <a class="btn lg primary" id="end-auth-btn" href="login/#/register">Создать личный кабинет</a>
         </div>
       </div>
     </div>

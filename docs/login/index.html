@@ -397,7 +397,7 @@ function loginView() {
   const bySms = state.loginMethod === "sms";
   return `<div class="auth-head"><h1>Вход</h1></div>
     ${bySms ? `<form class="auth-fields" data-act-submit="sms-login-send">
-      <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"><small class="field-hint">Формат: +7 (999) 000-00-00</small></label>
+      <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"></label>
       <div class="auth-actions">
         <button class="btn primary lg" type="submit">Получить код в СМС</button>
         <button type="button" class="btn lg" data-act="login-method" data-m="pass">По паролю</button>
@@ -423,7 +423,7 @@ function employeeView() {
   if (state.step === "done") return doneView();
   if (state.step === "code") return otpView("Подтвердите вход");
   return `<a class="auth-back" href="#/">${icon("back")}Обычный вход</a>
-    <div class="auth-head"><h1>Вход сотрудника</h1><p>Доступ к рабочим операциям организации без прав владельца на тарифы и оплату</p></div>
+    <div class="auth-head"><h1>Вход в мультиаккаунт бизнеса</h1><p>Если руководитель выдал вам доступ к рабочим операциям без прав владельца</p></div>
     <form class="auth-fields" data-act-submit="employee-send">
       <label class="field"><span>Рабочий телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"></label>
       <button class="btn primary lg block" type="submit">Получить код в СМС</button>
@@ -738,7 +738,7 @@ const PAGE = {
     document.title = m === "employee" ? "Вход сотрудника · СОУС" : m === "register" ? "Регистрация · СОУС" : state.flow === "forgot" ? "Восстановление пароля · СОУС" : "Вход · СОУС";
     const body = m === "employee" ? employeeView() : m === "register" ? registerView() : loginView();
     const below = m === "login" && state.flow === "login" && state.step === "form"
-      ? `<a class="auth-emp" href="#/employee">${icon("briefcase")}Вход для сотрудника компании</a>`
+      ? `<a class="auth-emp" href="#/employee">${icon("briefcase")}Вход для сотрудника в мультиаккаунт</a>`
       : "";
     $("#app").innerHTML = `<div class="wrap"><div class="auth-wrap"><section class="auth-card">${body}</section>${below}</div></div>`;
   },
