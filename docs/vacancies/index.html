@@ -455,7 +455,6 @@ function detailView(id) {
       <span class="mine-tag">${icon("dot")}${v.paused ? "Снята с публикации" : "Ваша вакансия"}</span>
       <div class="stat-row"><div><b class="num">${totalCount}</b><span>откликов</span></div><div><b class="num">${freshCount || v.fresh || 0}</b><span>новых</span></div></div>
       <button type="button" class="btn primary lg block" data-act="scroll-responses">Отклики (${apps.length})</button>
-      <a class="btn block" href="${pageHref("/dashboard/#/items")}">Все отклики в кабинете</a>
       <div class="grid2"><a class="btn" href="#" data-act="create" data-edit="${v.id}">Изменить</a>${v.paused ? `<button class="btn" data-act="restore" data-id="${v.id}">Восстановить</button>` : `<button class="btn" data-act="unpublish" data-id="${v.id}">Снять</button>`}</div>
     </section>`;
     mbar = `<button type="button" class="btn primary" data-act="scroll-responses">Отклики<span class="count">${apps.length}</span></button>`;
