@@ -256,7 +256,7 @@ html[data-theme="light"] .tabs-thumb{
   box-shadow:0 1px 4px rgba(24,26,34,.11);
 }
 .tab small{font-size:13px;font-weight:500;color:var(--text-3)}
-.head h1{font:700 clamp(34px,4.4vw,52px)/1 var(--font-display);letter-spacing:-.025em}
+.head h1{font:700 clamp(34px,4.4vw,52px)/1 var(--font-display);letter-spacing:-.025em;overflow-wrap:anywhere}
 .lead{max-width:620px;color:var(--text-2);font-size:15px}
 .head-in>.lead{margin-bottom:4px}
 .search{display:flex;align-items:stretch;width:100%;padding:4px;border-radius:var(--r-card);background:linear-gradient(155deg,rgba(255,108,42,.11) 0%,rgba(24,13,8,.96) 60%);box-shadow:var(--shadow);transition:box-shadow .16s var(--ease)}
@@ -875,7 +875,7 @@ a.pp-row:hover{background:var(--fill-2)}
   .drawer-body{padding:12px 16px 32px}
   .head-in{padding:20px 0 10px;gap:10px}
   .detail{padding-top:20px}
-  .head h1{font-size:32px}
+  .head h1{font-size:clamp(24px,7.6vw,32px);overflow-wrap:anywhere}
   .lead{font-size:14.5px;line-height:1.45}
   .head-in>.lead{margin-bottom:4px}
   .head-row .btn{min-height:36px;padding:0 12px;font-size:13px}

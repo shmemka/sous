@@ -28,18 +28,20 @@
 .feed-list{display:grid;gap:12px}
 .post{display:grid;gap:12px;padding:20px 22px;cursor:pointer;transition:background-color .16s var(--ease)}
 .post:hover{background:var(--surface-2)}
-.post-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.post-author{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 200px}
-.post-author .tile{flex:0 0 auto;width:40px;height:40px;font-size:14px}
+.post-top{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px}
+.post-top>.tile{width:40px;height:40px;font-size:14px}
 .post-author-meta{min-width:0}
-.post-author-meta b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
-.post-author-meta>span{display:block;font-size:12.5px;color:var(--text-3)}
+.post-author-meta b{display:flex;align-items:center;gap:5px;min-width:0;font-size:14.5px;font-weight:600;line-height:1.3}
+.post-author-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-width:0}
+.post-author-meta .verified-mark{flex:none}
+.post-author-meta>span{display:block;font-size:12.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed-sub-btn{width:34px;height:34px;min-height:34px;flex:none;border-radius:999px;color:var(--text-2);background:var(--fill);display:inline-grid;place-items:center;transition:background-color .14s var(--ease),color .14s var(--ease)}
 .feed-sub-btn:hover{background:var(--fill-2);color:var(--text)}
 .feed-sub-btn[aria-pressed="true"]{background:var(--seg-on);color:var(--primary)}
-.feed-sub-btn .icon{width:15px;height:15px}
+.feed-sub-btn .icon{width:15px;height:15px;flex:none}
 .post-top-acts{display:flex;align-items:center;gap:4px;flex:none}
-.post h2{font:600 19.5px/1.3 var(--font-display);color:var(--text)}
+.post-top-acts .btn.icon-only{flex:none}
+.post h2{font:600 19.5px/1.3 var(--font-display);color:var(--text);overflow-wrap:anywhere}
 .post p{font-size:15px;color:var(--text-2);line-height:1.6}
 .post-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:2px}
 .post-foot-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -60,13 +62,12 @@
 .feed-side-author>div>span{display:block;font-size:11.5px;color:var(--text-3)}
 /* Открытый пост */
 .modal.pm-modal{width:min(700px,100%);max-height:min(90dvh,calc(var(--modal-viewport,100dvh) - 24px),900px)}
-.pm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px 12px}
-.pm-head .post-author{flex:1 1 auto}
-.pm-head .post-author .tile{width:40px;height:40px}
+.pm-head{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:20px 24px 12px}
+.pm-head>.tile{width:40px;height:40px}
 .pm-head-acts{display:flex;align-items:center;gap:6px;flex:none}
 .pm-body{min-height:0;overscroll-behavior:contain;padding:6px 24px 18px;display:grid;gap:18px;align-content:start;overflow-y:auto}
 .pm-article{display:grid;gap:10px}
-.pm-title{font:700 24px/1.25 var(--font-display);letter-spacing:-.01em;color:var(--text)}
+.pm-title{font:700 24px/1.25 var(--font-display);letter-spacing:-.01em;color:var(--text);overflow-wrap:anywhere}
 .pm-text{font-size:15.5px;line-height:1.68;color:var(--text-2);white-space:pre-line}
 .pm-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pm-react-pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:var(--fill);color:var(--text-2);font-size:14px;font-weight:600;transition:background-color .14s var(--ease),color .14s var(--ease)}
@@ -118,6 +119,7 @@
   .feed-compose-card{padding:12px 14px;gap:10px}
   .feed-compose-cta{width:28px;height:28px}
   .feed-compose-ph{font-size:13.5px}
+  .post{padding:16px}
   .pm-head{padding:12px 16px}
   .pm-body{padding:16px 16px 14px;gap:14px}
   .pm-title{font-size:20px}
@@ -242,12 +244,10 @@ function postCard(p) {
 
   return `<article class="panel post" data-act="open-post" data-id="${p.id}">
     <div class="post-top">
-      <div class="post-author">
-        ${authorTile(p.author)}
-        <div class="post-author-meta"><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${esc(p.time)}</span></div>
-        ${subBtn}
-      </div>
+      ${authorTile(p.author)}
+      <div class="post-author-meta"><b><span class="post-author-name">${esc(p.author)}</span>${p.verified ? verifiedMark() : ""}</b><span>${esc(p.time)}</span></div>
       <div class="post-top-acts">
+        ${subBtn}
         <button type="button" class="btn sm ghost icon-only" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="${saved ? "Убрать из закладок" : "Сохранить в закладки"}" title="${saved ? "Убрать из закладок" : "Сохранить"}">${icon("bookmark", "lg")}</button>
       </div>
     </div>
@@ -277,10 +277,8 @@ function openPostModal(id) {
     : "";
   openModal(`
     <div class="pm-head">
-      <div class="post-author">
-        ${authorTile(p.author)}
-        <div class="post-author-meta"><b>${esc(p.author)}${p.verified ? verifiedMark() : ""}</b><span>${roleDesc}, ${esc(p.time)}</span></div>
-      </div>
+      ${authorTile(p.author)}
+      <div class="post-author-meta"><b><span class="post-author-name">${esc(p.author)}</span>${p.verified ? verifiedMark() : ""}</b><span>${roleDesc}, ${esc(p.time)}</span></div>
       <div class="pm-head-acts">
         ${subBtn}
         <button type="button" class="btn sm ghost icon-only" data-act="save" data-id="${p.id}" aria-pressed="${saved}" aria-label="${saved ? "Убрать из закладок" : "Сохранить в закладки"}">${icon("bookmark", "lg")}</button>
