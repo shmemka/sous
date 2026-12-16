@@ -58,6 +58,7 @@ const NAV = [
     ["/vacancies", "Вакансии и работа"],
     ["/specialists", "Специалисты и резюме"],
     ["/gigs", "Подработки и подмены"],
+    ["/orders", "Заявки клиентов"],
   ]],
   ["Автовладельцам", [
     ["/orders", "Заявки на услуги"],
@@ -702,7 +703,7 @@ function mobileMenu() {
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
     <div class="drawer-head"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : `<img src="${siteRoot()}assets/logo.png?v=2" alt="">`}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
     <div class="drawer-body">
-      ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}" data-act="auth-full">Войти</a><a class="btn primary" href="${pageHref("/register")}" data-act="auth-full">Регистрация</a></div>`
+      ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}" data-act="auth-full">Войти</a><a class="btn primary" href="${pageHref("/register")}" data-act="auth-full">Регистрация</a></div><a class="btn sm" style="width:100%;white-space:normal;text-align:center;line-height:1.25;margin-bottom:10px" href="${pageHref("/login/#/employee")}" data-act="auth-full">Вход для сотрудников в мультиаккаунт профиля руководителя</a>`
         : `<div class="drawer-auth-list">
             <div class="drawer-quick">
               <a class="drawer-q-card${PAGE.section === "/chats" ? " is-current" : ""}" href="${pageHref("/chats")}" data-act="drawer-go">

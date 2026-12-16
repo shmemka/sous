@@ -96,7 +96,7 @@ html[data-theme="light"] .res-rows{background:var(--fill)}
 .saved-item-go small{color:var(--text-3);font-size:12px}
 .saved-item-del{flex:none;color:var(--text-3)}
 .saved-item-del:hover{color:var(--text);background:var(--fill-2)}
-.mbar{border-top:1px solid var(--line-2)}
+.mbar{border-top:1px solid var(--edge-hover-top);background:var(--surface-2);box-shadow:0 -8px 24px rgba(0,0,0,.38);z-index:45;flex-wrap:nowrap}
 @media (max-width:960px){.calc-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
   .body-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -420,7 +420,7 @@ function renderPage() {
   const [numStr, unitStr] = fmtVol(mainVol);
 
   return `<section class="head"><div class="wrap head-in">
-      <div class="head-row">${tabs}<button type="button" class="btn sm ghost" data-act="reset-calc">Сбросить расчёт</button></div>
+      <div class="head-row">${tabs}<button type="button" class="btn sm" data-act="reset-calc">Сбросить расчёт</button></div>
       <h1>Калькулятор расхода химии</h1>
       <p class="lead">Расчёт расхода и себестоимости автохимии на авто или парк</p>
     </div></section>
