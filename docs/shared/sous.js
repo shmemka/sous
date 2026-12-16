@@ -1140,7 +1140,7 @@ function mobileMenu() {
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
     <div class="drawer-head"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : `<img src="${siteRoot()}assets/logo.png?v=2" alt="">`}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
     <div class="drawer-body">
-      ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}" data-act="auth-full">Войти</a><a class="btn primary" href="${pageHref("/register")}" data-act="auth-full">Регистрация</a></div><a class="btn sm" style="width:100%;white-space:normal;text-align:center;line-height:1.25;margin-bottom:10px" href="${pageHref("/login/#/employee")}" data-act="auth-full">Вход для сотрудников в мультиаккаунт профиля руководителя</a>`
+      ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}" data-act="auth-full">Войти</a><a class="btn primary" href="${pageHref("/register")}" data-act="auth-full">Регистрация</a></div><a class="btn sm" style="width:100%;min-height:44px;padding:11px 14px;white-space:normal;text-align:center;line-height:1.3;margin-bottom:10px" href="${pageHref("/login/#/employee")}" data-act="auth-full">Вход для сотрудников в мультиаккаунт профиля руководителя</a>`
         : `<div class="drawer-auth-list">
             <div class="drawer-quick">
               <a class="drawer-q-card${PAGE.section === "/chats" ? " is-current" : ""}" href="${pageHref("/chats")}" data-act="drawer-go">
@@ -2743,12 +2743,15 @@ function renderCookieBanner() {
     root.innerHTML = "";
     return;
   }
-  root.innerHTML = `<aside class="cookie-bar" role="dialog" aria-label="Уведомление о cookie">
-    <p>Мы используем технические cookie для работы сайта и авторизации. Подробнее — в <a class="link accent" href="${pageHref("/privacy")}" data-act="legal-go">Политике конфиденциальности</a>.</p>
+  root.innerHTML = `<aside class="cookie-bar" role="dialog" aria-label="Настройки cookie">
+    <div class="cookie-bar-head">
+      <b>Файлы cookie</b>
+      <button type="button" class="cookie-bar-cfg" data-act="cookie-settings">Настроить</button>
+    </div>
+    <p>Используем технические cookie для входа и сохранения настроек. Подробнее в <a href="${pageHref("/privacy")}" data-act="legal-go">Политике конфиденциальности</a>.</p>
     <div class="cookie-bar-acts">
-      <button type="button" class="btn sm primary" data-act="cookie-accept">Принять все</button>
       <button type="button" class="btn sm" data-act="cookie-essential">Только технические</button>
-      <button type="button" class="btn sm ghost" data-act="cookie-settings">Настроить</button>
+      <button type="button" class="btn sm primary" data-act="cookie-accept">Принять все</button>
     </div>
   </aside>`;
 }
