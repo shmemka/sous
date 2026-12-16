@@ -20,16 +20,20 @@
 .pay-sum{padding:16px 18px;border-radius:var(--r-card);background:var(--fill);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .pay-sum span{display:block;font-size:13px;color:var(--text-3)}
 .pay-sum b{display:block;font:700 28px/1.1 var(--font-display);font-variant-numeric:tabular-nums;margin-top:2px}
-.pay-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pay-m{display:grid;gap:6px;justify-items:start;padding:12px 14px;border-radius:10px;background:var(--fill);text-align:left;transition:background-color .16s var(--ease),box-shadow .16s var(--ease)}
+.pay-methods{display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding:2px 2px 4px;margin:0 -2px;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.pay-methods::-webkit-scrollbar{display:none}
+.pay-m{flex:0 0 auto;min-width:132px;max-width:176px;display:grid;gap:6px;justify-items:start;align-content:start;padding:12px 14px;border-radius:10px;background:var(--fill);text-align:left;scroll-snap-align:start;transition:background-color .16s var(--ease),box-shadow .16s var(--ease),border-color .16s var(--ease)}
 .pay-m:hover{background:var(--fill-2)}
 .pay-m[aria-pressed="true"]{background:var(--seg-on);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--primary)}
 .pay-m[aria-pressed="true"]:hover{background:var(--seg-on)}
 html[data-theme="light"] .pay-m[aria-pressed="true"],html[data-theme="light"] .pay-m[aria-pressed="true"]:hover{background:rgba(217,65,10,.07)}
 .pay-m .icon{width:20px;height:20px;color:var(--text-2)}
 .pay-m[aria-pressed="true"] .icon{color:var(--primary)}
-.pay-m b{font-size:13px;font-weight:600}
-.pay-m small{font-size:12px;color:var(--text-3)}
+.pay-m b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pay-m small{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pay-m-add{justify-items:center;align-content:center;text-align:center;min-width:112px;background:transparent;border:1.5px dashed var(--line-2);color:var(--text-2)}
+.pay-m-add:hover{background:var(--fill);border-color:var(--primary);color:var(--text)}
+.pay-m-add .icon{color:var(--primary)}
 .pay-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:12px;background:var(--fill);font-size:13.5px;color:var(--text-2)}
 .pay-summary b{color:var(--text);font-variant-numeric:tabular-nums}
 .pay-st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--text-3)}
@@ -71,7 +75,6 @@ html[data-theme="light"] .pay-m[aria-pressed="true"],html[data-theme="light"] .p
 @media (max-width:640px){
   .pay-wrap{padding:20px 0 64px}
   .pay-catalog-wrap{padding:16px 0 64px;gap:14px}
-  .pay-methods{grid-template-columns:minmax(0,1fr)}
   .pay-item{flex-direction:column;align-items:flex-start}
   .pay-item-side{width:100%;justify-content:space-between}
 }
@@ -98,11 +101,22 @@ const PAYMENTS = {
   "inv-2026-03": { id: "inv-2026-03", title: "Продвижение вакансии на 7 дней", desc: "Закрепление вверху каталога Казани", amount: 650, recipient: "ООО «СОУС»", date: "13 декабря 2026, 11:20" }
 };
 
-const METHODS = [
-  { id: "card", title: "Карта", sub: "Мир, Visa, MC", icon: "creditCard" },
-  { id: "sbp", title: "СБП", sub: "По QR или банку", icon: "sbp" },
-  { id: "bill", title: "Счёт", sub: "Для юрлиц и ИП", icon: "buildingBank" }
+const DEFAULT_METHODS = [
+  { id: "card-4812", kind: "card", title: "Mir •• 4812", sub: "Основная карта", icon: "creditCard" },
+  { id: "card-9031", kind: "card", title: "Visa •• 9031", sub: "Личная карта", icon: "creditCard" },
+  { id: "sbp", kind: "sbp", title: "СБП", sub: "По QR или банку", icon: "sbp" },
+  { id: "bill-1", kind: "bill", title: "ООО «Шайн энд Гоу»", sub: "ИНН 1655012345", icon: "buildingBank" }
 ];
+function loadPayMethods() {
+  try {
+    const saved = JSON.parse(read("sous-pay-methods", "null"));
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch {}
+  return [...DEFAULT_METHODS];
+}
+function savePayMethods(list) {
+  try { write("sous-pay-methods", JSON.stringify(list)); } catch {}
+}
 
 const PROMO_CODES = {
   SOUS10: { type: "pct", val: 10, label: "-10%" },
@@ -113,7 +127,8 @@ const PROMO_CODES = {
 Object.assign(state, {
   route: "index",
   payId: "inv-2026-01",
-  method: "card",
+  method: loadPayMethods()[0]?.id || "card-4812",
+  addKind: "card",
   busy: false,
   invQ: "",
   invFilter: "all",
@@ -213,7 +228,7 @@ function readHash() {
     state.route = "stub";
     state.payId = parts[1] || "inv-2026-01";
     const pend = loadPendingPay();
-    if (pend && pend.id === state.payId && pend.method && METHODS.some((m) => m.id === pend.method)) {
+    if (pend && pend.id === state.payId && pend.method && loadPayMethods().some((m) => m.id === pend.method)) {
       state.method = pend.method;
     }
   } else {
@@ -241,7 +256,7 @@ function currentPay() {
 }
 
 function methodLabel(id) {
-  return METHODS.find((m) => m.id === id)?.title || "Банковская карта";
+  return loadPayMethods().find((m) => m.id === id)?.title || "Банковская карта";
 }
 
 function filteredInvoices() {
@@ -308,11 +323,17 @@ function stubView() {
       <div class="pay-actions"><button type="button" class="btn primary lg block" data-act="login">${icon("login")}Войти и продолжить оплату</button><a class="btn block" href="${pageHref("/vacancies")}">На главную</a></div>
     </section></div>`;
   }
-  const methods = METHODS.map((m) => `<button type="button" class="pay-m" data-act="method" data-id="${m.id}" aria-pressed="${state.method === m.id}">
+  const allMethods = loadPayMethods();
+  const activeMethod = allMethods.find((m) => m.id === state.method) || allMethods[0];
+  if (activeMethod && activeMethod.id !== state.method) state.method = activeMethod.id;
+  const methods = allMethods.map((m) => `<button type="button" class="pay-m" data-act="method" data-id="${esc(m.id)}" aria-pressed="${state.method === m.id}">
     ${m.icon === "sbp" ? SBP_SVG : icon(m.icon)}
-    <b>${m.title}</b>
-    <small>${m.sub}</small>
-  </button>`).join("");
+    <b>${esc(m.title)}</b>
+    <small>${esc(m.sub)}</small>
+  </button>`).join("") + `<button type="button" class="pay-m pay-m-add" data-act="method-add">
+    ${icon("plus")}
+    <b>Добавить</b>
+  </button>`;
 
   const finalAmt = calcFinalAmount(p.amount);
   const hasPromo = Boolean(state.promoApplied && finalAmt < p.amount);
@@ -331,13 +352,14 @@ function stubView() {
         <span>Способ оплаты</span>
         <div class="pay-methods">${methods}</div>
       </div>
-      ${state.method === "card" ? `<div class="pay-rows">
-        <div class="pay-row"><span>Привязанная карта</span><b class="num">Mir 4812</b></div>
-      </div>` : state.method === "sbp" ? `<div class="pay-rows">
+      ${activeMethod?.kind === "card" ? `<div class="pay-rows">
+        <div class="pay-row"><span>Выбранная карта</span><b class="num">${esc(activeMethod.title)}</b></div>
+      </div>` : activeMethod?.kind === "sbp" ? `<div class="pay-rows">
         <div class="pay-row"><span>Система</span><b>СБП</b></div>
         <div class="pay-row"><span>Комиссия</span><b>0 ₽</b></div>
       </div>` : `<div class="pay-rows">
-        <div class="pay-row"><span>Плательщик</span><b>${esc(ROLES[state.role]?.name || "Компания")}</b></div>
+        <div class="pay-row"><span>Плательщик</span><b>${esc(activeMethod?.title || ROLES[state.role]?.name || "Компания")}</b></div>
+        ${activeMethod?.sub ? `<div class="pay-row"><span>Реквизиты</span><b class="num">${esc(activeMethod.sub)}</b></div>` : ""}
         <div class="pay-row"><span>Зачисление</span><b>До 1 рабочего дня</b></div>
       </div>`}
       ${isPaid ? "" : `<label class="field">
@@ -467,6 +489,37 @@ const PAGE = {
     "inv-reset": () => { state.invQ = ""; state.invFilter = "all"; render(); },
     login: () => needAuth("login"),
     method: (el) => { state.method = el.dataset.id; render(); },
+    "method-add": () => {
+      const openAddModal = () => {
+        const isCard = state.addKind !== "bill";
+        openModal(`${mHead("Добавить способ оплаты", "Выберите карту или расчётный счёт организации")}
+          <div class="m-body">
+            <div class="tabs" role="tablist" style="width:100%">
+              <button type="button" class="tab" role="tab" aria-selected="${isCard}" data-act="add-kind" data-kind="card" style="flex:1;justify-content:center">Карта</button>
+              <button type="button" class="tab" role="tab" aria-selected="${!isCard}" data-act="add-kind" data-kind="bill" style="flex:1;justify-content:center">Юр. счёт</button>
+            </div>
+            <form class="m-body" id="add-method-form" style="padding:0" data-act-submit="save-pay-method">
+              ${isCard ? `
+                <label class="field"><span>Номер карты</span><input class="input num" type="text" inputmode="numeric" name="cardNum" required placeholder="0000 0000 0000 0000" maxlength="23" autofocus></label>
+                <label class="field"><span>Название (необязательно)</span><input class="input" type="text" name="cardLabel" placeholder="Например, Рабочая карта"></label>
+              ` : `
+                <label class="field"><span>Организация или ИП</span><input class="input" type="text" name="orgName" required placeholder="ООО «Детейлинг Центр»" autofocus></label>
+                <label class="field"><span>ИНН</span><input class="input num" type="text" inputmode="numeric" name="inn" required placeholder="10 или 12 цифр" maxlength="12"></label>
+              `}
+            </form>
+          </div>
+          <div class="m-foot">
+            <button type="button" class="btn" data-act="close">Отмена</button>
+            <button type="submit" form="add-method-form" class="btn primary">${isCard ? "Добавить карту" : "Добавить счёт"}</button>
+          </div>`);
+      };
+      state._openAddMethodModal = openAddModal;
+      openAddModal();
+    },
+    "add-kind": (el) => {
+      state.addKind = el.dataset.kind === "bill" ? "bill" : "card";
+      state._openAddMethodModal?.();
+    },
     "promo-apply": () => {
       const code = state.promoInput.trim().toUpperCase();
       if (!code) {
@@ -578,6 +631,36 @@ document.addEventListener("submit", (e) => {
     e.preventDefault();
     const box = $("#inv-list-box");
     if (box) box.innerHTML = renderInvoicesList();
+  } else if (e.target.dataset.actSubmit === "save-pay-method") {
+    e.preventDefault();
+    const f = e.target;
+    const list = loadPayMethods();
+    if (state.addKind === "bill") {
+      const orgName = String(f.orgName?.value || "").trim();
+      const inn = String(f.inn?.value || "").replace(/\D/g, "");
+      if (!orgName) { toast("Укажите организацию", "Введите название компании или ИП", "info"); return; }
+      if (!/^\d{10}(\d{2})?$/.test(inn)) { toast("Проверьте ИНН", "ИНН должен содержать 10 или 12 цифр", "info"); return; }
+      const item = { id: "bill-" + Date.now(), kind: "bill", title: orgName, sub: `ИНН ${inn}`, icon: "buildingBank" };
+      list.push(item);
+      savePayMethods(list);
+      state.method = item.id;
+      closeModal();
+      render();
+      toast("Счёт добавлен", orgName);
+    } else {
+      const digits = String(f.cardNum?.value || "").replace(/\D/g, "");
+      if (digits.length < 4) { toast("Проверьте номер карты", "Введите минимум последние 4 цифры карты", "info"); return; }
+      const last4 = digits.slice(-4);
+      const brand = digits[0] === "2" ? "Mir" : digits[0] === "4" ? "Visa" : digits[0] === "5" ? "Mastercard" : "Карта";
+      const label = String(f.cardLabel?.value || "").trim();
+      const item = { id: "card-" + Date.now(), kind: "card", title: `${brand} •• ${last4}`, sub: label || "Добавленная карта", icon: "creditCard" };
+      list.push(item);
+      savePayMethods(list);
+      state.method = item.id;
+      closeModal();
+      render();
+      toast("Карта добавлена", item.title);
+    }
   }
 });
 
