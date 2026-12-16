@@ -68,6 +68,14 @@ html[data-theme="light"] .pay-m[aria-pressed="true"],html[data-theme="light"] .p
 .check.pay-consent a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
 .pay-legal-note{font-size:12px;line-height:1.45;color:var(--text-3)}
 .pay-err{font-size:12.5px;color:var(--danger);font-weight:500}
+.card-num-wrap{position:relative;display:flex;align-items:center}
+.card-num-wrap .input{padding-right:88px}
+.card-brand-pill{position:absolute;right:10px;padding:3px 8px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--text-2);pointer-events:none}
+.pay-modal-note{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.4;color:var(--text-3);margin-top:2px}
+.pay-modal-note .icon{width:15px;height:15px;flex:none;margin-top:1px;color:var(--text-3)}
+@media (max-width:420px){
+  #add-method-form .grid2{grid-template-columns:minmax(0,1fr)}
+}
 .pay-catalog-wrap{padding:24px 0 80px;display:grid;gap:16px}
 .pay-catalog-head{display:grid;gap:8px}
 .pay-catalog-head h1{font:700 clamp(28px,4vw,40px)/1.06 var(--font-display);letter-spacing:-.02em}
@@ -353,13 +361,15 @@ function stubView() {
         <div class="pay-methods">${methods}</div>
       </div>
       ${activeMethod?.kind === "card" ? `<div class="pay-rows">
-        <div class="pay-row"><span>Выбранная карта</span><b class="num">${esc(activeMethod.title)}</b></div>
+        <div class="pay-row"><span>Выбранная карта</span><b class="num">${esc(activeMethod.title)}${activeMethod.exp ? ` · ${esc(activeMethod.exp)}` : ""}</b></div>
       </div>` : activeMethod?.kind === "sbp" ? `<div class="pay-rows">
         <div class="pay-row"><span>Система</span><b>СБП</b></div>
         <div class="pay-row"><span>Комиссия</span><b>0 ₽</b></div>
       </div>` : `<div class="pay-rows">
         <div class="pay-row"><span>Плательщик</span><b>${esc(activeMethod?.title || ROLES[state.role]?.name || "Компания")}</b></div>
-        ${activeMethod?.sub ? `<div class="pay-row"><span>Реквизиты</span><b class="num">${esc(activeMethod.sub)}</b></div>` : ""}
+        ${activeMethod?.inn || activeMethod?.sub ? `<div class="pay-row"><span>ИНН / КПП</span><b class="num">${esc(activeMethod.inn ? `${activeMethod.inn}${activeMethod.kpp ? ` / ${activeMethod.kpp}` : ""}` : activeMethod.sub)}</b></div>` : ""}
+        ${activeMethod?.rs ? `<div class="pay-row"><span>Расчётный счёт</span><b class="num">${esc(activeMethod.rs)}</b></div>` : ""}
+        ${activeMethod?.bank ? `<div class="pay-row"><span>Банк</span><b>${esc(activeMethod.bank)}${activeMethod.bik ? ` (БИК ${esc(activeMethod.bik)})` : ""}</b></div>` : ""}
         <div class="pay-row"><span>Зачисление</span><b>До 1 рабочего дня</b></div>
       </div>`}
       ${isPaid ? "" : `<label class="field">
@@ -492,19 +502,40 @@ const PAGE = {
     "method-add": () => {
       const openAddModal = () => {
         const isCard = state.addKind !== "bill";
-        openModal(`${mHead("Добавить способ оплаты", "Выберите карту или расчётный счёт организации")}
+        openModal(`${mHead("Добавить способ оплаты", "")}
           <div class="m-body">
             <div class="tabs" role="tablist" style="width:100%">
               <button type="button" class="tab" role="tab" aria-selected="${isCard}" data-act="add-kind" data-kind="card" style="flex:1;justify-content:center">Карта</button>
               <button type="button" class="tab" role="tab" aria-selected="${!isCard}" data-act="add-kind" data-kind="bill" style="flex:1;justify-content:center">Юр. счёт</button>
             </div>
-            <form class="m-body" id="add-method-form" style="padding:0" data-act-submit="save-pay-method">
+            <form class="m-body" id="add-method-form" style="padding:0" data-act-submit="save-pay-method" novalidate>
               ${isCard ? `
-                <label class="field"><span>Номер карты</span><input class="input num" type="text" inputmode="numeric" name="cardNum" required placeholder="0000 0000 0000 0000" maxlength="23" autofocus></label>
+                <label class="field">
+                  <span>Номер карты</span>
+                  <div class="card-num-wrap">
+                    <input class="input num" type="text" inputmode="numeric" name="cardNum" data-mask="card" required placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="cc-number" autofocus>
+                    <span class="card-brand-pill" id="card-brand-pill" hidden></span>
+                  </div>
+                </label>
+                <div class="grid2">
+                  <label class="field"><span>Срок действия</span><input class="input num" type="text" inputmode="numeric" name="cardExp" data-mask="exp" required placeholder="ММ / ГГ" maxlength="5" autocomplete="cc-exp"></label>
+                  <label class="field"><span>CVC / CVV</span><input class="input num" type="password" inputmode="numeric" name="cardCvc" data-mask="cvc" required placeholder="•••" maxlength="3" autocomplete="cc-csc"></label>
+                </div>
                 <label class="field"><span>Название (необязательно)</span><input class="input" type="text" name="cardLabel" placeholder="Например, Рабочая карта"></label>
+                <div class="pay-modal-note">${icon("shield")}<span>Данные карты передаются в зашифрованном виде. Карту можно отвязать в любой момент.</span></div>
               ` : `
-                <label class="field"><span>Организация или ИП</span><input class="input" type="text" name="orgName" required placeholder="ООО «Детейлинг Центр»" autofocus></label>
-                <label class="field"><span>ИНН</span><input class="input num" type="text" inputmode="numeric" name="inn" required placeholder="10 или 12 цифр" maxlength="12"></label>
+                <div class="grid2">
+                  <label class="field"><span>ИНН</span><input class="input num" type="text" inputmode="numeric" name="inn" data-mask="inn" required placeholder="10 или 12 цифр" maxlength="12" autofocus></label>
+                  <label class="field"><span>КПП</span><input class="input num" type="text" inputmode="numeric" name="kpp" data-mask="kpp" placeholder="9 цифр (для ООО)" maxlength="9"></label>
+                </div>
+                <label class="field"><span>Организация или ИП</span><input class="input" type="text" name="orgName" required placeholder="ООО «Детейлинг Центр» или ИП Иванов И.И."></label>
+                <div class="grid2">
+                  <label class="field"><span>БИК банка</span><input class="input num" type="text" inputmode="numeric" name="bik" data-mask="bik" required placeholder="9 цифр" maxlength="9"></label>
+                  <label class="field"><span>Банк</span><input class="input" type="text" name="bankName" placeholder="Например, АО «ТБанк»"></label>
+                </div>
+                <label class="field"><span>Расчётный счёт (р/с)</span><input class="input num" type="text" inputmode="numeric" name="rs" data-mask="rs" required placeholder="20 цифр (40702...)" maxlength="20"></label>
+                <label class="field"><span>Юридический адрес (необязательно)</span><input class="input" type="text" name="legalAddr" placeholder="Индекс, город, улица, дом"></label>
+                <div class="pay-modal-note">${icon("info")}<span>По этим реквизитам сформируем счёт на оплату и закрывающие документы.</span></div>
               `}
             </form>
           </div>
@@ -603,8 +634,78 @@ const PAGE = {
   }
 };
 
+const BANK_BY_BIK = {
+  "044525974": "АО «ТБанк»",
+  "044525225": "ПАО Сбербанк",
+  "044525593": "АО «Альфа-Банк»",
+  "044525104": "ООО «Банк Точка»",
+  "044525745": "Филиал «Центральный» Банка ВТБ"
+};
+function clearModalErrs(form) {
+  form.querySelectorAll(".pay-err").forEach((el) => el.remove());
+  form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+}
+function setModalFieldErr(form, name, msg) {
+  const inp = form.elements[name];
+  if (!inp) return;
+  inp.setAttribute("aria-invalid", "true");
+  const field = inp.closest(".field");
+  if (!field) return;
+  field.querySelector(".pay-err")?.remove();
+  const err = document.createElement("span");
+  err.className = "pay-err";
+  err.textContent = msg;
+  field.appendChild(err);
+}
+
 document.addEventListener("input", (e) => {
-  if (e.target.matches("[data-inv-q]")) {
+  const t = e.target;
+  if (t.closest("#add-method-form")) {
+    t.removeAttribute("aria-invalid");
+    t.closest(".field")?.querySelector(".pay-err")?.remove();
+    const mask = t.dataset.mask;
+    if (mask === "card") {
+      const d = t.value.replace(/\D/g, "").slice(0, 16);
+      t.value = d.replace(/(\d{4})(?=\d)/g, "$1 ");
+      const pill = $("#card-brand-pill");
+      if (pill) {
+        const brand = d[0] === "2" ? "Мир" : d[0] === "4" ? "Visa" : d[0] === "5" ? "Mastercard" : "";
+        pill.textContent = brand;
+        pill.hidden = !brand;
+      }
+    } else if (mask === "exp") {
+      const d = t.value.replace(/\D/g, "").slice(0, 4);
+      t.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+    } else if (mask === "cvc" || mask === "kpp" || mask === "rs") {
+      const max = mask === "cvc" ? 3 : mask === "kpp" ? 9 : 20;
+      t.value = t.value.replace(/\D/g, "").slice(0, max);
+    } else if (mask === "inn") {
+      const d = t.value.replace(/\D/g, "").slice(0, 12);
+      t.value = d;
+      const kppIn = t.form?.elements?.kpp;
+      if (kppIn) {
+        const isIp = d.length === 12;
+        kppIn.disabled = isIp;
+        if (isIp) {
+          kppIn.value = "";
+          kppIn.placeholder = "Не требуется для ИП";
+          kppIn.removeAttribute("aria-invalid");
+          kppIn.closest(".field")?.querySelector(".pay-err")?.remove();
+        } else {
+          kppIn.placeholder = "9 цифр (для ООО)";
+        }
+      }
+    } else if (mask === "bik") {
+      const d = t.value.replace(/\D/g, "").slice(0, 9);
+      t.value = d;
+      const bankIn = t.form?.elements?.bankName;
+      if (bankIn && BANK_BY_BIK[d] && !bankIn.value.trim()) {
+        bankIn.value = BANK_BY_BIK[d];
+      }
+    }
+    return;
+  }
+  if (t.matches("[data-inv-q]")) {
     state.invQ = e.target.value;
     const box = $("#inv-list-box");
     if (box) box.innerHTML = renderInvoicesList();
@@ -634,13 +735,36 @@ document.addEventListener("submit", (e) => {
   } else if (e.target.dataset.actSubmit === "save-pay-method") {
     e.preventDefault();
     const f = e.target;
+    clearModalErrs(f);
     const list = loadPayMethods();
     if (state.addKind === "bill") {
       const orgName = String(f.orgName?.value || "").trim();
       const inn = String(f.inn?.value || "").replace(/\D/g, "");
-      if (!orgName) { toast("Укажите организацию", "Введите название компании или ИП", "info"); return; }
-      if (!/^\d{10}(\d{2})?$/.test(inn)) { toast("Проверьте ИНН", "ИНН должен содержать 10 или 12 цифр", "info"); return; }
-      const item = { id: "bill-" + Date.now(), kind: "bill", title: orgName, sub: `ИНН ${inn}`, icon: "buildingBank" };
+      const kpp = String(f.kpp?.value || "").replace(/\D/g, "");
+      const bik = String(f.bik?.value || "").replace(/\D/g, "");
+      const bank = String(f.bankName?.value || "").trim();
+      const rs = String(f.rs?.value || "").replace(/\D/g, "");
+      const legalAddr = String(f.legalAddr?.value || "").trim();
+      let ok = true;
+      if (!/^\d{10}(\d{2})?$/.test(inn)) { setModalFieldErr(f, "inn", "ИНН — 10 или 12 цифр"); ok = false; }
+      if (inn.length === 10 && !/^\d{9}$/.test(kpp)) { setModalFieldErr(f, "kpp", "Для ООО нужен КПП (9 цифр)"); ok = false; }
+      if (!orgName) { setModalFieldErr(f, "orgName", "Укажите название организации или ИП"); ok = false; }
+      if (!/^\d{9}$/.test(bik)) { setModalFieldErr(f, "bik", "БИК банка — 9 цифр"); ok = false; }
+      if (!/^\d{20}$/.test(rs)) { setModalFieldErr(f, "rs", "Расчётный счёт — 20 цифр"); ok = false; }
+      if (!ok) { f.querySelector("[aria-invalid='true']")?.focus(); return; }
+      const item = {
+        id: "bill-" + Date.now(),
+        kind: "bill",
+        title: orgName,
+        sub: `ИНН ${inn}`,
+        inn,
+        kpp: inn.length === 10 ? kpp : "",
+        bik,
+        bank: bank || BANK_BY_BIK[bik] || "",
+        rs,
+        legalAddr,
+        icon: "buildingBank"
+      };
       list.push(item);
       savePayMethods(list);
       state.method = item.id;
@@ -649,11 +773,23 @@ document.addEventListener("submit", (e) => {
       toast("Счёт добавлен", orgName);
     } else {
       const digits = String(f.cardNum?.value || "").replace(/\D/g, "");
-      if (digits.length < 4) { toast("Проверьте номер карты", "Введите минимум последние 4 цифры карты", "info"); return; }
+      const exp = String(f.cardExp?.value || "").trim();
+      const cvc = String(f.cardCvc?.value || "").replace(/\D/g, "");
+      let ok = true;
+      if (digits.length !== 16) { setModalFieldErr(f, "cardNum", "Введите 16 цифр номера карты"); ok = false; }
+      const em = /^(\d{2})\/(\d{2})$/.exec(exp);
+      const mm = em ? Number(em[1]) : 0;
+      const yy = em ? 2000 + Number(em[2]) : 0;
+      if (!em || mm < 1 || mm > 12 || yy < 2026 || (yy === 2026 && mm < 12)) {
+        setModalFieldErr(f, "cardExp", "Укажите действующий срок ММ/ГГ");
+        ok = false;
+      }
+      if (cvc.length !== 3) { setModalFieldErr(f, "cardCvc", "Введите 3 цифры"); ok = false; }
+      if (!ok) { f.querySelector("[aria-invalid='true']")?.focus(); return; }
       const last4 = digits.slice(-4);
       const brand = digits[0] === "2" ? "Mir" : digits[0] === "4" ? "Visa" : digits[0] === "5" ? "Mastercard" : "Карта";
       const label = String(f.cardLabel?.value || "").trim();
-      const item = { id: "card-" + Date.now(), kind: "card", title: `${brand} •• ${last4}`, sub: label || "Добавленная карта", icon: "creditCard" };
+      const item = { id: "card-" + Date.now(), kind: "card", title: `${brand} •• ${last4}`, exp, sub: label || `До ${exp}`, icon: "creditCard" };
       list.push(item);
       savePayMethods(list);
       state.method = item.id;
