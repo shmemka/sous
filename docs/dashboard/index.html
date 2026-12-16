@@ -136,6 +136,16 @@ html[data-theme="light"] .tariff-card.is-cur{background:rgba(217,65,10,.06);box-
 .bill-st.muted{color:var(--text-3)}
 .bill-row-end{display:flex;align-items:center;gap:12px;justify-self:end}
 .bill-row-end strong{font-size:15px;font-weight:700;white-space:nowrap}
+.inv-list{display:grid;gap:8px}
+.inv-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:12px;background:var(--fill)}
+.inv-row-info{min-width:0;display:grid;gap:2px}
+.inv-row-info b{font-size:14.5px;font-weight:600;color:var(--text)}
+.inv-row-info span{font-size:13px;color:var(--text-3);line-height:1.4}
+.inv-row-act{flex:none}
+@media (max-width:640px){
+  .inv-row{flex-direction:column;align-items:stretch;gap:10px}
+  .inv-row-act,.inv-row-act .btn{width:100%;justify-content:center}
+}
 .set-list{display:grid;gap:10px;min-width:0;max-width:100%}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;padding:12px 14px;border-radius:12px;background:var(--fill);min-width:0;max-width:100%}
 .set-row-info{min-width:0;flex:1 1 160px;display:grid;gap:2px}
@@ -316,6 +326,15 @@ function saveBlocked() {
     SousStore.save();
   }
   write(`sous-blocked-${state.role || "guest"}`, JSON.stringify(BLOCKED));
+}
+
+const DASH_INVOICES = [
+  { id: "inv-2026-01", title: "Тариф «Профессиональный»", desc: "Подписка на 1 месяц, автопродление включено", amount: 2990 },
+  { id: "inv-2026-02", title: "Пакет откликов на заявки", desc: "20 откликов без ограничений по сроку", amount: 990 },
+  { id: "inv-2026-03", title: "Продвижение вакансии на 7 дней", desc: "Закрепление вверху каталога Казани", amount: 650 }
+];
+function loadPaidIds() {
+  try { return new Set(JSON.parse(read("sous-paid-ids", "[]") || "[]")); } catch { return new Set(); }
 }
 
 const BASE_PAYMENTS = [
@@ -818,8 +837,18 @@ function billingTab() {
   const isFree = state.tariff === "Базовый";
   const price = isFree ? "0 ₽" : state.tariff === "Студия+" ? "5 990 ₽" : "2 990 ₽";
   const hist = allPayments();
+  const paid = loadPaidIds();
+  const invRows = DASH_INVOICES.map((inv) => {
+    const isPaid = paid.has(inv.id);
+    return `<div class="inv-row">
+      <div class="inv-row-info"><b>${esc(inv.title)}</b><span>${esc(inv.desc)}, № ${esc(inv.id)}</span></div>
+      <div class="inv-row-act">${isPaid
+        ? `<a class="btn sm" href="${pageHref(`/payments/#/success/${inv.id}`)}">Квитанция</a>`
+        : `<a class="btn sm primary" href="${pageHref(`/payments/#/stub-pay/${inv.id}`)}">Оплатить ${fmt(inv.amount)} ₽</a>`}</div>
+    </div>`;
+  }).join("");
   return `<section class="panel">
-      <div class="panel-head"><h2>Подписка</h2><a class="btn sm" href="${pageHref("/payments")}">Счета и оплата</a></div>
+      <div class="panel-head"><h2>Подписка</h2></div>
       <div class="plan-box">
         <div><h3>${esc(state.tariff)}</h3><p style="font-size:13px;color:var(--text-3);margin-top:4px">${isFree ? "Бесплатный тариф без списаний" : (state.autoPay ? "Следующее списание 15 декабря 2026, Mir 4242" : "Действует до 15 декабря 2026, автопродление отключено")}</p></div>
         <div class="plan-price num">${price} <small style="font-size:13px;color:var(--text-3);font-weight:500">/ мес</small></div>
@@ -828,6 +857,10 @@ function billingTab() {
         ${isFree ? `<span></span>` : `<label class="toggle-row" style="justify-content:flex-start"><span>Автопродление</span><input class="switch" type="checkbox" data-act="toggle-autopay" ${state.autoPay ? "checked" : ""}></label>`}
         <button class="btn primary" data-act="compare-tariffs">Сменить тариф</button>
       </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head" style="margin-bottom:10px"><h2>Счета на оплату</h2></div>
+      <div class="inv-list">${invRows}</div>
     </section>
     <section class="panel">
       <div class="panel-head" style="margin-bottom:10px"><h2>Последние платежи</h2><a class="link" href="#/billing/history" style="font-size:13px">Все</a></div>

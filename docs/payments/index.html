@@ -53,6 +53,17 @@ html[data-theme="light"] .pay-m[aria-pressed="true"],html[data-theme="light"] .p
 .pay-item b{display:block;font-size:15px;font-weight:600}
 .pay-item span{display:block;font-size:13px;color:var(--text-3);margin-top:2px}
 .pay-item-side{display:flex;align-items:center;gap:12px;flex:none}
+.pay-old-price{font-size:15px;font-weight:500;color:var(--text-3);text-decoration:line-through;margin-right:8px}
+.pay-promo-row{display:flex;gap:8px;align-items:center}
+.pay-promo-row .input{flex:1;min-width:0;text-transform:uppercase}
+.pay-promo-row .btn{flex:none;min-height:44px}
+.pay-promo-ok{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:var(--r-control);background:rgba(66,201,122,.12);color:var(--ok);font-size:13px;font-weight:600}
+.pay-promo-ok button{font-size:12.5px;font-weight:500;color:var(--text-2);text-decoration:underline;text-underline-offset:3px}
+.pay-consent{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.45;color:var(--text-2);cursor:pointer}
+.pay-consent input{margin-top:2px}
+.pay-consent a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+.pay-legal-note{font-size:12px;line-height:1.45;color:var(--text-3)}
+.pay-err{font-size:12.5px;color:var(--danger);font-weight:500}
 @media (max-width:640px){
   .pay-wrap{padding:20px 0 64px}
   .pay-methods{grid-template-columns:minmax(0,1fr)}
@@ -88,15 +99,45 @@ const METHODS = [
   { id: "bill", title: "Счёт", sub: "Для юрлиц и ИП", icon: "buildingBank" }
 ];
 
+const PROMO_CODES = {
+  SOUS10: { type: "pct", val: 10, label: "-10%" },
+  SOUS20: { type: "pct", val: 20, label: "-20%" },
+  START: { type: "flat", val: 500, label: "-500 ₽" }
+};
+
 Object.assign(state, {
   route: "index",
   payId: "inv-2026-01",
   method: "card",
-  busy: false
+  busy: false,
+  email: SousStore.currentProfile()?.email || "",
+  emailErr: "",
+  promoInput: "",
+  promoApplied: null,
+  promoErr: "",
+  consent: false,
+  consentErr: ""
 });
 
 function paidSet() {
   try { return new Set(JSON.parse(read("sous-paid-ids", "[]") || "[]")); } catch { return new Set(); }
+}
+function loadPaidMeta() {
+  try { return JSON.parse(read("sous-paid-meta", "{}") || "{}") || {}; } catch { return {}; }
+}
+function savePaidMeta(id, meta) {
+  try {
+    const cur = loadPaidMeta();
+    cur[id] = meta;
+    write("sous-paid-meta", JSON.stringify(cur));
+  } catch {}
+}
+function calcFinalAmount(baseAmount) {
+  const base = Number(baseAmount) || 0;
+  const pr = state.promoApplied ? PROMO_CODES[state.promoApplied] : null;
+  if (!pr) return base;
+  const disc = pr.type === "pct" ? Math.round(base * pr.val / 100) : pr.val;
+  return Math.max(1, base - disc);
 }
 function loadPendingPay() {
   try {
@@ -127,12 +168,14 @@ function completeRelatedOrder(p) {
     } catch {}
   }
 }
-function recordPaid(p) {
+function recordPaid(p, finalAmount, receiptEmail) {
   const paid = paidSet();
   if (paid.has(p.id)) return;
+  const paidAmt = finalAmount ?? p.amount;
   paid.add(p.id);
   write("sous-paid-ids", JSON.stringify([...paid]));
-  completeRelatedOrder(p);
+  savePaidMeta(p.id, { amount: paidAmt, email: receiptEmail || "", promo: state.promoApplied || "" });
+  completeRelatedOrder({ ...p, amount: paidAmt });
   try {
     const prev = JSON.parse(read("sous-pay-history", "[]") || "[]");
     const entry = {
@@ -140,7 +183,7 @@ function recordPaid(p) {
       invoice: p.id,
       title: p.title,
       date: new Date().toLocaleDateString("ru-RU"),
-      amount: p.amount,
+      amount: paidAmt,
       period: "Разовый / подписка",
       method: methodLabel(state.method),
       status: "Оплачено",
@@ -205,9 +248,9 @@ function indexView() {
     return `<div class="pay-item">
       <div><b>${esc(p.title)}</b><span>${esc(p.desc)}, № ${esc(p.id)}</span></div>
       <div class="pay-item-side">
-        <span class="pay-st ${isPaid ? "ok" : "due"}">${isPaid ? "Оплачен" : "К оплате"}</span>
-        <strong class="num">${fmt(p.amount)} ₽</strong>
-        <a class="btn sm" href="#/${isPaid ? "success" : "stub-pay"}/${p.id}">${isPaid ? "Квитанция" : "Оплатить"}</a>
+        ${isPaid
+          ? `<a class="btn sm" href="#/success/${p.id}">Квитанция</a>`
+          : `<a class="btn sm primary" href="#/stub-pay/${p.id}">Оплатить ${fmt(p.amount)} ₽</a>`}
       </div>
     </div>`;
   }).join("");
@@ -245,13 +288,17 @@ function stubView() {
     <small>${m.sub}</small>
   </button>`).join("");
 
+  const finalAmt = calcFinalAmount(p.amount);
+  const hasPromo = Boolean(state.promoApplied && finalAmt < p.amount);
+  const isSub = /подписк|автопродлен/i.test(`${p.title} ${p.desc}`);
   return `<div class="wrap pay-wrap">
+    <a class="back" href="${pageHref(p.returnTo || "/dashboard/billing")}">${icon("back")}Назад</a>
     <section class="panel pay-card">
       <div class="pay-head">
         <div><h1>Оплата заказа</h1><p>Тариф и счета в личном кабинете</p></div>
       </div>
       <div class="pay-sum">
-        <div><span>${esc(p.title)}</span><b>${fmt(p.amount)} ₽</b></div>
+        <div><span>${esc(p.title)}</span><b>${hasPromo ? `<span class="pay-old-price">${fmt(p.amount)} ₽</span>` : ""}${fmt(finalAmt)} ₽</b></div>
         <span class="pay-st ${isPaid ? "ok" : "due"}">${esc(p.recipient)}, ${isPaid ? "Оплачен" : `Счёт № ${esc(p.id)}`}</span>
       </div>
       <div class="field">
@@ -267,11 +314,30 @@ function stubView() {
         <div class="pay-row"><span>Плательщик</span><b>${esc(ROLES[state.role]?.name || "Компания")}</b></div>
         <div class="pay-row"><span>Зачисление</span><b>До 1 рабочего дня</b></div>
       </div>`}
+      ${isPaid ? "" : `<div class="field">
+        <span>Промокод</span>
+        ${state.promoApplied
+          ? `<div class="pay-promo-ok"><span>Промокод ${esc(state.promoApplied)} применён (${esc(PROMO_CODES[state.promoApplied].label)})</span><button type="button" data-act="promo-clear">Сбросить</button></div>`
+          : `<div class="pay-promo-row"><input class="input" type="text" name="promo" data-pay-promo value="${esc(state.promoInput)}" placeholder="Введите промокод"><button type="button" class="btn" data-act="promo-apply">Применить</button></div>`}
+        ${state.promoErr ? `<span class="pay-err">${esc(state.promoErr)}</span>` : ""}
+      </div>
+      <label class="field">
+        <span>Email для чека</span>
+        <input class="input" type="email" name="email" data-pay-email required value="${esc(state.email)}" placeholder="name@example.ru"${state.emailErr ? ' aria-invalid="true"' : ""}>
+        ${state.emailErr ? `<span class="pay-err">${esc(state.emailErr)}</span>` : `<small>Отправим электронный чек по 54-ФЗ</small>`}
+      </label>
+      <div class="field">
+        <label class="pay-consent">
+          <input class="check-in" type="checkbox" data-pay-consent ${state.consent ? "checked" : ""}>
+          <span>Соглашаюсь с <a href="${pageHref("/terms")}" target="_blank" rel="noopener">офертой</a>, <a href="${pageHref("/privacy")}" target="_blank" rel="noopener">политикой конфиденциальности</a> и даю <a href="${pageHref("/consent")}" target="_blank" rel="noopener">согласие на обработку персональных данных</a></span>
+        </label>
+        ${state.consentErr ? `<span class="pay-err">${esc(state.consentErr)}</span>` : ""}
+        ${isSub ? `<span class="pay-legal-note">Автопродление можно отключить в любой момент в личном кабинете в разделе «Подписка».</span>` : ""}
+      </div>`}
       <div class="pay-actions">
         ${isPaid
           ? `<a class="btn primary lg block" href="#/success/${esc(p.id)}">Открыть квитанцию</a>`
-          : `<button type="button" class="btn primary lg block" data-act="pay-ok" ${state.busy ? "disabled" : ""}>${state.busy ? "Проводим платёж..." : `Оплатить ${fmt(p.amount)} ₽`}</button>`}
-        <a class="btn ghost block" href="${pageHref(p.returnTo || "/dashboard/billing")}">${esc(p.returnLabel || "Вернуться в кабинет")}</a>
+          : `<button type="button" class="btn primary lg block" data-act="pay-ok" ${state.busy ? "disabled" : ""}>${state.busy ? "Проводим платёж..." : `Оплатить ${fmt(finalAmt)} ₽`}</button>`}
       </div>
     </section>
   </div>`;
@@ -279,20 +345,24 @@ function stubView() {
 
 function successView() {
   const p = currentPay();
+  const meta = loadPaidMeta()[p.id] || {};
+  const paidAmt = meta.amount ?? p.amount;
+  const receiptEmail = meta.email || state.email || "";
   document.title = "Оплата прошла успешно · СОУС";
   return `<div class="wrap pay-wrap">
     <section class="panel pay-card">
       <div class="pay-status">
         <div class="pay-ico ok">${icon("done", "lg")}</div>
         <h1>Оплата прошла успешно</h1>
-        <p>Платёж подтверждён. Доступ к «${esc(p.title)}» уже активен в вашем личном кабинете.</p>
+        <p>Платёж подтверждён. Доступ к «${esc(p.title)}» уже активен в вашем личном кабинете.${receiptEmail ? ` Электронный чек отправлен на ${esc(receiptEmail)}.` : ""}</p>
       </div>
       <div class="pay-rows">
         <div class="pay-row"><span>Номер операции</span><b class="num">${esc(p.id)}</b></div>
         <div class="pay-row"><span>Назначение</span><b>${esc(p.title)}</b></div>
         <div class="pay-row"><span>Способ оплаты</span><b>${esc(methodLabel(state.method))}</b></div>
         <div class="pay-row"><span>Дата</span><b>${esc(p.date)}</b></div>
-        <div class="pay-row"><span>Сумма</span><b class="num">${fmt(p.amount)} ₽</b></div>
+        ${receiptEmail ? `<div class="pay-row"><span>Чек (54-ФЗ)</span><b>${esc(receiptEmail)}</b></div>` : ""}
+        <div class="pay-row"><span>Сумма</span><b class="num">${fmt(paidAmt)} ₽</b></div>
       </div>
       <div class="pay-actions">
         <a class="btn primary lg block" href="${pageHref(p.returnTo || "/dashboard/billing")}">${esc(p.returnLabel || "Перейти в подписку")}</a>
@@ -365,12 +435,57 @@ const PAGE = {
   actions: {
     login: () => needAuth("login"),
     method: (el) => { state.method = el.dataset.id; render(); },
+    "promo-apply": () => {
+      const code = state.promoInput.trim().toUpperCase();
+      if (!code) {
+        state.promoErr = "Введите промокод";
+        render();
+        return;
+      }
+      if (!PROMO_CODES[code]) {
+        state.promoErr = "Промокод не найден";
+        render();
+        return;
+      }
+      state.promoApplied = code;
+      state.promoInput = "";
+      state.promoErr = "";
+      render();
+      toast("Промокод применён", `${code} (${PROMO_CODES[code].label})`);
+    },
+    "promo-clear": () => {
+      state.promoApplied = null;
+      state.promoErr = "";
+      render();
+    },
     "pay-ok": () => {
+      const email = String(state.email || "").trim();
+      let hasErr = false;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        state.emailErr = "Укажите корректный email для отправки чека по 54-ФЗ";
+        hasErr = true;
+      } else {
+        state.emailErr = "";
+      }
+      if (!state.consent) {
+        state.consentErr = "Необходимо согласие с офертой и обработкой персональных данных";
+        hasErr = true;
+      } else {
+        state.consentErr = "";
+      }
+      if (hasErr) {
+        render();
+        const badEl = state.emailErr ? $("[data-pay-email]") : $("[data-pay-consent]");
+        badEl?.focus({ preventScroll: false });
+        return;
+      }
+      const p = currentPay();
+      const finalAmt = calcFinalAmount(p.amount);
       state.busy = true;
       render();
       setTimeout(() => {
         state.busy = false;
-        recordPaid(currentPay());
+        recordPaid(p, finalAmt, email);
         location.hash = `#/success/${state.payId}`;
       }, 450);
     },
@@ -384,14 +499,17 @@ const PAGE = {
     },
     receipt: () => {
       const p = currentPay();
+      const meta = loadPaidMeta()[p.id] || {};
+      const paidAmt = meta.amount ?? p.amount;
       const isPaid = paidSet().has(p.id) || state.route === "success";
       openModal(`${mHead(`Квитанция ${p.id}`, p.title)}
         <div class="m-body">
           <div class="pay-rows">
             <div class="pay-row"><span>Номер счёта</span><b class="num">${esc(p.id)}</b></div>
             <div class="pay-row"><span>Назначение</span><b>${esc(p.title)}</b></div>
-            <div class="pay-row"><span>Сумма</span><b class="num">${fmt(p.amount)} ₽</b></div>
+            <div class="pay-row"><span>Сумма</span><b class="num">${fmt(paidAmt)} ₽</b></div>
             <div class="pay-row"><span>Способ</span><b>${esc(methodLabel(state.method))}</b></div>
+            ${meta.email ? `<div class="pay-row"><span>Чек (54-ФЗ)</span><b>${esc(meta.email)}</b></div>` : ""}
             <div class="pay-row"><span>Статус</span><b style="color:var(--ok)">${isPaid ? "Оплачено" : "Не оплачен"}</b></div>
           </div>
         </div>
@@ -399,6 +517,25 @@ const PAGE = {
     }
   }
 };
+
+document.addEventListener("input", (e) => {
+  if (e.target.matches("[data-pay-email]")) {
+    state.email = e.target.value;
+    if (state.emailErr) { state.emailErr = ""; e.target.removeAttribute("aria-invalid"); e.target.closest(".field")?.querySelector(".pay-err")?.remove(); }
+  } else if (e.target.matches("[data-pay-promo]")) {
+    state.promoInput = e.target.value;
+    if (state.promoErr) { state.promoErr = ""; e.target.closest(".field")?.querySelector(".pay-err")?.remove(); }
+  }
+});
+document.addEventListener("change", (e) => {
+  if (e.target.matches("[data-pay-consent]")) {
+    state.consent = e.target.checked;
+    if (state.consent && state.consentErr) {
+      state.consentErr = "";
+      e.target.closest(".field")?.querySelector(".pay-err")?.remove();
+    }
+  }
+});
 
 window.addEventListener("hashchange", () => { readHash(); render(); window.scrollTo(0, 0); });
 start();
