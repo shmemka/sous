@@ -2744,14 +2744,11 @@ function renderCookieBanner() {
     return;
   }
   root.innerHTML = `<aside class="cookie-bar" role="dialog" aria-label="Настройки cookie">
-    <div class="cookie-bar-head">
-      <b>Файлы cookie</b>
-      <button type="button" class="cookie-bar-cfg" data-act="cookie-settings">Настроить</button>
-    </div>
-    <p>Используем технические cookie для входа и сохранения настроек. Подробнее в <a href="${pageHref("/privacy")}" data-act="legal-go">Политике конфиденциальности</a>.</p>
+    <p>Мы используем cookie для работы сайта и сохранения настроек. <a href="${pageHref("/privacy")}" data-act="legal-go">Подробнее</a></p>
     <div class="cookie-bar-acts">
-      <button type="button" class="btn sm" data-act="cookie-essential">Только технические</button>
-      <button type="button" class="btn sm primary" data-act="cookie-accept">Принять все</button>
+      <button type="button" class="cookie-bar-cfg" data-act="cookie-settings">Настроить</button>
+      <button type="button" class="btn sm" data-act="cookie-essential">Только нужные</button>
+      <button type="button" class="btn sm primary" data-act="cookie-accept">Принять</button>
     </div>
   </aside>`;
 }
