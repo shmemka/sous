@@ -522,7 +522,7 @@ const SousStore = (() => {
   }
   function getProfileSub() {
     const p = currentProfile();
-    const tariff = p ? (p.tariff || "Базовый") : (state.subActive ? "Профессиональный" : "Базовый");
+    const tariff = p ? (p.tariff || "Базовый") : "Базовый";
     return { tariff, active: tariff !== "Базовый", autoPay: Boolean(p?.autoPay) };
   }
   function setProfileTariff(tariff) {
@@ -2378,10 +2378,7 @@ const SHARED_ACTIONS = {
   },
   "dl-live": async (el) => {
     if (location.protocol === "file:") {
-      const a = document.createElement("a");
-      a.href = "../export/sous-all.html";
-      a.download = "sous-all.html";
-      a.click();
+      toast("Нужен запущенный сайт", "Локально через file:// браузер блокирует сборку", "info");
       return;
     }
     el.disabled = true;
@@ -2398,10 +2395,7 @@ const SHARED_ACTIONS = {
       renderProto();
       toast("Файл скачан", "Собран из самой актуальной версии сайта");
     } catch {
-      const a = document.createElement("a");
-      a.href = "../export/sous-all.html";
-      a.download = "sous-all.html";
-      a.click();
+      toast("Не удалось собрать файл", "Попробуйте скачать текущую страницу", "info");
     } finally {
       el.disabled = false;
       if (sub) sub.textContent = "Соберётся из текущей версии сайта";

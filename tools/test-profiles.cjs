@@ -123,4 +123,48 @@ SousStore.logoutAccount();
 assert.strictEqual(SousStore.getSession().role, "guest");
 assert.strictEqual(canAct("manageVacancies"), false);
 
+// 7. Startup VM smoke tests for guest (empty storage) and logged-in employer
+function createStartupSandbox(initialEntries = []) {
+  const st = new Map(initialEntries);
+  const sb = {
+    console,
+    location: { href: "https://example.test/index.html", hash: "#/", search: "", pathname: "/index.html" },
+    window: null,
+    addEventListener: () => {},
+    document: {
+      documentElement: { dataset: {} },
+      addEventListener: () => {},
+      querySelector: () => null,
+      querySelectorAll: () => [],
+    },
+    localStorage: {
+      getItem: (k) => (st.has(k) ? st.get(k) : null),
+      setItem: (k, v) => st.set(k, String(v)),
+      removeItem: (k) => st.delete(k),
+    },
+    sessionStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    matchMedia: () => ({ matches: false }),
+    PAGES: [],
+    PAGE: { section: "/vacancies" },
+    setTimeout,
+    clearTimeout,
+    requestAnimationFrame: () => {},
+  };
+  sb.window = sb;
+  sb.window.parent = sb;
+  vm.createContext(sb);
+  return vm.runInContext(
+    fs.readFileSync("docs/shared/sous.js", "utf8") + ";({ state, SousStore })",
+    sb
+  );
+}
+
+const guestBoot = createStartupSandbox([]);
+assert.strictEqual(guestBoot.state.role, "guest");
+assert.strictEqual(guestBoot.state.subActive, false);
+
+const employerBoot = createStartupSandbox([["sous-role", "employer"]]);
+assert.strictEqual(employerBoot.state.role, "employer");
+assert.strictEqual(employerBoot.SousStore.getSession().role, "employer");
+
 console.log("ALL PROFILE AUDIT TESTS PASSED:", FILES.length, "files verified");
