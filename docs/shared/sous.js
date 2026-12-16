@@ -2054,15 +2054,20 @@ document.addEventListener("change", (e) => {
   }
 });
 
-let searchTimer = 0, revealObs = null;
+let searchTimer = 0, revealObs = null, pageEnterPending = false, pageEnterTimer = 0;
 function triggerPageEnter() {
-  const app = $("#app");
-  if (!app || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
-  app.classList.add("is-entering");
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+  pageEnterPending = true;
 }
-function initScrollReveal() {
+function initScrollReveal(isEnter = false) {
   const app = $("#app");
-  if (!app || typeof IntersectionObserver === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+  if (!app) return;
+  if (!isEnter || typeof IntersectionObserver === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+    $$("#app .panel, #app .related, #app .review").forEach((el) => {
+      if (!el.dataset.reveal) el.dataset.reveal = "in";
+    });
+    return;
+  }
   if (!revealObs) {
     revealObs = new IntersectionObserver((entries) => {
       for (const en of entries) {
@@ -2097,7 +2102,19 @@ function render() {
   const act = document.activeElement;
   const focusId = act && (act.tagName === "INPUT" || act.tagName === "TEXTAREA") && act.id ? act.id : "";
   const selA = focusId ? act.selectionStart : null, selB = focusId ? act.selectionEnd : null;
-  renderHeader(); renderFooter(); renderProto(); PAGE.render(); syncMobileSearchFilters(); initJellyRadios(); initRubberSegments(); initSquishSwitches(); initScrollReveal();
+  const app = $("#app");
+  const isEnter = pageEnterPending;
+  pageEnterPending = false;
+  clearTimeout(pageEnterTimer);
+  if (app) {
+    if (isEnter && !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+      app.classList.add("is-entering");
+      pageEnterTimer = setTimeout(() => $("#app")?.classList.remove("is-entering"), 1450);
+    } else {
+      app.classList.remove("is-entering");
+    }
+  }
+  renderHeader(); renderFooter(); renderProto(); PAGE.render(); syncMobileSearchFilters(); initJellyRadios(); initRubberSegments(); initSquishSwitches(); initScrollReveal(isEnter);
   if (focusId) {
     const next = document.getElementById(focusId);
     if (next) {
