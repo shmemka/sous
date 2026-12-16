@@ -1033,6 +1033,36 @@ a.pp-row:hover{background:var(--fill-2)}
   .mbar .btn{min-height:36px;padding:0 12px;font-size:13px}
   .detail-page .proto,body:has(.mbar) .proto{--proto-bottom:116px}
 }
+@media (max-width:360px){
+  body{font-size:14px}
+  .wrap,.top-in,.menu-in{width:calc(100% - 24px)}
+  .top{min-height:52px}
+  .top-in{height:52px;gap:6px}
+  .logo{font-size:18px;gap:6px}
+  .logo img{width:22px;height:22px}
+  .top-actions .btn.icon-only,.top-actions .avatar{width:32px;height:32px;min-height:32px}
+  .head-in{padding:14px 0 8px;gap:8px}
+  .head h1{font-size:24px;line-height:1.1}
+  .lead{font-size:13.5px;line-height:1.42}
+  .card{padding:14px;gap:12px}
+  .card.person{grid-template-columns:36px minmax(0,1fr);gap:10px}
+  .tile{width:36px;height:36px;font-size:14px}
+  .c-title{font-size:17px}
+  .money{font-size:20px}
+  .panel{padding:14px}
+  .btn{min-height:38px;padding:0 12px;font-size:13.5px}
+  .btn.sm{min-height:34px;padding:0 10px;font-size:12.5px}
+  .btn.lg{min-height:42px;padding:0 14px;font-size:14px}
+  .s-field input{height:40px;font-size:14px}
+  .sec-dd-btn{min-height:40px;padding:8px 12px}
+  .sec-dd-val{font-size:14px}
+  body.catalog-page section.head .head-in .tabs:not(.has-sec-dd) .tab{min-height:38px;padding:6px 8px;font-size:12.5px}
+  .m-head{padding:16px 14px 8px}
+  .m-head h2{font-size:20px}
+  .m-body{padding:4px 14px 14px;gap:12px}
+  .m-foot{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}
+  .footer{padding:28px 0 72px}
+}
 
 /* ---------- Светлая тема (утверждённая для всего сайта) ---------- */
 html[data-theme="light"]{
