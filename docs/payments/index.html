@@ -24,13 +24,13 @@
 .pay-methods::-webkit-scrollbar{display:none}
 .pay-m{flex:0 0 auto;min-width:132px;max-width:176px;display:grid;gap:6px;justify-items:start;align-content:start;padding:12px 14px;border-radius:10px;background:var(--fill);text-align:left;scroll-snap-align:start;transition:background-color .16s var(--ease),box-shadow .16s var(--ease),border-color .16s var(--ease)}
 .pay-m:hover{background:var(--fill-2)}
-.pay-m[aria-pressed="true"]{background:var(--seg-on);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--primary)}
-.pay-m[aria-pressed="true"]:hover{background:var(--seg-on)}
-html[data-theme="light"] .pay-m[aria-pressed="true"],html[data-theme="light"] .pay-m[aria-pressed="true"]:hover{background:rgba(217,65,10,.07)}
+.pay-m[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);box-shadow:var(--accent-ring),0 6px 18px rgba(235,76,18,.28)}
+.pay-m[aria-pressed="true"]:hover{background:var(--accent-fill-hover)}
 .pay-m .icon{width:20px;height:20px;color:var(--text-2)}
-.pay-m[aria-pressed="true"] .icon{color:var(--primary)}
+.pay-m[aria-pressed="true"] .icon{color:var(--on-primary)}
 .pay-m b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .pay-m small{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pay-m[aria-pressed="true"] small{color:rgba(255,255,255,.82)}
 .pay-m-add{justify-items:center;align-content:center;text-align:center;min-width:112px;background:transparent;border:1.5px dashed var(--line-2);color:var(--text-2)}
 .pay-m-add:hover{background:var(--fill);border-color:var(--primary);color:var(--text)}
 .pay-m-add .icon{color:var(--primary)}
@@ -360,9 +360,7 @@ function stubView() {
         <span>Способ оплаты</span>
         <div class="pay-methods">${methods}</div>
       </div>
-      ${activeMethod?.kind === "card" ? `<div class="pay-rows">
-        <div class="pay-row"><span>Выбранная карта</span><b class="num">${esc(activeMethod.title)}${activeMethod.exp ? ` · ${esc(activeMethod.exp)}` : ""}</b></div>
-      </div>` : activeMethod?.kind === "sbp" ? `<div class="pay-rows">
+      ${activeMethod?.kind === "card" ? "" : activeMethod?.kind === "sbp" ? `<div class="pay-rows">
         <div class="pay-row"><span>Система</span><b>СБП</b></div>
         <div class="pay-row"><span>Комиссия</span><b>0 ₽</b></div>
       </div>` : `<div class="pay-rows">
