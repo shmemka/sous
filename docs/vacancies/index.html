@@ -200,7 +200,7 @@ function renderApplicantCard(a) {
       ${a.note ? `<p class="app-note">${esc(a.note)}</p>` : ""}
     </div>
     <div class="app-acts">
-      ${a.status !== "invited" ? `<button type="button" class="btn sm" data-act="app-status" data-id="${esc(a.id)}" data-status="invited">Пригласить</button>` : ""}
+      <button type="button" class="btn sm ghost icon-only app-invite" ${a.status === "invited" ? 'disabled aria-label="Уже приглашён" title="Уже приглашён"' : `data-act="app-status" data-id="${esc(a.id)}" data-status="invited" aria-label="Пригласить" title="Пригласить"`}>${icon("check")}</button>
       <a class="btn sm ghost icon-only" href="${pageHref("/chats")}" aria-label="Написать в чат" title="Написать в чат">${icon("message")}</a>
       ${a.status !== "rejected" ? `<button type="button" class="btn sm ghost icon-only" data-act="app-status" data-id="${esc(a.id)}" data-status="rejected" aria-label="Отклонить" title="Отклонить">${icon("x")}</button>` : ""}
     </div>

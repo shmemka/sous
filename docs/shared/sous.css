@@ -75,6 +75,10 @@ ul{margin:0;padding:0;list-style:none}
 .btn.done,.btn.done:hover{background:rgba(66,201,122,.14);color:var(--ok);cursor:default}
 .btn.done:active{transform:none}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.app-invite{color:var(--ok)}
+.btn.app-invite:hover:not(:disabled){background:rgba(66,201,122,.14);color:var(--ok)}
+.btn.app-invite:disabled{opacity:.38;color:var(--text-3);cursor:not-allowed}
+.btn.app-invite:disabled:hover{background:transparent}
 .link{color:var(--text-2);font-size:14px;font-weight:500;transition:color .16s var(--ease)}
 .link:hover{color:var(--text)}
 .link.accent{color:var(--primary);font-weight:600}
