@@ -304,9 +304,9 @@ function indexView() {
       <h1>Счета на оплату</h1>
       <p>Актуальные счета на подписки и услуги платформы, а также квитанции по оплаченным заказам</p>
     </div>
-    <form class="search" data-act-submit="inv-search">
-      <span class="s-field">${icon("search")}<input type="search" data-inv-q value="${esc(state.invQ)}" placeholder="Название услуги или номер счёта" aria-label="Поиск счетов"></span>
-      ${dd({ key: "inv-status", value: state.invFilter, options: [["all", "Все счета"], ["due", "К оплате"], ["paid", "Оплаченные"]], bare: true, label: "Статус счёта" })}
+    <form class="search" role="search" data-act-submit="inv-search">
+      <label class="s-field">${icon("search", "lg")}<input type="search" data-inv-q value="${esc(state.invQ)}" placeholder="Название услуги или номер счёта" aria-label="Поиск счетов" autocomplete="off"></label>
+      <div class="s-field s-city">${dd({ key: "inv-status", value: state.invFilter, options: [["all", "Все счета"], ["due", "К оплате"], ["paid", "Оплаченные"]], variant: "bare", label: "Статус счёта" })}</div>
       <button class="btn primary" type="submit">Найти</button>
     </form>
     <div id="inv-list-box">${renderInvoicesList()}</div>
