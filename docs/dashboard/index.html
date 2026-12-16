@@ -843,7 +843,7 @@ function billingTab() {
     ? plural(dueInvs.length, "счёт на оплату", "счёта на оплату", "счетов на оплату")
     : "Все счета оплачены";
   const invSub = dueInvs.length
-    ? `На сумму ${fmt(dueSum)} ₽ · открыть список счетов`
+    ? `На сумму ${fmt(dueSum)} ₽`
     : `Всего ${plural(DASH_INVOICES.length, "счёт", "счёта", "счетов")} · история и квитанции`;
   return `<section class="panel">
       <div class="panel-head"><h2>Подписка</h2></div>
