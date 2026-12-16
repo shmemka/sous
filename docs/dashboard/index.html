@@ -13,19 +13,25 @@
 <style>
 .dash-wrap{padding:24px 0 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-width:0}
-.dash-user{display:flex;align-items:center;gap:14px;min-width:0;max-width:100%}
-.dash-user>div{min-width:0}
+.dash-user{display:flex;align-items:center;gap:14px;min-width:0;max-width:100%;flex:1 1 260px}
+.dash-user>div{min-width:0;flex:1}
+.dash-user .tile{flex:none}
 .dash-avatar{width:48px;height:48px;border-radius:14px;background:var(--accent-fill);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
-.dash-user h1{font:700 clamp(24px,3vw,32px)/1.1 var(--font-display);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dash-user p{font-size:14px;color:var(--text-2);margin-top:2px}
+.dash-user h1{font:700 clamp(22px,3vw,32px)/1.12 var(--font-display);display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%}
+.dash-name{min-width:0;overflow-wrap:anywhere}
+.dash-user p{font-size:14px;color:var(--text-2);margin-top:2px;overflow-wrap:anywhere}
 .dash-acts{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:none;max-width:100%}
 @media (max-width:640px){
-  .dash-acts{width:100%;gap:6px;flex-wrap:nowrap}
-  .dash-acts .btn{padding:0 10px;font-size:13px;gap:6px;min-height:38px}
-  .dash-acts .btn.icon-only{width:38px;min-width:38px;padding:0;flex:none}
-  .dash-acts .btn.primary{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .dash-acts{width:100%;gap:8px;flex-wrap:nowrap}
+  .dash-acts .btn{padding:0 12px;font-size:13px;gap:6px;min-height:44px}
+  .dash-acts .btn.icon-only{width:44px;min-width:44px;padding:0;flex:none}
+  .dash-acts .btn.primary{flex:1 1 auto;min-width:0;white-space:normal;text-align:center;line-height:1.2}
 }
-.dash-shell{display:grid;grid-template-columns:196px minmax(0,1fr) 304px;gap:20px;align-items:start}
+@media (max-width:480px){
+  .dash-acts{flex-wrap:wrap}
+  .dash-acts .btn.primary{flex:1 0 100%;min-height:44px}
+}
+.dash-shell{display:grid;grid-template-columns:196px minmax(0,1fr) 304px;gap:20px;align-items:start;min-width:0}
 .dash-shell.no-rail{grid-template-columns:196px minmax(0,1fr)}
 .dash-side{padding:8px;align-self:start;margin-top:0;min-width:0}
 .dash-nav{display:grid;gap:4px}
@@ -34,7 +40,12 @@
 .dash-nav-btn[aria-current="page"]{background:var(--seg-on);color:var(--text);font-weight:600}
 .dash-nav-btn .icon{color:var(--text-3);flex:none}
 .dash-nav-btn[aria-current="page"] .icon{color:var(--primary)}
-.dash-main,.dash-rail{display:grid;gap:16px;min-width:0}
+.dash-main,.dash-rail{display:grid;gap:16px;min-width:0;max-width:100%}
+.dash-main>.panel,.dash-rail>.panel{min-width:0;max-width:100%}
+.dash-av-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--fill)}
+.dash-av-row .tile{width:52px;height:52px;font-size:17px;flex:none}
+.field-err{font-size:12.5px;color:var(--danger);font-weight:500;margin-top:4px}
+.input[aria-invalid="true"]{box-shadow:0 0 0 1.5px var(--danger)}
 .kpi-list{display:grid;gap:0}
 .kpi-row{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);text-align:left;transition:opacity .16s var(--ease)}
 .kpi-row:first-child{padding-top:2px}
@@ -111,11 +122,16 @@
 .bill-st.muted{color:var(--text-3)}
 .bill-row-end{display:flex;align-items:center;gap:12px;justify-self:end}
 .bill-row-end strong{font-size:15px;font-weight:700;white-space:nowrap}
-.set-list{display:grid;gap:10px}
-.set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;border-radius:12px;background:var(--fill)}
-.set-row-info{min-width:0;display:grid;gap:2px}
-.set-row-info b{font-size:14px;font-weight:600;color:var(--text)}
-.set-row-info span{font-size:12.5px;color:var(--text-3);line-height:1.4}
+.set-list{display:grid;gap:10px;min-width:0;max-width:100%}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;padding:12px 14px;border-radius:12px;background:var(--fill);min-width:0;max-width:100%}
+.set-row-info{min-width:0;flex:1 1 160px;display:grid;gap:2px}
+.set-row-info b{font-size:14px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.set-row-info span{font-size:12.5px;color:var(--text-3);line-height:1.4;overflow-wrap:anywhere}
+.set-row .switch,.set-row .btn,.set-row .bill-st{flex:none}
+@media (max-width:480px){
+  .set-row{flex-wrap:wrap}
+  .set-row-info{flex:1 1 100%}
+}
 .danger-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .guest-box{max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start}
 .app-list{display:grid}
@@ -211,7 +227,7 @@ const ROLE_DATA = {
     city: "Казань", publicHref: "/companies/company-001", primaryLabel: "Разместить вакансию", primaryHref: "/vacancies#/new", itemsTab: "Вакансии",
     metrics: [["12", "активных вакансий", "+2 за неделю"], ["38", "откликов", "7 новых"], ["3", "смены на неделе", "1 ждёт подтверждения"], ["10", "рейтинг студии", "42 отзыва"]],
     tasks: [
-      { id: "emp-replies", title: "Ответить на 7 откликов", meta: "Мастер по PPF, до завтра", urgent: true, href: "/vacancies/vac-022" },
+      { id: "emp-replies", title: "Ответить на отклики кандидатов", meta: "Мастер по PPF, до завтра", urgent: true, href: "#/responses" },
       { id: "emp-gig", title: "Подтвердить 1 смену", meta: "Михаил Соколов, Универсал на выходные", urgent: false, href: "/gigs/gig-016" },
     ],
     items: [
@@ -223,7 +239,7 @@ const ROLE_DATA = {
     city: "Москва", publicHref: "/specialists/worker-001", primaryLabel: "Редактировать резюме", primaryIcon: "edit", primaryHref: "/resume/resume-001/edit", itemsTab: "Отклики и смены",
     metrics: [["82%", "заполнено резюме", "+12% за месяц"], ["7", "откликов", "2 приглашения"], ["2", "смены", "ближайшая в сб"], ["10", "рейтинг", "18 отзывов"]],
     tasks: [
-      { id: "wrk-invite", title: "Принять приглашение от Shine&Go", meta: "Мастер по PPF, до завтра", urgent: true, href: "/vacancies/vac-022" },
+      { id: "wrk-invite", title: "Принять приглашение от Shine&Go", meta: "Мастер по PPF, до завтра", urgent: true, href: "/vacancies/#/v/vac-022?invite=1" },
       { id: "wrk-cert", title: "Добавить сертификат в резюме", meta: "Ускорит отклики студий", urgent: false, href: "/resume/resume-001/edit" },
     ],
     items: [
@@ -264,8 +280,7 @@ const ROLE_DATA = {
       { title: "Сканер QR-кодов на кассе", meta: "Проверка промокодов и погашение на точке", href: "/promos/scan", label: "Открыть сканер" }
     ],
     items: [
-      { id: "p1", title: "Кэшбэк до 3 000 ₽ за химчистку", meta: "Осталось 42 активации", val: "до 3 000 ₽", href: "/promos/promo-001" },
-      { id: "p2", title: "Скидка 20% на керамику", meta: "По QR-коду до 15 декабря", val: "−20%", href: "/promos/promo-002" }
+      { id: "p1", title: "Кэшбэк до 3 000 ₽ за химчистку", meta: "Осталось 42 активации", val: "до 3 000 ₽", href: "/promos/#/v/promo-001" }
     ]
   }
 };
@@ -275,14 +290,19 @@ const BASE_BLOCKED = [
   { id: "blk-2", name: "Нарушитель Правил", role: "Специалист", date: "24 ноября 2026", reason: "Неявка на подтверждённую смену без предупреждения" }
 ];
 function loadBlocked() {
-  try {
-    const raw = JSON.parse(read(`sous-blocked-${read("sous-role", "guest")}`, "null") || "null");
-    if (Array.isArray(raw)) return raw;
-  } catch {}
+  const prof = SousStore.currentProfile();
+  if (prof && Array.isArray(prof.blocked)) return prof.blocked;
   return [...BASE_BLOCKED];
 }
 let BLOCKED = loadBlocked();
-function saveBlocked() { write(`sous-blocked-${state.role || "guest"}`, JSON.stringify(BLOCKED)); }
+function saveBlocked() {
+  const prof = SousStore.currentProfile();
+  if (prof) {
+    prof.blocked = BLOCKED;
+    SousStore.save();
+  }
+  write(`sous-blocked-${state.role || "guest"}`, JSON.stringify(BLOCKED));
+}
 
 const BASE_PAYMENTS = [
   { id: "pay-6", invoice: "payment-006", title: "Тариф «Профессиональный»", date: "15.12.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Оплачено", tone: "ok" },
@@ -319,11 +339,15 @@ function renderPaymentRow(p) {
   </div>`;
 }
 function loadPrivacy() {
-  try {
-    const p = JSON.parse(read(`sous-privacy-${read("sous-role", "guest")}`, "null") || "null");
-    if (p && typeof p === "object") return p;
-  } catch {}
-  return { online: true, messages: true, phoneAfter: true, push: true };
+  const prof = SousStore.currentProfile();
+  if (prof?.privacy) {
+    return {
+      online: prof.privacy.online !== false,
+      messages: prof.privacy.messages !== false,
+      phoneVisibility: prof.phoneVisibility || "after_confirm",
+    };
+  }
+  return { online: true, messages: true, phoneVisibility: "after_confirm" };
 }
 function roleReports() {
   try {
@@ -474,14 +498,16 @@ function renderDashApplicantCard(a) {
 
 Object.assign(state, {
   tab: "overview",
-  syncedRole: read("sous-role", "guest"),
-  tariff: read(`sous-tariff-${read("sous-role", "guest")}`, "Профессиональный"),
-  autoPay: read(`sous-autopay-${read("sous-role", "guest")}`, "1") !== "0",
+  syncedProfileId: SousStore.getSession().profileId || "guest",
+  tariff: SousStore.getProfileSub().tariff,
+  autoPay: SousStore.getProfileSub().autoPay,
   payStatusFilter: "Все",
   appFilter: "all",
   teamSubTab: "members",
   pausedIds: loadPausedIds(read("sous-role", "guest")),
-  privacy: loadPrivacy()
+  privacy: loadPrivacy(),
+  profileDraft: null,
+  profileErrs: {},
 });
 
 function guestView() {
@@ -489,27 +515,53 @@ function guestView() {
     <section class="panel guest-box">
       <span class="tile">${icon("user", "lg")}</span>
       <h1 style="font:700 28px/1.1 var(--font-display)">Личный кабинет</h1>
-      <p class="prose">Войдите по телефону, чтобы управлять публикациями, откликами, профилем, подпиской и настройками безопасности.</p>
-      <button class="btn primary" data-act="login">${icon("login")}Войти по телефону</button>
+      <p class="prose">Войдите по телефону или создайте профиль по своей роли, чтобы управлять публикациями, откликами и настройками.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" data-act="login">${icon("login")}Войти по телефону</button>
+        <a class="btn" href="${pageHref("/login/#/register")}" data-act="auth-full">Зарегистрироваться</a>
+      </div>
     </section>
   </div>`;
 }
 
 function dashHeader(d) {
   const u = roleAccountProfile(state.role);
+  const prof = SousStore.currentProfile();
+  const org = SousStore.currentOrg();
   const isEmp = isEmployeeSession();
+  const avId = isEmp ? (u.name || "emp") : (prof?.publicId || prof?.id || state.role);
+  const avAttrs = (!isEmp && prof?.avatarRemoved) ? ' data-av-removed="1"' : ((!isEmp && prof?.avatar) ? ` data-av-src="${esc(prof.avatar)}"` : "");
+  const isPerson = isEmp || state.role === "worker" || state.role === "client";
+  const showVerified = !isEmp && state.role !== "client" && prof?.verifiedStatus === "verified";
+  const subtitle = isEmp
+    ? `${esc(u.orgName || "")} · ${esc(u.memberRole || "Сотрудник")}${u.memberBranch ? `, филиал «${esc(u.memberBranch)}»` : ""}`
+    : `${esc(u.label)}, ${esc(prof?.city || d.city)}`;
+
+  let pubHref = d.publicHref;
+  let pubLabel = "Профиль";
+  if (state.role === "worker") { pubHref = `/specialists/#/v/${prof?.publicId || "worker-001"}`; pubLabel = "Моё резюме"; }
+  else if (state.role === "employer") { pubHref = `/companies/#/v/${org?.publicId || "company-001"}`; pubLabel = "Страница компании"; }
+  else if (state.role === "supplier") { pubHref = `/suppliers/#/v/${org?.publicId || "sup-001"}`; pubLabel = "Страница поставщика"; }
+  else if (state.role === "partner") { pubHref = `/promos/#/partner/${org?.publicId || "partner-001"}`; pubLabel = "Страница партнёра"; }
+
+  const showPublic = !isEmp && state.role !== "client" && !prof?.publicHidden;
+  const canPrimary = state.role === "worker" || state.role === "client"
+    || (state.role === "employer" && canAct("manageVacancies"))
+    || (state.role === "supplier" && canAct("manageSupply"))
+    || (state.role === "partner" && canAct("managePromos"));
+
   return `<div class="dash-head">
     <div class="dash-user">
-      <span class="tile ${state.role === "worker" || state.role === "client" ? "round" : "sq"}" style="width:52px;height:52px;font-size:17px">${esc(u.initials || "СО")}</span>
+      <span class="tile ${isPerson ? "round" : "sq"}" data-av-id="${esc(avId)}"${avAttrs} style="width:52px;height:52px;font-size:17px">${esc(u.initials || "СО")}</span>
       <div>
-        <h1>${esc(u.name || "Профиль")}${state.role === "client" ? "" : verifiedMark(state.role === "worker" ? "person" : "company")}</h1>
-        <p>${isEmp ? `Сотрудник организации ${esc(u.name)}, рабочий доступ` : `${esc(u.label)}, ${esc(d.city)}`}</p>
+        <h1><span class="dash-name">${esc(u.name || "Профиль")}</span>${showVerified ? verifiedMark(state.role === "worker" ? "person" : "company") : ""}</h1>
+        <p>${subtitle}</p>
       </div>
     </div>
     <div class="dash-acts">
-      <button type="button" class="btn ghost icon-only" data-act="share-profile" aria-label="Поделиться профилем" title="Поделиться профилем">${icon("link")}</button>
-      <a class="btn" href="${pageHref(d.publicHref)}">${icon("eye")}Профиль</a>
-      <a class="btn primary" href="${pageHref(d.primaryHref)}">${icon(d.primaryIcon || "plus")}${esc(d.primaryLabel)}</a>
+      ${showPublic ? `<button type="button" class="btn ghost icon-only" data-act="share-profile" aria-label="Поделиться профилем" title="Поделиться профилем">${icon("link")}</button>` : ""}
+      ${showPublic ? `<a class="btn" href="${pageHref(pubHref)}">${icon("eye")}${pubLabel}</a>` : ""}
+      ${canPrimary ? `<a class="btn primary" href="${pageHref(d.primaryHref)}">${icon(d.primaryIcon || "plus")}${esc(d.primaryLabel)}</a>` : ""}
     </div>
   </div>`;
 }
@@ -520,9 +572,10 @@ function dashSidebar(d) {
   const nav = [
     ["overview", "Обзор", "pages"],
     ["items", d.itemsTab, "briefcase"],
-    ...(isBiz && !isEmp ? [["team", "Команда", "apps"]] : []),
+    ...(state.role === "employer" && canAct("manageResponses") ? [["responses", "Отклики", "message"]] : []),
+    ...(isBiz && canAct("manageTeam") ? [["team", "Команда", "apps"]] : []),
     ["profile", "Профиль", "user"],
-    ...(isEmp ? [] : [["billing", "Подписка", "creditCard"]]),
+    ...(canAct("manageBilling") ? [["billing", "Подписка", "creditCard"]] : []),
     ["privacy", "Безопасность", "shield"]
   ];
   return `<div class="panel dash-side"><nav class="dash-nav" aria-label="Разделы кабинета">
@@ -557,18 +610,28 @@ function overviewTab(d) {
 }
 
 function dashRail(d) {
+  const prof = SousStore.currentProfile();
+  const metrics = state.role === "employer"
+    ? (() => {
+        const apps = allApplicants();
+        const freshN = apps.filter((a) => a.status === "new").length;
+        return [[String(roleItems(d).length), "активных вакансий", "в работе"], [String(apps.length), "откликов", `${freshN} новых`], ...d.metrics.slice(2)];
+      })()
+    : d.metrics;
+  const metricTab = (idx) => state.role === "employer" && idx === 1 ? "responses" : "items";
   const summary = `<section class="panel">
     <div class="panel-head" style="margin-bottom:10px"><h2>Сводка</h2><button class="link" data-act="tab" data-tab="items" style="font-size:12px">${esc(d.itemsTab)}</button></div>
-    <div class="kpi-list">${d.metrics.map(([v, l, sub]) => `<button type="button" class="kpi-row" data-act="tab" data-tab="items"><div><span>${esc(l)}</span><small>${esc(sub)}</small></div><b class="num">${esc(v)}</b></button>`).join("")}</div>
+    <div class="kpi-list">${metrics.map(([v, l, sub], idx) => `<button type="button" class="kpi-row" data-act="tab" data-tab="${metricTab(idx)}"><div><span>${esc(l)}</span><small>${esc(sub)}</small></div><b class="num">${esc(v)}</b></button>`).join("")}</div>
   </section>`;
-  const plan = isEmployeeSession()
+  const isFree = state.tariff === "Базовый";
+  const plan = !canAct("manageBilling")
     ? `<section class="panel rail-plan">
         <div class="rail-plan-top"><h3>Тариф «${esc(state.tariff)}»</h3><span class="st-ok">Активен</span></div>
         <p>Управление тарифом и оплатой доступно владельцу организации.</p>
       </section>`
     : `<section class="panel rail-plan">
-        <div class="rail-plan-top"><h3>Тариф «${esc(state.tariff)}»</h3><span class="st-ok">Активен</span></div>
-        <p>Следующее списание 15 декабря. ${state.autoPay ? "Автопродление включено." : "Автопродление отключено."}</p>
+        <div class="rail-plan-top"><h3>Тариф «${esc(state.tariff)}»</h3><span class="st-ok">${isFree ? "Бесплатный" : "Активен"}</span></div>
+        <p>${isFree ? "Базовые возможности платформы без списаний." : (state.autoPay ? "Следующее списание 15 декабря. Автопродление включено." : "Действует до 15 декабря. Автопродление отключено.")}</p>
         <button type="button" class="btn sm block" data-act="tab" data-tab="billing">Управлять подпиской</button>
       </section>`;
   return `<aside class="dash-rail">${summary}${plan}</aside>`;
@@ -631,39 +694,65 @@ const ROLE_PREFS = {
 function loadRolePrefs() {
   const defs = {};
   (ROLE_PREFS[state.role] || ROLE_PREFS.employer).forEach(([k, , , d]) => { defs[k] = d; });
-  try {
-    const saved = JSON.parse(read(`sous-role-prefs-${state.role || "guest"}`, "null") || "null");
-    return saved && typeof saved === "object" ? { ...defs, ...saved } : defs;
-  } catch { return defs; }
+  const prof = SousStore.currentProfile();
+  if (prof?.prefs && typeof prof.prefs === "object") return { ...defs, ...prof.prefs };
+  return defs;
 }
 function saveRolePrefs(p) {
+  const prof = SousStore.currentProfile();
+  if (prof) {
+    prof.prefs = p;
+    SousStore.save();
+  }
   write(`sous-role-prefs-${state.role || "guest"}`, JSON.stringify(p));
 }
 
 function profileTab(d) {
   const u = roleAccountProfile(state.role);
+  const prof = SousStore.currentProfile();
+  const isEmp = isEmployeeSession();
   const prefs = loadRolePrefs();
   const roleItemsList = ROLE_PREFS[state.role] || ROLE_PREFS.employer;
   const isLight = document.documentElement.dataset.theme === "light";
-  const defaultBio = state.role === "worker"
-    ? "Опыт работы в детейлинге и автосервисе, аккуратный подход к материалам и срокам."
-    : state.role === "client"
-      ? "Выбираю проверенные студии рядом и оставляю честные отзывы после обслуживания."
-      : "Работаем по понятным стандартам качества и быстро отвечаем на обращения.";
+  const isPerson = state.role === "worker" || state.role === "client" || isEmp;
+  const dr = state.profileDraft || {};
+  const errs = state.profileErrs || {};
+  const nameVal = dr.name !== undefined ? dr.name : (isEmp ? (u.name || "") : (prof?.name ?? u.name ?? ""));
+  const cityVal = dr.city !== undefined ? dr.city : (prof?.city ?? d.city ?? "");
+  const phoneVal = dr.contactPhone !== undefined ? dr.contactPhone : (prof?.contactPhone ?? u.phone ?? "");
+  const emailVal = dr.email !== undefined ? dr.email : (prof?.email ?? u.email ?? "");
+  const bioVal = dr.bio !== undefined ? dr.bio : (prof?.bio ?? "");
+  const nameLabel = isPerson ? "Имя и фамилия" : "Название компании";
+  const bioLabel = state.role === "supplier" ? "О поставщике" : state.role === "partner" ? "О партнёре" : isPerson ? "О себе" : "О компании";
+  const avId = prof?.publicId || prof?.id || state.role;
+  const avRemoved = dr.avatarRemoved !== undefined ? dr.avatarRemoved : Boolean(prof?.avatarRemoved);
+  const avSrc = dr.avatar !== undefined ? dr.avatar : (prof?.avatar || "");
+  const avAttrs = avRemoved ? ' data-av-removed="1"' : (avSrc ? ` data-av-src="${esc(avSrc)}"` : "");
+  const verifiedMap = { none: "Не требуется", unverified: "Не проверено", pending: "На проверке", verified: "Проверено", fix: "Нужно исправить" };
+  const vStatus = verifiedMap[prof?.verifiedStatus || "unverified"] || "Не проверено";
+
   return `<section class="panel">
-    <div class="panel-head"><h2>Данные профиля</h2><a class="btn sm" href="${pageHref(d.publicHref)}">Открыть профиль</a></div>
-    <form class="m-body" style="padding:0" data-act-submit="save-profile">
-      <div class="grid2">
-        <label class="field"><span>Имя или название</span><input class="input" name="name" required value="${esc(u.name || "")}"></label>
-        <label class="field"><span>Город</span><input class="input" name="city" required value="${esc(u.city || d.city || "")}"></label>
+    <div class="panel-head"><h2>${isEmp ? "Рабочий профиль сотрудника" : "Данные профиля"}</h2><span class="st-muted">Статус проверки: ${esc(vStatus)}</span></div>
+    <form class="m-body" id="profile-form" style="padding:0" data-act-submit="save-profile" novalidate>
+      <div class="dash-av-row">
+        <span class="tile ${isPerson ? "round" : "sq"}" data-av-id="${esc(avId)}"${avAttrs}>${esc(initials(nameVal || "СО"))}</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <label class="btn sm" style="cursor:pointer">Загрузить фото<input type="file" class="sr-only" accept="image/png,image/jpeg,image/webp" data-act="avatar-pick"></label>
+          ${!avRemoved ? `<button type="button" class="btn sm ghost" data-act="avatar-remove">Удалить фото</button>` : ""}
+        </div>
       </div>
       <div class="grid2">
-        <label class="field"><span>Телефон</span><input class="input num" name="phone" required value="${esc(u.phone || "")}" placeholder="+7 (___) ___-__-__"></label>
-        <label class="field"><span>Email</span><input class="input" type="email" name="email" value="${esc(u.email || "")}" placeholder="name@example.ru"></label>
+        <label class="field"><span>${nameLabel}</span><input class="input" name="name" required value="${esc(nameVal)}"${errs.name ? ' aria-invalid="true" aria-describedby="err-name"' : ""}>${errs.name ? `<span class="field-err" id="err-name">${esc(errs.name)}</span>` : ""}</label>
+        <label class="field"><span>Город</span><input class="input" name="city" required value="${esc(cityVal)}"${errs.city ? ' aria-invalid="true" aria-describedby="err-city"' : ""}>${errs.city ? `<span class="field-err" id="err-city">${esc(errs.city)}</span>` : ""}</label>
       </div>
-      <label class="field"><span>О профиле</span><textarea class="textarea" name="bio">${esc(u.bio || defaultBio)}</textarea></label>
+      <div class="grid2">
+        <label class="field"><span>Телефон для связи <small style="color:var(--text-3);font-weight:400">(публичный)</small></span><input class="input num" type="tel" inputmode="tel" name="phone" required value="${esc(phoneVal)}" placeholder="+7 (999) 000-00-00"${errs.phone ? ' aria-invalid="true" aria-describedby="err-phone"' : ""}>${errs.phone ? `<span class="field-err" id="err-phone">${esc(errs.phone)}</span>` : ""}</label>
+        <label class="field"><span>Email</span><input class="input" type="email" name="email" value="${esc(emailVal)}" placeholder="name@example.ru"${errs.email ? ' aria-invalid="true" aria-describedby="err-email"' : ""}>${errs.email ? `<span class="field-err" id="err-email">${esc(errs.email)}</span>` : ""}</label>
+      </div>
+      <label class="field"><span>${bioLabel}</span><textarea class="textarea" name="bio" placeholder="Коротко расскажите о себе или компании">${esc(bioVal)}</textarea></label>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px">
-        <button class="btn primary" type="submit">Сохранить</button>
+        ${state.profileDraft ? `<button class="btn" type="button" data-act="discard-profile">Сбросить</button>` : ""}
+        <button class="btn primary" type="submit">Сохранить изменения</button>
       </div>
     </form>
   </section>
@@ -679,32 +768,38 @@ function profileTab(d) {
         <button type="button" class="btn sm" data-act="toggle-theme">${icon(isLight ? "moon" : "sun")}${isLight ? "Включить тёмную" : "Включить светлую"}</button>
       </div>
     </div>
-  </section>${state.role === "employer" ? (() => {
-    const apps = allApplicants().filter((a) => state.appFilter === "all" || a.status === state.appFilter);
-    return `<section class="panel" id="emp-responses">
-      <div class="panel-head">
-        <h2>Отклики кандидатов</h2>
-        <div style="width:min(190px,100%)">${dd({ key: "app-filter", value: state.appFilter, options: [["all", "Все"], ["new", "Новые"], ["invited", "Приглашённые"], ["rejected", "Отклонённые"]], label: "Статус" })}</div>
-      </div>
-      ${apps.length ? `<div class="app-list">${apps.map(renderDashApplicantCard).join("")}</div>` : `<p class="muted" style="font-size:14px">Откликов с таким статусом нет</p>`}
-    </section>`;
-  })() : ""}`;
+  </section>`;
+}
+
+function responsesTab() {
+  if (!canAct("manageResponses")) {
+    return `<section class="panel"><h2>Отклики кандидатов</h2><p class="prose" style="margin-top:8px">Просмотр откликов не включён в ваши права сотрудника.</p></section>`;
+  }
+  const apps = allApplicants().filter((a) => state.appFilter === "all" || a.status === state.appFilter);
+  return `<section class="panel" id="emp-responses">
+    <div class="panel-head">
+      <h2>Отклики кандидатов</h2>
+      <div style="width:min(190px,100%)">${dd({ key: "app-filter", value: state.appFilter, options: [["all", "Все"], ["new", "Новые"], ["invited", "Приглашённые"], ["rejected", "Отклонённые"]], label: "Статус" })}</div>
+    </div>
+    ${apps.length ? `<div class="app-list">${apps.map(renderDashApplicantCard).join("")}</div>` : `<p class="muted" style="font-size:14px">Откликов с таким статусом нет</p>`}
+  </section>`;
 }
 
 function billingTab() {
-  if (isEmployeeSession()) {
+  if (!canAct("manageBilling")) {
     return `<section class="panel"><h2>Подписка и оплата</h2><p class="prose" style="margin-top:8px">Вы вошли как сотрудник компании. Просмотр и изменение тарифа, а также оплата счетов доступны только владельцу аккаунта.</p></section>`;
   }
-  const price = state.tariff === "Базовый" ? "0 ₽" : state.tariff === "Студия+" ? "5 990 ₽" : "2 990 ₽";
+  const isFree = state.tariff === "Базовый";
+  const price = isFree ? "0 ₽" : state.tariff === "Студия+" ? "5 990 ₽" : "2 990 ₽";
   const hist = allPayments();
   return `<section class="panel">
       <div class="panel-head"><h2>Подписка</h2><a class="btn sm" href="${pageHref("/payments")}">Счета и оплата</a></div>
       <div class="plan-box">
-        <div><h3>${esc(state.tariff)}</h3><p style="font-size:13px;color:var(--text-3);margin-top:4px">Следующее списание 15 декабря 2026, Mir 4242</p></div>
+        <div><h3>${esc(state.tariff)}</h3><p style="font-size:13px;color:var(--text-3);margin-top:4px">${isFree ? "Бесплатный тариф без списаний" : (state.autoPay ? "Следующее списание 15 декабря 2026, Mir 4242" : "Действует до 15 декабря 2026, автопродление отключено")}</p></div>
         <div class="plan-price num">${price} <small style="font-size:13px;color:var(--text-3);font-weight:500">/ мес</small></div>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px">
-        <label class="toggle-row" style="justify-content:flex-start"><span>Автопродление</span><input class="switch" type="checkbox" data-act="toggle-autopay" ${state.autoPay ? "checked" : ""}></label>
+        ${isFree ? `<span></span>` : `<label class="toggle-row" style="justify-content:flex-start"><span>Автопродление</span><input class="switch" type="checkbox" data-act="toggle-autopay" ${state.autoPay ? "checked" : ""}></label>`}
         <button class="btn primary" data-act="compare-tariffs">Сменить тариф</button>
       </div>
     </section>
@@ -717,23 +812,27 @@ function billingTab() {
 function privacyTab() {
   BLOCKED = loadBlocked();
   const reports = roleReports();
-  const u = roleAccountProfile(state.role);
+  const acc = SousStore.currentAccount();
+  const prof = SousStore.currentProfile();
+  const loginPhone = acc?.loginPhone || "";
+  const phoneStatus = loginPhone ? (acc?.loginPhoneStatus === "verified" ? ["ok", "Подтверждён"] : ["warn", "Не подтверждён"]) : ["muted", "Не указан"];
+  const sessions = Array.isArray(acc?.activeSessions) && acc.activeSessions.length ? acc.activeSessions : [{ id: "sess-cur", label: "Этот браузер, активна сейчас", current: true }];
+  const visVal = prof?.phoneVisibility || "after_confirm";
   const rows = [
     ["online", "Показывать статус в сети", "Собеседники в чатах видят, что вы сейчас на платформе", state.privacy.online],
-    ["messages", "Личные сообщения от новых контактов", "Кандидаты, клиенты и партнёры могут написать первыми", state.privacy.messages],
-    ["phoneAfter", "Скрывать телефон до подтверждения", "Номер открывается только после отклика или согласия", state.privacy.phoneAfter]
+    ["messages", "Личные сообщения от новых контактов", "Кандидаты, клиенты и партнёры могут написать первыми", state.privacy.messages]
   ];
   return `<section class="panel">
-      <div class="panel-head"><h2>Вход и активные сессии</h2></div>
+      <div class="panel-head"><h2>Вход и активные сессии</h2><button type="button" class="btn sm" data-act="logout">${icon("login")}${isEmployeeSession() ? "Выйти из рабочего профиля" : "Выйти из аккаунта"}</button></div>
       <div class="set-list">
         <div class="set-row">
-          <div class="set-row-info"><b>Телефон для входа</b><span>${esc(u.phone || read("sous-auth-phone", "") || "Не указан")}</span></div>
-          <span class="bill-st ok">Подтверждён</span>
+          <div class="set-row-info"><b>Телефон для входа</b><span>${esc(loginPhone || "Не указан")} · <span class="st-${phoneStatus[0]}">${phoneStatus[1]}</span></span></div>
+          ${isEmployeeSession() ? "" : `<button type="button" class="btn sm" data-act="change-login-phone">Изменить номер</button>`}
         </div>
-        <div class="set-row">
-          <div class="set-row-info"><b>Текущая сессия</b><span>Этот браузер, активна сейчас</span></div>
-          <button type="button" class="btn sm" data-act="end-sessions">Завершить другие</button>
-        </div>
+        ${sessions.map((s) => `<div class="set-row">
+          <div class="set-row-info"><b>${s.current ? "Текущая сессия" : "Другая сессия"}</b><span>${esc(s.label)}</span></div>
+          ${s.current && sessions.length > 1 ? `<button type="button" class="btn sm" data-act="end-sessions">Завершить другие</button>` : `<span class="st-ok">Активна</span>`}
+        </div>`).join("")}
       </div>
     </section>
     <section class="panel">
@@ -741,7 +840,12 @@ function privacyTab() {
       <div class="set-list">${rows.map(([k, label, sub, val]) => `<label class="set-row">
         <span class="set-row-info"><b>${esc(label)}</b><span>${esc(sub)}</span></span>
         <input class="switch" type="checkbox" data-priv="${k}" ${val ? "checked" : ""}>
-      </label>`).join("")}</div>
+      </label>`).join("")}
+        <div class="set-row">
+          <div class="set-row-info"><b>Видимость телефона для связи</b><span>Кто видит номер в карточке и откликах</span></div>
+          <div style="width:min(240px,100%)">${dd({ key: "phone-vis", value: visVal, options: [["none", "Никому"], ["after_confirm", "После подтверждения контакта"], ["all", "Всем авторизованным"]], label: "Видимость телефона" })}</div>
+        </div>
+      </div>
     </section>
     <section class="panel">
       <div class="panel-head"><h2>Блокировки и жалобы</h2></div>
@@ -752,15 +856,15 @@ function privacyTab() {
         </div>
         ${reports.length ? reports.map((rep) => `<div class="set-row">
           <div class="set-row-info"><b>${esc(rep.target)}: ${esc(rep.kind)}</b><span>${esc(rep.date)}${rep.reason ? `, ${esc(rep.reason)}` : ""}</span></div>
-          <span class="bill-st ok">${esc(rep.status)}</span>
+          <span class="bill-st muted">${esc(rep.status)}</span>
         </div>`).join("") : `<div class="set-row">
           <div class="set-row-info"><b>Жалобы на публикации</b><span>Отправленных жалоб пока нет</span></div>
         </div>`}
       </div>
     </section>
-    ${isEmployeeSession() ? "" : `<section class="panel">
+    ${!canAct("deleteAccount") ? "" : `<section class="panel">
       <div class="danger-row">
-        <div class="set-row-info"><b>Удаление аккаунта</b><span>Публикации, резюме и отклики будут скрыты из каталогов</span></div>
+        <div class="set-row-info"><b>Удаление аккаунта</b><span>Профиль «${esc(prof?.name || "")}», публикации, резюме и отклики будут скрыты из каталогов</span></div>
         <button class="btn sm" style="color:var(--danger)" data-act="del-acc">${icon("trash")}Удалить аккаунт</button>
       </div>
     </section>`}`;
@@ -820,24 +924,29 @@ const DEFAULT_WORKS = [
   { id: "wk2", title: "BMW X5: глубокая химчистка кожи", service: "Химчистка", note: "Восстановление матовости и пропитка салона" }
 ];
 const BIZ_ROLES = new Set(["employer", "supplier", "partner"]);
-function loadRoleList(prefix, fallback) {
-  try {
-    const arr = JSON.parse(read(`sous-${prefix}-${state.role || "employer"}`, "null"));
-    if (Array.isArray(arr)) return arr;
-  } catch {}
-  return fallback.map((x) => ({ ...x, perms: x.perms ? [...x.perms] : undefined }));
+function loadRoleList(prefix) {
+  const org = SousStore.currentOrg();
+  if (org && Array.isArray(org[prefix])) return org[prefix];
+  return [];
 }
 function saveRoleList(prefix, list) {
-  write(`sous-${prefix}-${state.role || "employer"}`, JSON.stringify(list));
+  const org = SousStore.currentOrg();
+  if (org) {
+    org[prefix] = list;
+    SousStore.save();
+  }
 }
-let TEAM_MEMBERS = loadRoleList("team", DEFAULT_TEAM_MEMBERS);
-let BRANCHES = loadRoleList("branches", DEFAULT_BRANCHES);
-let WORKS = loadRoleList("works", DEFAULT_WORKS);
+let TEAM_MEMBERS = loadRoleList("members");
+let BRANCHES = loadRoleList("branches");
+let WORKS = loadRoleList("works");
 
 function teamTab() {
-  if (!BIZ_ROLES.has(state.role) || isEmployeeSession()) {
+  if (!BIZ_ROLES.has(state.role) || !canAct("manageTeam")) {
     return `<section class="panel"><h2>Команда и филиалы</h2><p class="prose" style="margin-top:8px">Раздел доступен только владельцу компании, поставщика или партнёра.</p></section>`;
   }
+  TEAM_MEMBERS = loadRoleList("members");
+  BRANCHES = loadRoleList("branches");
+  WORKS = loadRoleList("works");
   const sub = ["members", "branches", "works"].includes(state.teamSubTab) ? state.teamSubTab : "members";
   const rightAct = sub === "members"
     ? `<button type="button" class="btn sm" data-act="team-roles">Роли</button><button type="button" class="btn sm primary" data-act="team-invite">${icon("plus")}Пригласить</button>`
@@ -847,13 +956,16 @@ function teamTab() {
 
   let body = "";
   if (sub === "members") {
+    const stLbl = { active: ["ok", "Активен"], pending: ["warn", "Ожидает"], revoked: ["danger", "Доступ прекращён"] };
     body = TEAM_MEMBERS.length
-      ? `<div class="tm-list">${TEAM_MEMBERS.map((m) => `<div class="tm-row">
+      ? `<div class="tm-list">${TEAM_MEMBERS.map((m) => {
+          const [stTone, stText] = stLbl[m.status || "active"] || stLbl.active;
+          return `<div class="tm-row">
           <div class="tm-user">
-            <span class="tile round" title="${esc(m.name)}">${initials(m.name)}</span>
+            <span class="tile round" data-av-id="${esc(m.id)}" title="${esc(m.name)}">${initials(m.name)}</span>
             <div class="tm-user-info">
-              <b>${esc(m.name)}</b>
-              <span>${esc(m.phone || "Телефон не указан")}, филиал «${esc(m.branch)}»</span>
+              <b>${esc(m.name)} <span class="st-${stTone}" style="font-size:11.5px;margin-left:6px">${stText}</span></b>
+              <span>${esc(m.phone || "Телефон не указан")}${m.branch ? `, филиал «${esc(m.branch)}»` : ""}</span>
             </div>
           </div>
           <div class="tm-role">
@@ -861,10 +973,13 @@ function teamTab() {
             <div class="tm-perms">${(m.perms || []).map((p) => `<span class="tm-perm">${esc(p)}</span>`).join("")}</div>
           </div>
           <div class="tm-acts">
-            <button type="button" class="btn sm" data-act="team-edit" data-id="${esc(m.id)}">Права</button>
+            ${m.status === "revoked"
+              ? `<button type="button" class="btn sm" data-act="team-restore" data-id="${esc(m.id)}">Вернуть доступ</button>`
+              : `<button type="button" class="btn sm" data-act="team-edit" data-id="${esc(m.id)}">Права</button><button type="button" class="btn sm ghost" data-act="team-revoke" data-id="${esc(m.id)}">${m.status === "pending" ? "Отменить" : "Отозвать"}</button>`}
             <button type="button" class="btn sm ghost icon-only" data-act="team-remove" data-id="${esc(m.id)}" aria-label="Удалить сотрудника" title="Удалить сотрудника">${icon("trash")}</button>
           </div>
-        </div>`).join("")}</div>`
+        </div>`;
+        }).join("")}</div>`
       : `<p class="muted" style="font-size:14px">В команде пока нет приглашённых сотрудников</p>`;
   } else if (sub === "branches") {
     body = `<div class="br-grid">${BRANCHES.map((b) => `<article class="br-card">
@@ -908,8 +1023,9 @@ function dashboardView() {
   document.title = "Личный кабинет · СОУС";
   if (state.role === "guest") return guestView();
   const d = ROLE_DATA[state.role] || ROLE_DATA.employer;
-  const isOverview = !["items", "team", "profile", "billing", "privacy"].includes(state.tab);
+  const isOverview = !["items", "responses", "team", "profile", "billing", "privacy"].includes(state.tab);
   const content = state.tab === "items" ? itemsTab(d)
+    : state.tab === "responses" ? responsesTab()
     : state.tab === "team" ? teamTab()
     : state.tab === "profile" ? profileTab(d)
     : state.tab === "billing" ? billingTab()
@@ -956,34 +1072,110 @@ document.addEventListener("change", (e) => {
   const p = e.target.dataset.priv;
   if (p) {
     state.privacy[p] = e.target.checked;
-    write(`sous-privacy-${state.role || "guest"}`, JSON.stringify(state.privacy));
+    const prof = SousStore.currentProfile();
+    if (prof) {
+      prof.privacy = { ...(prof.privacy || {}), [p]: e.target.checked };
+      SousStore.save();
+    }
     toast("Настройка сохранена", "");
+    return;
+  }
+  if (e.target.dataset.act === "avatar-pick") {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+      toast("Неподдерживаемый формат", "Выберите JPG, PNG или WebP", "info");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.profileDraft = { ...(state.profileDraft || {}), avatar: String(reader.result || ""), avatarRemoved: false };
+      render();
+    };
+    reader.readAsDataURL(file);
     return;
   }
   if (e.target.dataset.act === "toggle-autopay") {
     state.autoPay = e.target.checked;
-    write(`sous-autopay-${state.role || "guest"}`, state.autoPay ? "1" : "0");
+    SousStore.setProfileAutoPay(state.autoPay);
     render();
     toast(state.autoPay ? "Автопродление включено" : "Автопродление отключено", "");
+  }
+});
+document.addEventListener("input", (e) => {
+  const form = e.target.closest("#profile-form");
+  if (!form) return;
+  const fd = new FormData(form);
+  state.profileDraft = {
+    ...(state.profileDraft || {}),
+    name: String(fd.get("name") || ""),
+    city: String(fd.get("city") || ""),
+    contactPhone: String(fd.get("phone") || ""),
+    email: String(fd.get("email") || ""),
+    bio: String(fd.get("bio") || ""),
+  };
+  if (state.profileErrs && e.target.name && state.profileErrs[e.target.name]) {
+    delete state.profileErrs[e.target.name];
+    e.target.removeAttribute("aria-invalid");
   }
 });
 document.addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.target.dataset.actSubmit === "save-profile") {
-    if (!e.target.reportValidity()) return;
     const fd = new FormData(e.target);
-    write("sous-demo-account", JSON.stringify({
-      role: state.role,
-      name: String(fd.get("name") || "").trim() || ROLES[state.role]?.name,
-      city: String(fd.get("city") || "").trim(),
-      phone: String(fd.get("phone") || "").trim(),
-      email: String(fd.get("email") || "").trim(),
-      bio: String(fd.get("bio") || "").trim(),
-    }));
+    const name = String(fd.get("name") || "").trim();
+    const city = String(fd.get("city") || "").trim();
+    const phoneRaw = String(fd.get("phone") || "").trim();
+    const email = String(fd.get("email") || "").trim();
+    const bio = String(fd.get("bio") || "").trim();
+    const errs = {};
+    if (!name) errs.name = "Укажите имя или название";
+    if (!city) errs.city = "Укажите город";
+    if (!isValidRuPhone(phoneRaw)) errs.phone = "Введите российский номер (+7 и 10 цифр)";
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = "Проверьте формат email";
+    if (Object.keys(errs).length) {
+      state.profileErrs = errs;
+      state.profileDraft = { ...(state.profileDraft || {}), name: String(fd.get("name") || ""), city: String(fd.get("city") || ""), contactPhone: phoneRaw, email, bio };
+      render();
+      const firstKey = Object.keys(errs)[0];
+      $(`#profile-form [name="${firstKey === "phone" ? "phone" : firstKey}"]`)?.focus();
+      return;
+    }
+    const patch = {
+      name,
+      city,
+      contactPhone: formatRuPhone(phoneRaw),
+      email,
+      bio,
+    };
+    if (state.profileDraft?.avatarRemoved !== undefined) patch.avatarRemoved = state.profileDraft.avatarRemoved;
+    if (state.profileDraft?.avatar !== undefined) patch.avatar = state.profileDraft.avatar;
+    SousStore.updateProfile(patch);
+    state.profileDraft = null;
+    state.profileErrs = {};
     render();
-    toast("Профиль обновлён", "Изменения сохранены для этого аккаунта");
+    toast("Профиль обновлён", "Изменения сохранены");
+    return;
   }
+  const actSub = e.target.dataset.actSubmit;
+  if (actSub && PAGE.actions[actSub]) PAGE.actions[actSub](e.target, e);
 });
+
+const TAB_TITLES = {
+  overview: "Личный кабинет",
+  items: "Публикации и заявки",
+  responses: "Отклики кандидатов",
+  team: "Команда и филиалы",
+  profile: "Профиль",
+  billing: "Подписка",
+  privacy: "Безопасность",
+};
+function navigateDashTab(nextTab) {
+  const nextHash = nextTab === "overview" ? "#/" : `#/${nextTab}`;
+  state.tab = nextTab;
+  if (location.hash === nextHash) render();
+  else location.hash = nextHash;
+}
 
 const PAGE = {
   section: "/dashboard",
@@ -992,32 +1184,43 @@ const PAGE = {
     if (r === "/blocked") return "/dashboard/blocked";
     if (r === "/billing") return "/dashboard/billing";
     if (r === "/billing/history") return "/dashboard/billing/history";
+    if (r === "/responses") return "/dashboard/responses";
     return "/dashboard";
   },
   onRoute() {
     BLOCKED = loadBlocked();
     state.privacy = loadPrivacy();
-    state.tariff = read(`sous-tariff-${state.role || "guest"}`, "Профессиональный");
-    state.autoPay = read(`sous-autopay-${state.role || "guest"}`, "1") !== "0";
+    const sub = SousStore.getProfileSub();
+    state.tariff = sub.tariff;
+    state.autoPay = sub.autoPay;
     const r = route();
     if (r === "/billing") state.tab = "billing";
     else if (r === "/items") state.tab = "items";
+    else if (r === "/responses") state.tab = "responses";
     else if (r === "/team") state.tab = "team";
     else if (r === "/profile") state.tab = "profile";
     else if (r === "/privacy") state.tab = "privacy";
+    else if (r === "/" || r === "") state.tab = "overview";
+    else if (r !== "/blocked" && r !== "/billing/history") state.tab = "overview";
   },
   render() {
-    if (state.syncedRole !== state.role) {
-      state.syncedRole = state.role;
+    const curPid = SousStore.getSession().profileId || "guest";
+    if (state.syncedProfileId !== curPid) {
+      state.syncedProfileId = curPid;
+      state.profileDraft = null;
+      state.profileErrs = {};
       BLOCKED = loadBlocked();
       state.privacy = loadPrivacy();
       state.pausedIds = loadPausedIds(state.role);
-      state.tariff = read(`sous-tariff-${state.role || "guest"}`, "Профессиональный");
-      state.autoPay = read(`sous-autopay-${state.role || "guest"}`, "1") !== "0";
-      TEAM_MEMBERS = loadRoleList("team", DEFAULT_TEAM_MEMBERS);
-      BRANCHES = loadRoleList("branches", DEFAULT_BRANCHES);
-      WORKS = loadRoleList("works", DEFAULT_WORKS);
-      if (state.tab === "team" && (!BIZ_ROLES.has(state.role) || isEmployeeSession())) state.tab = "overview";
+      const sub = SousStore.getProfileSub();
+      state.tariff = sub.tariff;
+      state.autoPay = sub.autoPay;
+      TEAM_MEMBERS = loadRoleList("members");
+      BRANCHES = loadRoleList("branches");
+      WORKS = loadRoleList("works");
+      if (state.tab === "team" && !canAct("manageTeam")) state.tab = "overview";
+      if (state.tab === "billing" && !canAct("manageBilling")) state.tab = "overview";
+      if (state.tab === "responses" && (state.role !== "employer" || !canAct("manageResponses"))) state.tab = "overview";
     }
     const r = route();
     if (r === "/blocked") { $("#app").innerHTML = blockedView(); return; }
@@ -1027,6 +1230,7 @@ const PAGE = {
     const prevTab = $('.dash-nav [aria-current="page"]')?.dataset.tab;
     const focusedTab = document.activeElement?.closest(".dash-nav-btn")?.dataset.tab;
     $("#app").innerHTML = dashboardView();
+    document.title = `${TAB_TITLES[state.tab] || "Личный кабинет"} · СОУС`;
     const strip = $(".dash-nav");
     if (!strip) return;
     if (focusedTab) $$(".dash-nav-btn", strip).find((b) => b.dataset.tab === focusedTab)?.focus({ preventScroll: true });
@@ -1045,11 +1249,25 @@ const PAGE = {
   onDD(key, value) {
     if (key === "pay-status") { state.payStatusFilter = value; render(); }
     if (key === "app-filter") { state.appFilter = value; render(); }
+    if (key === "phone-vis") {
+      SousStore.updateProfile({ phoneVisibility: value });
+      state.privacy.phoneVisibility = value;
+      toast("Видимость телефона обновлена", "");
+    }
+    if (key === "tm-role" || key === "tme-role") {
+      const f = $("#dash-mform");
+      const perms = TEAM_ROLE_PERMS[value] || [];
+      if (f) {
+        const setChk = (n, on) => { const el = f.querySelector(`input[name="${n}"]`); if (el) el.checked = on; };
+        setChk("p_pub", perms.includes("Вакансии") || perms.includes("Закупки"));
+        setChk("p_resp", perms.includes("Отклики") || perms.includes("Заявки"));
+        setChk("p_qr", perms.includes("Сканер QR"));
+      }
+    }
   },
   authText: {
     login: ["Войдите в личный кабинет", "Откроются ваши публикации, отклики и настройки"],
   },
-  loginRole: () => "employer",
   roleHints: {
     guest: "нужен вход",
     employer: "вакансии, смены и филиалы",
@@ -1060,7 +1278,67 @@ const PAGE = {
   },
   actions: {
     login: () => needAuth("login"),
-    tab: (el) => { state.tab = el.dataset.tab; render(); },
+    tab: (el) => {
+      const nextTab = el.dataset.tab || "overview";
+      if (state.tab === "profile" && state.profileDraft && nextTab !== "profile") {
+        openModal(`${mHead("Сохранить изменения?", "В форме профиля есть несохранённые данные")}
+          <div class="m-foot">
+            <button type="button" class="btn" data-act="close">Остаться</button>
+            <button type="button" class="btn" data-act="discard-go" data-tab="${esc(nextTab)}">Не сохранять</button>
+            <button type="button" class="btn primary" data-act="save-go" data-tab="${esc(nextTab)}">Сохранить</button>
+          </div>`);
+        return;
+      }
+      navigateDashTab(nextTab);
+    },
+    "discard-go": (el) => {
+      state.profileDraft = null;
+      state.profileErrs = {};
+      closeModal();
+      navigateDashTab(el.dataset.tab || "overview");
+    },
+    "save-go": (el) => {
+      const nextTab = el.dataset.tab || "overview";
+      const form = $("#profile-form");
+      closeModal();
+      if (form) form.requestSubmit();
+      if (!Object.keys(state.profileErrs || {}).length) navigateDashTab(nextTab);
+    },
+    "discard-profile": () => {
+      state.profileDraft = null;
+      state.profileErrs = {};
+      render();
+    },
+    "avatar-remove": () => {
+      state.profileDraft = { ...(state.profileDraft || {}), avatar: "", avatarRemoved: true };
+      render();
+      toast("Фото удалено", "Сохраните профиль для применения");
+    },
+    "change-login-phone": () => {
+      const acc = SousStore.currentAccount();
+      openModal(`${mHead("Изменить телефон для входа", "Текущий номер: " + esc(acc?.loginPhone || "Не указан"))}
+        <form class="m-body" id="dash-mform" data-act-submit="save-login-phone">
+          <label class="field"><span>Новый номер телефона</span><input class="input num" type="tel" inputmode="tel" name="loginPhone" required placeholder="+7 (999) 000-00-00" autofocus></label>
+        </form>
+        <div class="m-foot"><button type="button" class="btn" data-act="close">Отмена</button><button type="submit" form="dash-mform" class="btn primary">Подтвердить номер</button></div>`);
+    },
+    "save-login-phone": (form) => {
+      const ph = String(form?.loginPhone?.value || "").trim();
+      if (!isValidRuPhone(ph)) {
+        toast("Проверьте номер", "Введите российский номер (+7 и 10 цифр)", "info");
+        return;
+      }
+      const acc = SousStore.currentAccount();
+      if (acc) {
+        acc.loginPhone = formatRuPhone(ph);
+        acc.loginPhoneNorm = normalizeRuPhone(ph);
+        acc.loginPhoneStatus = "verified";
+        SousStore.save();
+      }
+      closeModal();
+      render();
+      toast("Номер входа обновлён", formatRuPhone(ph));
+    },
     "app-status": (el) => {
       const st = el.dataset.status;
       saveAppStatus(el.dataset.id, st);
@@ -1068,7 +1346,7 @@ const PAGE = {
       toast(st === "invited" ? "Кандидат приглашён" : "Отклик отклонён", st === "invited" ? "Специалист получит уведомление и ссылку на чат" : "Статус обновлён");
     },
     "task-done": (el) => { markTaskDone(el.dataset.tid); render(); toast("Задача выполнена", ""); },
-    "task-go": (el) => { markTaskDone(el.dataset.tid); },
+    "task-go": () => {},
     "toggle-pause": (el) => {
       const vacId = el.dataset.vac;
       if (vacId) {
@@ -1103,7 +1381,9 @@ const PAGE = {
     },
     "pick-tariff": (el) => {
       state.tariff = el.dataset.name;
-      write(`sous-tariff-${state.role || "guest"}`, state.tariff);
+      SousStore.setProfileTariff(state.tariff);
+      state.autoPay = SousStore.getProfileSub().autoPay;
+      state.subActive = SousStore.getProfileSub().active;
       closeModal();
       render();
       toast("Тариф обновлён", state.tariff);
@@ -1128,19 +1408,28 @@ const PAGE = {
         </div>
         <div class="m-foot"><button class="btn primary" data-act="close">Закрыть</button></div>`);
     },
-    "del-acc": () => openModal(`${mHead("Удалить аккаунт?", "Все публикации, резюме и отклики будут скрыты")}<div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="del-acc-confirm">Подтвердить</button></div>`),
+    "del-acc": () => {
+      const p = SousStore.currentProfile();
+      openModal(`${mHead(`Удалить аккаунт «${esc(p?.name || "Профиль")}»?`, "Профиль, публикации, резюме и отклики будут скрыты из каталогов")}<div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="del-acc-confirm">Удалить аккаунт</button></div>`);
+    },
     "del-acc-confirm": () => {
-      write("sous-role", "guest");
-      write("sous-employee-mode", "0");
-      try { localStorage.removeItem("sous-demo-account"); } catch {}
+      SousStore.deleteActiveAccount();
       state.role = "guest";
+      state.subActive = false;
+      state.profileDraft = null;
       closeModal();
       render();
       toast("Аккаунт удалён", "Сессия завершена");
     },
     "share-profile": () => {
-      const pub = ROLE_DATA[state.role]?.publicHref || "/companies";
-      const url = new URL(pageHref(pub), location.href).href;
+      const prof = SousStore.currentProfile();
+      const org = SousStore.currentOrg();
+      let pub = ROLE_DATA[state.role]?.publicHref || "/companies";
+      if (state.role === "worker") pub = `/specialists/#/v/${prof?.publicId || "worker-001"}`;
+      else if (state.role === "employer") pub = `/companies/#/v/${org?.publicId || "company-001"}`;
+      else if (state.role === "supplier") pub = `/suppliers/#/v/${org?.publicId || "sup-001"}`;
+      else if (state.role === "partner") pub = `/promos/#/partner/${org?.publicId || "partner-001"}`;
+      const url = buildCanonicalUrl(pub);
       openModal(`${mHead("Поделиться профилем", "Ссылка откроет публичную страницу без личных настроек")}
         <div class="m-body">
           <div class="note">${icon("link")}<p style="word-break:break-all">${esc(url)}</p></div>
@@ -1148,8 +1437,8 @@ const PAGE = {
         <div class="m-foot"><button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="copy-share" data-url="${esc(url)}">Скопировать ссылку</button></div>`);
     },
     "copy-share": (el) => {
-      try { navigator.clipboard?.writeText(el.dataset.url || location.href); } catch {}
-      closeModal(); toast("Ссылка скопирована", el.dataset.url || "");
+      closeModal();
+      copyTextSafe(el.dataset.url || location.href);
     },
     "dup-open": (el) => {
       openModal(`${mHead("Дублировать публикацию?", esc(el.dataset.title || ""))}
@@ -1176,9 +1465,27 @@ const PAGE = {
     "team-sub": (el) => { state.teamSubTab = el.dataset.sub; render(); },
     "team-remove": (el) => {
       TEAM_MEMBERS = TEAM_MEMBERS.filter((m) => m.id !== el.dataset.id);
-      saveRoleList("team", TEAM_MEMBERS);
+      saveRoleList("members", TEAM_MEMBERS);
       render();
       toast("Сотрудник удалён", "Доступ к мультиаккаунту отозван");
+    },
+    "team-revoke": (el) => {
+      const m = TEAM_MEMBERS.find((x) => x.id === el.dataset.id);
+      if (m) {
+        m.status = "revoked";
+        saveRoleList("members", TEAM_MEMBERS);
+        render();
+        toast("Доступ прекращён", m.name);
+      }
+    },
+    "team-restore": (el) => {
+      const m = TEAM_MEMBERS.find((x) => x.id === el.dataset.id);
+      if (m) {
+        m.status = "active";
+        saveRoleList("members", TEAM_MEMBERS);
+        render();
+        toast("Доступ восстановлен", m.name);
+      }
     },
     "branch-del": (el) => {
       BRANCHES = BRANCHES.filter((b) => b.id !== el.dataset.id);
@@ -1194,43 +1501,65 @@ const PAGE = {
     },
     "team-invite": () => {
       openModal(`${mHead("Пригласить сотрудника", "Отправим ссылку-приглашение для входа в мультиаккаунт")}
-        <form class="m-body" id="dash-mform">
-          <label class="field"><span>Имя сотрудника</span><input class="input" name="name" required placeholder="Например, Алексей Волков"></label>
-          <label class="field"><span>Телефон</span><input class="input" name="phone" required placeholder="+7 (999) 000-00-00"></label>
+        <form class="m-body" id="dash-mform" data-act-submit="team-invite-save">
+          <label class="field"><span>Имя сотрудника</span><input class="input" name="name" required placeholder="Например, Алексей Волков" autofocus></label>
+          <label class="field"><span>Телефон</span><input class="input num" type="tel" inputmode="tel" name="phone" required placeholder="+7 (999) 000-00-00"></label>
           <div class="field"><span>Роль</span>${dd({ key: "tm-role", name: "role", value: "Администратор", options: ["Администратор", "Старший мастер", "Мастер", "Специалист автомойки"] })}</div>
-          <div class="field"><span>Филиал</span>${dd({ key: "tm-branch", name: "branch", value: BRANCHES[0]?.name || "Центральный", options: BRANCHES.map((b) => b.name) })}</div>
+          <div class="field"><span>Филиал</span>${dd({ key: "tm-branch", name: "branch", value: BRANCHES[0]?.name || "Основной", options: BRANCHES.length ? BRANCHES.map((b) => b.name) : ["Основной"] })}</div>
         </form>
-        <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="team-invite-save">Отправить приглашение</button></div>`);
+        <div class="m-foot"><button type="button" class="btn" data-act="close">Отмена</button><button type="submit" form="dash-mform" class="btn primary">Отправить приглашение</button></div>`);
     },
     "team-invite-save": () => {
       const f = $("#dash-mform"); if (!f?.reportValidity()) return;
       const d = Object.fromEntries(new FormData(f));
-      TEAM_MEMBERS.push({ id: "tm" + Date.now(), name: d.name, phone: d.phone, role: d.role || "Мастер", branch: d.branch || "Центральный", perms: ["Отклики", "Сканер QR"] });
-      saveRoleList("team", TEAM_MEMBERS);
+      if (!isValidRuPhone(d.phone)) {
+        toast("Проверьте номер", "Введите российский номер (+7 и 10 цифр)", "info");
+        return;
+      }
+      const norm = normalizeRuPhone(d.phone);
+      const existing = TEAM_MEMBERS.find((m) => normalizeRuPhone(m.phoneNorm || m.phone) === norm);
+      if (existing) {
+        toast("Сотрудник уже в списке", `${existing.name} (${existing.role})`, "info");
+        closeModal();
+        return;
+      }
+      const roleName = d.role || "Мастер";
+      TEAM_MEMBERS.push({
+        id: "tm" + Date.now(),
+        name: String(d.name || "").trim(),
+        phone: formatRuPhone(d.phone),
+        phoneNorm: norm,
+        role: roleName,
+        branch: d.branch || BRANCHES[0]?.name || "Основной",
+        perms: [...(TEAM_ROLE_PERMS[roleName] || ["Смены"])],
+        status: "pending",
+      });
+      saveRoleList("members", TEAM_MEMBERS);
       closeModal(); render(); toast("Приглашение отправлено", String(d.name));
     },
     "team-edit": (el) => {
       const m = TEAM_MEMBERS.find((x) => x.id === el.dataset.id) || TEAM_MEMBERS[0];
       openModal(`${mHead("Права сотрудника", esc(m.name))}
-        <form class="m-body" id="dash-mform">
+        <form class="m-body" id="dash-mform" data-act-submit="team-edit-save" data-id="${m.id}">
           <div class="field"><span>Роль</span>${dd({ key: "tme-role", name: "role", value: m.role, options: ["Администратор", "Старший мастер", "Мастер", "Специалист автомойки"] })}</div>
-          <div class="field"><span>Филиал</span>${dd({ key: "tme-branch", name: "branch", value: m.branch, options: BRANCHES.map((b) => b.name) })}</div>
-          <label class="toggle-row"><span>Создание и редактирование публикаций</span><input class="switch" type="checkbox" name="p_pub" ${m.perms.includes("Публикации") ? "checked" : ""}></label>
-          <label class="toggle-row"><span>Управление откликами и заявками</span><input class="switch" type="checkbox" name="p_resp" ${m.perms.includes("Отклики") ? "checked" : ""}></label>
+          <div class="field"><span>Филиал</span>${dd({ key: "tme-branch", name: "branch", value: m.branch, options: BRANCHES.length ? BRANCHES.map((b) => b.name) : ["Основной"] })}</div>
+          <label class="toggle-row"><span>Вакансии и публикации</span><input class="switch" type="checkbox" name="p_pub" ${m.perms.includes("Вакансии") || m.perms.includes("Публикации") ? "checked" : ""}></label>
+          <label class="toggle-row"><span>Отклики и заявки</span><input class="switch" type="checkbox" name="p_resp" ${m.perms.includes("Отклики") || m.perms.includes("Заявки") ? "checked" : ""}></label>
           <label class="toggle-row"><span>Сканер QR-кодов на кассе</span><input class="switch" type="checkbox" name="p_qr" ${m.perms.includes("Сканер QR") ? "checked" : ""}></label>
         </form>
-        <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="team-edit-save" data-id="${m.id}">Сохранить права</button></div>`);
+        <div class="m-foot"><button type="button" class="btn" data-act="close">Отмена</button><button type="button" class="btn primary" data-act="team-edit-save" data-id="${m.id}">Сохранить права</button></div>`);
     },
     "team-edit-save": (el) => {
       const f = $("#dash-mform"); if (!f) return;
       const fd = new FormData(f);
-      const m = TEAM_MEMBERS.find((x) => x.id === el.dataset.id);
+      const id = el.dataset.id || f.dataset.id;
+      const m = TEAM_MEMBERS.find((x) => x.id === id);
       if (m) {
         m.role = String(fd.get("role") || m.role);
         m.branch = String(fd.get("branch") || m.branch);
-        m.perms = [fd.get("p_pub") && "Публикации", fd.get("p_resp") && "Отклики", fd.get("p_qr") && "Сканер QR"].filter(Boolean);
+        m.perms = [fd.get("p_pub") && "Вакансии", fd.get("p_resp") && "Отклики", fd.get("p_qr") && "Сканер QR"].filter(Boolean);
       }
-      saveRoleList("team", TEAM_MEMBERS);
+      saveRoleList("members", TEAM_MEMBERS);
       closeModal(); render(); toast("Права обновлены", m?.name || "");
     },
     "team-roles": () => {
@@ -1244,19 +1573,24 @@ const PAGE = {
         <div class="m-foot"><button class="btn primary" data-act="close">Понятно</button></div>`);
     },
     "branch-create": () => {
+      const defCity = SousStore.currentOrg()?.city || "Казань";
       openModal(`${mHead("Новый филиал", "Появится в профиле компании и на СОУС Картах")}
-        <form class="m-body" id="dash-mform">
-          <label class="field"><span>Название филиала</span><input class="input" name="name" required placeholder="Например, Южный"></label>
-          <div class="field"><span>Город</span>${dd({ key: "br-city", name: "city", value: "Казань", options: CITIES.slice(1) })}</div>
+        <form class="m-body" id="dash-mform" data-act-submit="branch-save">
+          <label class="field"><span>Название филиала</span><input class="input" name="name" required placeholder="Например, Южный" autofocus></label>
+          <div class="field"><span>Город</span>${dd({ key: "br-city", name: "city", value: defCity, options: CITIES.slice(1) })}</div>
           <label class="field"><span>Адрес</span><input class="input" name="address" required placeholder="Улица и дом"></label>
-          <label class="field"><span>Телефон</span><input class="input" name="phone" value="+7 (843) 210-14-30"></label>
+          <label class="field"><span>Телефон</span><input class="input num" type="tel" inputmode="tel" name="phone" value="+7 (843) 210-14-30"></label>
         </form>
-        <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="branch-save">Добавить филиал</button></div>`);
+        <div class="m-foot"><button type="button" class="btn" data-act="close">Отмена</button><button type="submit" form="dash-mform" class="btn primary">Добавить филиал</button></div>`);
     },
     "branch-save": () => {
       const f = $("#dash-mform"); if (!f?.reportValidity()) return;
       const d = Object.fromEntries(new FormData(f));
-      BRANCHES.push({ id: "br" + Date.now(), name: d.name, city: d.city || "Казань", address: d.address, phone: d.phone || "", status: "Активен" });
+      if (d.phone && !isValidRuPhone(d.phone)) {
+        toast("Проверьте номер", "Введите российский номер (+7 и 10 цифр)", "info");
+        return;
+      }
+      BRANCHES.push({ id: "br" + Date.now(), name: String(d.name || "").trim(), city: d.city || "Казань", address: String(d.address || "").trim(), phone: d.phone ? formatRuPhone(d.phone) : "", status: "Активен" });
       saveRoleList("branches", BRANCHES);
       closeModal(); render(); toast("Филиал добавлен", String(d.name));
     },

@@ -458,8 +458,25 @@ function renderDmPane(cur) {
     : `<div class="empty" style="padding:28px 16px"><h3>${esc(cur.topic || "Начало переписки")}</h3><p>Напишите первое сообщение: чат закрепится в списке</p></div>`;
 
   const editMsg = state.editingId ? msgs.find((m) => m.id === state.editingId) : null;
-  const statusText = state.peerOnline === cur.id ? "в сети" : cur.role;
+  const prof = SousStore.currentProfile();
+  const blocked = Array.isArray(prof?.blocked) ? prof.blocked : [];
+  const isBlocked = blocked.some((b) => b.id === cur.id || b.name === cur.name);
+  const newDialogsBlocked = prof?.privacy?.messages === false && msgs.length === 0;
+  const showOnline = prof?.privacy?.online !== false;
+  const statusText = (showOnline && state.peerOnline === cur.id) ? "в сети" : cur.role;
   const backTarget = (cur.back || "").startsWith(".") ? cur.back : pageHref(cur.back || cur.href || "/companies");
+
+  const dmCompose = isBlocked
+    ? `<div class="chat-locked"><span>Контакт заблокирован</span><button type="button" class="btn sm primary" data-act="unblock-chat" data-id="${esc(cur.id)}" data-name="${esc(cur.name)}">Разблокировать</button></div>`
+    : newDialogsBlocked
+      ? `<div class="chat-locked"><span>Новые диалоги отключены в настройках приватности</span><a class="btn sm" href="${pageHref("/dashboard/#/privacy")}">Настройки</a></div>`
+      : `${editMsg ? `<div class="msg-edit-bar"><span><b>Изменение</b>${esc(editMsg.text)}</span><button type="button" class="btn sm ghost icon-only" data-act="cancel-edit" aria-label="Отменить редактирование">${icon("x")}</button></div>` : ""}
+    <form class="chat-compose" data-act-submit="send">
+      <div class="chat-compose-pill">
+        <input class="chat-compose-in" id="c-msg" name="text" required value="${editMsg ? esc(editMsg.text) : esc(state.draftMsg || "")}" placeholder="Написать сообщение" autocomplete="off">
+        <button class="btn primary icon-only chat-compose-send" type="submit" aria-label="${editMsg ? "Сохранить" : "Отправить"}">${icon(editMsg ? "check" : "arrowUp")}</button>
+      </div>
+    </form>`;
 
   return `<header class="chat-head">
       <div class="chat-head-l">
@@ -475,13 +492,7 @@ function renderDmPane(cur) {
       </div>
     </header>
     <div class="chat-feed is-dm" id="chatFeed">${msgsHtml}</div>
-    ${editMsg ? `<div class="msg-edit-bar"><span><b>Изменение</b>${esc(editMsg.text)}</span><button type="button" class="btn sm ghost icon-only" data-act="cancel-edit" aria-label="Отменить редактирование">${icon("x")}</button></div>` : ""}
-    <form class="chat-compose" data-act-submit="send">
-      <div class="chat-compose-pill">
-        <input class="chat-compose-in" id="c-msg" name="text" required value="${editMsg ? esc(editMsg.text) : esc(state.draftMsg || "")}" placeholder="Написать сообщение" autocomplete="off">
-        <button class="btn primary icon-only chat-compose-send" type="submit" aria-label="${editMsg ? "Сохранить" : "Отправить"}">${icon(editMsg ? "check" : "arrowUp")}</button>
-      </div>
-    </form>`;
+    ${dmCompose}`;
 }
 
 function renderChannelPane(cur) {
@@ -917,6 +928,16 @@ const PAGE = {
       state.q = "";
       render();
       const box = $("#chItems"); if (box) box.scrollTop = state.sideScroll || 0;
+    },
+    "unblock-chat": (el) => {
+      const prof = SousStore.currentProfile();
+      if (prof && Array.isArray(prof.blocked)) {
+        prof.blocked = prof.blocked.filter((b) => b.id !== el.dataset.id && b.name !== el.dataset.name);
+        SousStore.save();
+        write(`sous-blocked-${state.role || "guest"}`, JSON.stringify(prof.blocked));
+      }
+      render();
+      toast("Контакт разблокирован", "");
     },
     "back-list": () => { state.mobileThread = false; state.editingId = null; render(); },
     "compose-hub": () => {

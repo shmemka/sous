@@ -154,9 +154,407 @@ function write(k, v) {
   try { localStorage.setItem(k, v); return; } catch {}
   try { window.parent.__SOUS_STORE__ = window.parent.__SOUS_STORE__ || {}; window.parent.__SOUS_STORE__[k] = v; } catch {}
 }
+const TEAM_ROLE_PERMS = {
+  "Администратор": ["Заявки", "Вакансии", "Сканер QR", "Закупки"],
+  "Старший мастер": ["Отклики", "Смены", "Портфолио"],
+  "Мастер": ["Смены", "Сканер QR"],
+  "Специалист автомойки": ["Смены", "Сканер QR"],
+};
+
+function normalizeRuPhone(raw) {
+  const s = String(raw || "").trim();
+  if (!s || /[a-zа-яё]/i.test(s)) return "";
+  let d = s.replace(/\D/g, "");
+  if (d.length === 11 && d.startsWith("8")) d = "7" + d.slice(1);
+  else if (d.length === 10 && d.startsWith("9")) d = "7" + d;
+  return /^7\d{10}$/.test(d) ? d : "";
+}
+function isValidRuPhone(raw) {
+  return Boolean(normalizeRuPhone(raw));
+}
+function formatRuPhone(raw) {
+  const d = normalizeRuPhone(raw);
+  if (!d) return String(raw || "").trim();
+  return `+7 (${d.slice(1, 4)}) ${d.slice(4, 7)}-${d.slice(7, 9)}-${d.slice(9, 11)}`;
+}
+
+const SousStore = (() => {
+  const KEY = "sous-store-v2";
+  const DEMO_IDS = {
+    worker: { acc: "acc-worker-1", prof: "prof-worker-1", org: null },
+    employer: { acc: "acc-employer-1", prof: "prof-employer-1", org: "org-employer-1" },
+    client: { acc: "acc-client-1", prof: "prof-client-1", org: null },
+    supplier: { acc: "acc-supplier-1", prof: "prof-supplier-1", org: "org-supplier-1" },
+    partner: { acc: "acc-partner-1", prof: "prof-partner-1", org: "org-partner-1" },
+  };
+  const safeParse = (raw, fallback) => {
+    try {
+      const v = JSON.parse(raw || "null");
+      return v && typeof v === "object" ? v : fallback;
+    } catch { return fallback; }
+  };
+  function seed() {
+    const accounts = {
+      "acc-worker-1": { id: "acc-worker-1", loginPhone: "+7 (916) 555-01-01", loginPhoneNorm: "79165550101", loginPhoneStatus: "verified", activeSessions: [{ id: "sess-cur", label: "Этот браузер, активна сейчас", current: true }] },
+      "acc-employer-1": { id: "acc-employer-1", loginPhone: "+7 (843) 210-14-25", loginPhoneNorm: "78432101425", loginPhoneStatus: "verified", activeSessions: [{ id: "sess-cur", label: "Этот браузер, активна сейчас", current: true }] },
+      "acc-client-1": { id: "acc-client-1", loginPhone: "+7 (925) 555-02-02", loginPhoneNorm: "79255550202", loginPhoneStatus: "verified", activeSessions: [{ id: "sess-cur", label: "Этот браузер, активна сейчас", current: true }] },
+      "acc-supplier-1": { id: "acc-supplier-1", loginPhone: "+7 (495) 555-03-03", loginPhoneNorm: "74955550303", loginPhoneStatus: "verified", activeSessions: [{ id: "sess-cur", label: "Этот браузер, активна сейчас", current: true }] },
+      "acc-partner-1": { id: "acc-partner-1", loginPhone: "+7 (495) 555-04-04", loginPhoneNorm: "74955550404", loginPhoneStatus: "verified", activeSessions: [{ id: "sess-cur", label: "Этот браузер, активна сейчас", current: true }] },
+    };
+    const organizations = {
+      "org-employer-1": {
+        id: "org-employer-1", ownerProfileId: "prof-employer-1", role: "employer", publicId: "company-001",
+        name: "Shine&Go", city: "Казань", contactPhone: "+7 (843) 210-14-25", email: "hr@shinego.ru",
+        bio: "Детейлинг-центр полного цикла в Казани: PPF, керамика, полировка и химчистка.",
+        avatar: "", avatarRemoved: false, verifiedStatus: "verified",
+        branches: [
+          { id: "br1", name: "Центральный", city: "Казань", address: "ул. Пушкина, 24", phone: "+7 (843) 210-14-25", status: "Активен" },
+          { id: "br2", name: "Северный", city: "Казань", address: "пр. Ямашева, 71", phone: "+7 (843) 210-14-26", status: "Активен" },
+        ],
+        works: [
+          { id: "wk1", title: "Porsche 911: оклейка PPF + керамика", service: "Оклейка плёнкой", note: "Полная защита кузова, 3 дня работы", img: "works/w1.jpg" },
+          { id: "wk2", title: "BMW X5: глубокая химчистка кожи", service: "Химчистка", note: "Восстановление матовости и пропитка салона", img: "works/w2.jpg" },
+        ],
+        members: [
+          { id: "tm1", name: "Анна Морозова", phone: "+7 (999) 412-10-88", phoneNorm: "79994121088", role: "Администратор", branch: "Центральный", perms: [...TEAM_ROLE_PERMS["Администратор"]], status: "active" },
+          { id: "tm2", name: "Сергей Крылов", phone: "+7 (916) 705-33-19", phoneNorm: "79167053319", role: "Старший мастер", branch: "Северный", perms: [...TEAM_ROLE_PERMS["Старший мастер"]], status: "active" },
+        ],
+      },
+      "org-supplier-1": {
+        id: "org-supplier-1", ownerProfileId: "prof-supplier-1", role: "supplier", publicId: "sup-001",
+        name: "Koch Chemie Россия", city: "Москва", contactPhone: "+7 (495) 555-03-03", email: "b2b@kochchemie.ru",
+        bio: "Официальный дистрибьютор профессиональной автохимии и составов для студий.",
+        avatar: "", avatarRemoved: false, verifiedStatus: "verified",
+        branches: [
+          { id: "br-sup-1", name: "Основной склад", city: "Москва", address: "ул. Складочная, 6", phone: "+7 (495) 555-03-03", status: "Активен" },
+        ],
+        works: [],
+        members: [],
+      },
+      "org-partner-1": {
+        id: "org-partner-1", ownerProfileId: "prof-partner-1", role: "partner", publicId: "partner-001",
+        name: "Детейлинг Партнёр", city: "Москва", contactPhone: "+7 (495) 555-04-04", email: "promo@partner.ru",
+        bio: "Партнёрские акции, кросс-промо и кэшбэк по QR-коду для автовладельцев.",
+        avatar: "", avatarRemoved: false, verifiedStatus: "verified",
+        branches: [
+          { id: "br-par-1", name: "Точка на Тверской", city: "Москва", address: "ул. Тверская, 18", phone: "+7 (495) 555-04-04", status: "Активен" },
+        ],
+        works: [],
+        members: [],
+      },
+    };
+    const profiles = {
+      "prof-worker-1": {
+        id: "prof-worker-1", accountId: "acc-worker-1", role: "worker", organizationId: null, publicId: "worker-001", publicHidden: false, isDemo: true,
+        name: "Михаил Соколов", city: "Москва", contactPhone: "+7 (916) 555-01-01", email: "m.sokolov@sous.pro",
+        bio: "Опыт работы в детейлинге и автосервисе, аккуратный подход к материалам и срокам.",
+        avatar: "avatars/p4.jpg", avatarRemoved: false, verifiedStatus: "verified",
+        tariff: "Профессиональный", autoPay: true, phoneVisibility: "after_confirm",
+        privacy: { online: true, messages: true }, prefs: {}, blocked: [], doneTasks: [], pausedIds: [],
+      },
+      "prof-employer-1": {
+        id: "prof-employer-1", accountId: "acc-employer-1", role: "employer", organizationId: "org-employer-1", publicId: "company-001", publicHidden: false, isDemo: true,
+        name: "Shine&Go", city: "Казань", contactPhone: "+7 (843) 210-14-25", email: "hr@shinego.ru",
+        bio: "Детейлинг-центр полного цикла в Казани: PPF, керамика, полировка и химчистка.",
+        avatar: "", avatarRemoved: false, verifiedStatus: "verified",
+        tariff: "Профессиональный", autoPay: true, phoneVisibility: "all",
+        privacy: { online: true, messages: true }, prefs: {}, blocked: [], doneTasks: [], pausedIds: [],
+      },
+      "prof-client-1": {
+        id: "prof-client-1", accountId: "acc-client-1", role: "client", organizationId: null, publicId: "client-001", publicHidden: true, isDemo: true,
+        name: "Иван Михайлов", city: "Москва", contactPhone: "+7 (925) 555-02-02", email: "ivan@sous.pro",
+        bio: "", avatar: "avatars/p1.jpg", avatarRemoved: false, verifiedStatus: "none",
+        tariff: "Базовый", autoPay: false, phoneVisibility: "after_confirm",
+        privacy: { online: true, messages: true }, prefs: {}, blocked: [], doneTasks: [], pausedIds: [],
+      },
+      "prof-supplier-1": {
+        id: "prof-supplier-1", accountId: "acc-supplier-1", role: "supplier", organizationId: "org-supplier-1", publicId: "sup-001", publicHidden: false, isDemo: true,
+        name: "Koch Chemie Россия", city: "Москва", contactPhone: "+7 (495) 555-03-03", email: "b2b@kochchemie.ru",
+        bio: "Официальный дистрибьютор профессиональной автохимии и составов для студий.",
+        avatar: "", avatarRemoved: false, verifiedStatus: "verified",
+        tariff: "Профессиональный", autoPay: true, phoneVisibility: "all",
+        privacy: { online: true, messages: true }, prefs: {}, blocked: [], doneTasks: [], pausedIds: [],
+      },
+      "prof-partner-1": {
+        id: "prof-partner-1", accountId: "acc-partner-1", role: "partner", organizationId: "org-partner-1", publicId: "partner-001", publicHidden: false, isDemo: true,
+        name: "Детейлинг Партнёр", city: "Москва", contactPhone: "+7 (495) 555-04-04", email: "promo@partner.ru",
+        bio: "Партнёрские акции, кросс-промо и кэшбэк по QR-коду для автовладельцев.",
+        avatar: "", avatarRemoved: false, verifiedStatus: "verified",
+        tariff: "Профессиональный", autoPay: true, phoneVisibility: "all",
+        privacy: { online: true, messages: true }, prefs: {}, blocked: [], doneTasks: [], pausedIds: [],
+      },
+    };
+    return {
+      version: 2,
+      migrated: true,
+      accounts,
+      profiles,
+      organizations,
+      session: { accountId: null, profileId: null, organizationId: null, membershipId: null, role: "guest", isEmployee: false, isModerator: false },
+    };
+  }
+  function migrate(store) {
+    const legacyAcc = safeParse(read("sous-demo-account", ""), null);
+    if (legacyAcc && legacyAcc.role && DEMO_IDS[legacyAcc.role]) {
+      const ids = DEMO_IDS[legacyAcc.role];
+      const p = store.profiles[ids.prof];
+      if (p) {
+        const cleanPhone = isValidRuPhone(legacyAcc.phone) ? formatRuPhone(legacyAcc.phone) : p.contactPhone;
+        Object.assign(p, {
+          ...legacyAcc,
+          id: p.id,
+          accountId: p.accountId,
+          role: p.role,
+          organizationId: p.organizationId,
+          name: String(legacyAcc.name || p.name).trim() || p.name,
+          city: String(legacyAcc.city || p.city).trim() || p.city,
+          contactPhone: cleanPhone,
+        });
+        if (ids.org && store.organizations[ids.org]) {
+          store.organizations[ids.org].name = p.name;
+          store.organizations[ids.org].city = p.city;
+          store.organizations[ids.org].contactPhone = p.contactPhone;
+          store.organizations[ids.org].bio = p.bio;
+        }
+      }
+    }
+    for (const [role, ids] of Object.entries(DEMO_IDS)) {
+      const p = store.profiles[ids.prof];
+      if (!p) continue;
+      const t = read(`sous-tariff-${role}`, "");
+      if (t) p.tariff = t;
+      const ap = read(`sous-autopay-${role}`, "");
+      if (ap) p.autoPay = ap !== "0";
+      const prefs = safeParse(read(`sous-role-prefs-${role}`, ""), null);
+      if (prefs) p.prefs = { ...p.prefs, ...prefs };
+      const priv = safeParse(read(`sous-privacy-${role}`, ""), null);
+      if (priv) {
+        p.privacy = { ...p.privacy, ...priv };
+        if (typeof priv.phoneAfter === "boolean") p.phoneVisibility = priv.phoneAfter ? "after_confirm" : "all";
+      }
+      const blk = safeParse(read(`sous-blocked-${role}`, ""), null);
+      if (Array.isArray(blk)) p.blocked = blk;
+      if (ids.org && store.organizations[ids.org]) {
+        const org = store.organizations[ids.org];
+        const tm = safeParse(read(`sous-team-${role}`, ""), null);
+        if (Array.isArray(tm)) org.members = tm.map((m) => ({ ...m, phoneNorm: normalizeRuPhone(m.phone), status: m.status || "active" }));
+        const br = safeParse(read(`sous-branches-${role}`, ""), null);
+        if (Array.isArray(br)) org.branches = br;
+        const wk = safeParse(read(`sous-works-${role}`, ""), null);
+        if (Array.isArray(wk)) org.works = wk;
+      }
+    }
+    const legacyRole = read("sous-role", "guest");
+    const legacyEmp = read("sous-employee-mode", "0") === "1";
+    if (legacyRole !== "guest" && DEMO_IDS[legacyRole]) {
+      const ids = DEMO_IDS[legacyRole];
+      store.session = {
+        accountId: ids.acc,
+        profileId: ids.prof,
+        organizationId: ids.org,
+        membershipId: legacyEmp && ids.org ? (store.organizations[ids.org]?.members?.[0]?.id || null) : null,
+        role: legacyRole,
+        isEmployee: legacyEmp && Boolean(ids.org),
+        isModerator: false,
+      };
+    }
+    return store;
+  }
+  let cache = null;
+  function load() {
+    if (cache) return cache;
+    const raw = safeParse(read(KEY, ""), null);
+    if (raw && raw.version === 2 && raw.profiles && raw.accounts) {
+      cache = raw;
+      return cache;
+    }
+    cache = migrate(seed());
+    write(KEY, JSON.stringify(cache));
+    return cache;
+  }
+  function save() {
+    if (!cache) return;
+    write(KEY, JSON.stringify(cache));
+    const s = cache.session || {};
+    write("sous-role", s.role || "guest");
+    write("sous-employee-mode", s.isEmployee ? "1" : "0");
+    const prof = currentProfile();
+    write("sous-sub", prof && prof.tariff !== "Базовый" ? "1" : "0");
+  }
+  function getSession() { return load().session; }
+  function currentAccount() { const st = load(); return st.session.accountId ? st.accounts[st.session.accountId] || null : null; }
+  function currentProfile() { const st = load(); return st.session.profileId ? st.profiles[st.session.profileId] || null : null; }
+  function currentOrg() {
+    const st = load();
+    const orgId = st.session.organizationId || currentProfile()?.organizationId;
+    return orgId ? st.organizations[orgId] || null : null;
+  }
+  function currentMembership() {
+    const st = load();
+    if (!st.session.isEmployee || !st.session.membershipId) return null;
+    const org = currentOrg();
+    return org?.members?.find((m) => m.id === st.session.membershipId) || null;
+  }
+  function switchDemoRole(role) {
+    const st = load();
+    if (role === "guest" || !DEMO_IDS[role]) {
+      st.session = { accountId: null, profileId: null, organizationId: null, membershipId: null, role: "guest", isEmployee: false, isModerator: false };
+      save();
+      return;
+    }
+    const ids = DEMO_IDS[role];
+    st.session = { accountId: ids.acc, profileId: ids.prof, organizationId: ids.org, membershipId: null, role, isEmployee: false, isModerator: st.session.isModerator || false };
+    save();
+  }
+  function findProfilesByPhone(phone) {
+    const norm = normalizeRuPhone(phone);
+    if (!norm) return [];
+    const st = load();
+    return Object.values(st.profiles).filter((p) => {
+      if (p.deleted) return false;
+      const acc = st.accounts[p.accountId];
+      return acc?.loginPhoneNorm === norm || normalizeRuPhone(p.contactPhone) === norm;
+    });
+  }
+  function findMemberByPhone(phone) {
+    const norm = normalizeRuPhone(phone);
+    if (!norm) return null;
+    const st = load();
+    for (const org of Object.values(st.organizations)) {
+      const mem = (org.members || []).find((m) => normalizeRuPhone(m.phoneNorm || m.phone) === norm && m.status !== "revoked");
+      if (mem) return { org, member: mem };
+    }
+    return null;
+  }
+  function loginAsProfile(profileId) {
+    const st = load();
+    const p = st.profiles[profileId];
+    if (!p || p.deleted) return false;
+    st.session = { accountId: p.accountId, profileId: p.id, organizationId: p.organizationId || null, membershipId: null, role: p.role, isEmployee: false, isModerator: false };
+    save();
+    return true;
+  }
+  function loginAsEmployee(phone) {
+    const hit = findMemberByPhone(phone);
+    if (!hit) return null;
+    const st = load();
+    if (hit.member.status === "pending") hit.member.status = "active";
+    const owner = st.profiles[hit.org.ownerProfileId];
+    st.session = {
+      accountId: owner?.accountId || null,
+      profileId: owner?.id || null,
+      organizationId: hit.org.id,
+      membershipId: hit.member.id,
+      role: hit.org.role || "employer",
+      isEmployee: true,
+      isModerator: false,
+    };
+    save();
+    return hit;
+  }
+  function registerProfile({ role, name, city = "", phone, hasEgrul = false }) {
+    const st = load();
+    const norm = normalizeRuPhone(phone);
+    const fmtPh = formatRuPhone(phone);
+    const ts = Date.now();
+    const existingAcc = Object.values(st.accounts).find((a) => a.loginPhoneNorm === norm);
+    const accId = existingAcc ? existingAcc.id : `acc-${ts}`;
+    if (!existingAcc) {
+      st.accounts[accId] = { id: accId, loginPhone: fmtPh, loginPhoneNorm: norm, loginPhoneStatus: "verified", activeSessions: [{ id: "sess-cur", label: "Этот браузер, активна сейчас", current: true }] };
+    }
+    const profId = `prof-${ts}`;
+    const isBiz = ["employer", "supplier", "partner"].includes(role);
+    const orgId = isBiz ? `org-${ts}` : null;
+    const verifiedStatus = isBiz ? (hasEgrul ? "pending" : "unverified") : "unverified";
+    const cleanName = String(name || "").trim() || ROLES[role]?.name || "Пользователь";
+    const cleanCity = String(city || "").trim() || "Москва";
+    const pubPrefix = role === "worker" ? "worker" : role === "employer" ? "company" : role === "supplier" ? "sup" : role === "partner" ? "partner" : "client";
+    const publicId = `${pubPrefix}-${ts}`;
+    if (orgId) {
+      st.organizations[orgId] = {
+        id: orgId, ownerProfileId: profId, role, publicId,
+        name: cleanName, city: cleanCity, contactPhone: fmtPh, email: "", bio: "",
+        avatar: "", avatarRemoved: false, verifiedStatus,
+        branches: [], works: [], members: [],
+      };
+    }
+    st.profiles[profId] = {
+      id: profId, accountId: accId, role, organizationId: orgId, publicId,
+      publicHidden: role === "client", isDemo: false,
+      name: cleanName, city: cleanCity, contactPhone: fmtPh, email: "", bio: "",
+      avatar: "", avatarRemoved: role === "worker" || role === "client",
+      verifiedStatus, tariff: "Базовый", autoPay: false, phoneVisibility: "after_confirm",
+      privacy: { online: true, messages: true }, prefs: {}, blocked: [], doneTasks: [], pausedIds: [],
+    };
+    st.session = { accountId: accId, profileId: profId, organizationId: orgId, membershipId: null, role, isEmployee: false, isModerator: false };
+    save();
+    return st.profiles[profId];
+  }
+  function updateProfile(patch) {
+    const p = currentProfile();
+    if (!p) return null;
+    Object.assign(p, patch);
+    const org = currentOrg();
+    if (org && !getSession().isEmployee) {
+      if (patch.name !== undefined) org.name = patch.name;
+      if (patch.city !== undefined) org.city = patch.city;
+      if (patch.contactPhone !== undefined) org.contactPhone = patch.contactPhone;
+      if (patch.email !== undefined) org.email = patch.email;
+      if (patch.bio !== undefined) org.bio = patch.bio;
+      if (patch.avatar !== undefined) org.avatar = patch.avatar;
+      if (patch.avatarRemoved !== undefined) org.avatarRemoved = patch.avatarRemoved;
+    }
+    save();
+    return p;
+  }
+  function logoutAccount() {
+    const st = load();
+    st.session = { accountId: null, profileId: null, organizationId: null, membershipId: null, role: "guest", isEmployee: false, isModerator: false };
+    save();
+  }
+  function deleteActiveAccount() {
+    const st = load();
+    const p = currentProfile();
+    if (p) { p.deleted = true; p.publicHidden = true; }
+    const org = currentOrg();
+    if (org && org.ownerProfileId === p?.id) org.publicHidden = true;
+    logoutAccount();
+  }
+  function getProfileSub() {
+    const p = currentProfile();
+    const tariff = p ? (p.tariff || "Базовый") : (state.subActive ? "Профессиональный" : "Базовый");
+    return { tariff, active: tariff !== "Базовый", autoPay: Boolean(p?.autoPay) };
+  }
+  function setProfileTariff(tariff) {
+    const p = currentProfile();
+    if (p) {
+      p.tariff = tariff;
+      if (tariff === "Базовый") p.autoPay = false;
+      save();
+    }
+  }
+  function setProfileAutoPay(val) {
+    const p = currentProfile();
+    if (p) { p.autoPay = Boolean(val); save(); }
+  }
+  function toggleModerator(val) {
+    const st = load();
+    st.session.isModerator = typeof val === "boolean" ? val : !st.session.isModerator;
+    save();
+    return st.session.isModerator;
+  }
+  return {
+    load, save, getSession, currentAccount, currentProfile, currentOrg, currentMembership,
+    switchDemoRole, findProfilesByPhone, findMemberByPhone, loginAsProfile, loginAsEmployee,
+    registerProfile, updateProfile, logoutAccount, deleteActiveAccount, getProfileSub,
+    setProfileTariff, setProfileAutoPay, toggleModerator, DEMO_IDS,
+  };
+})();
+
+const initialSession = SousStore.getSession();
 const state = {
-  role: read("sous-role", "guest"),
-  subActive: read("sous-sub", "1") !== "0",
+  role: initialSession.role || "guest",
+  subActive: SousStore.getProfileSub().active,
   protoOpen: false,
   pagesOpen: false,
   pendingAction: null,
@@ -450,29 +848,65 @@ function pickDD(v) {
   PAGE.onDD?.(key, v, el);
 }
 
-function isEmployeeSession() { return read("sous-employee-mode", "") === "1"; }
-function saveReport({ target = "", kind = "Жалоба", reason = "" } = {}) {
+function isEmployeeSession() { return Boolean(SousStore.getSession().isEmployee); }
+function canAct(action) {
+  const s = SousStore.getSession();
+  if (s.role === "guest") return action === "view";
+  if (s.isEmployee) {
+    const m = SousStore.currentMembership();
+    if (!m || m.status !== "active") return action === "view" || action === "logout";
+    if (["manageBilling", "manageTeam", "manageOrg", "deleteAccount"].includes(action)) return false;
+    const perms = Array.isArray(m.perms) ? m.perms : [];
+    if (action === "manageVacancies") return perms.includes("Вакансии") || perms.includes("Публикации");
+    if (action === "manageOrders") return perms.includes("Заявки");
+    if (action === "scanQr") return perms.includes("Сканер QR");
+    if (action === "manageSupply") return perms.includes("Закупки");
+    if (action === "manageResponses") return perms.includes("Отклики");
+    if (action === "manageGigs") return perms.includes("Смены");
+    if (action === "managePortfolio") return perms.includes("Портфолио");
+    return action === "view" || action === "logout" || action === "editSelf";
+  }
+  return true;
+}
+function buildCanonicalUrl(path) {
+  const href = pageHref(path);
+  try { return new URL(href, location.href).href; } catch { return href; }
+}
+async function copyTextSafe(text) {
   try {
-    const prev = JSON.parse(read("sous-reports", "[]") || "[]");
-    const entry = {
-      id: "rep-" + Date.now(),
-      target: String(target || PAGE.section || "Платформа"),
-      kind,
-      reason: String(reason || "").trim(),
-      status: "На рассмотрении",
-      date: new Date().toLocaleDateString("ru-RU"),
-      role: state.role,
-    };
-    write("sous-reports", JSON.stringify([entry, ...(Array.isArray(prev) ? prev : [])].slice(0, 20)));
-    return entry;
-  } catch { return null; }
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      toast("Ссылка скопирована", "");
+      return true;
+    }
+  } catch {}
+  openModal(`${mHead("Скопируйте ссылку", "Скопируйте адрес вручную")}
+    <div class="m-body"><input class="input" value="${esc(text)}" readonly onclick="this.select()"></div>
+    <div class="m-foot"><button type="button" class="btn primary" data-act="close">Готово</button></div>`);
+  return false;
 }
 function roleAccountProfile(role) {
   const base = ROLES[role] || ROLES.client;
-  try {
-    const acc = JSON.parse(read("sous-demo-account", "null") || "null");
-    if (acc && acc.role === role) return { ...base, ...acc };
-  } catch {}
+  const sess = SousStore.getSession();
+  const active = SousStore.currentProfile();
+  if (active && active.role === role) {
+    const mem = sess.isEmployee ? SousStore.currentMembership() : null;
+    const org = SousStore.currentOrg();
+    const displayName = mem ? mem.name : (active.name || base.name);
+    return {
+      ...base,
+      ...active,
+      name: displayName,
+      orgName: org?.name || active.name || base.name,
+      memberRole: mem?.role || "",
+      memberBranch: mem?.branch || "",
+      initials: initials(displayName || base.name || "СО"),
+    };
+  }
+  const st = SousStore.load();
+  const demoId = SousStore.DEMO_IDS[role]?.prof;
+  const demo = demoId ? st.profiles[demoId] : null;
+  if (demo) return { ...base, ...demo, initials: initials(demo.name || base.name || "СО") };
   return base;
 }
 
@@ -646,13 +1080,16 @@ function navCurrent() {
     : navPaths(items).some(([path]) => navBasePath(path) === PAGE.section));
 }
 function renderHeader() {
-  const r = state.role, user = ROLES[r], cur = navCurrent();
+  const r = state.role, user = roleAccountProfile(r), cur = navCurrent();
   const isDesignLight = document.documentElement.dataset.theme === "light";
+  const prof = SousStore.currentProfile();
+  const avId = prof?.publicId || prof?.id || r;
+  const avAttrs = prof?.avatarRemoved ? ' data-av-removed="1"' : (prof?.avatar ? ` data-av-src="${esc(prof.avatar)}"` : "");
   const right = r === "guest"
     ? `<a class="btn sm hide-m top-login" href="${pageHref("/login")}" data-act="auth-full">${icon("login")}Войти</a>`
     : `<a class="btn ghost icon-only hide-m" href="${pageHref("/chats")}" aria-label="Чаты и сообщения" title="Чаты и сообщения">${icon("message", "lg")}</a>
        <a class="btn ghost icon-only hide-m" href="${pageHref("/notifications")}" aria-label="Уведомления">${icon("bell", "lg")}</a>
-       <a class="avatar" href="${pageHref("/dashboard")}" title="Кабинет: ${esc(user.name)}" aria-label="Личный кабинет: ${esc(user.name)}">${user.initials}</a>`;
+       <a class="avatar" href="${pageHref("/dashboard")}" data-av-id="${esc(avId)}"${avAttrs} title="Кабинет: ${esc(user.name)}" aria-label="Личный кабинет: ${esc(user.name)}">${esc(user.initials || "СО")}</a>`;
   const menuHtml = (items) => `<div class="menu" role="menu">${items.map(([path, label, sub]) => {
     const here = navItemHere(path);
     return `<a role="menuitem" class="${here ? "here" : ""}${sub ? " has-sub" : ""}"${here ? ' aria-current="page"' : ""} href="${pageHref(path)}">${navIcon(path)}<span class="menu-txt"><b>${label}</b>${sub ? `<small class="menu-sub">${esc(sub)}</small>` : ""}</span>${SOON_NAV.has(path) ? `<span class="menu-soon">скоро</span>` : ""}</a>`;
@@ -716,6 +1153,7 @@ function mobileMenu() {
               </a>
             </div>
             <a class="btn primary drawer-cab" href="${pageHref("/dashboard")}" data-act="drawer-go">Кабинет</a>
+            <button type="button" class="btn sm ghost" style="width:100%;justify-content:center;color:var(--text-2)" data-act="logout">${icon("login")}${isEmployeeSession() ? "Выйти из рабочего профиля" : "Выйти из аккаунта"}</button>
           </div>`}
       ${NAV.map(([t, items], i) => typeof items === "string"
         ? `<a class="m-map-link m-acc-link${items === PAGE.section ? " here" : ""}"${items === PAGE.section ? ' aria-current="page"' : ""} href="${pageHref(items)}" data-act="drawer-go"><span>${t}</span></a>`
@@ -1668,7 +2106,12 @@ function render() {
     }
   }
 }
-function setRole(role) { state.role = role; write("sous-role", role); render(); }
+function setRole(role) {
+  SousStore.switchDemoRole(role);
+  state.role = role;
+  state.subActive = SousStore.getProfileSub().active;
+  render();
+}
 
 /* ---------- События ---------- */
 document.addEventListener("keydown", (e) => {
@@ -1838,25 +2281,49 @@ const SHARED_ACTIONS = {
   },
   "auth-login": () => {
     const f = $("#auth-form");
+    const phEl = $("#auth-form input[name=phone]");
+    if (phEl) phEl.setCustomValidity("");
     if (f && !f.reportValidity()) return;
     const p = state.pendingAction || {};
-    const phEl = $("#auth-form input[name=phone]");
     const ph = phEl?.value?.trim() || "";
-    const digits = ph.replace(/\D/g, "");
-    if (phEl && digits.length < 10) {
-      phEl.setCustomValidity("Введите корректный номер телефона");
-      phEl.reportValidity();
+    if (!isValidRuPhone(ph)) {
+      if (phEl) {
+        phEl.setCustomValidity("Введите корректный российский номер (+7 и 10 цифр)");
+        phEl.reportValidity();
+      }
       return;
     }
-    if (ph) write("sous-auth-phone", ph);
-    let savedAcc = null;
-    try { savedAcc = JSON.parse(read("sous-demo-account", "null") || "null"); } catch {}
-    const role = PAGE.loginRole?.(p) || (savedAcc?.role && savedAcc.role !== "guest" ? savedAcc.role : "") || (state.authOrg ? "employer" : "client");
-    write("sous-employee-mode", "0");
-    closeModal(); setRole(role);
+    let picked = null;
+    const hits = SousStore.findProfilesByPhone(ph);
+    if (hits.length) picked = hits[0];
+    if (picked) {
+      SousStore.loginAsProfile(picked.id);
+      state.role = picked.role;
+      state.subActive = SousStore.getProfileSub().active;
+      closeModal(); render();
+      toast("Вы вошли", `${roleAccountProfile(picked.role).name}, ${ROLES[picked.role].label.toLowerCase()}`);
+      PAGE.afterLogin?.(p);
+      state.pendingAction = null;
+      return;
+    }
+    const role = PAGE.loginRole?.(p) || (state.authOrg ? "employer" : "client");
+    SousStore.registerProfile({ role, name: ROLES[role]?.name || "Пользователь", city: "Москва", phone: ph });
+    state.role = role;
+    state.subActive = SousStore.getProfileSub().active;
+    closeModal(); render();
     toast("Вы вошли", `${roleAccountProfile(role).name || ROLES[role].name}, ${ROLES[role].label.toLowerCase()}`);
     PAGE.afterLogin?.(p);
     state.pendingAction = null;
+  },
+  logout: () => {
+    closeDrawer();
+    closeModal();
+    SousStore.logoutAccount();
+    state.role = "guest";
+    state.subActive = false;
+    state.pendingAction = null;
+    render();
+    toast("Вы вышли из аккаунта", "");
   },
   "auth-register": () => { closeModal(); saveAuthReturn(); location.href = pageHref("/login/#/register"); },
   close: closeModal,
@@ -1865,8 +2332,9 @@ const SHARED_ACTIONS = {
   "lb-next": () => stepPhotoPreview(1),
   proto: () => { state.protoOpen = !state.protoOpen; state.pagesOpen = false; state.dlOpen = false; renderProto(); },
   "proto-sub": () => {
-    state.subActive = !state.subActive;
-    write("sous-sub", state.subActive ? "1" : "0");
+    const next = !SousStore.getProfileSub().active;
+    SousStore.setProfileTariff(next ? "Профессиональный" : "Базовый");
+    state.subActive = next;
     render();
   },
   "dl-menu": () => { state.dlOpen = !state.dlOpen; state.pagesOpen = false; state.protoOpen = false; renderProto(); },
@@ -2203,15 +2671,23 @@ function decorateAvatars(root = document) {
   const els = root.querySelectorAll ? root.querySelectorAll(".tile, .avatar") : [];
   for (const el of els) {
     if (el.classList.contains("ph") || el.querySelector("img, svg")) continue;
+    if (el.dataset.avRemoved === "1") continue;
+    if (el.dataset.avSrc) {
+      const src = el.dataset.avSrc.startsWith("data:") ? el.dataset.avSrc : assetUrl(el.dataset.avSrc);
+      el.removeAttribute("data-av");
+      el.innerHTML = `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`;
+      continue;
+    }
     const raw = (el.textContent || "").trim();
     if (!raw || raw.length > 4) continue;
-    const ctx = el.getAttribute("title")
+    const ctx = el.dataset.avId
+      || el.getAttribute("title")
       || el.getAttribute("aria-label")
       || el.closest(".d-person, .d-org, .resume-mini, .dash-user, .card, .chat-row, .msg-head, .resp-row, .mini, .feed-card")?.querySelector("h1, h3, .c-title, b, .c-name")?.textContent?.trim()
       || raw;
     const h = avHash(ctx + "|" + raw);
     const isPerson = el.classList.contains("round")
-      || (el.classList.contains("avatar") && ["worker", "client"].includes(state.role));
+      || (el.classList.contains("avatar") && ["worker", "client"].includes(state.role) && !isEmployeeSession());
     if (isPerson) {
       const pool = isFemaleName(ctx) ? FEMALE_AVATARS : MALE_AVATARS;
       el.removeAttribute("data-av");

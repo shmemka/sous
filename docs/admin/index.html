@@ -543,13 +543,26 @@ const PAGE = {
     else state.tab = "moderation";
   },
   render() {
+    if (!SousStore.getSession().isModerator) {
+      document.title = "Модерация · СОУС";
+      $("#app").innerHTML = `<div class="wrap" style="padding:36px 0"><section class="panel" style="max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start">
+        <span class="adm-st warn">Служебный экран прототипа</span>
+        <h1>Панель модерации</h1>
+        <p class="prose">Раздел предназначен для модераторов платформы и недоступен гостям и обычным профилям. Для демонстрации сценариев модерации включите отдельный режим модератора.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-act="mod-toggle">Включить режим модератора</button>
+          <a class="btn" href="${pageHref("/dashboard")}">В личный кабинет</a>
+        </div>
+      </section></div>`;
+      return;
+    }
     const curSide = $(".adm-side");
     if (curSide) sideScrollTop = curSide.scrollTop;
     document.title = `${SECTION_MAP[state.tab] || "Админ-панель"} · СОУС`;
     const mobItems = ALL_SECTIONS.map(([k, lbl]) => ({ label: lbl, act: "adm-tab", data: { tab: k }, active: state.tab === k, count: sectionBadge(k) || undefined }));
     $("#app").innerHTML = `
       <section class="head"><div class="wrap head-in">
-        <div class="head-row"><h1>${esc(SECTION_MAP[state.tab] || "Админ-панель")}</h1></div>
+        <div class="head-row"><h1>${esc(SECTION_MAP[state.tab] || "Админ-панель")}</h1><button type="button" class="btn sm" data-act="mod-toggle">Выйти из режима модератора</button></div>
         <p class="lead">Модерация компаний, жалоб, публикаций, ролей и подписок платформы СОУС</p>
       </div></section>
       <div class="wrap">
@@ -579,6 +592,10 @@ const PAGE = {
     if (nextSide && sideScrollTop) nextSide.scrollTop = sideScrollTop;
   },
   actions: {
+    "mod-toggle": () => {
+      SousStore.toggleModerator();
+      render();
+    },
     "adm-tab": (el) => {
       const next = el.dataset.tab || "moderation";
       state.tab = next;

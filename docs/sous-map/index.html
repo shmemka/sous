@@ -97,6 +97,18 @@ const MAP_POINTS = [
   { id: "directory-001", name: "Аква Стар", branch: "Юго-Запад", city: "Москва", cat: "wash", catLabel: "Автомойка", address: "ул. Профсоюзная, 104", rating: "", reviews: 0, directory: true, verified: false, open: true, hours: "08:00–23:00", lat: 55.6435, lng: 37.5236, services: ["Автомойка", "Химчистка"] },
   { id: "directory-002", name: "Кузов Мастер", branch: "Эльмаш", city: "Екатеринбург", cat: "service", catLabel: "Автосервис", address: "ул. Шефская, 3", rating: "", reviews: 0, directory: true, verified: false, open: false, hours: "Пн–Пт 09:00–19:00", lat: 56.8891, lng: 60.6414, services: ["Ремонт и ТО"] }
 ];
+(() => {
+  const org = SousStore.load().organizations?.["org-employer-1"];
+  const c = COMPANIES.find((x) => x.id === "company-001");
+  if (!org || !c) return;
+  if (org.name) c.name = org.name;
+  if (org.city) c.city = org.city;
+  c.verified = org.verifiedStatus === "verified";
+  if (Array.isArray(org.branches) && org.branches[0]) {
+    c.branch = org.branches[0].name || c.branch;
+    c.address = org.branches[0].address || c.address;
+  }
+})();
 
 const CATS = [["all", "Все"], ["detailing", "Детейлинг"], ["wash", "Автомойки"], ["service", "Автосервис"]];
 const MAP_PHONES = {

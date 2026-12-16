@@ -60,7 +60,7 @@ const SCHEDULES = ["Полный день", "Сменный", "Гибкий"];
 const SALARY_STEPS = [["", "Любая"], ["60000", "от 60 000 ₽"], ["80000", "от 80 000 ₽"], ["100000", "от 100 000 ₽"]];
 
 let VACANCIES = [
-  { id: "vac-022", title: "Мастер по PPF", org: "Shine&Go", city: "Казань", from: 90000, to: 125000, schedule: "Полный день", exp: "От 3 лет", spec: "Плёнки и PPF", days: 0, verified: true, responses: 12, fresh: 3,
+  { id: "vac-022", ownerProfileId: "prof-employer-1", organizationId: "org-employer-1", title: "Мастер по PPF", org: "Shine&Go", city: "Казань", from: 90000, to: 125000, schedule: "Полный день", exp: "От 3 лет", spec: "Плёнки и PPF", days: 0, verified: true, responses: 12, fresh: 3,
     desc: "Ищем мастера по установке полиуретановой плёнки в действующую детейлинг-студию. Современное оборудование, стабильный поток клиентов и понятная система премирования.",
     duties: ["Оклейка кузова полиуретановой плёнкой: полная и частичная", "Подготовка поверхности, раскрой и контроль качества", "Фотоотчёт по каждому автомобилю"],
     terms: ["Оформление по ТК, выплаты два раза в месяц", "Пятидневка, 10:00–19:00", "Плёнку и инструмент даёт студия"] , place: "Казань, ул. Сибирский тракт, филиал «Центральный»" },
@@ -80,7 +80,7 @@ let VACANCIES = [
     desc: "Подготовка кузова и нанесение керамических покрытий на премиальные автомобили.",
     duties: ["Подготовка лакокрасочного покрытия", "Нанесение керамики в 2–3 слоя", "Сдача автомобиля клиенту"],
     terms: ["Пятидневка", "Оклад и бонус за отзывы", "Работа с составами премиум-брендов"], place: "Москва, Ленинградский проспект" },
-  { id: "vac-017", title: "Администратор детейлинг-студии", org: "Shine&Go", city: "Казань", from: 60000, to: 75000, schedule: "Сменный", exp: "Без опыта", spec: "Администратор", days: 6, verified: true, responses: 5, fresh: 0,
+  { id: "vac-017", ownerProfileId: "prof-employer-1", organizationId: "org-employer-1", title: "Администратор детейлинг-студии", org: "Shine&Go", city: "Казань", from: 60000, to: 75000, schedule: "Сменный", exp: "Без опыта", spec: "Администратор", days: 6, verified: true, responses: 5, fresh: 0,
     desc: "Запись клиентов, приём и выдача автомобилей, работа с CRM студии.",
     duties: ["Запись и подтверждение визитов", "Приём автомобиля и фотофиксация", "Ведение клиентской базы"],
     terms: ["График 2/2", "Оклад и бонус от выручки", "Обучение работе с CRM"], place: "Казань, ул. Сибирский тракт, филиал «Центральный»" },
@@ -137,7 +137,23 @@ Object.assign(state, {
   previewId: null,
   createDraft: null,
 });
-const isMine = (v) => state.role === "employer" && v.org === (roleAccountProfile("employer").name || ROLES.employer.name);
+const isMine = (v) => {
+  if (state.role !== "employer" || !canAct("manageVacancies")) return false;
+  const sess = SousStore.getSession();
+  if (v.organizationId && sess.organizationId) return v.organizationId === sess.organizationId;
+  if (v.ownerProfileId && sess.profileId) return v.ownerProfileId === sess.profileId;
+  return v.org === (SousStore.currentOrg()?.name || roleAccountProfile("employer").name);
+};
+function loadWorkerInvites() {
+  const pid = SousStore.getSession().profileId || "guest";
+  try { return JSON.parse(read(`sous-worker-invites-${pid}`, "{}") || "{}") || {}; } catch { return {}; }
+}
+function saveWorkerInvite(vacId, st) {
+  const pid = SousStore.getSession().profileId || "guest";
+  const all = loadWorkerInvites();
+  all[vacId] = st;
+  write(`sous-worker-invites-${pid}`, JSON.stringify(all));
+}
 
 const DEFAULT_APPLICANTS = [
   { id: "app-1", vacId: "vac-022", vacTitle: "Мастер по PPF", name: "Илья Соколов", workerId: "worker-001", city: "Казань", exp: "5 лет опыта", rating: "10/10", verified: true, when: "2 часа назад", note: "Работаю с SunTek и Llumar, готов выйти на тестовую смену на этой неделе.", status: "new" },
@@ -459,13 +475,27 @@ function detailView(id) {
     </section>`;
     mbar = `<button type="button" class="btn primary" data-act="scroll-responses">Отклики<span class="count">${apps.length}</span></button>`;
   } else if (r === "guest" || r === "worker") {
-    const btn = applied ? `<span class="btn lg block done">${icon("check")}Отправлен</span>` : `<button class="btn primary lg block" data-act="apply" data-id="${v.id}">Откликнуться</button>`;
+    const isInvite = r === "worker" && (location.hash.includes("invite=1") || v.id === "vac-022");
+    const invSt = isInvite ? (loadWorkerInvites()[v.id] || "pending") : "";
+    let btn;
+    if (isInvite && invSt === "pending") {
+      btn = `<div class="grid2"><button class="btn primary lg" data-act="invite-reply" data-id="${v.id}" data-val="accepted">Принять</button><button class="btn lg" data-act="invite-reply" data-id="${v.id}" data-val="declined">Отклонить</button></div>`;
+    } else if (isInvite && invSt === "accepted") {
+      btn = `<span class="btn lg block done">${icon("check")}Приглашение принято</span>`;
+    } else if (isInvite && invSt === "declined") {
+      btn = `<span class="btn lg block">Приглашение отклонено</span>`;
+    } else {
+      btn = applied ? `<span class="btn lg block done">${icon("check")}Отправлен</span>` : `<button class="btn primary lg block" data-act="apply" data-id="${v.id}">Откликнуться</button>`;
+    }
     card = `<section class="panel action-card">
+      ${isInvite && invSt === "pending" ? `<span class="mine-tag">${icon("dot")}Приглашение в студию</span>` : ""}
       <div class="money num">${salary(v.from, v.to)}<small>в месяц на руки</small></div>
       ${btn}
       <button class="btn block fav" data-act="fav" data-id="${v.id}" aria-pressed="${state.fav.has(v.id)}">${icon("bookmark")}${state.fav.has(v.id) ? "В избранном" : "Сохранить"}</button>
     </section>`;
-    mbar = applied ? `<span class="btn done">${icon("check")}Отправлен</span>` : `<button class="btn primary" data-act="apply" data-id="${v.id}">Откликнуться</button>`;
+    mbar = (isInvite && invSt === "pending")
+      ? `<button class="btn primary" data-act="invite-reply" data-id="${v.id}" data-val="accepted">Принять</button>`
+      : (applied ? `<span class="btn done">${icon("check")}Отправлен</span>` : `<button class="btn primary" data-act="apply" data-id="${v.id}">Откликнуться</button>`);
   } else {
     const why = r === "employer" ? "Ваши вакансии и отклики находятся в кабинете" : "Откликаться могут специалисты";
     card = `<section class="panel action-card">
@@ -571,7 +601,7 @@ function createModal(editId) {
   const guest = state.role === "guest";
   const v = editId ? VACANCIES.find((x) => x.id === editId) : null;
   const dr = !v ? state.createDraft : null;
-  const defCity = v?.city || dr?.city || roleAccountProfile("employer").city || "Москва";
+  const defCity = v?.city || dr?.city || SousStore.currentOrg()?.city || roleAccountProfile("employer").city || "Казань";
   openModal(`${mHead(v ? "Изменить вакансию" : "Новая вакансия")}
     <form class="m-body" id="mform">
       <label class="field"><span>Должность</span><input class="input" name="title" required placeholder="Например, детейлер-полировщик" value="${v ? esc(v.title) : esc(dr?.title || "")}" autofocus></label>
@@ -790,16 +820,23 @@ const PAGE = {
         }
         closeModal(); toast("Вакансия обновлена", "Изменения уже видны в каталоге"); render(); return;
       }
-      const orgName = roleAccountProfile("employer").name || ROLES.employer.name;
-      const city = String(d.city || "Москва").split(",")[0].trim() || "Москва";
+      const sess = SousStore.getSession();
+      const orgName = SousStore.currentOrg()?.name || roleAccountProfile("employer").name || ROLES.employer.name;
+      const city = String(d.city || "Казань").split(",")[0].trim() || "Казань";
       const desc = d.desc || "Обязанности и условия уточняются у работодателя.";
       const duties = d.desc ? [d.desc] : ["Уточняются при отклике"];
-      VACANCIES.unshift({ id: "vac-" + Date.now(), isCustom: true, paused: false, title: d.title, org: orgName, city, from: num(d.from), to: num(d.to) || null, schedule: d.schedule, exp: d.exp, spec: d.spec || inferSpec(d.title), days: 0, verified: true, responses: 0, fresh: 0,
+      VACANCIES.unshift({ id: "vac-" + Date.now(), ownerProfileId: sess.profileId, organizationId: sess.organizationId, isCustom: true, paused: false, title: d.title, org: orgName, city, from: num(d.from), to: num(d.to) || null, schedule: d.schedule, exp: d.exp, spec: d.spec || inferSpec(d.title), days: 0, verified: SousStore.currentOrg()?.verifiedStatus === "verified", responses: 0, fresh: 0,
         desc, duties, terms: ["Условия уточняются у работодателя"], place: d.city || city });
       saveVacState();
       closeModal(); location.hash = state.vacancyCatalogHref || "#/"; render(); toast("Вакансия размещена", `Опубликована в городе ${city}`);
     },
     unpublish: (el, e, id) => unpublishModal(id),
+    "invite-reply": (el, e, id) => {
+      const val = el.dataset.val || "accepted";
+      saveWorkerInvite(id, val);
+      render();
+      toast(val === "accepted" ? "Приглашение принято" : "Приглашение отклонено", val === "accepted" ? "Работодатель получил подтверждение" : "");
+    },
     "unpublish-send": (el, e, id) => {
       const v = VACANCIES.find((x) => x.id === id);
       if (v) v.paused = true;

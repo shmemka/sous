@@ -374,7 +374,7 @@ function renderOverview() {
   const hasOrg = state.role === "employer" || state.role === "partner";
   const districtOpts = ["Все районы", ...DISTRICTS.map((d) => d.name)];
   const isGuest = state.role === "guest";
-  const hasSub = !isGuest && state.subActive;
+  const hasSub = !isGuest && SousStore.getProfileSub().active;
   const isReq = !isGuest && state.anTab === "request";
   const showPaywall = !isGuest && !hasSub && isReq;
 
@@ -653,7 +653,6 @@ const PAGE = {
   authText: {
     report: ["Войдите, чтобы скачать отчёт", "Отчёт сформируется в PDF и сохранится в личном кабинете"]
   },
-  loginRole: () => "employer",
   afterLogin(pending) {
     if (pending.kind === "report") {
       closeModal();

@@ -275,12 +275,29 @@ function catalogView() {
 /* =========================================================
    Профиль компании
    ========================================================= */
+function syncOwnCompanyFromStore() {
+  const org = SousStore.load().organizations?.["org-employer-1"];
+  const c = COMPANIES.find((x) => x.id === "company-001");
+  if (!org || !c) return;
+  if (org.name) c.name = org.name;
+  if (org.city) c.city = org.city;
+  if (org.bio !== undefined) c.desc = org.bio;
+  if (org.contactPhone) COMPANY_PHONES["company-001"] = org.contactPhone;
+  if (Array.isArray(org.branches)) c.branches = org.branches.map((b) => [b.name, b.city, b.address]);
+  if (Array.isArray(org.works)) c.works = org.works.map((w) => w.title);
+  c.verified = org.verifiedStatus === "verified";
+}
 function detailView(id) {
+  syncOwnCompanyFromStore();
   const c = COMPANIES.find((x) => x.id === id);
   if (!c) return missing();
+  const isGuestPreview = location.hash.includes("preview=guest");
   document.body.className = "detail-page";
   document.title = `${c.name} · ${c.type} · СОУС`;
-  const r = state.role, mine = isMine(c), guest = r === "guest";
+  const r = isGuestPreview ? "guest" : state.role;
+  const mine = !isGuestPreview && isMine(c);
+  const guest = r === "guest";
+  const previewBanner = !isGuestPreview ? "" : `<div class="note" style="margin-bottom:16px;justify-content:space-between;align-items:center">${icon("eye")}<span style="flex:1">Вы смотрите публичную страницу глазами посетителя</span><a class="btn sm primary" href="${pageHref("/dashboard/#/profile")}">Вернуться к редактированию</a></div>`;
   const vac = c.jobs.filter(([k]) => k === "vacancy").length;
   const followed = state.followed.has(c.id), phone = state.phones.has(c.id), rawPhone = COMPANY_PHONES[c.id] || "+7 (843) 210-14-25";
   const followBtn = `<button class="btn block" data-act="follow" data-id="${c.id}" aria-pressed="${followed}">${icon(followed ? "check" : "plus")}${followed ? "Вы подписаны" : "Подписаться"}</button>`;
@@ -309,6 +326,7 @@ function detailView(id) {
   const related = COMPANIES.filter((x) => x.id !== c.id && (x.type === c.type || x.city === c.city)).slice(0, 3);
   return `<div class="wrap detail">
     <a class="back" href="#/">${icon("back")}Назад</a>
+    ${previewBanner}
     <div class="d-grid">
       <div class="d-main">
         <section class="panel d-head">
@@ -324,7 +342,7 @@ function detailView(id) {
             <div><b>${c.hours}</b><span>часы</span></div>
           </div>
         </section>
-        <section class="panel"><h2>О компании</h2><p class="prose">${esc(c.desc)}</p><div class="skills">${c.cats.map((k) => `<span>${k}</span>`).join("")}</div></section>
+        <section class="panel"><h2>О компании</h2><p class="prose">${c.desc ? esc(c.desc) : '<span style="color:var(--text-3)">Описание пока не добавлено</span>'}</p><div class="skills">${c.cats.map((k) => `<span>${k}</span>`).join("")}</div></section>
         <section class="panel"><div class="panel-head"><h2>Услуги и цены</h2>${r === "client" || guest ? `<button class="btn sm" data-act="write" data-id="${c.id}">Записаться</button>` : ""}</div><div class="prices">${c.services.map(([n, d, p]) => `<div class="price"><div><b>${n}</b>${d ? `<span>${d}</span>` : ""}</div><span class="num">от ${fmt(p)} ₽</span>${r === "client" || guest ? `<button class="btn sm ghost icon-only" data-act="book" data-id="${c.id}" data-v="${esc(n)}" aria-label="Записаться: ${esc(n)}" title="Записаться">${icon("plus")}</button>` : "<span></span>"}</div>`).join("")}</div></section>
         <section class="panel"><h2>Филиалы<span class="count">${c.branches.length}</span></h2><div class="branches">${c.branches.map(([n, city, a]) => `<div class="branch">${icon("pin")}<div><b>${n}</b><span>${guest ? city : `${city}, ${a}`}</span></div>${guest ? `<button class="link" data-act="addr" data-id="${c.id}">Адрес</button>` : "<span></span>"}</div>`).join("")}</div></section>
         <section class="panel" id="jobs"><h2>Вакансии и подработки<span class="count">${c.jobs.length}</span></h2>
@@ -364,6 +382,7 @@ function directoryView(id) {
   </section>`;
   return `<div class="wrap detail">
     <a class="back" href="#/">${icon("back")}Назад</a>
+    ${previewBanner}
     <div class="d-grid">
       <div class="d-main">
         <section class="panel d-head">
@@ -573,14 +592,14 @@ const PAGE = {
     },
     "share-profile": (el, e, id) => {
       const c = COMPANIES.find((x) => x.id === id);
-      const url = `https://coyc.pro/companies/${id || "company-001"}`;
+      const url = buildCanonicalUrl(`/companies/#/v/${id || "company-001"}`);
       openModal(`${mHead("Поделиться профилем", c ? esc(c.name) : "")}
-        <div class="m-body"><div class="note">${icon("link")}<p style="word-break:break-all">${url}</p></div></div>
-        <div class="m-foot"><button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="copy-share" data-url="${url}">Скопировать ссылку</button></div>`);
+        <div class="m-body"><div class="note">${icon("link")}<p style="word-break:break-all">${esc(url)}</p></div></div>
+        <div class="m-foot"><button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="copy-share" data-url="${esc(url)}">Скопировать ссылку</button></div>`);
     },
     "copy-share": (el) => {
-      try { navigator.clipboard?.writeText(el.dataset.url || location.href); } catch {}
-      closeModal(); toast("Ссылка скопирована", el.dataset.url || "");
+      closeModal();
+      copyTextSafe(el.dataset.url || location.href);
     },
     "review-reply": (el, e, id) => {
       const c = COMPANIES.find((x) => x.id === id);

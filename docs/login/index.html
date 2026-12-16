@@ -315,12 +315,13 @@ function mode() {
 
 function resolveLoginRole(flow) {
   if (flow === "register") return VALID_ROLES.has(state.regRole) ? state.regRole : "worker";
-  if (flow === "employee") return "employer";
-  try {
-    const acc = JSON.parse(read("sous-demo-account", "null") || "null");
-    if (acc?.role && acc.role !== "guest") return acc.role;
-  } catch {}
-  return "worker";
+  if (flow === "employee") {
+    const hit = SousStore.findMemberByPhone(state.phone);
+    return hit?.org?.role || "employer";
+  }
+  const hits = SousStore.findProfilesByPhone(state.phone);
+  if (hits.length) return hits[0].role;
+  return state.role !== "guest" ? state.role : "client";
 }
 
 function pwField(name, placeholder, autocomplete) {
@@ -377,6 +378,14 @@ function doneView() {
 function loginView() {
   if (state.step === "done") return doneView();
   if (state.step === "code") return otpView(state.flow === "forgot" ? "Код восстановления" : "Подтвердите вход");
+  if (state.step === "pick-profile") {
+    const list = state.pickedCandidates || [];
+    return `<button type="button" class="auth-back" data-act="step-back">${icon("back")}Назад</button>
+      <div class="auth-head"><h1>Выберите профиль</h1><p>К номеру ${esc(state.phone)} привязано несколько профилей</p></div>
+      <div class="auth-fields">
+        ${list.map((p) => `<button type="button" class="btn block" style="justify-content:space-between;min-height:52px" data-act="pick-profile" data-pid="${esc(p.id)}"><span><b>${esc(p.name)}</b></span><span style="font-size:12.5px;color:var(--text-3)">${esc(ROLES[p.role]?.label || p.role)}</span></button>`).join("")}
+      </div>`;
+  }
   if (state.step === "newpass") {
     return `<button type="button" class="auth-back" data-act="forgot-back">${icon("back")}Назад</button>
       <div class="auth-head"><h1>Новый пароль</h1></div>
@@ -425,6 +434,7 @@ function employeeView() {
     <div class="auth-head"><h1>Вход для сотрудников в мультиаккаунт профиля руководителя</h1><p>Если руководитель выдал вам доступ к рабочим операциям без прав владельца</p></div>
     <form class="auth-fields" data-act-submit="employee-send">
       <label class="field"><span>Рабочий телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"></label>
+      ${state.empErr ? `<p class="field-err">${esc(state.empErr)}</p>` : ""}
       <button class="btn primary lg block" type="submit">Получить код в СМС</button>
     </form>
     <div class="auth-foot"><span>Нет доступа? <a href="#/register">Регистрация</a></span></div>`;
@@ -478,7 +488,7 @@ function registerView() {
     <div class="auth-foot"><span>Уже есть аккаунт? <a href="#/">Войти</a></span></div>`;
 }
 
-function formatRuPhone(val) {
+function maskRuPhone(val) {
   let d = String(val || "").replace(/\D/g, "");
   if (!d) return "";
   if (d[0] === "8" || d[0] === "7") d = "7" + d.slice(1);
@@ -496,7 +506,7 @@ function formatRuPhone(val) {
 document.addEventListener("input", (e) => {
   if (e.target.name === "phone") {
     e.target.setCustomValidity("");
-    const formatted = formatRuPhone(e.target.value);
+    const formatted = maskRuPhone(e.target.value);
     if (formatted !== e.target.value) e.target.value = formatted;
     state.phone = e.target.value;
     write("sous-auth-phone", state.phone);
@@ -552,24 +562,55 @@ function finishAuth(role, opts = {}) {
   try { sessionStorage.removeItem("sous-reg-draft"); } catch {}
   memSecrets.password = "";
   memSecrets.new_password = "";
-  state.role = role;
-  write("sous-role", role);
-  write("sous-employee-mode", state.flow === "employee" ? "1" : "0");
-  write("sous-auth-phone", state.phone || "");
-  if (state.flow === "register" || state.flow === "login") {
-    let prev = null;
-    try { prev = JSON.parse(read("sous-demo-account", "null")); } catch {}
-    const keepPrev = prev && prev.role === role ? prev : {};
-    write("sous-demo-account", JSON.stringify({
-      ...keepPrev,
+  let activeRole = role;
+  let subText = opts.sub || "";
+  if (state.flow === "employee") {
+    const hit = SousStore.loginAsEmployee(state.phone);
+    if (!hit) {
+      state.step = "form";
+      state.empErr = "Номер не найден в списке сотрудников. Попросите руководителя отправить приглашение.";
+      render();
+      return;
+    }
+    activeRole = hit.org.role || "employer";
+    subText = `${hit.member.name} · ${hit.org.name} (${hit.member.role})`;
+  } else if (state.flow === "register") {
+    const prof = SousStore.registerProfile({
       role,
-      name: keepPrev.name || ROLES[role]?.name || ROLES.worker.name,
-      phone: state.phone || keepPrev.phone || "",
-      employee: false,
-    }));
+      name: state.regName || ROLES[role]?.name || "Пользователь",
+      city: "Москва",
+      phone: state.phone,
+      hasEgrul: Boolean(state.hasEgrul),
+    });
+    activeRole = prof.role;
+    subText = `${prof.name}, ${ROLES[activeRole].label.toLowerCase()}`;
+  } else {
+    const hits = SousStore.findProfilesByPhone(state.phone);
+    if (state.pickedProfileId) {
+      SousStore.loginAsProfile(state.pickedProfileId);
+      const cp = SousStore.currentProfile();
+      if (cp) { activeRole = cp.role; subText = `${cp.name}, ${ROLES[activeRole].label.toLowerCase()}`; }
+    } else if (hits.length > 1) {
+      state.pickedCandidates = hits;
+      state.step = "pick-profile";
+      render();
+      return;
+    } else if (hits.length === 1) {
+      SousStore.loginAsProfile(hits[0].id);
+      activeRole = hits[0].role;
+      subText = `${hits[0].name}, ${ROLES[activeRole].label.toLowerCase()}`;
+    } else {
+      const prof = SousStore.registerProfile({ role: "client", name: ROLES.client.name, city: "Москва", phone: state.phone });
+      activeRole = prof.role;
+      subText = `${prof.name}, ${ROLES[activeRole].label.toLowerCase()}`;
+    }
   }
+  state.role = activeRole;
+  state.pickedProfileId = null;
+  state.pickedCandidates = null;
+  write("sous-auth-phone", state.phone || "");
   const title = opts.title || (state.flow === "register" ? "Аккаунт создан" : "Вход выполнен");
-  const sub = opts.sub || (state.flow === "employee" ? "Сотрудник организации" : `${ROLES[role].name}, ${ROLES[role].label.toLowerCase()}`);
+  const sub = subText || `${ROLES[activeRole]?.name || ""}, ${ROLES[activeRole]?.label?.toLowerCase() || ""}`;
   toast(title, sub);
   let ret = "";
   try { ret = sessionStorage.getItem("sous-auth-return") || ""; sessionStorage.removeItem("sous-auth-return"); } catch {}
@@ -801,8 +842,33 @@ const PAGE = {
     },
     "forgot-send": (el) => goOtp("forgot", el.phone.value),
     "sms-login-send": (el) => goOtp("login", el.phone.value),
-    "employee-send": (el) => goOtp("employee", el.phone.value),
-    "reg-send": (el) => { saveRegDraft(); goOtp("register", el.phone.value); },
+    "employee-send": (el) => {
+      state.empErr = "";
+      const ph = el.phone.value;
+      if (!isValidRuPhone(ph)) {
+        state.empErr = "Введите корректный российский номер (+7 и 10 цифр)";
+        state.phone = ph;
+        render();
+        return;
+      }
+      const hit = SousStore.findMemberByPhone(ph);
+      if (!hit) {
+        state.empErr = "Номер не найден в активных приглашениях сотрудников";
+        state.phone = ph;
+        render();
+        return;
+      }
+      goOtp("employee", ph);
+    },
+    "reg-send": (el) => {
+      state.hasEgrul = Boolean(el.querySelector('input[name="egrul"]')?.files?.length);
+      saveRegDraft();
+      goOtp("register", el.phone.value);
+    },
+    "pick-profile": (el) => {
+      state.pickedProfileId = el.dataset.pid;
+      finishAuth(resolveLoginRole("login"));
+    },
     "login-send": (el) => {
       state.phone = el.phone.value || state.phone;
       state.flow = "login";

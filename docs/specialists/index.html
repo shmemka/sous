@@ -134,7 +134,10 @@ if (savedResume) {
     if (Array.isArray(savedResume.skills)) meSpec.skills = savedResume.skills;
     if (Array.isArray(savedResume.jobs)) meSpec.jobs = savedResume.jobs;
     if (Array.isArray(savedResume.certs)) meSpec.certs = savedResume.certs;
-    if (Array.isArray(savedResume.works)) meSpec.works = savedResume.works.length;
+    if (Array.isArray(savedResume.works)) {
+      meSpec.works = savedResume.works.length;
+      meSpec.customWorks = savedResume.works;
+    }
     if (Array.isArray(savedResume.extra)) meSpec.extra = savedResume.extra;
     if ("job" in savedResume || "gig" in savedResume || "off" in savedResume) {
       const st = [];
@@ -145,6 +148,18 @@ if (savedResume) {
       meSpec.status = st;
     }
     if (savedResume.gigWhen) meSpec.gigWhen = savedResume.gigWhen;
+  }
+}
+const storeWorker = SousStore.load().profiles?.["prof-worker-1"];
+if (storeWorker) {
+  const meSpec = SPECIALISTS.find((s) => s.id === ME);
+  if (meSpec) {
+    if (storeWorker.name) meSpec.name = storeWorker.name;
+    if (storeWorker.city) meSpec.city = storeWorker.city;
+    if (storeWorker.bio !== undefined && !savedResume?.desc) meSpec.desc = storeWorker.bio;
+    meSpec.verified = storeWorker.verifiedStatus === "verified";
+    meSpec.avatar = storeWorker.avatarRemoved ? "" : (storeWorker.avatar || "");
+    meSpec.avatarRemoved = Boolean(storeWorker.avatarRemoved);
   }
 }
 const emptyFilters = () => ({ spec: new Set(), exp: new Set(), salary: "", verified: false, certs: false });
@@ -386,7 +401,7 @@ function detailView(id) {
   }
 
   const fact1 = s.status.includes("job") ? [s.salary ? `от ${fmt(s.salary)} ₽` : "По договорённости", s.salary ? "в месяц" : "постоянная"] : s.status.includes("gig") ? [s.gigRate ? `от ${fmt(s.gigRate)} ₽` : "По договорённости", s.gigRate ? "за смену" : "подработка"] : [`${s.works}`, "работ в портфолио"];
-  const gallery = (GALLERY[s.spec] || []).filter(Boolean);
+  const gallery = Array.isArray(s.customWorks) ? s.customWorks.filter(Boolean) : (GALLERY[s.spec] || []).filter(Boolean);
   return `<div class="wrap detail">
     <a class="back" href="#/">${icon("back")}Назад</a>
     <div class="d-grid">
@@ -696,14 +711,14 @@ const PAGE = {
     },
     "share-profile": (el, e, id) => {
       const s = SPECIALISTS.find((x) => x.id === id);
-      const url = `https://coyc.pro/specialists/${id || "spec-001"}`;
+      const url = buildCanonicalUrl(`/specialists/#/v/${id || "worker-001"}`);
       openModal(`${mHead("Поделиться профилем", s ? esc(s.name) : "")}
-        <div class="m-body"><div class="note">${icon("link")}<p style="word-break:break-all">${url}</p></div></div>
-        <div class="m-foot"><button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="copy-share" data-url="${url}">Скопировать ссылку</button></div>`);
+        <div class="m-body"><div class="note">${icon("link")}<p style="word-break:break-all">${esc(url)}</p></div></div>
+        <div class="m-foot"><button class="btn" data-act="close">Закрыть</button><button class="btn primary" data-act="copy-share" data-url="${esc(url)}">Скопировать ссылку</button></div>`);
     },
     "copy-share": (el) => {
-      try { navigator.clipboard?.writeText(el.dataset.url || location.href); } catch {}
-      closeModal(); toast("Ссылка скопирована", el.dataset.url || "");
+      closeModal();
+      copyTextSafe(el.dataset.url || location.href);
     },
   },
 };
