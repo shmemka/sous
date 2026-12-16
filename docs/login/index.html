@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Alumni+Sans:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/sous.css?v=20261214v102">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .auth-page main{padding-bottom:0}
 .auth-wrap{width:100%;max-width:440px;margin:0 auto;min-height:calc(100dvh - 72px);display:grid;align-content:center;gap:12px;padding:24px 0}
@@ -170,7 +171,7 @@
 .auth-legal a{color:var(--text-2);text-decoration:underline;text-underline-offset:3px}
 .footer{display:none}
 .auth-done{display:grid;gap:16px;justify-items:start}
-.auth-done-icon{width:48px;height:48px;border-radius:14px;background:rgba(46,160,67,.16);color:#3fb950;display:grid;place-items:center}
+.auth-done-icon{width:48px;height:48px;border-radius:14px;background:rgba(46,160,67,.16);color:var(--ok);display:grid;place-items:center}
 .auth-done-acts{display:grid;gap:8px;width:100%}
 @media (max-width:640px){
   .auth-wrap{min-height:0;padding:16px 0 88px}

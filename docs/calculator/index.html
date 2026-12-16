@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/sous.css?v=20261214v102">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .head-row h1{margin:0}
 .prog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:var(--r-control);background:var(--fill);min-width:0}
@@ -97,6 +98,7 @@ html[data-theme="light"] .res-rows{background:var(--fill)}
 .saved-item-del{flex:none;color:var(--text-3)}
 .saved-item-del:hover{color:var(--text);background:var(--fill-2)}
 .mbar{border-top:1px solid var(--edge-hover-top);background:var(--surface-2);box-shadow:0 -8px 24px rgba(0,0,0,.38);z-index:45;flex-wrap:nowrap}
+html[data-theme="light"] .mbar{box-shadow:0 -4px 18px rgba(24,26,34,.08)}
 @media (max-width:960px){.calc-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
   .body-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

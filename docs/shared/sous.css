@@ -9,7 +9,7 @@
 :root{
   --font-sans:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-display:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --primary:#ff7033;--primary-hover:#ff8652;--btn-primary:#e84e14;--btn-primary-hover:#d1420d;--on-primary:#fff;
+  --primary:#ff7033;--primary-hover:#ff8652;--primary-soft:rgba(255,112,51,.14);--btn-primary:#e84e14;--btn-primary-hover:#d1420d;--on-primary:#fff;
   --accent-fill:linear-gradient(180deg,#d9410a 0%,#b53205 100%);
   --accent-fill-hover:linear-gradient(180deg,#e24710 0%,#c63706 100%);
   --accent-ring:inset 0 1px 0 rgba(255,225,195,.42),inset 0 0 0 1px rgba(255,200,160,.22);
@@ -1040,7 +1040,8 @@ html[data-theme="light"]{
   --bg:#f6f5f3;--top-bg:rgba(246,245,243,.92);--top-grad:linear-gradient(180deg,#f6f5f3 0%,#f6f5f3 68%,rgba(246,245,243,.88) 84%,rgba(246,245,243,0) 100%);--surface:#ffffff;--surface-2:#ffffff;--surface-hover:#f4f3f2;--sunken:#f1f0ee;
   --line:rgba(24,26,32,.10);--line-2:rgba(24,26,32,.18);--line-3:rgba(24,26,32,.28);
   --text:#161413;--text-2:#423c39;--text-3:#6b625e;
-  --primary:#d9410a;--primary-hover:#b83406;--btn-primary:#d9410a;--btn-primary-hover:#b83406;
+  --primary:#d9410a;--primary-hover:#b83406;--primary-soft:rgba(217,65,10,.10);--btn-primary:#d9410a;--btn-primary-hover:#b83406;
+  --ok:#15803d;--danger:#d12e26;--backdrop:rgba(24,20,18,.42);
   --fill:rgba(24,26,32,.05);--fill-2:rgba(24,26,32,.09);--seg:rgba(24,26,32,.05);--seg-on:#ffffff;
   --shadow:0 6px 24px rgba(24,26,34,.08);
 }
@@ -1052,6 +1053,10 @@ html[data-theme="light"] .note,
 html[data-theme="light"] .btn:not(.primary):not(.ghost):not(.done){background:#ffffff;box-shadow:0 4px 18px rgba(24,26,34,.07)}
 html[data-theme="light"] .card:hover{box-shadow:0 10px 28px rgba(24,26,34,.11)}
 html[data-theme="light"] .btn.ghost:hover{background:rgba(24,26,34,.06)}
+html[data-theme="light"] .btn:not(.primary):not(.ghost):not(.done):hover{background:#f5f4f2}
+html[data-theme="light"] .val-pop{box-shadow:0 10px 28px rgba(24,26,34,.14),0 0 0 1px rgba(209,46,38,.32)}
+html[data-theme="light"] .pages-panel{box-shadow:0 16px 48px rgba(24,26,34,.18),0 0 0 1px var(--edge-top)}
+html[data-theme="light"] .proto-panel,html[data-theme="light"] .dl-panel,html[data-theme="light"] .toast{box-shadow:0 10px 30px rgba(24,26,34,.12),0 0 0 1px var(--edge-top)}
 
 /* ---------- Еле заметный градиентный контур СОУС Финал (сверху в 0% к низу) ---------- */
 html[data-theme="light"]:not([data-vacancy-design]){

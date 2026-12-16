@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/sous.css?v=20261214v102">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .pay-wrap{max-width:560px;padding:36px 0 72px;display:grid;gap:16px}
 .pay-card{display:grid;gap:20px}
@@ -24,6 +25,7 @@
 .pay-m:hover{background:var(--fill-2)}
 .pay-m[aria-pressed="true"]{background:var(--seg-on);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--primary)}
 .pay-m[aria-pressed="true"]:hover{background:var(--seg-on)}
+html[data-theme="light"] .pay-m[aria-pressed="true"],html[data-theme="light"] .pay-m[aria-pressed="true"]:hover{background:rgba(217,65,10,.07)}
 .pay-m .icon{width:20px;height:20px;color:var(--text-2)}
 .pay-m[aria-pressed="true"] .icon{color:var(--primary)}
 .pay-m b{font-size:13px;font-weight:600}
