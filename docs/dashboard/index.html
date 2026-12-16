@@ -22,6 +22,7 @@
 .dash-user p{font-size:14px;color:var(--text-2);margin-top:2px;overflow-wrap:anywhere}
 .dash-acts{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:none;max-width:100%}
 .dash-quick-mob{display:none;align-items:center;gap:4px;flex:none;margin-left:auto}
+.dash-quick-mob .item-menu.open{z-index:30}
 @media (max-width:640px){
   .dash-user{flex:1 0 100%;gap:12px}
   .dash-quick-mob{display:flex}
@@ -86,8 +87,8 @@
 .item-menu{position:relative;display:inline-flex}
 .item-menu-pop{position:absolute;top:calc(100% + 4px);right:0;z-index:40;min-width:196px;padding:4px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);display:none;gap:2px}
 .item-menu-pop::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
-.item-menu-pop button{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:0 10px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--text-2);text-align:left;white-space:nowrap;transition:background-color .12s var(--ease),color .12s var(--ease)}
-.item-menu-pop button:hover{background:var(--fill-2);color:var(--text)}
+.item-menu-pop :is(button,a){display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:0 10px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--text-2);text-align:left;white-space:nowrap;transition:background-color .12s var(--ease),color .12s var(--ease)}
+.item-menu-pop :is(button,a):hover{background:var(--fill-2);color:var(--text)}
 @media (hover:hover) and (pointer:fine){.item-menu:hover .item-menu-pop{display:grid}}
 .item-menu.open .item-menu-pop{display:grid}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
@@ -568,8 +569,13 @@ function dashHeader(d) {
         <p>${subtitle}</p>
       </div>
       ${showPublic ? `<div class="dash-quick-mob">
-        <button type="button" class="btn sm ghost icon-only" data-act="share-profile" aria-label="Поделиться профилем" title="Поделиться профилем">${icon("link")}</button>
-        <a class="btn sm ghost icon-only" href="${pageHref(pubHref)}" aria-label="${esc(pubLabel)}" title="${esc(pubLabel)}">${icon("eye")}</a>
+        <div class="item-menu">
+          <button type="button" class="btn sm ghost icon-only item-menu-btn" data-act="item-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Действия профиля">${icon("dots")}</button>
+          <div class="item-menu-pop" role="menu">
+            <a role="menuitem" href="${pageHref(pubHref)}">${icon("eye")}${esc(pubLabel)}</a>
+            <button type="button" role="menuitem" data-act="share-profile">${icon("link")}Поделиться профилем</button>
+          </div>
+        </div>
       </div>` : ""}
     </div>
     <div class="dash-acts">
