@@ -64,8 +64,13 @@ html[data-theme="light"] .pay-m[aria-pressed="true"],html[data-theme="light"] .p
 .check.pay-consent a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
 .pay-legal-note{font-size:12px;line-height:1.45;color:var(--text-3)}
 .pay-err{font-size:12.5px;color:var(--danger);font-weight:500}
+.pay-catalog-wrap{padding:24px 0 80px;display:grid;gap:16px}
+.pay-catalog-head{display:grid;gap:8px}
+.pay-catalog-head h1{font:700 clamp(28px,4vw,40px)/1.06 var(--font-display);letter-spacing:-.02em}
+.pay-catalog-head p{font-size:15px;color:var(--text-2);max-width:600px}
 @media (max-width:640px){
   .pay-wrap{padding:20px 0 64px}
+  .pay-catalog-wrap{padding:16px 0 64px;gap:14px}
   .pay-methods{grid-template-columns:minmax(0,1fr)}
   .pay-item{flex-direction:column;align-items:flex-start}
   .pay-item-side{width:100%;justify-content:space-between}
@@ -110,6 +115,8 @@ Object.assign(state, {
   payId: "inv-2026-01",
   method: "card",
   busy: false,
+  invQ: "",
+  invFilter: "all",
   email: SousStore.currentProfile()?.email || "",
   emailErr: "",
   promoInput: "",
@@ -237,13 +244,30 @@ function methodLabel(id) {
   return METHODS.find((m) => m.id === id)?.title || "Банковская карта";
 }
 
-function indexView() {
-  document.title = "Платежи и счета · СОУС";
+function filteredInvoices() {
   const paid = paidSet();
-  const items = Object.values(PAYMENTS);
-  const dueItems = items.filter((p) => !paid.has(p.id));
-  const dueSum = dueItems.reduce((s, p) => s + p.amount, 0);
-  const list = items.map((p) => {
+  const q = String(state.invQ || "").trim().toLowerCase();
+  return Object.values(PAYMENTS).filter((p) => {
+    const isPaid = paid.has(p.id);
+    if (state.invFilter === "due" && isPaid) return false;
+    if (state.invFilter === "paid" && !isPaid) return false;
+    if (q && ![p.title, p.desc, p.id].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function renderInvoicesList() {
+  const paid = paidSet();
+  const listItems = filteredInvoices();
+  const countLine = countHtml(listItems.length, "счёт", "счёта", "счетов", "Подходящих счетов не найдено");
+  if (!listItems.length) {
+    return `${countLine}<div class="empty">
+      <h3>Счета не найдены</h3>
+      <p>Попробуйте изменить запрос или сбросить фильтр статуса</p>
+      <button type="button" class="btn primary" data-act="inv-reset">Сбросить фильтры</button>
+    </div>`;
+  }
+  const rows = listItems.map((p) => {
     const isPaid = paid.has(p.id);
     return `<div class="pay-item">
       <div><b>${esc(p.title)}</b><span>${esc(p.desc)}, № ${esc(p.id)}</span></div>
@@ -254,21 +278,23 @@ function indexView() {
       </div>
     </div>`;
   }).join("");
-  return `<div class="wrap pay-wrap">
-    <section class="panel pay-card">
-      <div class="pay-head">
-        <div><h1>Счета и оплата</h1><p>Выберите счёт для оплаты или перейдите к подписке</p></div>
-      </div>
-      <div class="pay-summary">
-        <span>${dueItems.length ? `К оплате ${plural(dueItems.length, "счёт", "счёта", "счетов")}` : "Все счета оплачены"}</span>
-        <b>${dueItems.length ? `${fmt(dueSum)} ₽` : "0 ₽"}</b>
-      </div>
-      <div class="pay-list">${list}</div>
-      <div class="pay-actions">
-        <a class="btn" href="${pageHref("/dashboard/billing")}">Перейти в подписку</a>
-        <a class="btn ghost" href="${pageHref("/dashboard/billing/history")}">История платежей</a>
-      </div>
-    </section>
+  return `${countLine}<div class="pay-list">${rows}</div>`;
+}
+
+function indexView() {
+  document.title = "Счета на оплату · СОУС";
+  return `<div class="wrap pay-catalog-wrap">
+    <div class="pay-catalog-head">
+      <a class="back" href="${pageHref("/dashboard/billing")}">${icon("back")}Назад</a>
+      <h1>Счета на оплату</h1>
+      <p>Актуальные счета на подписки и услуги платформы, а также квитанции по оплаченным заказам</p>
+    </div>
+    <form class="search" data-act-submit="inv-search">
+      <span class="s-field">${icon("search")}<input type="search" data-inv-q value="${esc(state.invQ)}" placeholder="Название услуги или номер счёта" aria-label="Поиск счетов"></span>
+      ${dd({ key: "inv-status", value: state.invFilter, options: [["all", "Все счета"], ["due", "К оплате"], ["paid", "Оплаченные"]], bare: true, label: "Статус счёта" })}
+      <button class="btn primary" type="submit">Найти</button>
+    </form>
+    <div id="inv-list-box">${renderInvoicesList()}</div>
   </div>`;
 }
 
@@ -314,17 +340,17 @@ function stubView() {
         <div class="pay-row"><span>Плательщик</span><b>${esc(ROLES[state.role]?.name || "Компания")}</b></div>
         <div class="pay-row"><span>Зачисление</span><b>До 1 рабочего дня</b></div>
       </div>`}
-      ${isPaid ? "" : `<div class="field">
+      ${isPaid ? "" : `<label class="field">
+        <span>Email для чека</span>
+        <input class="input" type="email" name="email" data-pay-email required value="${esc(state.email)}" placeholder="name@example.ru"${state.emailErr ? ' aria-invalid="true"' : ""}>
+        ${state.emailErr ? `<span class="pay-err">${esc(state.emailErr)}</span>` : ""}
+      </label>
+      <div class="field">
         ${state.promoApplied
           ? `<div class="pay-promo-ok"><span>Промокод ${esc(state.promoApplied)} применён (${esc(PROMO_CODES[state.promoApplied].label)})</span><button type="button" data-act="promo-clear">Сбросить</button></div>`
           : `<div class="pay-promo-row"><input class="input" type="text" name="promo" data-pay-promo value="${esc(state.promoInput)}" placeholder="Промокод" aria-label="Промокод"><button type="button" class="btn" data-act="promo-apply">Применить</button></div>`}
         ${state.promoErr ? `<span class="pay-err">${esc(state.promoErr)}</span>` : ""}
       </div>
-      <label class="field">
-        <span>Email для чека</span>
-        <input class="input" type="email" name="email" data-pay-email required value="${esc(state.email)}" placeholder="name@example.ru"${state.emailErr ? ' aria-invalid="true"' : ""}>
-        ${state.emailErr ? `<span class="pay-err">${esc(state.emailErr)}</span>` : ""}
-      </label>
       <div class="field">
         <label class="check pay-consent">
           <input type="checkbox" data-pay-consent ${state.consent ? "checked" : ""}>
@@ -430,8 +456,15 @@ const PAGE = {
     return "/payments";
   },
   onRoute: readHash,
+  onDD(key, value) {
+    if (key === "inv-status") {
+      state.invFilter = value;
+      render();
+    }
+  },
   render() { $("#app").innerHTML = renderPage(); },
   actions: {
+    "inv-reset": () => { state.invQ = ""; state.invFilter = "all"; render(); },
     login: () => needAuth("login"),
     method: (el) => { state.method = el.dataset.id; render(); },
     "promo-apply": () => {
@@ -518,7 +551,11 @@ const PAGE = {
 };
 
 document.addEventListener("input", (e) => {
-  if (e.target.matches("[data-pay-email]")) {
+  if (e.target.matches("[data-inv-q]")) {
+    state.invQ = e.target.value;
+    const box = $("#inv-list-box");
+    if (box) box.innerHTML = renderInvoicesList();
+  } else if (e.target.matches("[data-pay-email]")) {
     state.email = e.target.value;
     if (state.emailErr) { state.emailErr = ""; e.target.removeAttribute("aria-invalid"); e.target.closest(".field")?.querySelector(".pay-err")?.remove(); }
   } else if (e.target.matches("[data-pay-promo]")) {
@@ -533,6 +570,14 @@ document.addEventListener("change", (e) => {
       state.consentErr = "";
       e.target.closest(".field")?.querySelector(".pay-err")?.remove();
     }
+  }
+});
+
+document.addEventListener("submit", (e) => {
+  if (e.target.dataset.actSubmit === "inv-search") {
+    e.preventDefault();
+    const box = $("#inv-list-box");
+    if (box) box.innerHTML = renderInvoicesList();
   }
 });
 
