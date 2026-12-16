@@ -55,13 +55,13 @@ html[data-theme="light"] .pay-m[aria-pressed="true"],html[data-theme="light"] .p
 .pay-item-side{display:flex;align-items:center;gap:12px;flex:none}
 .pay-old-price{font-size:15px;font-weight:500;color:var(--text-3);text-decoration:line-through;margin-right:8px}
 .pay-promo-row{display:flex;gap:8px;align-items:center}
-.pay-promo-row .input{flex:1;min-width:0;text-transform:uppercase}
+.pay-promo-row .input{flex:1;min-width:0}
 .pay-promo-row .btn{flex:none;min-height:44px}
 .pay-promo-ok{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:var(--r-control);background:rgba(66,201,122,.12);color:var(--ok);font-size:13px;font-weight:600}
 .pay-promo-ok button{font-size:12.5px;font-weight:500;color:var(--text-2);text-decoration:underline;text-underline-offset:3px}
-.pay-consent{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.45;color:var(--text-2);cursor:pointer}
-.pay-consent input{margin-top:2px}
-.pay-consent a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+.check.pay-consent{align-items:flex-start;gap:10px;font-size:13px;line-height:1.45;color:var(--text-2)}
+.check.pay-consent input{margin-top:2px}
+.check.pay-consent a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
 .pay-legal-note{font-size:12px;line-height:1.45;color:var(--text-3)}
 .pay-err{font-size:12.5px;color:var(--danger);font-weight:500}
 @media (max-width:640px){
@@ -315,20 +315,19 @@ function stubView() {
         <div class="pay-row"><span>Зачисление</span><b>До 1 рабочего дня</b></div>
       </div>`}
       ${isPaid ? "" : `<div class="field">
-        <span>Промокод</span>
         ${state.promoApplied
           ? `<div class="pay-promo-ok"><span>Промокод ${esc(state.promoApplied)} применён (${esc(PROMO_CODES[state.promoApplied].label)})</span><button type="button" data-act="promo-clear">Сбросить</button></div>`
-          : `<div class="pay-promo-row"><input class="input" type="text" name="promo" data-pay-promo value="${esc(state.promoInput)}" placeholder="Введите промокод"><button type="button" class="btn" data-act="promo-apply">Применить</button></div>`}
+          : `<div class="pay-promo-row"><input class="input" type="text" name="promo" data-pay-promo value="${esc(state.promoInput)}" placeholder="Промокод" aria-label="Промокод"><button type="button" class="btn" data-act="promo-apply">Применить</button></div>`}
         ${state.promoErr ? `<span class="pay-err">${esc(state.promoErr)}</span>` : ""}
       </div>
       <label class="field">
         <span>Email для чека</span>
         <input class="input" type="email" name="email" data-pay-email required value="${esc(state.email)}" placeholder="name@example.ru"${state.emailErr ? ' aria-invalid="true"' : ""}>
-        ${state.emailErr ? `<span class="pay-err">${esc(state.emailErr)}</span>` : `<small>Отправим электронный чек по 54-ФЗ</small>`}
+        ${state.emailErr ? `<span class="pay-err">${esc(state.emailErr)}</span>` : ""}
       </label>
       <div class="field">
-        <label class="pay-consent">
-          <input class="check-in" type="checkbox" data-pay-consent ${state.consent ? "checked" : ""}>
+        <label class="check pay-consent">
+          <input type="checkbox" data-pay-consent ${state.consent ? "checked" : ""}>
           <span>Соглашаюсь с <a href="${pageHref("/terms")}" target="_blank" rel="noopener">офертой</a>, <a href="${pageHref("/privacy")}" target="_blank" rel="noopener">политикой конфиденциальности</a> и даю <a href="${pageHref("/consent")}" target="_blank" rel="noopener">согласие на обработку персональных данных</a></span>
         </label>
         ${state.consentErr ? `<span class="pay-err">${esc(state.consentErr)}</span>` : ""}
