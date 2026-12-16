@@ -21,15 +21,14 @@
 .dash-name{min-width:0;overflow-wrap:anywhere}
 .dash-user p{font-size:14px;color:var(--text-2);margin-top:2px;overflow-wrap:anywhere}
 .dash-acts{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:none;max-width:100%}
+.dash-quick-mob{display:none;align-items:center;gap:4px;flex:none;margin-left:auto}
 @media (max-width:640px){
-  .dash-acts{width:100%;gap:8px;flex-wrap:nowrap}
+  .dash-user{flex:1 0 100%;gap:12px}
+  .dash-quick-mob{display:flex}
+  .dash-acts{width:100%;gap:8px;flex-wrap:wrap}
+  .dash-acts .dash-pub-act{display:none}
   .dash-acts .btn{padding:0 12px;font-size:13px;gap:6px;min-height:44px}
-  .dash-acts .btn.icon-only{width:44px;min-width:44px;padding:0;flex:none}
-  .dash-acts .btn.primary{flex:1 1 auto;min-width:0;white-space:normal;text-align:center;line-height:1.2}
-}
-@media (max-width:480px){
-  .dash-acts{flex-wrap:wrap}
-  .dash-acts .btn.primary{flex:1 0 100%;min-height:44px}
+  .dash-acts .btn.primary{flex:1 0 100%;width:100%;min-width:0;justify-content:center;white-space:normal;text-align:center;line-height:1.2}
 }
 .dash-shell{display:grid;grid-template-columns:196px minmax(0,1fr) 304px;gap:20px;align-items:start;min-width:0}
 .dash-shell.no-rail{grid-template-columns:196px minmax(0,1fr)}
@@ -42,8 +41,19 @@
 .dash-nav-btn[aria-current="page"] .icon{color:var(--primary)}
 .dash-main,.dash-rail{display:grid;gap:16px;min-width:0;max-width:100%}
 .dash-main>.panel,.dash-rail>.panel{min-width:0;max-width:100%}
-.dash-av-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--fill)}
-.dash-av-row .tile{width:52px;height:52px;font-size:17px;flex:none}
+.dash-av-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--fill)}
+.dash-ava{position:relative;width:76px;height:76px;flex:none;aspect-ratio:1}
+.dash-ava .tile{width:76px;height:76px;flex:none;aspect-ratio:1;font-size:24px}
+.dash-ava .ava-edit.btn{position:absolute;right:-6px;bottom:-6px;z-index:2;width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;background:var(--surface-2);color:var(--text);box-shadow:0 0 0 3px var(--surface),0 4px 12px rgba(0,0,0,.35)}
+.dash-ava .ava-edit.btn::after{content:"";position:absolute;inset:-6px}
+.dash-ava .ava-edit.btn:hover{background:var(--surface-hover)}
+.dash-ava-big{display:grid;place-items:center;padding:8px 0}
+.dash-ava-big .tile{width:144px;height:144px;font-size:44px}
+.file-btn{position:relative;cursor:pointer}
+.file-btn:focus-within{box-shadow:var(--ring)}
+.dash-av-info{min-width:0;display:grid;gap:2px}
+.dash-av-info b{font-size:14.5px;font-weight:600;color:var(--text)}
+.dash-av-info span{font-size:12.5px;color:var(--text-3)}
 .field-err{font-size:12.5px;color:var(--danger);font-weight:500;margin-top:4px}
 .input[aria-invalid="true"]{box-shadow:0 0 0 1.5px var(--danger)}
 .kpi-list{display:grid;gap:0}
@@ -72,7 +82,7 @@
 .item-row b{display:block;font-size:15px;font-weight:600}
 .item-row span{font-size:13px;color:var(--text-3)}
 .item-side{display:flex;align-items:center;gap:10px;flex:none}
-.item-row:hover,.item-row:has(.item-menu.open){position:relative;z-index:20}
+.item-row:hover,.item-row:has(.item-menu.open),.tm-row:hover,.tm-row:has(.item-menu.open){position:relative;z-index:20}
 .item-menu{position:relative;display:inline-flex}
 .item-menu-pop{position:absolute;top:calc(100% + 4px);right:0;z-index:40;min-width:196px;padding:4px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);display:none;gap:2px}
 .item-menu-pop::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
@@ -180,9 +190,9 @@
   .bill-row-main{grid-column:1 / -1}
   .bill-row-meta{grid-column:1}
   .bill-row-end{grid-column:2;grid-row:2}
-  .tm-row{grid-template-columns:minmax(0,1fr);gap:10px}
-  .tm-acts{justify-self:start;width:100%}
-  .tm-acts .btn{flex:1 1 auto;justify-content:center}
+  .tm-row{grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .tm-acts{justify-self:end}
+  .tm-role{grid-column:1 / -1}
   .br-grid,.wk-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:1100px){
@@ -335,7 +345,7 @@ function renderPaymentRow(p) {
       <div class="bill-row-text"><b>${esc(p.title || "Подписка")}</b><span>${esc(p.invoice || p.id)}</span></div>
     </div>
     <div class="bill-row-meta"><b>${esc(p.date)}</b><span>${esc(p.method)}</span></div>
-    <div class="bill-row-end"><strong class="num">${fmt(p.amount)} ₽</strong><button type="button" class="btn sm icon-only" data-act="receipt" data-id="${esc(p.id)}" aria-label="Посмотреть квитанцию" title="Посмотреть квитанцию">${icon("receipt")}</button></div>
+    <div class="bill-row-end"><strong class="num">${fmt(p.amount)} ₽</strong><button type="button" class="btn sm ghost icon-only" data-act="receipt" data-id="${esc(p.id)}" aria-label="Посмотреть квитанцию" title="Посмотреть квитанцию">${icon("receipt")}</button></div>
   </div>`;
 }
 function loadPrivacy() {
@@ -557,10 +567,14 @@ function dashHeader(d) {
         <h1><span class="dash-name">${esc(u.name || "Профиль")}</span>${showVerified ? verifiedMark(state.role === "worker" ? "person" : "company") : ""}</h1>
         <p>${subtitle}</p>
       </div>
+      ${showPublic ? `<div class="dash-quick-mob">
+        <button type="button" class="btn sm ghost icon-only" data-act="share-profile" aria-label="Поделиться профилем" title="Поделиться профилем">${icon("link")}</button>
+        <a class="btn sm ghost icon-only" href="${pageHref(pubHref)}" aria-label="${esc(pubLabel)}" title="${esc(pubLabel)}">${icon("eye")}</a>
+      </div>` : ""}
     </div>
     <div class="dash-acts">
-      ${showPublic ? `<button type="button" class="btn ghost icon-only" data-act="share-profile" aria-label="Поделиться профилем" title="Поделиться профилем">${icon("link")}</button>` : ""}
-      ${showPublic ? `<a class="btn" href="${pageHref(pubHref)}">${icon("eye")}${pubLabel}</a>` : ""}
+      ${showPublic ? `<button type="button" class="btn ghost icon-only dash-pub-act" data-act="share-profile" aria-label="Поделиться профилем" title="Поделиться профилем">${icon("link")}</button>` : ""}
+      ${showPublic ? `<a class="btn dash-pub-act" href="${pageHref(pubHref)}">${icon("eye")}${pubLabel}</a>` : ""}
       ${canPrimary ? `<a class="btn primary" href="${pageHref(d.primaryHref)}">${icon(d.primaryIcon || "plus")}${esc(d.primaryLabel)}</a>` : ""}
     </div>
   </div>`;
@@ -735,10 +749,13 @@ function profileTab(d) {
     <div class="panel-head"><h2>${isEmp ? "Рабочий профиль сотрудника" : "Данные профиля"}</h2><span class="st-muted">Статус проверки: ${esc(vStatus)}</span></div>
     <form class="m-body" id="profile-form" style="padding:0" data-act-submit="save-profile" novalidate>
       <div class="dash-av-row">
-        <span class="tile ${isPerson ? "round" : "sq"}" data-av-id="${esc(avId)}"${avAttrs}>${esc(initials(nameVal || "СО"))}</span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <label class="btn sm" style="cursor:pointer">Загрузить фото<input type="file" class="sr-only" accept="image/png,image/jpeg,image/webp" data-act="avatar-pick"></label>
-          ${!avRemoved ? `<button type="button" class="btn sm ghost" data-act="avatar-remove">Удалить фото</button>` : ""}
+        <div class="dash-ava">
+          <span class="tile ${isPerson ? "round" : "sq"}" data-av-id="${esc(avId)}"${avAttrs}>${esc(initials(nameVal || "СО"))}</span>
+          <button type="button" class="btn sm icon-only ava-edit" data-act="avatar-modal" aria-label="${!avRemoved ? "Изменить фото" : "Добавить фото"}" title="${!avRemoved ? "Изменить фото" : "Добавить фото"}">${icon("edit")}</button>
+        </div>
+        <div class="dash-av-info">
+          <b>${isPerson ? "Фото профиля" : "Логотип компании"}</b>
+          <span>Нажмите на значок, чтобы загрузить или удалить</span>
         </div>
       </div>
       <div class="grid2">
@@ -827,7 +844,7 @@ function privacyTab() {
       <div class="set-list">
         <div class="set-row">
           <div class="set-row-info"><b>Телефон для входа</b><span>${esc(loginPhone || "Не указан")} · <span class="st-${phoneStatus[0]}">${phoneStatus[1]}</span></span></div>
-          ${isEmployeeSession() ? "" : `<button type="button" class="btn sm" data-act="change-login-phone">Изменить номер</button>`}
+          ${isEmployeeSession() ? "" : `<button type="button" class="btn sm ghost icon-only" data-act="change-login-phone" aria-label="Изменить номер" title="Изменить номер">${icon("edit")}</button>`}
         </div>
         ${sessions.map((s) => `<div class="set-row">
           <div class="set-row-info"><b>${s.current ? "Текущая сессия" : "Другая сессия"}</b><span>${esc(s.label)}</span></div>
@@ -852,7 +869,7 @@ function privacyTab() {
       <div class="set-list">
         <div class="set-row">
           <div class="set-row-info"><b>Заблокированные контакты (${BLOCKED.length})</b><span>Не могут писать вам в личные сообщения</span></div>
-          <a class="btn sm" href="#/blocked">Открыть</a>
+          <a class="btn sm ghost icon-only" href="#/blocked" aria-label="Открыть заблокированные контакты" title="Открыть">${icon("right")}</a>
         </div>
         ${reports.length ? reports.map((rep) => `<div class="set-row">
           <div class="set-row-info"><b>${esc(rep.target)}: ${esc(rep.kind)}</b><span>${esc(rep.date)}${rep.reason ? `, ${esc(rep.reason)}` : ""}</span></div>
@@ -949,7 +966,7 @@ function teamTab() {
   WORKS = loadRoleList("works");
   const sub = ["members", "branches", "works"].includes(state.teamSubTab) ? state.teamSubTab : "members";
   const rightAct = sub === "members"
-    ? `<button type="button" class="btn sm" data-act="team-roles">Роли</button><button type="button" class="btn sm primary" data-act="team-invite">${icon("plus")}Пригласить</button>`
+    ? `<button type="button" class="btn sm primary" data-act="team-invite">${icon("plus")}Пригласить</button>`
     : sub === "branches"
       ? `<button type="button" class="btn sm primary" data-act="branch-create">${icon("plus")}Филиал</button>`
       : `<button type="button" class="btn sm primary" data-act="work-create">${icon("plus")}Работа</button>`;
@@ -973,10 +990,15 @@ function teamTab() {
             <div class="tm-perms">${(m.perms || []).map((p) => `<span class="tm-perm">${esc(p)}</span>`).join("")}</div>
           </div>
           <div class="tm-acts">
-            ${m.status === "revoked"
-              ? `<button type="button" class="btn sm" data-act="team-restore" data-id="${esc(m.id)}">Вернуть доступ</button>`
-              : `<button type="button" class="btn sm" data-act="team-edit" data-id="${esc(m.id)}">Права</button><button type="button" class="btn sm ghost" data-act="team-revoke" data-id="${esc(m.id)}">${m.status === "pending" ? "Отменить" : "Отозвать"}</button>`}
-            <button type="button" class="btn sm ghost icon-only" data-act="team-remove" data-id="${esc(m.id)}" aria-label="Удалить сотрудника" title="Удалить сотрудника">${icon("trash")}</button>
+            <div class="item-menu">
+              <button type="button" class="btn sm ghost icon-only item-menu-btn" data-act="item-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Действия">${icon("dots")}</button>
+              <div class="item-menu-pop" role="menu">
+                ${m.status === "revoked"
+                  ? `<button type="button" role="menuitem" data-act="team-restore" data-id="${esc(m.id)}">${icon("check")}Вернуть доступ</button>`
+                  : `<button type="button" role="menuitem" data-act="team-edit" data-id="${esc(m.id)}">${icon("edit")}Права</button><button type="button" role="menuitem" data-act="team-revoke" data-id="${esc(m.id)}">${icon("x")}${m.status === "pending" ? "Отменить приглашение" : "Отозвать доступ"}</button>`}
+                <button type="button" role="menuitem" data-act="team-remove" data-id="${esc(m.id)}" style="color:var(--danger)">${icon("trash")}Удалить сотрудника</button>
+              </div>
+            </div>
           </div>
         </div>`;
         }).join("")}</div>`
@@ -1090,7 +1112,9 @@ document.addEventListener("change", (e) => {
     const reader = new FileReader();
     reader.onload = () => {
       state.profileDraft = { ...(state.profileDraft || {}), avatar: String(reader.result || ""), avatarRemoved: false };
+      closeModal();
       render();
+      toast("Фото загружено", "Сохраните профиль для применения");
     };
     reader.readAsDataURL(file);
     return;
@@ -1309,8 +1333,25 @@ const PAGE = {
       state.profileErrs = {};
       render();
     },
+    "avatar-modal": () => {
+      const prof = SousStore.currentProfile();
+      const org = SousStore.currentOrg();
+      const isPerson = ["worker", "client"].includes(state.role) && !isEmployeeSession();
+      const nameVal = state.profileDraft?.name ?? prof?.name ?? org?.name ?? "Профиль";
+      const avId = prof?.publicId || prof?.id || state.role;
+      const avSrc = state.profileDraft?.avatar !== undefined ? state.profileDraft.avatar : (prof?.avatar || "");
+      const avRemoved = state.profileDraft?.avatarRemoved !== undefined ? state.profileDraft.avatarRemoved : Boolean(prof?.avatarRemoved);
+      const avAttrs = avRemoved ? ' data-av-removed="1"' : (avSrc ? ` data-av-src="${esc(avSrc)}"` : "");
+      openModal(`${mHead("Фото профиля", isPerson ? "Видно в карточке, откликах и переписках" : "Отображается в каталоге компаний и вакансиях")}
+        <div class="m-body"><div class="dash-ava-big"><span class="tile ${isPerson ? "round" : "sq"}" data-av-id="${esc(avId)}"${avAttrs}>${esc(initials(nameVal || "СО"))}</span></div></div>
+        <div class="m-foot">
+          ${!avRemoved ? `<button type="button" class="btn" data-act="avatar-remove">Удалить</button>` : `<button type="button" class="btn" data-act="close">Отмена</button>`}
+          <label class="btn primary file-btn">${icon("upload")}<input type="file" class="sr-only" accept="image/png,image/jpeg,image/webp" data-act="avatar-pick" autofocus><span>${!avRemoved ? "Загрузить другое" : "Выбрать фото"}</span></label>
+        </div>`);
+    },
     "avatar-remove": () => {
       state.profileDraft = { ...(state.profileDraft || {}), avatar: "", avatarRemoved: true };
+      closeModal();
       render();
       toast("Фото удалено", "Сохраните профиль для применения");
     },
