@@ -743,6 +743,15 @@ a.pp-row:hover{background:var(--fill-2)}
 .roles button:hover{background:var(--surface-hover);color:var(--text)}
 .roles button[aria-pressed="true"]{background:var(--fill-2);color:var(--text)}
 .roles button span{font-size:12px;color:var(--text-3);white-space:nowrap}
+.cookie-bar{position:fixed;left:16px;bottom:16px;z-index:88;width:min(440px,calc(100vw - 32px));padding:16px;border-radius:var(--r-card);background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);display:grid;gap:12px;animation:rise .24s var(--ease-out)}
+.cookie-bar p{font-size:13px;line-height:1.45;color:var(--text-2);margin:0}
+.cookie-bar-acts{display:flex;flex-wrap:wrap;gap:8px}
+.cookie-set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--fill)}
+.cookie-set-row b{display:block;font-size:14px;font-weight:600;color:var(--text)}
+.cookie-set-row small{display:block;font-size:12.5px;color:var(--text-3);margin-top:2px;line-height:1.35}
+@media (max-width:640px){
+  .cookie-bar{left:12px;right:12px;width:auto;bottom:64px}
+}
 
 .drawer-wrap{position:fixed;inset:0;z-index:100;background:var(--backdrop);animation:fade .52s var(--ease-out)}
 .drawer-wrap.is-closing{animation:fadeOut .44s var(--ease) forwards;pointer-events:none}
@@ -1086,7 +1095,7 @@ html[data-theme="light"] .btn.ghost:hover{background:rgba(24,26,34,.06)}
 html[data-theme="light"] .btn:not(.primary):not(.ghost):not(.done):hover{background:#f5f4f2}
 html[data-theme="light"] .val-pop{box-shadow:0 10px 28px rgba(24,26,34,.14),0 0 0 1px rgba(209,46,38,.32)}
 html[data-theme="light"] .pages-panel{box-shadow:0 16px 48px rgba(24,26,34,.18),0 0 0 1px var(--edge-top)}
-html[data-theme="light"] .proto-panel,html[data-theme="light"] .dl-panel,html[data-theme="light"] .toast{box-shadow:0 10px 30px rgba(24,26,34,.12),0 0 0 1px var(--edge-top)}
+html[data-theme="light"] .proto-panel,html[data-theme="light"] .dl-panel,html[data-theme="light"] .toast,html[data-theme="light"] .cookie-bar{box-shadow:0 10px 30px rgba(24,26,34,.12),0 0 0 1px var(--edge-top)}
 
 /* ---------- Еле заметный градиентный контур СОУС Финал (сверху в 0% к низу) ---------- */
 html[data-theme="light"]:not([data-vacancy-design]){

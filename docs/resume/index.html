@@ -278,6 +278,7 @@ function newView() {
         <div class="field"><span>Опыт в профессии</span>${stepper("years", d.years || 0)}</div>
       </div>
       <div class="field"><span>Что ищете</span>${seekPlates(state.nseek, "nseek")}</div>
+      <label class="check" style="align-items:flex-start;line-height:1.45;font-size:13px"><input type="checkbox" name="consentSpread" required><span>Даю <a class="link accent" href="${pageHref("/consent")}" data-act="legal-go">отдельное согласие на распространение персональных данных</a> (публикацию резюме в каталоге; телефон остаётся скрытым до отклика)</span></label>
       <div class="rs-send"><button class="btn primary lg" type="button" data-act="new-send">Создать резюме</button></div>
     </form>
     <aside class="panel rs-next">

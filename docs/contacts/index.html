@@ -134,6 +134,10 @@ function renderPage() {
               <div class="field"><span>Тема обращения</span>${dd({ key: "c-topic", name: "topic", value: draft.topic || TOPICS[0], options: TOPICS })}</div>
               <label class="field"><span>Контакт для ответа</span><input class="input" name="contact" value="${esc(draft.contact)}" placeholder="Телефон или почта" aria-invalid="${err.contact ? "true" : "false"}">${err.contact ? `<small style="color:var(--danger)">${esc(err.contact)}</small>` : ""}</label>
               <label class="field"><span>Сообщение</span><textarea class="textarea" name="msg" rows="5" placeholder="Опишите вопрос или ситуацию" aria-invalid="${err.msg ? "true" : "false"}">${esc(draft.msg)}</textarea>${err.msg ? `<small style="color:var(--danger)">${esc(err.msg)}</small>` : ""}</label>
+              <div class="field">
+                <label class="check" style="align-items:flex-start;line-height:1.45;font-size:13px"><input type="checkbox" name="consentPd"><span>Даю <a class="link accent" href="${pageHref("/consent")}" data-act="legal-go">согласие на обработку персональных данных</a> в соответствии с <a class="link accent" href="${pageHref("/privacy")}" data-act="legal-go">Политикой</a></span></label>
+                ${err.consentPd ? `<small style="color:var(--danger)">${esc(err.consentPd)}</small>` : ""}
+              </div>
               <button class="btn primary block" type="submit">${icon("send")}Отправить обращение</button>
             </form>
           `}
@@ -171,6 +175,9 @@ document.addEventListener("submit", (e) => {
   }
   if (msg.length < 5) {
     errs.msg = "Напишите сообщение (минимум 5 символов)";
+  }
+  if (!e.target.consentPd?.checked) {
+    errs.consentPd = "Необходимо согласие на обработку персональных данных";
   }
   if (Object.keys(errs).length) {
     state.contactErrors = errs;

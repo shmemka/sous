@@ -154,7 +154,9 @@ Object.assign(state, {
   promoApplied: null,
   promoErr: "",
   consent: false,
-  consentErr: ""
+  consentErr: "",
+  consentTerms: false,
+  consentTermsErr: ""
 });
 
 function paidSet() {
@@ -392,9 +394,16 @@ function stubView() {
       <div class="field">
         <label class="check pay-consent">
           <input type="checkbox" data-pay-consent ${state.consent ? "checked" : ""}>
-          <span>Соглашаюсь с <a href="${pageHref("/terms")}" target="_blank" rel="noopener">офертой</a>, <a href="${pageHref("/privacy")}" target="_blank" rel="noopener">политикой конфиденциальности</a> и даю <a href="${pageHref("/consent")}" target="_blank" rel="noopener">согласие на обработку персональных данных</a></span>
+          <span>Даю <a href="${pageHref("/consent")}" target="_blank" rel="noopener">согласие на обработку персональных данных</a> в соответствии с <a href="${pageHref("/privacy")}" target="_blank" rel="noopener">Политикой</a></span>
         </label>
         ${state.consentErr ? `<span class="pay-err">${esc(state.consentErr)}</span>` : ""}
+      </div>
+      <div class="field">
+        <label class="check pay-consent">
+          <input type="checkbox" data-pay-consent-terms ${state.consentTerms ? "checked" : ""}>
+          <span>Соглашаюсь с <a href="${pageHref("/terms")}" target="_blank" rel="noopener">офертой и условиями оплаты</a></span>
+        </label>
+        ${state.consentTermsErr ? `<span class="pay-err">${esc(state.consentTermsErr)}</span>` : ""}
         ${isSub ? `<span class="pay-legal-note">Автопродление можно отключить в любой момент в личном кабинете в разделе «Подписка».</span>` : ""}
       </div>`}
       <div class="pay-actions">
@@ -590,14 +599,20 @@ const PAGE = {
         state.emailErr = "";
       }
       if (!state.consent) {
-        state.consentErr = "Необходимо согласие с офертой и обработкой персональных данных";
+        state.consentErr = "Необходимо отдельное согласие на обработку персональных данных";
         hasErr = true;
       } else {
         state.consentErr = "";
       }
+      if (!state.consentTerms) {
+        state.consentTermsErr = "Необходимо согласие с офертой";
+        hasErr = true;
+      } else {
+        state.consentTermsErr = "";
+      }
       if (hasErr) {
         render();
-        const badEl = state.emailErr ? $("[data-pay-email]") : $("[data-pay-consent]");
+        const badEl = state.emailErr ? $("[data-pay-email]") : state.consentErr ? $("[data-pay-consent]") : $("[data-pay-consent-terms]");
         badEl?.focus({ preventScroll: false });
         return;
       }
@@ -728,6 +743,12 @@ document.addEventListener("change", (e) => {
     state.consent = e.target.checked;
     if (state.consent && state.consentErr) {
       state.consentErr = "";
+      e.target.closest(".field")?.querySelector(".pay-err")?.remove();
+    }
+  } else if (e.target.matches("[data-pay-consent-terms]")) {
+    state.consentTerms = e.target.checked;
+    if (state.consentTerms && state.consentTermsErr) {
+      state.consentTermsErr = "";
       e.target.closest(".field")?.querySelector(".pay-err")?.remove();
     }
   }

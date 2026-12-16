@@ -1270,6 +1270,7 @@ function renderFooter() {
       <a href="${pageHref("/terms")}" data-act="legal-go">Оферта</a>
       <a href="${pageHref("/privacy")}" data-act="legal-go">Приватность</a>
       <a href="${pageHref("/consent")}" data-act="legal-go">Согласие на данные</a>
+      <button type="button" class="link" style="text-align:left;font-size:13px" data-act="cookie-settings">Настройки cookie</button>
     </nav>
   </div></div>`;
 }
@@ -1450,6 +1451,7 @@ function authModal(kind, id) {
       <form class="auth-form" id="auth-form">
         <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(savedPhone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"></label>
         <label class="field"><span>Пароль</span><input class="input" type="password" name="password" placeholder="Минимум 6 символов" required minlength="6" autocomplete="current-password"></label>
+        <label class="check" style="align-items:flex-start;line-height:1.45;font-size:13px"><input type="checkbox" name="consentPd" required><span>Даю <a class="link accent" href="${pageHref("/consent")}" data-act="legal-go">согласие на обработку персональных данных</a> в соответствии с <a class="link accent" href="${pageHref("/privacy")}" data-act="legal-go">Политикой</a></span></label>
       </form>
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px">
         <a class="link" href="${pageHref("/login/#/sms")}" data-act="auth-full">По коду из СМС</a>
@@ -2343,6 +2345,16 @@ const SHARED_ACTIONS = {
     toast("Вы вышли из аккаунта", "");
   },
   "auth-register": () => { closeModal(); saveAuthReturn(); location.href = pageHref("/login/#/register"); },
+  "cookie-accept": () => { saveCookieConsent({ analytics: true }); renderCookieBanner(); toast("Настройки cookie сохранены", ""); },
+  "cookie-essential": () => { saveCookieConsent({ analytics: false }); renderCookieBanner(); toast("Сохранены только технические cookie", ""); },
+  "cookie-settings": () => openCookieSettingsModal(),
+  "cookie-save": () => {
+    const an = Boolean($("#cookie-analytics-cb")?.checked);
+    saveCookieConsent({ analytics: an });
+    closeModal();
+    renderCookieBanner();
+    toast("Настройки cookie сохранены", "");
+  },
   close: closeModal,
   "close-bg": closeModal,
   "lb-prev": () => stepPhotoPreview(-1),
@@ -2710,10 +2722,61 @@ function decorateAvatars(root = document) {
   }
 }
 
+function getCookieConsent() {
+  try {
+    const v = JSON.parse(read("sous-cookie-consent", "null"));
+    return v && typeof v === "object" && v.essential ? v : null;
+  } catch { return null; }
+}
+function saveCookieConsent(prefs) {
+  write("sous-cookie-consent", JSON.stringify({ essential: true, analytics: Boolean(prefs?.analytics), ts: Date.now() }));
+}
+function renderCookieBanner() {
+  let root = $("#cookie-root");
+  if (!root && document.body) {
+    root = document.createElement("div");
+    root.id = "cookie-root";
+    document.body.appendChild(root);
+  }
+  if (!root) return;
+  if (getCookieConsent()) {
+    root.innerHTML = "";
+    return;
+  }
+  root.innerHTML = `<aside class="cookie-bar" role="dialog" aria-label="Уведомление о cookie">
+    <p>Мы используем технические cookie для работы сайта и авторизации. Подробнее — в <a class="link accent" href="${pageHref("/privacy")}" data-act="legal-go">Политике конфиденциальности</a>.</p>
+    <div class="cookie-bar-acts">
+      <button type="button" class="btn sm primary" data-act="cookie-accept">Принять все</button>
+      <button type="button" class="btn sm" data-act="cookie-essential">Только технические</button>
+      <button type="button" class="btn sm ghost" data-act="cookie-settings">Настроить</button>
+    </div>
+  </aside>`;
+}
+function openCookieSettingsModal() {
+  const cur = getCookieConsent();
+  const anChecked = cur ? Boolean(cur.analytics) : false;
+  openModal(`${mHead("Настройки cookie", "Выберите категории cookie-файлов в соответствии с 152-ФЗ")}
+    <div class="m-body">
+      <div class="cookie-set-row">
+        <div><b>Технические cookie</b><small>Необходимы для входа, выбранного города и темы</small></div>
+        <input class="switch" type="checkbox" checked disabled aria-label="Технические cookie всегда включены">
+      </div>
+      <label class="cookie-set-row" style="cursor:pointer">
+        <div><b>Аналитические cookie</b><small>Помогают улучшать стабильность и удобство разделов</small></div>
+        <input class="switch" type="checkbox" id="cookie-analytics-cb" ${anChecked ? "checked" : ""}>
+      </label>
+    </div>
+    <div class="m-foot">
+      <button type="button" class="btn" data-act="close">Отмена</button>
+      <button type="button" class="btn primary" data-act="cookie-save">Сохранить выбор</button>
+    </div>`);
+}
+
 /* ---------- Запуск: вызвать в конце скрипта страницы ---------- */
 function start() {
   document.documentElement.dataset.theme = read("sous-design-theme", "dark");
   renderFooter();
+  renderCookieBanner();
   triggerPageEnter();
   PAGE.onRoute?.();
   render();

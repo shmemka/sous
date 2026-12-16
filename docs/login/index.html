@@ -259,6 +259,7 @@ function saveRegDraft() {
       regRole: state.regRole || "",
       phone: state.phone || "",
       consent: Boolean(state.consent),
+      consentTerms: Boolean(state.consentTerms),
       presetRoleFromLink: Boolean(state.presetRoleFromLink),
     }));
   } catch {}
@@ -279,6 +280,7 @@ Object.assign(state, {
   regRoleErr: "",
   phone: typeof initDraft.phone === "string" && initDraft.phone ? initDraft.phone : read("sous-auth-phone", ""),
   consent: Boolean(initDraft.consent),
+  consentTerms: Boolean(initDraft.consentTerms),
   step: "form", // "form" | "code" | "newpass" | "done"
   flow: "login", // "login" | "employee" | "register" | "forgot"
   otp: ["", "", "", ""],
@@ -483,7 +485,8 @@ function registerView() {
       <div id="reg-org-slot">${orgSlotHtml()}</div>
       <label class="field"><span>Телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"><small class="field-hint">Нужен для подтверждения по СМС</small></label>
       ${pwField("password", "Минимум 6 символов", "new-password")}
-      <label class="check consent-check" style="align-items:flex-start;line-height:1.45"><input type="checkbox" name="consent" required ${state.consent ? "checked" : ""}><span>Принимаю <a href="${pageHref("/terms")}" data-act="legal-go">условия</a>, <a href="${pageHref("/privacy")}" data-act="legal-go">политику</a> и <a href="${pageHref("/consent")}" data-act="legal-go">согласие на данные</a></span></label>
+      <label class="check consent-check" style="align-items:flex-start;line-height:1.45"><input type="checkbox" name="consent" required ${state.consent ? "checked" : ""}><span>Даю <a href="${pageHref("/consent")}" data-act="legal-go">согласие на обработку персональных данных</a> в соответствии с <a href="${pageHref("/privacy")}" data-act="legal-go">Политикой</a></span></label>
+      <label class="check consent-check" style="align-items:flex-start;line-height:1.45"><input type="checkbox" name="consentTerms" required ${state.consentTerms ? "checked" : ""}><span>Принимаю условия <a href="${pageHref("/terms")}" data-act="legal-go">пользовательского соглашения и оферты</a></span></label>
       <button class="btn primary lg block" type="submit">Перейти к подтверждению</button>
     </form>
     <div class="auth-foot"><span>Уже есть аккаунт? <a href="#/">Войти</a></span></div>`;
@@ -520,6 +523,9 @@ document.addEventListener("input", (e) => {
 document.addEventListener("change", (e) => {
   if (e.target.name === "consent") {
     state.consent = e.target.checked;
+    saveRegDraft();
+  } else if (e.target.name === "consentTerms") {
+    state.consentTerms = e.target.checked;
     saveRegDraft();
   }
 });
