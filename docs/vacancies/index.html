@@ -614,7 +614,7 @@ function createModal(editId) {
         <div class="field"><span>График</span>${dd({ key: "f-schedule", name: "schedule", value: v?.schedule || dr?.schedule, options: SCHEDULES })}</div>
         <div class="field"><span>Опыт</span>${dd({ key: "f-exp", name: "exp", value: v?.exp || dr?.exp, options: EXPERIENCE })}</div>
       </div>
-      ${v ? `<label class="field"><span>Что делать и какие условия</span><textarea class="textarea" name="desc" placeholder="Обязанности, график, что даёт компания">${esc(v.desc === "Обязанности и условия уточняются у работодателя." ? "" : v.desc)}</textarea></label>` : ""}
+      ${v ? `<label class="field"><span>Что делать и какие условия</span><textarea class="textarea" name="desc" placeholder="Обязанности, график, что даёт компания">${esc(v.desc === "Обязанности и условия уточняются у руководителя." ? "" : v.desc)}</textarea></label>` : ""}
     </form>
     <div class="m-foot">${guest ? `<button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send">Сохранить и войти</button>`
       : `<button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="create-send" data-edit="${editId || ""}">${v ? "Сохранить" : "Разместить"}</button>`}</div>`);
@@ -724,7 +724,7 @@ const PAGE = {
     return {
       apply: ["Войдите, чтобы откликнуться", `После входа вернём вас к вакансии «${esc(VACANCIES.find((v) => v.id === id)?.title || "")}», и отклик можно будет отправить сразу`],
       fav: ["Войдите, чтобы сохранить", "Избранные вакансии сохраняются в этом браузере"],
-      "create-pub": ["Войдите как работодатель", "Черновик вакансии сохранён, после входа сразу вернётесь к публикации"],
+      "create-pub": ["Войдите как руководитель", "Черновик вакансии сохранён, после входа сразу вернётесь к публикации"],
     }[kind];
   },
   loginRole: (p) => p?.kind === "create-pub" ? "employer" : "worker",
@@ -823,10 +823,10 @@ const PAGE = {
       const sess = SousStore.getSession();
       const orgName = SousStore.currentOrg()?.name || roleAccountProfile("employer").name || ROLES.employer.name;
       const city = String(d.city || "Казань").split(",")[0].trim() || "Казань";
-      const desc = d.desc || "Обязанности и условия уточняются у работодателя.";
+      const desc = d.desc || "Обязанности и условия уточняются у руководителя.";
       const duties = d.desc ? [d.desc] : ["Уточняются при отклике"];
       VACANCIES.unshift({ id: "vac-" + Date.now(), ownerProfileId: sess.profileId, organizationId: sess.organizationId, isCustom: true, paused: false, title: d.title, org: orgName, city, from: num(d.from), to: num(d.to) || null, schedule: d.schedule, exp: d.exp, spec: d.spec || inferSpec(d.title), days: 0, verified: SousStore.currentOrg()?.verifiedStatus === "verified", responses: 0, fresh: 0,
-        desc, duties, terms: ["Условия уточняются у работодателя"], place: d.city || city });
+        desc, duties, terms: ["Условия уточняются у руководителя"], place: d.city || city });
       saveVacState();
       closeModal(); location.hash = state.vacancyCatalogHref || "#/"; render(); toast("Вакансия размещена", `Опубликована в городе ${city}`);
     },
@@ -835,7 +835,7 @@ const PAGE = {
       const val = el.dataset.val || "accepted";
       saveWorkerInvite(id, val);
       render();
-      toast(val === "accepted" ? "Приглашение принято" : "Приглашение отклонено", val === "accepted" ? "Работодатель получил подтверждение" : "");
+      toast(val === "accepted" ? "Приглашение принято" : "Приглашение отклонено", val === "accepted" ? "Руководитель получил подтверждение" : "");
     },
     "unpublish-send": (el, e, id) => {
       const v = VACANCIES.find((x) => x.id === id);

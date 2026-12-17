@@ -558,11 +558,11 @@ function guestView() {
   return `<div class="wrap" style="padding:20px 0 64px">
     <section class="panel guest-box">
       <span class="tile">${icon("user", "lg")}</span>
-      <h1 style="font:700 28px/1.1 var(--font-display)">Личный кабинет</h1>
-      <p class="prose">Войдите по телефону или создайте профиль по своей роли, чтобы управлять публикациями, откликами и настройками.</p>
+      <h1 style="font:700 26px/1.15 var(--font-display)">Вы не вошли в профиль</h1>
+      <p class="prose">Войдите по телефону или создайте профиль по своей роли, чтобы открыть личный кабинет, аватар, заявки и настройки.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn primary" data-act="login">${icon("login")}Войти по телефону</button>
-        <a class="btn" href="${pageHref("/login/#/register")}" data-act="auth-full">Зарегистрироваться</a>
+        <button class="btn primary" data-act="login">${icon("login")}Войти</button>
+        <a class="btn" href="${pageHref("/login/#/register")}" data-act="auth-full">Создать профиль</a>
       </div>
     </section>
   </div>`;

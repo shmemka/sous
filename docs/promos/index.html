@@ -107,6 +107,15 @@ html[data-theme="light"] .qr-frame{box-shadow:0 2px 12px rgba(24,18,14,.08),0 0 
 .promo-preview-qr{display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid var(--line)}
 .promo-preview-qr .qr-mini{width:58px;height:58px;padding:4px;border-radius:8px;background:#fff;flex:none}
 .promo-preview-qr .qr-mini svg{width:100%;height:100%;display:block}
+.promo-tools-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.promo-tools-bar .promo-tool-btn{flex:1 1 0;min-height:44px;justify-content:center;gap:8px;padding:0 12px;font-size:13.5px;white-space:nowrap}
+.promo-tools-bar .promo-how-btn{flex:none;min-height:44px;min-width:44px;padding:0 12px;gap:6px;color:var(--text-2)}
+.promo-how-steps{display:grid;gap:10px}
+.promo-how-step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border-radius:12px;background:var(--fill)}
+.promo-how-num{width:28px;height:28px;border-radius:8px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font:700 13.5px/1 var(--font-display)}
+.promo-how-step b{display:block;font-size:14.5px;font-weight:600;color:var(--text);margin-bottom:2px}
+.promo-how-step p{margin:0;font-size:13px;line-height:1.45;color:var(--text-2)}
+@media(max-width:640px){.promo-tools-bar{gap:6px;margin-bottom:10px}.promo-tools-bar .promo-tool-btn{padding:0 10px;font-size:13px;gap:6px}.promo-tools-bar .promo-how-btn span{display:none}}
 @media(max-width:520px){.promo-facts,.gen-code-row,.scan-manual-row{grid-template-columns:minmax(0,1fr)}.qr-frame{width:192px;height:192px;padding:12px}.receipt-row,.promo-preview-top,.gen-batch-row,.scan-res-head{flex-wrap:wrap}}
 </style>
 </head>
@@ -427,10 +436,10 @@ function activeChips() {
 function headAction() {
   if ((state.role === "partner" || state.role === "employer") && canAct("managePromos")) {
     const isCb = state.tab === "cashback";
-    return `<button class="btn primary" data-act="create">${icon("plus")}${isCb ? "Новый кэшбэк" : "Новая акция"}</button>`;
+    return `<button class="btn primary" data-act="create">${icon("plus")}${isCb ? "Создать кэшбэк" : "Создать акцию"}</button>`;
   }
   if (state.role === "client" || state.role === "worker") {
-    return `<a class="btn" href="${pageHref("/promos/my")}">${icon("zap")}Мои коды</a>`;
+    return `<a class="btn" href="${pageHref("/promos/my")}">${icon("qr")}Мои коды</a>`;
   }
   if (state.role === "supplier") return "";
   return `<button class="btn" data-act="create">${icon("plus")}Создать</button>`;
@@ -438,7 +447,11 @@ function headAction() {
 
 function roleNote() {
   if ((state.role === "partner" || state.role === "employer") && canAct("managePromos")) {
-    return `<div class="note">${icon("zap")}<p><a href="#/generator">Генератор промокодов</a> и <a href="#/scan">сканер QR</a></p></div>`;
+    return `<div class="promo-tools-bar">
+      <a class="btn promo-tool-btn" href="#/scan">${icon("qr")}Сканер QR</a>
+      <a class="btn promo-tool-btn" href="#/generator">${icon("plus")}Создать промокод</a>
+      <button type="button" class="btn ghost promo-how-btn" data-act="promo-how" aria-label="Как это работает" title="Как это работает">${icon("info")}<span>Как работает</span></button>
+    </div>`;
   }
   return "";
 }
@@ -446,7 +459,8 @@ function roleNote() {
 function filtersMarkup() {
   const catCount = (v) => PROMOS.filter((p) => p.kind === state.tab && p.category === v).length;
   const proofCount = (v) => PROMOS.filter((p) => p.kind === state.tab && p.proof === v).length;
-  return `<fieldset class="fgroup" style="border:0;margin:0;padding:0"><legend class="sr-only">Услуга</legend><b>Услуга</b>
+  return `<div class="fgroup"><b>Сортировка</b>${dd({ key: "sort", value: state.sort, options: [["new", "Сначала новые"], ["benefit", "Больше выгода"]], label: "Сортировка" })}</div>
+    <fieldset class="fgroup" style="border:0;margin:0;padding:0"><legend class="sr-only">Услуга</legend><b>Услуга</b>
       ${CATEGORIES.filter((v) => catCount(v) || state.f.category.has(v)).map((v) => `<label class="check"><input type="checkbox" data-filter="category" value="${esc(v)}" ${state.f.category.has(v) ? "checked" : ""}><span>${v}</span><span class="c num">${catCount(v)}</span></label>`).join("")}
     </fieldset>
     <fieldset class="fgroup" style="border:0;margin:0;padding:0"><legend class="sr-only">Способ подтверждения</legend><b>Способ подтверждения</b>
@@ -519,15 +533,9 @@ function catalogView() {
         <button class="btn" data-act="sheet">${icon("sliders")}Фильтры${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
       </div>
     </div></section>
-    <div class="wrap catalog">
+    <div class="wrap catalog" style="padding-top:10px">
       <section id="results" aria-live="polite">
-        <div class="toolbar">
-          ${state.tab === "cashback"
-            ? countHtml(items.length, "программа кэшбэка", "программы кэшбэка", "программ кэшбэка", "На данный момент программ кэшбэка нет")
-            : countHtml(items.length, "акция", "акции", "акций", "На данный момент активных акций нет")}
-          <div class="sort-wrap">${dd({ key: "sort", value: state.sort, options: [["new", "Сначала новые"], ["benefit", "Больше выгода"]], variant: "compact", label: "Сортировка" })}</div>
-        </div>
-        ${chips.length ? `<div class="chips">${chips.map(([k, v, l]) => `<button class="chip" data-act="unchip" data-k="${k}" data-v="${esc(v)}" aria-label="Убрать фильтр «${esc(l)}»">${esc(l)}${icon("x")}</button>`).join("")}<button class="link" data-act="reset" style="font-size:13px">Сбросить всё</button></div>` : ""}
+        ${chips.length ? `<div class="chips" style="margin-bottom:10px">${chips.map(([k, v, l]) => `<button class="chip" data-act="unchip" data-k="${k}" data-v="${esc(v)}" aria-label="Убрать фильтр «${esc(l)}»">${esc(l)}${icon("x")}</button>`).join("")}<button class="link" data-act="reset" style="font-size:13px">Сбросить всё</button></div>` : ""}
         ${roleNote()}
         ${list}
       </section>
@@ -558,7 +566,7 @@ function saveOwnerReceiptDecision(id, status) {
 function ownerActivityPanel(p) {
   if (p.proof === "qr") {
     return `<section class="panel" id="owner-activity">
-      <div class="panel-head"><h2>Активации по QR</h2><a class="btn sm" href="#/scan">${icon("camera")}Сканер</a></div>
+      <div class="panel-head"><h2>Активации по QR</h2><a class="btn sm" href="#/scan">${icon("qr")}Сканер QR</a></div>
       <div style="display:grid;gap:8px">${OWNER_QR_LOGS.map((l) => `<div class="org-line" style="align-items:center;padding:12px 14px;border-radius:12px;background:var(--fill)">
         <div><b style="display:block;font-size:14px">${esc(l.client)}</b><span style="font-size:12.5px;color:var(--text-3)">${esc(l.date)}</span></div>
         <b class="num" style="font-size:12.5px;color:var(--ok)">${esc(l.code)}</b>
@@ -606,7 +614,7 @@ function detailView(id) {
     card = `<section class="panel action-card mine-card">
       <span class="mine-tag">${icon("check")}${p.kind === "cashback" ? "Ваш кэшбэк" : "Ваша акция"}</span>
       <div class="stat-row"><div><b class="num">${esc(p.benefit)}</b><span>выгода</span></div><div><b class="num">${esc(p.city)}</b><span>регион</span></div></div>
-      ${p.proof === "qr" ? `<a class="btn primary block" href="#/scan">${icon("camera")}Сканер QR</a><button class="btn block" data-act="qr" data-id="${p.id}">Показать QR-код</button>` : ""}
+      ${p.proof === "qr" ? `<a class="btn primary block" href="#/scan">${icon("qr")}Сканер QR</a><button class="btn block" data-act="qr" data-id="${p.id}">Показать QR-код</button>` : ""}
       <button class="btn block" data-act="unpublish" data-id="${p.id}">Снять публикацию</button>
     </section>`;
   } else {
@@ -693,7 +701,7 @@ function myPromosView() {
   </div>${ddMarkup}`;
   const items = listByTab[state.myTab] || [];
   return `<section class="head"><div class="wrap head-in">
-      <div class="head-row">${tabs}<div class="head-acts">${["partner", "employer"].includes(state.role) ? `<a class="btn" href="#/generator">${icon("zap")}Генератор</a>` : ""}<a class="btn" href="#/">Все акции</a></div></div>
+      <div class="head-row">${tabs}<div class="head-acts">${["partner", "employer"].includes(state.role) ? `<a class="btn" href="#/generator">${icon("plus")}Создать промокод</a>` : ""}<a class="btn" href="#/">Все акции</a></div></div>
       <h1>Мои промокоды</h1>
     </div></section>
     <div class="wrap detail my-list-wrap">
@@ -725,15 +733,15 @@ function myPromosView() {
 
 function scanView() {
   document.body.className = "detail-page";
-  document.title = "Сканер промокодов · СОУС";
+  document.title = "Сканер QR · СОУС";
   if (state.role === "guest") {
-    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty">${icon("user", "lg")}<h3>Войдите как партнёр</h3><p>Проверка и погашение промокодов доступны сотрудникам и администраторам студий-партнёров</p><button class="btn primary" data-act="login-scan">${icon("login")}Войти в роли партнёра</button></div></div>`;
+    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty">${icon("user", "lg")}<h3>Войдите как руководитель или партнёр</h3><p>Проверка и погашение QR-кодов доступны сотрудникам и руководителям студий</p><button class="btn primary" data-act="login-scan">${icon("login")}Войти</button></div></div>`;
   }
   if ((state.role !== "partner" && state.role !== "employer") || !canAct("scanQr")) {
-    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty">${icon("info", "lg")}<h3>Нет доступа к сканеру</h3><p>${isEmployeeSession() ? "Проверка QR-кодов на кассе не включена в ваши права сотрудника." : "Этот раздел нужен для проверки QR-кодов клиентов на кассе. Ваши скидки находятся в разделе «Мои промокоды»"}</p><a class="btn primary" href="${pageHref(isEmployeeSession() ? "/dashboard" : "/promos/my")}">${isEmployeeSession() ? "В кабинет" : "Мои промокоды"}</a></div></div>`;
+    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty">${icon("info", "lg")}<h3>Нет доступа к сканеру</h3><p>${isEmployeeSession() ? "Проверка QR-кодов на кассе не включена в ваши права сотрудника." : "Этот раздел нужен для проверки QR-кодов автовладельцев на кассе. Ваши скидки находятся в разделе «Мои промокоды»"}</p><a class="btn primary" href="${pageHref(isEmployeeSession() ? "/dashboard" : "/promos/my")}">${isEmployeeSession() ? "В кабинет" : "Мои промокоды"}</a></div></div>`;
   }
   const tabs = `<div class="tabs" role="tablist" aria-label="Режим работы с кодами">
-    <button type="button" class="tab" role="tab" aria-selected="${state.scanMode === "camera"}" data-act="scanmode" data-mode="camera">Камера</button>
+    <button type="button" class="tab" role="tab" aria-selected="${state.scanMode === "camera"}" data-act="scanmode" data-mode="camera">Сканер QR</button>
     <button type="button" class="tab" role="tab" aria-selected="${state.scanMode === "manual"}" data-act="scanmode" data-mode="manual">Ввести код</button>
   </div>`;
   const res = state.scanResult;
@@ -742,11 +750,11 @@ function scanView() {
     <div class="d-grid">
       <div class="d-main">
         <section class="panel">
-          <div class="scan-head"><h1>Сканер промокодов</h1><a class="btn sm" href="#/generator">Генератор кодов</a></div>
+          <div class="scan-head"><h1>Сканер QR</h1><a class="btn sm" href="#/generator">${icon("plus")}Создать промокод</a></div>
           <div class="scan-tabs-row">${tabs}</div>
           ${state.scanMode === "camera" ? `<div class="scan-vf">
-            <div class="scan-reticle"><i></i><i></i><i></i><i></i>${icon("camera", "lg")}</div>
-            <p>Наведите камеру на QR-код клиента</p>
+            <div class="scan-reticle"><i></i><i></i><i></i><i></i>${icon("qr", "lg")}</div>
+            <p>Наведите камеру на QR-код автовладельца</p>
             <button type="button" class="btn primary" data-act="scan-demo">Проверить тестовый код</button>
           </div>` : `<form class="scan-manual-row" data-act-submit="scan-check">
             <label class="field"><span>Код промокода или кэшбэка</span><input class="input scan-code-in" id="scanCode" required placeholder="SOUS-2026-8F42" value="${esc(state.scanCodePrefill || "")}"></label>
@@ -1082,10 +1090,10 @@ function qrModal(id) {
 
 function generatorView() {
   document.body.className = "detail-page";
-  document.title = "Генератор промокодов · СОУС";
+  document.title = "Создать промокод · СОУС";
   if (!["partner", "employer"].includes(state.role)) {
-    return `<section class="head"><div class="wrap head-in"><div class="head-row"><a class="back" href="#/">${icon("back")}Все предложения</a></div><h1>Генератор промокодов</h1><p class="lead">Раздел доступен партнёрам и студиям для выпуска промокодов и QR-материалов</p></div></section>
-      <div class="wrap detail"><div class="empty">${icon("user", "lg")}<h3>Доступно партнёрам</h3><p>Войдите как партнёр или руководитель студии, чтобы выпускать промокоды</p><button class="btn primary" data-act="login-scan">${icon("login")}Войти как партнёр</button></div></div>`;
+    return `<section class="head"><div class="wrap head-in"><div class="head-row"><a class="back" href="#/">${icon("back")}Все предложения</a></div><h1>Создать промокод</h1><p class="lead">Выпуск промокодов и QR-материалов доступен руководителям и партнёрам</p></div></section>
+      <div class="wrap detail"><div class="empty">${icon("user", "lg")}<h3>Доступно руководителям и партнёрам</h3><p>Войдите как руководитель студии или партнёр, чтобы выпускать промокоды и QR-коды</p><button class="btn primary" data-act="login-scan">${icon("login")}Войти</button></div></div>`;
   }
   const gd = state.genDraft;
   const linked = PROMOS.find((p) => p.id === gd.promoId);
@@ -1122,9 +1130,10 @@ function generatorView() {
       <div class="d-main">
         <section class="panel">
           <div class="scan-head">
-            <h1>Генератор промокодов</h1>
-            <a class="btn sm" href="#/scan">Открыть сканер</a>
+            <h1>Создать промокод</h1>
+            <a class="btn sm" href="#/scan">${icon("qr")}Сканер QR</a>
           </div>
+          <p style="margin:-8px 0 14px;font-size:13.5px;color:var(--text-2)">Выпустите промокод и готовый QR-код для стенда в студии, рассылки или кассы.</p>
           <form class="gen-form" id="genform" data-act-submit="gen-save">
             <div class="field"><span>Акция или основание</span>${dd({ key: "gen-promo", value: gd.promoId || "custom", options: promoOpts })}</div>
             <label class="field"><span>Промокод или данные для QR</span>
@@ -1133,7 +1142,7 @@ function generatorView() {
                 <button type="button" class="btn icon-only" data-act="gen-rand" aria-label="Случайный код" title="Случайный код">${icon("refresh")}</button>
               </div>
             </label>
-            <label class="field"><span>Комментарий к серии</span><input class="input" id="genNoteIn" name="note" maxlength="90" value="${esc(gd.note || "")}" placeholder="Например, Скидка 20% новым клиентам"></label>
+            <label class="field"><span>Комментарий к серии</span><input class="input" id="genNoteIn" name="note" maxlength="90" value="${esc(gd.note || "")}" placeholder="Например, Скидка 20% новым автовладельцам"></label>
             <div class="gen-acts-row">
               <button type="submit" class="btn primary">Сохранить код</button>
               <button type="button" class="btn" data-act="gen-batch">+ 5 кодов</button>
@@ -1730,6 +1739,29 @@ const PAGE = {
       toast("Код подтверждён", pr?.kind === "cashback" ? "Визит зафиксирован для начисления кэшбэка" : "Использование записано в историю");
     },
     "scan-reset": () => { state.scanResult = null; render(); },
+    "promo-how": () => {
+      openModal(`${mHead("Как работают акции и QR-коды", "3 простых шага для руководителя и партнёра")}
+        <div class="m-body">
+          <div class="promo-how-steps">
+            <div class="promo-how-step">
+              <span class="promo-how-num">1</span>
+              <div><b>Создайте акцию или кэшбэк</b><p>Нажмите «Создать акцию» или «Создать кэшбэк», укажите выгоду и способ подтверждения: по QR-коду или по чеку.</p></div>
+            </div>
+            <div class="promo-how-step">
+              <span class="promo-how-num">2</span>
+              <div><b>Выдайте QR-код или распечатайте на стенд</b><p>Автовладелец получает свой QR в карточке предложения. Через «Создать промокод» можно выпустить код и скачать QR для стойки.</p></div>
+            </div>
+            <div class="promo-how-step">
+              <span class="promo-how-num">3</span>
+              <div><b>Подтвердите визит в «Сканере QR»</b><p>Откройте «Сканер QR», наведите камеру на код автовладельца или введите его вручную — скидка или кэшбэк сразу зафиксируется.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="m-foot">
+          <button type="button" class="btn" data-act="close">Понятно</button>
+          <button type="button" class="btn primary" data-act="create">${icon("plus")}${state.tab === "cashback" ? "Создать кэшбэк" : "Создать акцию"}</button>
+        </div>`);
+    },
     "login-my": () => needAuth("login"),
     "login-scan": () => needAuth("scan"),
     "login-cb": (el, e, id) => needAuth("activate", id),

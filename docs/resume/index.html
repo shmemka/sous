@@ -259,11 +259,11 @@ function newView() {
   if (r === "worker") return `${head}<div class="wrap rs-state"><div class="empty">
     <h3>Резюме уже есть</h3>
     <p>У специалиста одно резюме. Оно заполнено на ${score()}%: дополните его, чтобы студии чаще приглашали вас</p>
-    <div class="parts"><a class="btn primary" href="#/edit">${icon("edit")}Открыть редактор</a><a class="btn" href="${pageHref(MY_PROFILE)}">Как видят работодатели</a></div>
+    <div class="parts"><a class="btn primary" href="#/edit">${icon("edit")}Открыть редактор</a><a class="btn" href="${pageHref(MY_PROFILE)}">Как видят руководители</a></div>
   </div></div>`;
   if (r !== "guest") return `${head}<div class="wrap rs-state"><div class="empty">
     <h3>Резюме создают специалисты</h3>
-    <p>${r === "employer" ? "Вы вошли как работодатель. Сотрудников ищите в каталоге специалистов, а вакансию разместите в разделе «Вакансии»" : "Резюме привязано к аккаунту специалиста. Если вы ищете работу в индустрии, войдите как специалист"}</p>
+    <p>${r === "employer" ? "Вы вошли как руководитель. Сотрудников ищите в каталоге специалистов, а вакансию разместите в разделе «Вакансии»" : "Резюме привязано к аккаунту специалиста. Если вы ищете работу в индустрии, войдите как специалист"}</p>
     <div class="parts"><a class="btn primary" href="${pageHref("/specialists")}">${icon("search")}Найти специалистов</a>${r === "employer" ? `<a class="btn" href="${pageHref("/vacancies")}">Разместить вакансию</a>` : ""}</div>
   </div></div>`;
   const d = state.draft || {};
@@ -297,7 +297,7 @@ function asideCard() {
   const r = R(), s = score(r);
   return `<section class="panel rs-card">
     <label class="toggle-row"><span>Показывать в поиске</span><input class="switch" type="checkbox" data-act="visible" ${r.visible ? "checked" : ""}></label>
-    <a class="btn block" href="${pageHref(MY_PROFILE)}">Как видят работодатели</a>
+    <a class="btn block" href="${pageHref(MY_PROFILE)}">Как видят руководители</a>
   </section>
   <section class="panel rs-card">
     <div class="rs-score"><b class="num">${s}%</b><span>Заполнение резюме</span></div>

@@ -24,7 +24,7 @@ const STAND = "#!";
 const ROLES = {
   guest:    { label: "Гость",        name: "",                  initials: "" },
   worker:   { label: "Специалист",   name: "Михаил Соколов",    initials: "МС" },
-  employer: { label: "Работодатель", name: "Shine&Go",          initials: "SG" },
+  employer: { label: "Руководитель", name: "Shine&Go",          initials: "SG" },
   client:   { label: "Автовладелец", name: "Иван Михайлов",     initials: "ИМ" },
   supplier: { label: "Поставщик",    name: "Koch Chemie",       initials: "KC" },
   partner:  { label: "Партнёр",      name: "Детейлинг Партнёр", initials: "ДП" },
@@ -58,7 +58,7 @@ const NAV = [
     ["/vacancies", "Вакансии и работа"],
     ["/specialists", "Специалисты и резюме"],
     ["/gigs", "Подработки и подмены"],
-    ["/orders", "Заявки клиентов"],
+    ["/orders", "Заявки автовладельцев"],
   ]],
   ["Автовладельцам", [
     ["/orders", "Заявки на услуги"],
@@ -72,7 +72,7 @@ const NAV = [
   ]],
   ["Сервисы", [
     ["/calculator", "Калькулятор расхода химии"],
-    ["/analytics", "Аналитика для бизнеса", "Прогноз спроса и доходов по локации"],
+    ["/analytics", "Аналитика для бизнеса", "Прогнозирование спроса и доходов по локации"],
   ]],
   ["Сообщество и общение", [
     ["/feed", "Лента новостей"],
@@ -646,6 +646,7 @@ const ICONS = {
   droplet: '<path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546"/>', // droplet
   shield: '<path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/>', // shield
   cart: '<path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 17h-11v-14h-2"/><path d="M6 5l14 1l-1 7h-13"/>', // shopping-cart
+  qr: '<path d="M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M7 17l0 .01"/><path d="M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M7 7l0 .01"/><path d="M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M17 7l0 .01"/><path d="M14 14l3 0"/><path d="M20 14l0 .01"/><path d="M14 14l0 3"/><path d="M14 20l3 0"/><path d="M17 17l3 0"/><path d="M20 17l0 3"/>', // qrcode
 };
 /* Filled-варианты Tabler: в кнопках иконки всегда залитые (CSS в sous.css, «Иконки в кнопках»).
    Линейные знаки (x, plus, check, стрелки, меню) остаются линейными: их filled-версии те же линии, только тоньше. */
@@ -1140,7 +1141,7 @@ function mobileMenu() {
   wrap.innerHTML = `<aside class="drawer" role="dialog" aria-modal="true" aria-label="Меню">
     <div class="drawer-head"><a class="logo" href="${pageHref("/")}">${PAGE.textLogo ? "" : `<img src="${siteRoot()}assets/logo.png?v=2" alt="">`}<span>СОУС</span></a><button class="btn icon-only" data-act="close-drawer" aria-label="Закрыть">${icon("x", "lg")}</button></div>
     <div class="drawer-body">
-      ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}" data-act="auth-full">Войти</a><a class="btn primary" href="${pageHref("/register")}" data-act="auth-full">Регистрация</a></div><a class="btn sm" style="width:100%;min-height:44px;padding:11px 14px;white-space:normal;text-align:center;line-height:1.3;margin-bottom:10px" href="${pageHref("/login/#/employee")}" data-act="auth-full">Вход для сотрудников в мультиаккаунт профиля руководителя</a>`
+      ${r === "guest" ? `<div class="grid2 drawer-auth"><a class="btn" href="${pageHref("/login")}" data-act="auth-full">Войти</a><a class="btn primary" href="${pageHref("/register")}" data-act="auth-full">Регистрация</a></div><a class="btn sm" style="width:100%;min-height:48px;padding:10px 14px;white-space:normal;text-align:center;line-height:1.35;margin-bottom:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px" href="${pageHref("/login/#/employee")}" data-act="auth-full"><span>Вход для сотрудника</span><span>в мультиаккаунт руководителя</span></a>`
         : `<div class="drawer-auth-list">
             <div class="drawer-quick">
               <a class="drawer-q-card${PAGE.section === "/chats" ? " is-current" : ""}" href="${pageHref("/chats")}" data-act="drawer-go">

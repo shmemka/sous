@@ -202,7 +202,7 @@
 <script>
 const ROLES_LIST = [
   ["", "Выберите роль", "Укажите задачу, чтобы настроить личный кабинет"],
-  ["employer", "Работодатель", "Размещение вакансий, поиск мастеров и смен для студии"],
+  ["employer", "Руководитель", "Размещение вакансий, поиск мастеров и смен для студии"],
   ["worker", "Специалист", "Отклик на вакансии, разовые подмены и создание резюме"],
   ["client", "Автовладелец", "Заявки на услуги для авто, подбор студии и кэшбэк"],
   ["supplier", "Поставщик", "Просмотр заявок студий на товары, предложения и партии"],
@@ -434,7 +434,7 @@ function employeeView() {
   if (state.step === "done") return doneView();
   if (state.step === "code") return otpView("Подтвердите вход");
   return `<a class="auth-back" href="#/">${icon("back")}Обычный вход</a>
-    <div class="auth-head"><h1>Вход для сотрудников в мультиаккаунт профиля руководителя</h1><p>Если руководитель выдал вам доступ к рабочим операциям без прав владельца</p></div>
+    <div class="auth-head"><h1>Вход для сотрудника в мультиаккаунт руководителя</h1><p>Если руководитель выдал вам доступ к рабочим операциям без прав владельца</p></div>
     <form class="auth-fields" data-act-submit="employee-send">
       <label class="field"><span>Рабочий телефон</span><input class="input" type="tel" name="phone" value="${esc(state.phone)}" placeholder="+7 (999) 000-00-00" required autocomplete="tel"></label>
       ${state.empErr ? `<p class="field-err">${esc(state.empErr)}</p>` : ""}
@@ -813,7 +813,7 @@ const PAGE = {
     document.title = m === "employee" ? "Вход сотрудника · СОУС" : m === "register" ? "Регистрация · СОУС" : state.flow === "forgot" ? "Восстановление пароля · СОУС" : "Вход · СОУС";
     const body = m === "employee" ? employeeView() : m === "register" ? registerView() : loginView();
     const below = m === "login" && state.flow === "login" && state.step === "form"
-      ? `<a class="auth-emp" href="#/employee">${icon("briefcase")}Вход для сотрудников в мультиаккаунт профиля руководителя</a>`
+      ? `<a class="auth-emp" href="#/employee">${icon("briefcase")}<span>Вход для сотрудника<br>в мультиаккаунт руководителя</span></a>`
       : "";
     $("#app").innerHTML = `<div class="wrap"><div class="auth-wrap"><section class="auth-card">${body}</section>${below}</div></div>`;
   },
@@ -941,7 +941,7 @@ const PAGE = {
   },
   roleHints: {
     guest: "Вход по СМС или паролю, вход сотрудника, восстановление и регистрация",
-    employer: "Вы уже авторизованы как работодатель",
+    employer: "Вы уже авторизованы как руководитель",
     worker: "Вы уже авторизованы как специалист",
     client: "Вы уже авторизованы как автовладелец",
     supplier: "Вы уже авторизованы как поставщик",

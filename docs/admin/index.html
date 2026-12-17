@@ -117,7 +117,7 @@ const SECTION_MAP = Object.fromEntries(ALL_SECTIONS);
 
 const DEFAULT_ADMIN_DATA = {
   queue: [
-    { id: "q1", name: "Гараж 77", kind: "Компания, документы ЕГРЮЛ", city: "Москва", time: "12 мин назад", status: "На проверке", tone: "warn", text: "Новая регистрация работодателя. Выписка ЕГРЮЛ и контакты руководителя загружены.", act: "recheck" },
+    { id: "q1", name: "Гараж 77", kind: "Компания, документы ЕГРЮЛ", city: "Москва", time: "12 мин назад", status: "На проверке", tone: "warn", text: "Новая регистрация руководителя. Выписка ЕГРЮЛ и контакты руководителя загружены.", act: "recheck" },
     { id: "q2", name: "Детейлинг Партнёр", kind: "Запрос прав на компанию", city: "Москва", time: "24 мин назад", status: "Ожидает", tone: "warn", text: "Запрос на управление открытой карточкой компании из каталога.", act: "decision" },
     { id: "q3", targetId: "tr1", name: "Александр Волков", kind: "Сертификат специалиста", city: "Казань", time: "41 мин назад", status: "На проверке", tone: "warn", text: "Загружен сертификат УЦ СОУС по химчистке PRO для подтверждения.", act: "training" },
     { id: "q4", targetId: "pr2", name: "Кэшбэк до 3 000 ₽ за химчистку", kind: "Программа кэшбэка", city: "Москва", time: "1 ч назад", status: "На проверке", tone: "warn", text: "Новая программа партнёра «Детейлинг Партнёр», подтверждение по чеку.", act: "cashback" },
@@ -133,7 +133,7 @@ const DEFAULT_ADMIN_DATA = {
     { id: "rp3", target: "Отзыв на студию «Wrap Lab»", author: "Wrap Lab", city: "Санкт-Петербург", reason: "Заказной отзыв", status: "В работе", tone: "warn", time: "4 ч назад", text: "Автор отзыва не обслуживался в студии, номер заказ-наряда не подтверждён." }
   ],
   users: [
-    { id: "u1", name: "Shine&Go", role: "Работодатель", city: "Казань", phone: "+7 (999) 521-22-51", email: "hello@shinego.ru", joined: "12 марта 2026", items: "12 вакансий", sub: "Бизнес Про", status: "Проверен", tone: "ok" },
+    { id: "u1", name: "Shine&Go", role: "Руководитель", city: "Казань", phone: "+7 (999) 521-22-51", email: "hello@shinego.ru", joined: "12 марта 2026", items: "12 вакансий", sub: "Бизнес Про", status: "Проверен", tone: "ok" },
     { id: "u2", name: "Михаил Соколов", role: "Специалист", city: "Москва", phone: "+7 (916) 402-18-90", email: "sokolov@mail.ru", joined: "4 апреля 2026", items: "1 резюме, 6 смен", sub: "Базовый", status: "Жалобы", tone: "danger" },
     { id: "u3", name: "Koch Chemie Россия", role: "Поставщик", city: "Москва", phone: "+7 (495) 600-11-22", email: "opt@koch-ru.pro", joined: "19 февраля 2026", items: "4 оптовые партии", sub: "Поставщик Про", status: "Проверен", tone: "ok" },
     { id: "u4", name: "Детейлинг Партнёр", role: "Партнёр", city: "Москва", phone: "+7 (903) 774-15-08", email: "promo@det-partner.ru", joined: "2 мая 2026", items: "3 акции, 2 кэшбэка", sub: "Партнёр", status: "На проверке", tone: "warn" }
@@ -354,7 +354,7 @@ function renderSectionBody() {
   if (tab === "broadcast" || tab === "create-post") {
     const isBc = tab === "broadcast";
     return `<form class="adm-form-panel" id="adm-inline-form">
-      <div class="field"><span>${isBc ? "Аудитория рассылки" : "Раздел публикации"}</span>${dd({ key: "adm-target", name: "target", value: isBc ? "Все пользователи" : "Новости платформы", options: isBc ? ["Все пользователи", "Работодатели", "Специалисты", "Поставщики", "Автовладельцы"] : ["Новости платформы", "Дайджест индустрии", "Обновления"] })}</div>
+      <div class="field"><span>${isBc ? "Аудитория рассылки" : "Раздел публикации"}</span>${dd({ key: "adm-target", name: "target", value: isBc ? "Все пользователи" : "Новости платформы", options: isBc ? ["Все пользователи", "Руководители", "Специалисты", "Поставщики", "Автовладельцы"] : ["Новости платформы", "Дайджест индустрии", "Обновления"] })}</div>
       <label class="field"><span>Заголовок</span><input class="input" name="title" required placeholder="${isBc ? "Например, Обновление калькулятора расхода химии" : "Заголовок публикации"}"></label>
       <label class="field"><span>Текст</span><textarea class="textarea" name="body" required placeholder="Краткий и понятный текст без лишней воды"></textarea></label>
       <div style="display:flex;gap:10px"><button type="button" class="btn primary" data-act="adm-send-inline">${isBc ? "Отправить рассылку" : "Опубликовать в ленту"}</button></div>
@@ -408,7 +408,7 @@ function openRoleModal(id) {
   const u = ADMIN_DATA.users.find((x) => x.id === id) || ADMIN_DATA.users[0];
   openModal(`${mHead("Смена роли пользователя", esc(u.name))}
     <form class="m-body" id="adm-mform">
-      <div class="field"><span>Новая роль</span>${dd({ key: "adm-role", name: "role", value: u.role, options: ["Автовладелец", "Специалист", "Работодатель", "Поставщик", "Партнёр", "Модератор"] })}</div>
+      <div class="field"><span>Новая роль</span>${dd({ key: "adm-role", name: "role", value: u.role, options: ["Автовладелец", "Специалист", "Руководитель", "Поставщик", "Партнёр", "Модератор"] })}</div>
       <label class="field"><span>Комментарий для журнала</span><input class="input" name="note" value="Назначено администратором"></label>
     </form>
     <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn primary" data-act="save-role" data-id="${u.id}">Сохранить роль</button></div>`);

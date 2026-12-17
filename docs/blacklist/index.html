@@ -15,9 +15,14 @@
 .bl-head-in{padding:14px 0 8px;gap:10px}
 .bl-head-in h1{margin:0;font-size:clamp(28px,3.6vw,42px)}
 .bl-controls{display:grid;gap:8px;margin-top:2px}
-.bl-bars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;gap:8px;align-items:stretch}
+.bl-bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:stretch}
 .bl-bars .dd-btn{min-height:44px;background:var(--surface);border:1px solid var(--line)}
 .bl-bars .dd-btn:hover{border-color:var(--line-2)}
+.bl-city-dd{position:relative;flex:none}
+.bl-city-dd .dd-btn{width:auto;min-width:56px;padding:0 10px;gap:4px;justify-content:center}
+.bl-city-dd .dd-btn .dd-val{display:none}
+.bl-city-dd.is-filtered .dd-btn{border-color:var(--primary-line);color:var(--primary);background:var(--primary-soft)}
+.bl-city-dd .dd-menu{min-width:200px;left:0;right:auto}
 .bl-report-btn{min-height:44px;padding:0 18px;white-space:nowrap}
 .bl-search-row{display:block}
 .bl-search{display:flex;align-items:center;padding:3px 6px}
@@ -45,7 +50,7 @@
 .bl-kv-box span{font-size:12px;color:var(--text-3)}
 .bl-kv-box b{font-size:14.5px;font-weight:600;color:var(--text)}
 @media (max-width:780px){
-  .bl-bars{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bl-bars{grid-template-columns:auto minmax(0,1fr)}
   .bl-report-btn{grid-column:1 / -1;width:100%}
 }
 @media (max-width:640px){
@@ -75,22 +80,22 @@
 <script src="../shared/sous.js?v=20261214v102"></script>
 <script>
 const BL_ROLES = [
-  ["all", "Все нарушители"],
-  ["employer", "Бизнесы и студии"],
+  ["all", "Нарушители"],
+  ["employer", "Руководители и студии"],
   ["client", "Автовладельцы"],
-  ["worker", "Сотрудники"],
+  ["worker", "Специалисты"],
   ["supplier", "Поставщики"]
 ];
 const ROLE_LABELS = {
-  employer: "Бизнесы и студии",
+  employer: "Руководители и студии",
   client: "Автовладельцы",
-  worker: "Сотрудники",
+  worker: "Специалисты",
   supplier: "Поставщики"
 };
 const ROLE_BADGES = {
-  employer: "Бизнес",
+  employer: "Руководитель",
   client: "Автовладелец",
-  worker: "Сотрудник",
+  worker: "Специалист",
   supplier: "Поставщик"
 };
 const BL_CITIES = ["Все города", "Москва", "Казань", "Новосибирск", "Санкт-Петербург", "Екатеринбург"];
@@ -321,7 +326,7 @@ function detailModal(id) {
 function addModal() {
   const d = state.draftAdd || { role: state.blRole !== "all" ? state.blRole : "client", city: state.city !== "Все города" ? state.city : "Москва", subject: "", reason: "", amount: "", summary: "", evidence: "" };
   const [subLbl, subPh] = addSubjectMeta(d.role);
-  openModal(`${mHead("Сообщить о нарушении", "Без указания имён физлиц: для клиентов и сотрудников используйте госномер или ID")}
+  openModal(`${mHead("Сообщить о нарушении", "Без указания имён физлиц: для автовладельцев и специалистов используйте госномер или ID")}
     <form class="m-body" id="mform" novalidate>
       <div class="grid2">
         <div class="field"><span>Город</span>${dd({ key: "m-city", name: "city", value: d.city, options: BL_CITIES.slice(1) })}</div>
@@ -355,7 +360,7 @@ function renderPage() {
       <h1>Чёрные списки</h1>
       <div class="bl-controls">
         <div class="bl-bars">
-          ${dd({ key: "city", value: state.city, options: BL_CITIES, iconName: "pin", label: "Город" })}
+          <div class="bl-city-dd${state.city !== "Все города" ? " is-filtered" : ""}" id="blCityWrap" title="${esc(state.city)}">${dd({ key: "city", value: state.city, options: BL_CITIES, iconName: "pin", label: "Город" })}</div>
           ${dd({ key: "bl-role", value: state.blRole, options: BL_ROLES, iconName: "user", label: "Категория" })}
           <button type="button" class="btn primary bl-report-btn" data-act="add">${icon("plus")}Сообщить о нарушении</button>
         </div>
@@ -393,7 +398,16 @@ const PAGE = {
     $("#app").innerHTML = renderPage();
   },
   onDD(key, value) {
-    if (key === "city") { state.city = value; refreshListOnly(); return true; }
+    if (key === "city") {
+      state.city = value;
+      const cw = $("#blCityWrap");
+      if (cw) {
+        cw.classList.toggle("is-filtered", value !== "Все города");
+        cw.title = value;
+      }
+      refreshListOnly();
+      return true;
+    }
     if (key === "bl-role") {
       state.blRole = value;
       const qEl = $("#q");
