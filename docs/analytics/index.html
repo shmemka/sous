@@ -28,6 +28,10 @@
 .an-row-main span{font-size:13px;color:var(--text-3)}
 .an-row-status{font-size:13px;color:var(--text-2);white-space:nowrap}
 .an-row-status.is-ready{color:var(--ok);font-weight:500}
+.an-row .btn.icon-only{width:40px;height:40px;min-width:40px}
+.an-head-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.an-err{font-size:12.5px;color:var(--danger);margin-top:-2px}
+.wiz-sum.warn{color:var(--danger);font-weight:600}
 
 /* Готовый отчёт (#/report/:id) */
 .rep-wrap{max-width:860px;margin:0 auto;padding:16px 0 72px;display:grid;gap:16px}
@@ -131,8 +135,11 @@
 .an-kv-row b{color:var(--text);text-align:right;font-weight:500}
 
 @media (max-width:640px){
-  .an-row{grid-template-columns:minmax(0,1fr) auto;padding:14px 16px}
-  .an-row-status{grid-column:1 / -1;order:3}
+  .an-head-row{flex-direction:column;align-items:stretch;gap:12px}
+  .an-head-row .btn{width:100%;justify-content:center}
+  .an-row{grid-template-columns:minmax(0,1fr) auto;padding:14px 16px;gap:4px 12px}
+  .an-row .btn.icon-only{width:44px;height:44px;min-width:44px}
+  .an-row-status{grid-column:1 / -1;order:3;font-size:12.5px;margin-top:2px}
   .wiz-panel{padding:18px 16px;gap:20px}
   .wiz-checks,.wiz-g3{grid-template-columns:minmax(0,1fr)}
   .wiz-h-row{grid-template-columns:86px minmax(0,1fr) 14px minmax(0,1fr);gap:6px}
@@ -275,6 +282,7 @@ function saveRequests() {
 Object.assign(state, { requests: loadRequests(), wiz: loadWiz() });
 
 const pendingTimers = new Map();
+let openReqModalId = null;
 function markRequestReady(id, notify = true) {
   const req = state.requests.find((x) => x.id === id);
   if (!req || req.status === "ready") return;
@@ -282,6 +290,16 @@ function markRequestReady(id, notify = true) {
   req.readyAt = Date.now();
   saveRequests();
   pendingTimers.delete(id);
+  const modalOpen = Boolean($("#modal-root")?.firstElementChild);
+  if (openReqModalId === id && modalOpen) {
+    openReqModalId = null;
+    closeModal();
+    location.hash = `#/report/${encodeURIComponent(id)}`;
+    render();
+    if (notify) toast("Аналитика готова", req.address, "ok");
+    return;
+  }
+  openReqModalId = null;
   if (!route().startsWith("/new")) render();
   if (notify) toast("Аналитика готова", req.address, "ok");
 }
@@ -327,6 +345,7 @@ function buildReportData(req) {
   const weekCars = wk * 5 + sat + sun;
   const check = parseCheckAvg(req.avgCheckBand);
   const days = req.period === "Неделя" ? 7 : req.period === "Квартал" ? 90 : req.period === "Полгода" ? 180 : 30;
+  const periodLabel = req.period || "Месяц";
   const totalCars = Math.round((weekCars / 7) * days);
   const growth = req.mode === "extended" ? 1.12 : 1.07;
   const forecastCars = Math.round(totalCars * growth);
@@ -348,7 +367,7 @@ function buildReportData(req) {
   } else {
     recs.push(`Текущая загрузка около ${loadPct}% в будни — есть запас для роста потока через акции в Пн–Ср.`);
   }
-  recs.push(`Ожидаемый поток за ${req.period.toLowerCase()}: около ${fmt(forecastCars)} авто при среднем чеке ${fmt(check)} ₽.`);
+  recs.push(`Ожидаемый поток за ${periodLabel.toLowerCase()}: около ${fmt(forecastCars)} авто при среднем чеке ${fmt(check)} ₽.`);
   if (req.goals?.includes("Закупки химии и расходников")) {
     recs.push("Заложите запас химии и расходников на +10–15% к текущему расходу перед пиковыми выходными.");
   } else if (req.formats?.length) {
@@ -361,20 +380,19 @@ function buildReportData(req) {
 
 function reportChartSvg(daily) {
   const maxV = Math.max(1, ...daily.map(([, v]) => v));
-  const W = 720, H = 190, padL = 32, padR = 16, padT = 16, padB = 28;
+  const W = 720, H = 204, padL = 16, padR = 16, padT = 26, padB = 28;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const slot = plotW / daily.length;
   const barW = Math.min(54, slot * 0.58);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Прогноз потока по дням недели">
     <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--line)" stroke-width="1"/>
-    <text x="${padL - 8}" y="${padT + 8}" text-anchor="end" fill="var(--text-3)" font-size="11">${maxV}</text>
-    <text x="${padL - 8}" y="${padT + plotH + 4}" text-anchor="end" fill="var(--text-3)" font-size="11">0</text>
     ${daily.map(([lbl, v], i) => {
       const h = Math.max(4, Math.round((v / maxV) * plotH));
       const x = Math.round(padL + i * slot + (slot - barW) / 2);
       const y = padT + plotH - h;
       const isPeak = v === maxV;
       return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${isPeak ? "var(--primary)" : "var(--fill-2)"}"><title>${lbl}: ${v} авто</title></rect>
+        <text x="${x + barW / 2}" y="${y - 7}" text-anchor="middle" fill="${isPeak ? "var(--primary)" : "var(--text-2)"}" font-size="11.5" font-weight="${isPeak ? "600" : "500"}">${v}</text>
         <text x="${x + barW / 2}" y="${H - 8}" text-anchor="middle" fill="var(--text-3)" font-size="11.5">${lbl}</text>`;
     }).join("")}
   </svg>`;
@@ -398,14 +416,14 @@ function renderOverview() {
             <b>${esc(r.address)}</b>
             <span>${esc(r.period)} · ${r.mode === "extended" ? "Расширенная" : "Экспресс"} · ${esc(r.date || "сегодня")}</span>
           </div>
-          <span class="an-row-status${ready ? " is-ready" : ""}">${ready ? "Готово" : "В работе · до 3 ч"}</span>
+          <span class="an-row-status${ready ? " is-ready" : ""}">${ready ? "Готово" : "Формируется…"}</span>
           <button type="button" class="btn sm ghost icon-only" data-act="del-req" data-id="${esc(r.id)}" aria-label="Удалить">${icon("trash")}</button>
         </div>`;
       }).join("")}</div>`
     : `<div class="an-empty">Аналитик пока нет</div>`;
 
   return `<section class="head"><div class="wrap head-in">
-      <div class="head-row">
+      <div class="an-head-row">
         <h1>Аналитика для бизнеса</h1>
         <button type="button" class="btn primary" data-act="new-analytics">Новая аналитика</button>
       </div>
@@ -444,7 +462,7 @@ function renderWizard() {
   if (w.step === 1) {
     body = `
       <div class="wiz-sec">
-        <label class="field"><span>Адрес объекта</span><input class="input" data-wf="address" required value="${esc(w.address)}" placeholder="Город, улица, дом"></label>
+        <label class="field${state.addrErr ? " is-invalid" : ""}" id="wiz-addr-field"><span>Адрес объекта</span><input class="input" data-wf="address" required value="${esc(w.address)}" placeholder="Город, улица, дом" autocomplete="street-address">${state.addrErr ? `<small class="an-err">Укажите адрес объекта</small>` : ""}</label>
         <div class="wiz-g2">
           <label class="field"><span>Кто заполняет</span><input class="input" data-wf="filler" value="${esc(w.filler)}" placeholder="Имя или должность"></label>
           <label class="field"><span>Дата</span><input class="input" data-wf="date" value="${esc(w.date)}"></label>
@@ -524,7 +542,7 @@ function renderWizard() {
     const sum = wizServicesSum(w);
     body = `
       <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Услуги и доля в выручке</b><span class="wiz-sum${sum >= 90 && sum <= 110 ? " ok" : ""}" id="wiz-srv-sum">Сумма: ${sum}%</span></div>
+        <div class="wiz-sec-head"><b>Услуги и доля в выручке</b><span class="wiz-sum${sum > 105 ? " warn" : (sum >= 90 && sum <= 105 ? " ok" : "")}" id="wiz-srv-sum">Сумма: ${sum}%</span></div>
         <div class="wiz-srv">
           ${WIZ_SERVICES_LIST.map(([k, lbl]) => {
             const row = w.services?.[k] || { share: "", check: "" };
@@ -617,14 +635,14 @@ function renderWizard() {
       <span class="wiz-step">${w.step} / ${totalSteps}</span>
     </div>
     <div class="wiz-progress"><span style="width:${pct}%"></span></div>
-    <section class="wiz-panel">
+    <form class="wiz-panel" id="wiz-form" novalidate>
       <div class="wiz-head">
         <h1>${esc(titles[w.step])}</h1>
         ${w.step === 1 ? `<p>Диапазоны и «Не знаю» — без ИНН и выручки</p>` : ""}
       </div>
       ${body}
       <div class="wiz-foot">${foot}</div>
-    </section>
+    </form>
   </div></div>`;
 }
 
@@ -696,7 +714,8 @@ function openRequestModal(id) {
     ["Поток", [req.carsWk, req.carsSat, req.carsSun].filter(Boolean).join(" / ") || "—"],
     ["Цели", req.goals?.length ? req.goals.join(", ") : "—"]
   ];
-  openModal(`${mHead("Заявка в работе", "")}
+  openReqModalId = req.id;
+  openModal(`${mHead("Заявка формируется", "")}
     <div class="m-body">
       <div class="an-kv">
         ${rows.map(([k, v]) => `<div class="an-kv-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}
@@ -708,9 +727,31 @@ function openRequestModal(id) {
     </div>`);
 }
 
+document.addEventListener("submit", (e) => {
+  if (e.target.id === "wiz-form") {
+    e.preventDefault();
+    const w = state.wiz;
+    if (w.step === 4) PAGE.actions["wiz-submit"]({ dataset: { mode: "express" } });
+    else if (w.step === 7) PAGE.actions["wiz-submit"]({ dataset: { mode: "extended" } });
+    else PAGE.actions["wiz-next"]();
+  }
+});
+
 document.addEventListener("input", (e) => {
   const wf = e.target.dataset.wf;
-  if (wf) { state.wiz[wf] = e.target.value; saveWiz(); return; }
+  if (wf) {
+    state.wiz[wf] = e.target.value;
+    saveWiz();
+    if (wf === "address" && state.addrErr && e.target.value.trim()) {
+      state.addrErr = false;
+      const fld = $("#wiz-addr-field");
+      if (fld) {
+        fld.classList.remove("is-invalid");
+        fld.querySelector(".an-err")?.remove();
+      }
+    }
+    return;
+  }
   if (e.target.dataset.wfRange === "bookingPct") {
     const v = Math.max(0, Math.min(100, Number(e.target.value) || 0));
     state.wiz.bookingPct = v;
@@ -729,7 +770,8 @@ document.addEventListener("input", (e) => {
     const sEl = $("#wiz-srv-sum");
     if (sEl) {
       sEl.textContent = `Сумма: ${sum}%`;
-      sEl.classList.toggle("ok", sum >= 90 && sum <= 110);
+      sEl.classList.toggle("ok", sum >= 90 && sum <= 105);
+      sEl.classList.toggle("warn", sum > 105);
     }
   }
 });
@@ -798,6 +840,7 @@ const PAGE = {
       e?.stopPropagation?.();
       const id = el.dataset.id;
       if (pendingTimers.has(id)) { clearTimeout(pendingTimers.get(id)); pendingTimers.delete(id); }
+      if (openReqModalId === id) openReqModalId = null;
       state.requests = state.requests.filter((x) => x.id !== id);
       saveRequests();
       closeModal();
@@ -809,7 +852,8 @@ const PAGE = {
     "wiz-pick": (el) => {
       const f = el.dataset.f, v = el.dataset.v;
       if (!f) return;
-      state.wiz[f] = state.wiz[f] === v ? "" : v;
+      if (f === "period") state.wiz[f] = v;
+      else state.wiz[f] = state.wiz[f] === v ? "" : v;
       saveWiz();
       render();
     },
@@ -840,11 +884,13 @@ const PAGE = {
     },
     "wiz-next": () => {
       if (state.wiz.step === 1 && !String(state.wiz.address || "").trim()) {
-        const inp = $('input[data-wf="address"]');
-        if (inp) { inp.focus(); inp.reportValidity?.(); }
+        state.addrErr = true;
+        render();
+        $('input[data-wf="address"]')?.focus();
         toast("Укажите адрес объекта", "", "warn");
         return;
       }
+      state.addrErr = false;
       state.wiz.step = Math.min(7, state.wiz.step + 1);
       saveWiz();
       render();
@@ -859,12 +905,15 @@ const PAGE = {
     "wiz-submit": (el) => {
       const mode = el.dataset.mode === "extended" ? "extended" : "express";
       if (!String(state.wiz.address || "").trim()) {
+        state.addrErr = true;
         state.wiz.step = 1;
         saveWiz();
         render();
+        $('input[data-wf="address"]')?.focus();
         toast("Укажите адрес объекта", "", "warn");
         return;
       }
+      state.addrErr = false;
       const req = {
         ...state.wiz,
         id: `an-${Date.now()}`,
