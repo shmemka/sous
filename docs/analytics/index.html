@@ -125,7 +125,7 @@
 .an-radios{display:flex;flex-wrap:wrap;gap:8px}
 .an-radio-btn{min-height:44px;padding:0 14px;border-radius:var(--r-control);background:var(--fill);color:var(--text-2);font-size:14.5px;font-weight:500;transition:background-color .14s var(--ease),color .14s var(--ease)}
 .an-radio-btn:hover{background:var(--fill-2);color:var(--text)}
-.an-radio-btn[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);font-weight:600}
+.an-radio-btn[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);font-weight:600;box-shadow:var(--accent-ring),0 4px 14px rgba(235,76,18,.28)}
 
 /* Сетки 2 / 3 колонки */
 .an-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -159,7 +159,8 @@ html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-s
 .an-periods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .an-period-btn{min-height:46px;padding:8px 10px;border-radius:var(--r-control);background:var(--fill);color:var(--text-2);font-size:15px;font-weight:500;text-align:center;transition:background-color .14s var(--ease),color .14s var(--ease)}
 .an-period-btn:hover{background:var(--fill-2);color:var(--text)}
-.an-period-btn[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);font-weight:600}
+.an-period-btn[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);font-weight:600;box-shadow:var(--accent-ring),0 6px 20px rgba(235,76,18,.30)}
+.an-period-btn[aria-pressed="true"]:hover{background:var(--accent-fill-hover)}
 .an-period-dates{font-size:15px;font-weight:500;color:var(--text);margin:0;font-variant-numeric:tabular-nums}
 
 /* Кнопки действий внизу формы */
@@ -195,7 +196,7 @@ html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-s
 /* Сезонность 1–5 с явной шкалой */
 .an-season-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .an-lvl-btn{min-height:40px;padding:0 12px;border-radius:var(--r-control);background:var(--fill);color:var(--text-2);font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
-.an-lvl-btn[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);font-weight:600}
+.an-lvl-btn[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);font-weight:600;box-shadow:var(--accent-ring),0 4px 14px rgba(235,76,18,.28)}
 .an-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .an-m{display:grid;gap:2px;justify-items:center;align-content:center;min-height:56px;padding:6px 4px;border-radius:var(--r-control);background:var(--fill);color:var(--text-2);transition:background-color .14s var(--ease)}
 .an-m:hover{background:var(--fill-2)}
