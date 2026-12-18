@@ -1629,32 +1629,77 @@ function renderAddrPop(items, message = "") {
   inp.setAttribute("aria-expanded", "true");
 }
 
+function formatPhotonAddr(f) {
+  const p = f.properties || {};
+  const city = p.city || p.town || p.village || p.municipality || p.county || "";
+  const street = p.street || (p.type === "street" ? p.name : "") || "";
+  const house = p.housenumber || "";
+  const name = p.name || "";
+  const parts = [];
+  if (city) parts.push(city);
+  if (street) parts.push(house ? `${street}, ${house}` : street);
+  else if (name && name !== city) parts.push(house ? `${name}, ${house}` : name);
+  const main = parts.length ? parts.join(", ") : name;
+  const subParts = [];
+  if (p.state && p.state !== city) subParts.push(p.state);
+  if (p.district && p.district !== street && p.district !== city) subParts.push(p.district);
+  return { main, sub: subParts.join(", ") };
+}
+
 function fetchAddrSuggest(q) {
   clearTimeout(addrTimer);
   if (addrAbort) { try { addrAbort.abort(); } catch {} addrAbort = null; }
   const query = String(q || "").trim();
-  if (query.length < 3) { closeAddrPop(); return; }
+  if (query.length < 2) { closeAddrPop(); return; }
   addrTimer = setTimeout(async () => {
-    renderAddrPop([], "Ищем адрес…");
     const ctrl = new AbortController();
     addrAbort = ctrl;
-    try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=ru&accept-language=ru&limit=6&q=${encodeURIComponent(query)}`;
-      const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: "application/json" } });
-      if (!res.ok) throw new Error("http");
-      const data = await res.json();
+    const ql = query.toLowerCase();
+    const localCities = (typeof CITIES !== "undefined" ? CITIES : [])
+      .filter((c) => c && c !== "Все города" && c.toLowerCase().includes(ql))
+      .slice(0, 4)
+      .map((c) => ({ main: c, sub: "Город" }));
+    if (localCities.length) renderAddrPop(localCities);
+    else renderAddrPop([], "Ищем адрес…");
+
+    const dedupe = (arr) => {
       const seen = new Set();
-      const list = (Array.isArray(data) ? data : []).map(formatNominatimAddr).filter((it) => {
-        if (!it.main || seen.has(it.main)) return false;
-        seen.add(it.main);
+      return arr.filter((it) => {
+        if (!it.main) return false;
+        const k = it.main.toLowerCase();
+        if (seen.has(k)) return false;
+        seen.add(k);
         return true;
       });
+    };
+
+    try {
+      /* Photon (Komoot): быстрый нечёткий поиск по префиксу */
+      const pUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=8&lat=55.75&lon=37.62`;
+      const pRes = await fetch(pUrl, { signal: ctrl.signal });
+      if (pRes.ok) {
+        const pData = await pRes.json();
+        const ru = (pData.features || [])
+          .filter((f) => (f.properties?.countrycode || "").toUpperCase() === "RU")
+          .map(formatPhotonAddr);
+        const merged = dedupe([...localCities, ...ru]).slice(0, 6);
+        if (merged.length) { renderAddrPop(merged); return; }
+      }
+      /* Фолбэк на Nominatim */
+      const nUrl = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=ru&accept-language=ru&limit=6&q=${encodeURIComponent(query)}`;
+      const nRes = await fetch(nUrl, { signal: ctrl.signal, headers: { Accept: "application/json" } });
+      if (!nRes.ok) throw new Error("http");
+      const nData = await nRes.json();
+      const list = dedupe([...localCities, ...(Array.isArray(nData) ? nData : []).map(formatNominatimAddr)]).slice(0, 6);
       if (list.length) renderAddrPop(list);
-      else renderAddrPop([], "Адрес не найден, можно ввести вручную");
+      else renderAddrPop([], "Ничего не найдено, можно ввести вручную");
     } catch (err) {
-      if (err?.name !== "AbortError") closeAddrPop();
+      if (err?.name !== "AbortError") {
+        if (localCities.length) renderAddrPop(localCities);
+        else closeAddrPop();
+      }
     }
-  }, 300);
+  }, 180);
 }
 
 /* ---------- Обработчики событий ---------- */
