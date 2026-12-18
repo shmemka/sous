@@ -1468,7 +1468,8 @@ function needAuth(kind, id) { if (state.role === "guest") { authModal(kind, id);
 function toast(title, text = "", kind = "ok") {
   const el = document.createElement("div");
   el.className = "toast " + kind;
-  el.innerHTML = `${icon(kind === "info" ? "info" : "check")}<div><b>${title}</b>${text ? `<span>${text}</span>` : ""}</div>`;
+  const icoName = kind === "info" ? "info" : (kind === "warn" || kind === "err" || kind === "error") ? "warning" : "check";
+  el.innerHTML = `${icon(icoName)}<div><b>${title}</b>${text ? `<span>${text}</span>` : ""}</div>`;
   $("#toast-root").appendChild(el);
   setTimeout(() => {
     if (!el.isConnected) return;

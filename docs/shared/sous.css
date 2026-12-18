@@ -632,6 +632,8 @@ body.lb-scroll-lock{position:fixed;inset:var(--lb-page-top) 0 auto}
 .toast.is-closing{animation:toastOut .46s var(--ease) forwards;pointer-events:none}
 .toast .icon{margin-top:2px;color:var(--ok)}
 .toast.info .icon{color:var(--text-3)}
+.toast.warn .icon{color:var(--primary)}
+.toast.err .icon,.toast.error .icon{color:var(--danger)}
 .toast b{display:block;font-weight:600}
 .toast span{color:var(--text-2);font-size:13px}
 .proto{--proto-bottom:16px;position:fixed;right:16px;bottom:var(--proto-bottom);z-index:90;display:flex;align-items:center;gap:8px}
