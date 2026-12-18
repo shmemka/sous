@@ -866,7 +866,6 @@ function renderOverview() {
   const warnHtml = storageError ? `<div class="an-storage-warn">${esc(storageError)}</div>` : "";
 
   if (!hasHistory) {
-    const ex = computeForecast(EXAMPLE_REQ);
     return `<section class="head"><div class="wrap head-in">
         <div class="an-head-row">
           <h1>Аналитика для бизнеса</h1>
@@ -877,22 +876,11 @@ function renderOverview() {
       </div></section>
       <div class="wrap an-main">
         ${warnHtml}
-        <section class="an-example-card" aria-label="Пример отчёта">
-          <div class="an-example-top">
-            <span class="an-example-kicker">${esc(EXAMPLE_REQ.address)} · ${esc(ex.bounds.rangeText)}</span>
-            <span class="an-example-tag">Пример отчёта</span>
-          </div>
-          <div class="an-verdict">
-            <h2>${esc(ex.verdictTitle)}</h2>
-            <p>${esc(ex.verdictSub)}</p>
-          </div>
-          <div class="an-kpis-2">
-            <div class="an-kpi"><b>${fmtRange(ex.servedLo, ex.servedHi)}</b><span>машин за неделю</span></div>
-            <div class="an-kpi"><b>${ex.loadLo}–${ex.loadHi}%</b><span>загрузка за неделю</span></div>
-          </div>
-          ${barsHtml(ex)}
-          <div><a class="btn" href="#/example">Посмотреть пример</a></div>
-        </section>
+        <div class="empty">
+          ${icon("chart", "lg")}
+          <h3>Отчётов пока нет</h3>
+          <p>Нажмите «Новый прогноз», чтобы рассчитать поток и загрузку по адресу объекта</p>
+        </div>
       </div>`;
   }
 
