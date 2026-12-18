@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Аналитика для бизнеса · СОУС</title>
-<meta name="description" content="Прогноз потока автомобилей и прибыли по адресу объекта">
+<meta name="description" content="Прогнозирование спроса, потока автомобилей и прибыли по адресу объекта">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,144 +14,147 @@
 <style>
 #app{min-width:0;width:100%;overflow-x:clip}
 .an-main{padding:8px 0 72px}
+.an-head-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
 
-/* Пустое состояние — без иконки, дублирующей кнопки и лишнего текста */
-.an-empty{padding:48px 24px;border-radius:var(--r-panel);background:var(--surface);text-align:center;color:var(--text-3);font-size:15px}
+/* Список заявок — нативный стиль карточек СОУС */
+.an-list{display:grid;gap:10px}
+.an-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 20px;align-items:center;padding:18px 20px;cursor:pointer}
+.an-item-main{display:grid;gap:4px;min-width:0}
+.an-item-main b{font-size:16px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-item-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--text-3)}
+.an-status{font-size:13px;font-weight:500;color:var(--text-2);white-space:nowrap}
+.an-status.is-ready{color:var(--ok)}
 
-/* Список заявок — без вложенных рамок */
-.an-list{border-radius:var(--r-panel);background:var(--surface);overflow:hidden}
-.an-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 16px;align-items:center;padding:16px 20px;cursor:pointer;transition:background-color .14s var(--ease)}
+/* Навигация шагов внутри .detail */
+.an-steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.an-step-btn{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border-radius:var(--r-control);background:var(--fill);color:var(--text-3);font-size:13.5px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.an-step-btn:hover{background:var(--fill-2);color:var(--text)}
+.an-step-btn[aria-current="step"]{background:var(--seg-on);color:var(--text);font-weight:600;box-shadow:inset 0 1px 0 var(--edge-top),0 2px 6px rgba(0,0,0,.2)}
+html[data-theme="light"] .an-step-btn[aria-current="step"]{background:#fff;box-shadow:0 1px 4px rgba(24,26,34,.11)}
+.an-step-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--fill-2);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-2)}
+.an-step-btn[aria-current="step"] .an-step-n{background:var(--accent-fill);color:var(--on-primary)}
+.an-step-btn.is-done .an-step-n{background:rgba(66,201,122,.16);color:var(--ok)}
+
+/* Основная форма в .d-main */
+.an-form{display:grid;gap:24px}
+.an-sec{display:grid;gap:12px}
+.an-sec+.an-sec{padding-top:20px;border-top:1px solid var(--line)}
+.an-sec-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.an-sec-hd h2{margin:0;font-size:16px;font-weight:600;color:var(--text)}
+.an-sec-hd span{font-size:12.5px;color:var(--text-3)}
+.an-err{font-size:12.5px;color:var(--danger)}
+
+.an-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
+.an-checks.one{grid-template-columns:minmax(0,1fr)}
+.an-checks .check{min-height:36px;color:var(--text)}
+
+.an-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.an-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+
+.an-hours{display:grid;gap:8px}
+.an-h-row{display:grid;grid-template-columns:104px minmax(0,1fr) 16px minmax(0,1fr);gap:8px;align-items:center}
+.an-h-row>span{font-size:13.5px;font-weight:500;color:var(--text-2)}
+.an-h-row>em{font-style:normal;text-align:center;color:var(--text-3)}
+
+.an-period-hint{font-size:13px;color:var(--text-3)}
+
+/* Секция расширенных услуг со степперами и dd() */
+.an-srv-list{display:grid;gap:8px}
+.an-srv-row{display:grid;grid-template-columns:minmax(0,1.2fr) 128px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:var(--r-control);background:var(--fill)}
+.an-srv-row>span{font-size:13.5px;font-weight:500;color:var(--text)}
+.an-srv-row .num-step{min-height:38px;background:var(--surface)}
+.an-srv-row .num-step button,.an-srv-row .num-step input{height:38px}
+.an-srv-row .dd-btn{min-height:38px;background:var(--surface)}
+.an-srv-row .dd-btn:hover{background:var(--surface-hover)}
+.an-sum{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--text-3)}
+.an-sum.ok{color:var(--ok);font-weight:600}
+.an-sum.warn{color:var(--danger);font-weight:600}
+
+/* Слайдер запись vs заезд */
+.an-slider{display:grid;gap:10px;padding:14px;border-radius:var(--r-control);background:var(--fill)}
+.an-slider-top{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--text-2)}
+.an-slider-top b{color:var(--text);font-variant-numeric:tabular-nums}
+.an-range{width:100%;accent-color:var(--primary);cursor:pointer}
+
+/* Сезонность 12 месяцев */
+.an-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.an-m{display:grid;gap:4px;justify-items:center;padding:10px 6px;border-radius:var(--r-control);background:var(--fill);transition:background-color .14s var(--ease)}
+.an-m:hover{background:var(--fill-2)}
+.an-m span{font-size:11.5px;color:var(--text-3)}
+.an-m b{font:600 15px/1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
+.an-m[data-lvl="4"]{background:var(--fill-2)}
+.an-m[data-lvl="5"]{background:var(--primary-soft)}
+.an-m[data-lvl="5"] b{color:var(--primary)}
+
+.an-details{border-radius:var(--r-control);background:var(--fill);padding:12px 14px}
+.an-details summary{cursor:pointer;font-size:13.5px;font-weight:500;color:var(--text-2);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.an-details summary::-webkit-details-marker{display:none}
+.an-details-body{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:6px;font-size:13px;line-height:1.5;color:var(--text-3)}
+.an-details-body p{margin:0}
+
+/* Правая сводка (в стиле calculator/index.html) */
+.an-sum-addr{font-size:15px;font-weight:600;color:var(--text);line-height:1.35;overflow-wrap:anywhere}
+.an-sum-addr.is-empty{color:var(--text-3);font-weight:500}
+.an-load{display:grid;gap:8px}
+.an-load-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.an-load-top span{font-size:12.5px;color:var(--text-3)}
+.an-load-top b{font:700 26px/1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
+.an-load-bar{height:6px;border-radius:999px;background:var(--fill-2);overflow:hidden}
+.an-load-bar>span{display:block;height:100%;border-radius:inherit;background:var(--accent-fill);transition:width .24s var(--ease-out)}
+.an-rows{display:grid;gap:0;padding:12px 14px;border-radius:12px;background:var(--sunken)}
+html[data-theme="light"] .an-rows{background:var(--fill)}
+.an-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;font-size:13px}
+.an-row:first-child{padding-top:0}
+.an-row:last-child{padding-bottom:0}
 .an-row+.an-row{border-top:1px solid var(--line)}
-.an-row:hover{background:var(--fill)}
-.an-row-main{display:grid;gap:2px;min-width:0}
-.an-row-main b{font-size:15px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.an-row-main span{font-size:13px;color:var(--text-3)}
-.an-row-status{font-size:13px;color:var(--text-2);white-space:nowrap}
-.an-row-status.is-ready{color:var(--ok);font-weight:500}
-.an-row .btn.icon-only{width:40px;height:40px;min-width:40px}
-.an-head-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
-.an-err{font-size:12.5px;color:var(--danger);margin-top:-2px}
-.wiz-sum.warn{color:var(--danger);font-weight:600}
+.an-row span{color:var(--text-3)}
+.an-row b{color:var(--text);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.an-sum-note{font-size:12px;color:var(--text-3);text-align:center}
+.an-nav-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px}
 
-/* Готовый отчёт (#/report/:id) */
-.rep-wrap{max-width:860px;margin:0 auto;padding:16px 0 72px;display:grid;gap:16px}
-.rep-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.rep-head h1{font:700 clamp(24px,3.2vw,32px)/1.12 var(--font-display);margin:0;color:var(--text)}
-.rep-meta{font-size:13.5px;color:var(--text-3);margin-top:4px}
-.rep-acts{display:flex;gap:8px;flex-wrap:wrap}
-.rep-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.rep-kpi{padding:18px;border-radius:var(--r-panel);background:var(--surface);display:grid;gap:6px;align-content:start}
+/* Экран готового отчёта (#/report/:id) */
+.rep-kpis{padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden}
+.rep-kpi{padding:18px 20px;display:grid;gap:6px;align-content:start}
+.rep-kpi+.rep-kpi{border-left:1px solid var(--line)}
 .rep-kpi span{font-size:12.5px;color:var(--text-3)}
 .rep-kpi b{font:700 clamp(20px,2.2vw,24px)/1.1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
-.rep-kpi small{font-size:12px;color:var(--text-2)}
-.rep-panel{padding:22px;border-radius:var(--r-panel);background:var(--surface);display:grid;gap:14px}
-.rep-panel h2{font:600 16px/1.2 var(--font-display);margin:0;color:var(--text)}
+.rep-kpi small{font-size:12px;color:var(--text-3)}
 .rep-chart svg{display:block;width:100%;height:auto;max-height:220px}
-.rep-recs{display:grid;gap:0}
+.rep-recs{display:grid}
 .rep-rec{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:12px 0;font-size:14px;line-height:1.5;color:var(--text-2)}
+.rep-rec:first-child{padding-top:0}
+.rep-rec:last-child{padding-bottom:0}
 .rep-rec+.rep-rec{border-top:1px solid var(--line)}
 .rep-rec b{font-size:12.5px;font-weight:600;color:var(--text-3);font-variant-numeric:tabular-nums}
-@media (max-width:720px){
+
+@media (max-width:960px){
   .rep-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .rep-panel{padding:18px 16px}
+  .rep-kpi:nth-child(odd){border-left:0}
+  .rep-kpi:nth-child(n+3){border-top:1px solid var(--line)}
 }
-@media (max-width:420px){
-  .rep-kpis{grid-template-columns:minmax(0,1fr)}
+@media (max-width:720px){
+  .an-srv-row{grid-template-columns:minmax(0,1fr) 120px}
+  .an-srv-row .dd{grid-column:1 / -1}
+  .an-months{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-
-/* Пошаговая анкета на нативных примитивах sous.css */
-.wiz-wrap{max-width:600px;margin:0 auto;padding:16px 0 72px;display:grid;gap:16px}
-.wiz-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.wiz-back{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px 0 6px;margin-left:-6px;border-radius:8px;color:var(--text-2);font-size:14px;font-weight:500;transition:background-color .14s var(--ease),color .14s var(--ease)}
-.wiz-back:hover{background:var(--fill);color:var(--text)}
-.wiz-step{font-size:13px;color:var(--text-3);font-variant-numeric:tabular-nums}
-.wiz-progress{height:2px;background:var(--fill-2);border-radius:2px;overflow:hidden}
-.wiz-progress>span{display:block;height:100%;background:var(--primary);transition:width .24s var(--ease-out)}
-
-.wiz-panel{padding:24px;border-radius:var(--r-panel);background:var(--surface);display:grid;gap:24px}
-.wiz-head{display:grid;gap:4px}
-.wiz-head h1{font:700 clamp(22px,3vw,26px)/1.18 var(--font-display);margin:0;color:var(--text)}
-.wiz-head p{font-size:13.5px;color:var(--text-3);margin:0}
-
-.wiz-sec{display:grid;gap:10px}
-.wiz-sec+.wiz-sec{padding-top:20px;border-top:1px solid var(--line)}
-.wiz-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.wiz-sec-head b{font-size:14px;font-weight:600;color:var(--text)}
-.wiz-sec-head span{font-size:12.5px;color:var(--text-3)}
-
-.wiz-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
-.wiz-checks.one{grid-template-columns:minmax(0,1fr)}
-.wiz-checks .check{min-height:36px;color:var(--text)}
-
-/* Варианты выбора — мягкая заливка var(--fill), без бордеров */
-.wiz-opts{display:flex;flex-wrap:wrap;gap:8px}
-.wiz-opt{min-height:40px;padding:0 14px;border-radius:var(--r-control);border:0;background:var(--fill);color:var(--text-2);font-size:13.5px;font-weight:500;cursor:pointer;transition:background-color .14s var(--ease),color .14s var(--ease)}
-.wiz-opt:hover{background:var(--fill-2);color:var(--text)}
-.wiz-opt[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);font-weight:600}
-
-.wiz-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.wiz-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.wiz-hours{display:grid;gap:8px}
-.wiz-h-row{display:grid;grid-template-columns:104px minmax(0,1fr) 16px minmax(0,1fr);gap:8px;align-items:center}
-.wiz-h-row>span{font-size:13.5px;color:var(--text-2)}
-.wiz-h-row>em{font-style:normal;text-align:center;color:var(--text-3)}
-
-.wiz-periods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.wiz-period{display:grid;gap:2px;padding:12px 14px;border-radius:var(--r-control);border:0;background:var(--fill);text-align:left;cursor:pointer;transition:background-color .14s var(--ease)}
-.wiz-period:hover{background:var(--fill-2)}
-.wiz-period[aria-pressed="true"]{background:var(--primary-soft)}
-.wiz-period b{font-size:14px;font-weight:600;color:var(--text)}
-.wiz-period[aria-pressed="true"] b{color:var(--primary)}
-.wiz-period small{font-size:12px;color:var(--text-3)}
-
-/* Таблица услуг без бордеров */
-.wiz-srv{display:grid;gap:6px}
-.wiz-srv-row{display:grid;grid-template-columns:minmax(0,1fr) 74px 132px;gap:8px;align-items:center}
-.wiz-srv-row>span{font-size:13.5px;color:var(--text)}
-.wiz-srv-row .input{min-height:40px;padding:0 10px;font-size:13.5px}
-.wiz-sum{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--text-3)}
-.wiz-sum.ok{color:var(--ok);font-weight:600}
-
-.wiz-slider{display:grid;gap:10px;padding:14px;border-radius:var(--r-control);background:var(--fill)}
-.wiz-slider-top{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--text-2)}
-.wiz-slider-top b{color:var(--text);font-variant-numeric:tabular-nums}
-.wiz-range{width:100%;accent-color:var(--primary);cursor:pointer}
-
-.wiz-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.wiz-m{display:grid;gap:2px;justify-items:center;padding:10px 4px;border-radius:var(--r-control);border:0;background:var(--fill);cursor:pointer;transition:background-color .14s var(--ease)}
-.wiz-m:hover{background:var(--fill-2)}
-.wiz-m span{font-size:11.5px;color:var(--text-3)}
-.wiz-m b{font:600 15px/1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
-.wiz-m[data-lvl="4"]{background:var(--fill-2)}
-.wiz-m[data-lvl="5"]{background:var(--primary-soft)}
-.wiz-m[data-lvl="5"] b{color:var(--primary)}
-
-.wiz-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:4px}
-
-.an-kv{display:grid}
-.an-kv-row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;font-size:13.5px}
-.an-kv-row+.an-kv-row{border-top:1px solid var(--line)}
-.an-kv-row span{color:var(--text-3)}
-.an-kv-row b{color:var(--text);text-align:right;font-weight:500}
-
 @media (max-width:640px){
   .an-head-row{flex-direction:column;align-items:stretch;gap:12px}
   .an-head-row .btn{width:100%;justify-content:center}
-  .an-row{grid-template-columns:minmax(0,1fr) auto;padding:14px 16px;gap:4px 12px}
-  .an-row .btn.icon-only{width:44px;height:44px;min-width:44px}
-  .an-row-status{grid-column:1 / -1;order:3;font-size:12.5px;margin-top:2px}
-  .wiz-panel{padding:18px 16px;gap:20px}
-  .wiz-checks,.wiz-g3{grid-template-columns:minmax(0,1fr)}
-  .wiz-h-row{grid-template-columns:86px minmax(0,1fr) 14px minmax(0,1fr);gap:6px}
-  .wiz-srv-row{grid-template-columns:minmax(0,1fr) 68px}
-  .wiz-srv-row select{grid-column:1 / -1}
-  .wiz-months{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .wiz-foot{flex-direction:column-reverse;align-items:stretch}
-  .wiz-foot .btn{width:100%;justify-content:center}
+  .an-item{grid-template-columns:minmax(0,1fr) auto;padding:14px 16px;gap:6px 12px}
+  .an-status{grid-column:1 / -1;order:3}
+  .an-item .btn.icon-only{width:44px;height:44px}
+  .an-checks,.an-g2,.an-g3{grid-template-columns:minmax(0,1fr)}
+  .an-h-row{grid-template-columns:86px minmax(0,1fr) 14px minmax(0,1fr);gap:6px}
+  .an-steps{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .an-steps::-webkit-scrollbar{display:none}
+  .an-step-btn{flex:none}
+  .an-nav-row{flex-direction:column-reverse;align-items:stretch}
+  .an-nav-row .btn{width:100%;justify-content:center}
+  .an-months{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:420px){
-  .wiz-g2,.wiz-periods{grid-template-columns:minmax(0,1fr)}
-  .wiz-months{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rep-kpis{grid-template-columns:minmax(0,1fr)}
+  .rep-kpi+.rep-kpi{border-left:0;border-top:1px solid var(--line)}
 }
 </style>
 </head>
@@ -176,14 +179,42 @@ const WIZ_FORMATS = [
   "Шиномонтаж",
   "Другое"
 ];
-const WIZ_SERVICE_TIMES = ["до 30 мин", "30–60 мин", "1–2 ч", "2–4 ч", "более 4 ч", "По-разному"];
-const WIZ_CHECKS = ["до 1 000 ₽", "1–3 тыс. ₽", "3–10 тыс. ₽", "10–30 тыс. ₽", "30+ тыс. ₽", "Не знаю"];
-const WIZ_PERIODS = [
-  ["Неделя", "Погода и трафик"],
-  ["Месяц", "Сезон и загрузка"],
-  ["Квартал", "Сезонный профиль и планы"],
-  ["Полгода", "Экономика и расширение"]
+const HOUR_OPTS = Array.from({ length: 19 }, (_, i) => {
+  const h = String(i + 6).padStart(2, "0") + ":00";
+  return [h, h];
+});
+const WIZ_SERVICE_TIMES = [
+  ["", "Не выбрано"],
+  ["до 30 мин", "до 30 мин"],
+  ["30–60 мин", "30–60 мин"],
+  ["1–2 ч", "1–2 ч"],
+  ["2–4 ч", "2–4 ч"],
+  ["более 4 ч", "более 4 ч"],
+  ["По-разному", "По-разному (уточнить)"]
 ];
+const WIZ_CHECKS = [
+  ["", "Не выбрано"],
+  ["до 1 000 ₽", "до 1 000 ₽"],
+  ["1–3 тыс. ₽", "1 000–3 000 ₽"],
+  ["3–10 тыс. ₽", "3 000–10 000 ₽"],
+  ["10–30 тыс. ₽", "10 000–30 000 ₽"],
+  ["30+ тыс. ₽", "более 30 000 ₽"],
+  ["Не знаю", "Не знаю"]
+];
+const WIZ_QUEUES = [
+  ["", "Не выбрано"],
+  ["none", "Очередей нет"],
+  ["peak", "Бывают в пик"],
+  ["refusals", "Бывают отказы из-за загрузки"],
+  ["unknown", "Не знаю"]
+];
+const WIZ_PERIODS = ["Неделя", "Месяц", "Квартал", "Полгода"];
+const PERIOD_HINTS = {
+  "Неделя": "На неделю главное — погода и автомобильный трафик",
+  "Месяц": "На месяц учитываем сезонность и текущую загрузку",
+  "Квартал": "На квартал важны сезонный профиль и планы по точкам",
+  "Полгода": "На полгода подключаем экономику, планы и расширение"
+};
 const WIZ_GOALS = [
   "План смен и сотрудников",
   "Закупки химии и расходников",
@@ -191,12 +222,6 @@ const WIZ_GOALS = [
   "Цены",
   "Найм / расширение",
   "Другое"
-];
-const WIZ_QUEUES = [
-  ["none", "Очередей нет"],
-  ["peak", "Бывают в пик"],
-  ["refusals", "Бывают отказы"],
-  ["unknown", "Не знаю"]
 ];
 const WIZ_SERVICES_LIST = [
   ["express", "Экспресс-мойка"],
@@ -208,64 +233,128 @@ const WIZ_SERVICES_LIST = [
   ["service", "ТО / мелкий ремонт"],
   ["other", "Другое"]
 ];
-const WIZ_SRV_CHECKS = ["", "до 1 000 ₽", "1–3 тыс. ₽", "3–10 тыс. ₽", "10–30 тыс. ₽", "30+ тыс. ₽"];
-const WIZ_MONTHS = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
+const WIZ_SRV_CHECKS = [
+  ["", "Чек (вилка)"],
+  ["до 1 000 ₽", "до 1 000 ₽"],
+  ["1–3 тыс. ₽", "1–3 тыс. ₽"],
+  ["3–10 тыс. ₽", "3–10 тыс. ₽"],
+  ["10–30 тыс. ₽", "10–30 тыс. ₽"],
+  ["30+ тыс. ₽", "30+ тыс. ₽"]
+];
+const WIZ_REG_SHARE = [
+  ["", "Не выбрано"],
+  ["Меньше трети", "Меньше трети"],
+  ["Около половины", "Около половины"],
+  ["Больше двух третей", "Больше двух третей"]
+];
+const WIZ_REG_FREQ = [
+  ["", "Не выбрано"],
+  ["Раз в неделю", "Раз в неделю"],
+  ["Раз в 2 недели", "Раз в 2 недели"],
+  ["Раз в месяц", "Раз в месяц"],
+  ["Реже", "Реже"]
+];
+const WIZ_PEAK_BOOST = [
+  ["", "Не выбрано"],
+  ["Да, легко", "Да, легко"],
+  ["С трудом", "С трудом"],
+  ["Нет, штат фиксированный", "Нет, штат фиксированный"]
+];
 const WIZ_IDLE_REASONS = ["Нехватка персонала", "Слабый поток", "Ремонт оборудования", "Простоя нет"];
-const WIZ_VAR_COSTS = ["до 30%", "30–50%", "50–70%", "более 70%", "Не знаю"];
+const WIZ_MONTHS = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
+const WIZ_VAR_COSTS = [
+  ["", "Не выбрано"],
+  ["до 30%", "до 30%"],
+  ["30–50%", "30–50%"],
+  ["50–70%", "50–70%"],
+  ["более 70%", "более 70%"],
+  ["Не знаю", "Не знаю"]
+];
 const WIZ_CONTRACTS = ["Такси / каршеринг / доставка", "Абонементы / подписки", "Только розничные клиенты"];
+const WIZ_ADS_MODE = [
+  ["", "Не выбрано"],
+  ["Не рекламируюсь", "Не рекламируюсь"],
+  ["Отдельные кампании", "Отдельные кампании"],
+  ["Постоянный бюджет", "Постоянный бюджет"]
+];
+const WIZ_ADS_NEXT = [
+  ["", "Не выбрано"],
+  ["Да", "Да"],
+  ["Нет", "Нет"],
+  ["Не знаю", "Не знаю"]
+];
+
+function numPick0({ field, value = 0, min = 0, max = 999, step = 1, label = "" }) {
+  return `<div class="num-step" data-min="${min}" data-max="${max}" data-step="${step}">
+    <button type="button" data-act="num-step" data-d="-1" aria-label="Уменьшить${label ? ` «${esc(label)}»` : ""}">${icon("minus")}</button>
+    <input class="num" data-wn="${field}" inputmode="numeric" value="${esc(value)}"${label ? ` aria-label="${esc(label)}"` : ""}>
+    <button type="button" data-act="num-step" data-d="1" aria-label="Увеличить${label ? ` «${esc(label)}»` : ""}">${icon("plus")}</button>
+  </div>`;
+}
 
 function defaultWiz() {
-  const today = new Date().toLocaleDateString("ru-RU");
   const u = typeof roleAccountProfile === "function" && state.role !== "guest" ? roleAccountProfile(state.role) : null;
   const services = {};
-  WIZ_SERVICES_LIST.forEach(([k]) => { services[k] = { share: "", check: "" }; });
+  WIZ_SERVICES_LIST.forEach(([k]) => { services[k] = { share: 0, check: "" }; });
   return {
     step: 1,
+    hasExtended: false,
     address: "",
     filler: u?.name || "",
-    date: today,
+    date: isoDate(new Date()),
     formats: [],
     formatOther: "",
-    postsWash: "", postsDetail: "", postsService: "", postsOther: "",
+    postsWash: 4,
+    postsDetail: 2,
+    postsService: 0,
+    postsOther: "",
     hoursWkFrom: "09:00", hoursWkTo: "21:00",
     hoursSatFrom: "09:00", hoursSatTo: "21:00",
     hoursSunFrom: "10:00", hoursSunTo: "20:00",
-    carsWk: "", carsSat: "", carsSun: "",
-    serviceTime: "", serviceTimeMain: "",
-    avgCheckBand: "",
-    capWk: "", capSat: "", capSun: "",
+    carsWk: 18, carsSat: 26, carsSun: 22,
+    capWk: 30, capSat: 35, capSun: 30,
+    serviceTime: "30–60 мин",
+    serviceTimeMain: "",
+    avgCheckBand: "3–10 тыс. ₽",
+    queue: "none",
+    queuePeakNote: "",
+    queueRefusalNote: "",
     period: "Месяц",
-    goals: [], goalOther: "",
-    queue: "", queuePeakNote: "", queueRefusalNote: "",
-    services, serviceOtherName: "",
+    goals: [],
+    goalOther: "",
+    services,
+    serviceOtherName: "",
     bookingPct: 50,
-    regularShare: "", regularFreq: "",
-    crews: "", masters: "", shiftsPerDay: "",
-    peakBoost: "", idleReasons: [],
+    regularShare: "",
+    regularFreq: "",
+    crews: 2, masters: 6, shiftsPerDay: 1,
+    peakBoost: "",
+    idleReasons: [],
     season: [2, 2, 3, 4, 5, 4, 4, 4, 3, 4, 3, 3],
     varCosts: "",
     contracts: [],
     planPromo: "", planExpand: "", planRepair: "", planPrice: "", planOther: "",
-    adsMode: "", adsNextMonth: ""
+    adsMode: "",
+    adsNextMonth: ""
   };
 }
 
 function loadWiz() {
   try {
-    const raw = sessionStorage.getItem("sous-an-wiz");
+    const raw = sessionStorage.getItem("sous-an-wiz-v2");
     if (!raw) return defaultWiz();
-    const parsed = JSON.parse(raw);
+    const p = JSON.parse(raw);
     const base = defaultWiz();
     return {
       ...base,
-      ...parsed,
-      services: { ...base.services, ...(parsed.services || {}) },
-      season: Array.isArray(parsed.season) && parsed.season.length === 12 ? parsed.season : base.season
+      ...p,
+      services: { ...base.services, ...(p.services || {}) },
+      season: Array.isArray(p.season) && p.season.length === 12 ? p.season : base.season
     };
   } catch { return defaultWiz(); }
 }
 function saveWiz() {
-  try { sessionStorage.setItem("sous-an-wiz", JSON.stringify(state.wiz)); } catch {}
+  try { sessionStorage.setItem("sous-an-wiz-v2", JSON.stringify(state.wiz)); } catch {}
 }
 
 function loadRequests() {
@@ -279,10 +368,11 @@ function saveRequests() {
   try { localStorage.setItem("sous-an-requests", JSON.stringify(state.requests)); } catch {}
 }
 
-Object.assign(state, { requests: loadRequests(), wiz: loadWiz() });
+Object.assign(state, { requests: loadRequests(), wiz: loadWiz(), addrErr: false });
 
 const pendingTimers = new Map();
 let openReqModalId = null;
+
 function markRequestReady(id, notify = true) {
   const req = state.requests.find((x) => x.id === id);
   if (!req || req.status === "ready") return;
@@ -307,10 +397,7 @@ function scheduleReady(req) {
   if (!req || req.status === "ready") return;
   const elapsed = Date.now() - (Number(req.createdAt) || Date.now());
   const left = 3000 - elapsed;
-  if (left <= 0) {
-    markRequestReady(req.id, false);
-    return;
-  }
+  if (left <= 0) { markRequestReady(req.id, false); return; }
   if (pendingTimers.has(req.id)) return;
   pendingTimers.set(req.id, setTimeout(() => markRequestReady(req.id, true), left));
 }
@@ -321,41 +408,46 @@ state.requests.forEach((r) => {
   }
 });
 
-function parseRangeAvg(val, fallback) {
-  const nums = String(val || "").replace(/[^\d–\-.,\s]/g, "").match(/\d+/g);
-  if (!nums || !nums.length) return fallback;
-  const a = Number(nums[0]);
-  const b = nums.length > 1 ? Number(nums[1]) : a;
-  return Math.max(1, Math.round((a + b) / 2));
+function toNum(v, fallback = 0) {
+  const n = Number(String(v ?? "").replace(/[^\d]/g, ""));
+  return Number.isFinite(n) ? n : fallback;
 }
 function parseCheckAvg(band) {
-  const map = {
+  return ({
     "до 1 000 ₽": 850,
     "1–3 тыс. ₽": 2000,
     "3–10 тыс. ₽": 6500,
     "10–30 тыс. ₽": 18000,
     "30+ тыс. ₽": 38000
-  };
-  return map[band] || 4500;
+  })[band] || 4500;
+}
+function calcWizStats(w) {
+  const postsTotal = toNum(w.postsWash) + toNum(w.postsDetail) + toNum(w.postsService);
+  const wk = Math.max(0, toNum(w.carsWk));
+  const cap = Math.max(1, toNum(w.capWk, Math.max(1, wk)));
+  const loadPct = Math.min(100, Math.round((wk / cap) * 100));
+  return { postsTotal, loadPct, wk, cap };
+}
+function wizServicesSum(w) {
+  return WIZ_SERVICES_LIST.reduce((s, [k]) => s + toNum(w.services?.[k]?.share), 0);
 }
 function buildReportData(req) {
-  const wk = parseRangeAvg(req.carsWk, 18);
-  const sat = parseRangeAvg(req.carsSat, Math.round(wk * 1.35));
-  const sun = parseRangeAvg(req.carsSun, Math.round(wk * 1.2));
+  const wk = Math.max(1, toNum(req.carsWk, 18));
+  const sat = Math.max(1, toNum(req.carsSat, Math.round(wk * 1.35)));
+  const sun = Math.max(1, toNum(req.carsSun, Math.round(wk * 1.2)));
   const weekCars = wk * 5 + sat + sun;
   const check = parseCheckAvg(req.avgCheckBand);
-  const days = req.period === "Неделя" ? 7 : req.period === "Квартал" ? 90 : req.period === "Полгода" ? 180 : 30;
   const periodLabel = req.period || "Месяц";
-  const totalCars = Math.round((weekCars / 7) * days);
+  const days = periodLabel === "Неделя" ? 7 : periodLabel === "Квартал" ? 90 : periodLabel === "Полгода" ? 180 : 30;
   const growth = req.mode === "extended" ? 1.12 : 1.07;
-  const forecastCars = Math.round(totalCars * growth);
+  const forecastCars = Math.round((weekCars / 7) * days * growth);
   const forecastRev = Math.round(forecastCars * check);
-  const capWk = parseRangeAvg(req.capWk, Math.round(wk * 1.45));
-  const loadPct = Math.min(98, Math.max(25, Math.round((wk / Math.max(1, capWk)) * 100)));
+  const capWk = Math.max(1, toNum(req.capWk, Math.round(wk * 1.45)));
+  const loadPct = Math.min(100, Math.round((wk / capWk) * 100));
   const daily = [
     ["Пн", Math.round(wk * 0.88)],
     ["Вт", Math.round(wk * 0.94)],
-    ["Ср", Math.round(wk * 1.0)],
+    ["Ср", wk],
     ["Чт", Math.round(wk * 1.04)],
     ["Пт", Math.round(wk * 1.14)],
     ["Сб", sat],
@@ -363,27 +455,26 @@ function buildReportData(req) {
   ];
   const recs = [];
   if (req.queue === "peak" || req.queue === "refusals") {
-    recs.push("Пиковая нагрузка приходится на выходные: добавьте усиление смен в Пт–Вс или предложите скидку на утренние часы в будни.");
+    recs.push("Пиковая нагрузка приходится на выходные: усильте смены в Пт–Вс или дайте скидку на утро в будни.");
   } else {
-    recs.push(`Текущая загрузка около ${loadPct}% в будни — есть запас для роста потока через акции в Пн–Ср.`);
+    recs.push(`Загрузка в будни около ${loadPct}% — есть запас для роста через акции в Пн–Ср.`);
   }
-  recs.push(`Ожидаемый поток за ${periodLabel.toLowerCase()}: около ${fmt(forecastCars)} авто при среднем чеке ${fmt(check)} ₽.`);
+  recs.push(`Прогноз потока за ${periodLabel.toLowerCase()}: около ${fmt(forecastCars)} авто при среднем чеке ${fmt(check)} ₽.`);
   if (req.goals?.includes("Закупки химии и расходников")) {
-    recs.push("Заложите запас химии и расходников на +10–15% к текущему расходу перед пиковыми выходными.");
+    recs.push("Заложите запас химии и расходников на 10–15% выше текущего расхода перед выходными.");
   } else if (req.formats?.length) {
-    recs.push(`Для формата «${req.formats[0]}» основной драйвер выручки — допродажа комплексов и возврат постоянных клиентов.`);
+    recs.push(`Для формата «${req.formats[0]}» основной резерв роста — комплексные услуги и возврат постоянных клиентов.`);
   } else {
-    recs.push("Для более точного прогноза на квартал и полгода укажите сезонность по месяцам и долю постоянных клиентов.");
+    recs.push("Для более точного прогноза на квартал и полгода заполните раздел «Детали» (услуги и сезонность).");
   }
-  return { wk, sat, sun, forecastCars, check, forecastRev, loadPct, daily, recs };
+  return { wk, sat, sun, forecastCars, check, forecastRev, loadPct, daily, recs, periodLabel };
 }
-
 function reportChartSvg(daily) {
   const maxV = Math.max(1, ...daily.map(([, v]) => v));
   const W = 720, H = 204, padL = 16, padR = 16, padT = 26, padB = 28;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const slot = plotW / daily.length;
-  const barW = Math.min(54, slot * 0.58);
+  const barW = Math.min(54, slot * 0.56);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Прогноз потока по дням недели">
     <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--line)" stroke-width="1"/>
     ${daily.map(([lbl, v], i) => {
@@ -398,29 +489,28 @@ function reportChartSvg(daily) {
   </svg>`;
 }
 
-function wizServicesSum(w) {
-  return WIZ_SERVICES_LIST.reduce((s, [k]) => s + (Number(String(w.services?.[k]?.share || "").replace(/\D/g, "")) || 0), 0);
-}
-
 function renderOverview() {
   document.body.className = "catalog-page";
   document.title = "Аналитика для бизнеса · СОУС";
   const items = state.requests;
-
   const content = items.length
     ? `<div class="an-list">${items.map((r) => {
         const ready = r.status === "ready";
-        return `
-        <div class="an-row" role="button" tabindex="0" data-act="open-req" data-id="${esc(r.id)}">
-          <div class="an-row-main">
+        const dt = /^\d{4}-\d{2}-\d{2}$/.test(r.date || "") ? dateLabel(r.date) : (r.date || "сегодня");
+        return `<article class="card an-item" role="button" tabindex="0" data-act="open-req" data-id="${esc(r.id)}">
+          <div class="an-item-main">
             <b>${esc(r.address)}</b>
-            <span>${esc(r.period)} · ${r.mode === "extended" ? "Расширенная" : "Экспресс"} · ${esc(r.date || "сегодня")}</span>
+            <div class="an-item-meta"><span>${esc(r.period || "Месяц")}</span><span>${r.mode === "extended" ? "Расширенная" : "Экспресс"}</span><span>${esc(dt)}</span></div>
           </div>
-          <span class="an-row-status${ready ? " is-ready" : ""}">${ready ? "Готово" : "Формируется…"}</span>
+          <span class="an-status${ready ? " is-ready" : ""}">${ready ? "Готово" : "Формируется…"}</span>
           <button type="button" class="btn sm ghost icon-only" data-act="del-req" data-id="${esc(r.id)}" aria-label="Удалить">${icon("trash")}</button>
-        </div>`;
+        </article>`;
       }).join("")}</div>`
-    : `<div class="an-empty">Аналитик пока нет</div>`;
+    : `<div class="empty">
+        ${icon("chart", "lg")}
+        <h3>Аналитик пока нет</h3>
+        <p>Нажмите «Новая аналитика», чтобы рассчитать поток и прибыль по адресу объекта</p>
+      </div>`;
 
   return `<section class="head"><div class="wrap head-in">
       <div class="an-head-row">
@@ -431,28 +521,62 @@ function renderOverview() {
     <div class="wrap an-main">${content}</div>`;
 }
 
+function summaryCardHtml(w) {
+  const st = calcWizStats(w);
+  const addr = w.address.trim();
+  const isExt = w.step === 4;
+  const navBtn = w.step < 3
+    ? `<button type="button" class="btn primary lg block" data-act="wiz-next">Далее</button>`
+    : w.step === 3
+      ? `<button type="button" class="btn primary lg block" data-act="wiz-submit" data-mode="express">Отправить</button>
+         <button type="button" class="btn block" data-act="wiz-step" data-step="4">Уточнить (+детали)</button>`
+      : `<button type="button" class="btn primary lg block" data-act="wiz-submit" data-mode="extended">Отправить</button>`;
+  return `<section class="panel action-card" id="an-summary">
+    <div class="an-sum-addr${addr ? "" : " is-empty"}" id="sum-addr">${esc(addr || "Адрес не указан")}</div>
+    <div class="an-load">
+      <div class="an-load-top"><span>Загрузка в будни</span><b id="sum-load">${st.loadPct}%</b></div>
+      <div class="an-load-bar"><span id="sum-load-bar" style="width:${st.loadPct}%"></span></div>
+    </div>
+    <div class="an-rows">
+      <div class="an-row"><span>Посты</span><b id="sum-posts">${st.postsTotal} шт.</b></div>
+      <div class="an-row"><span>Поток / ёмкость</span><b id="sum-flow">${st.wk} / ${st.cap} авто</b></div>
+      <div class="an-row"><span>Средний чек</span><b id="sum-check">${esc(w.avgCheckBand || "Не указан")}</b></div>
+      <div class="an-row"><span>Период</span><b id="sum-period">${esc(w.period || "Месяц")}</b></div>
+      <div class="an-row"><span>Режим</span><b>${isExt ? "Расширенная" : "Экспресс"}</b></div>
+    </div>
+    ${navBtn}
+    <p class="an-sum-note">Без ИНН, ОГРН и точной выручки</p>
+  </section>`;
+}
+
+function updateSummaryLive() {
+  const w = state.wiz;
+  const st = calcWizStats(w);
+  const aEl = $("#sum-addr");
+  if (aEl) {
+    const addr = w.address.trim();
+    aEl.textContent = addr || "Адрес не указан";
+    aEl.classList.toggle("is-empty", !addr);
+  }
+  const lEl = $("#sum-load"), lbEl = $("#sum-load-bar");
+  if (lEl) lEl.textContent = `${st.loadPct}%`;
+  if (lbEl) lbEl.style.width = `${st.loadPct}%`;
+  const pEl = $("#sum-posts"); if (pEl) pEl.textContent = `${st.postsTotal} шт.`;
+  const fEl = $("#sum-flow"); if (fEl) fEl.textContent = `${st.wk} / ${st.cap} авто`;
+  const cEl = $("#sum-check"); if (cEl) cEl.textContent = w.avgCheckBand || "Не указан";
+  const prEl = $("#sum-period"); if (prEl) prEl.textContent = w.period || "Месяц";
+}
+
 function renderWizard() {
   document.body.className = "detail-page";
   document.title = "Новая аналитика · СОУС";
   const w = state.wiz;
-  const isExt = w.step > 4;
-  const totalSteps = isExt ? 7 : 4;
-  const titles = [
-    "",
-    "Объект и формат",
-    "Режим работы и поток",
-    "Чек, ёмкость и очереди",
-    "Период и цель прогноза",
-    "Услуги и постоянные клиенты",
-    "Персонал, сезонность и экономика",
-    "Договоры, планы и реклама"
+  const steps = [
+    [1, "Объект"],
+    [2, "Поток и чек"],
+    [3, "Период и цель"],
+    [4, "Детали"]
   ];
-  const pct = Math.round((w.step / totalSteps) * 100);
-
-  const opt = (field, val, label, multi = false) => {
-    const on = multi ? (Array.isArray(w[field]) && w[field].includes(val)) : (w[field] === val);
-    return `<button type="button" class="wiz-opt" data-act="${multi ? "wiz-multi" : "wiz-pick"}" data-f="${field}" data-v="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`;
-  };
   const check = (field, val, label) => {
     const on = Array.isArray(w[field]) && w[field].includes(val);
     return `<label class="check"><input type="checkbox" data-wc="${field}" value="${esc(val)}"${on ? " checked" : ""}><span>${esc(label)}</span></label>`;
@@ -461,241 +585,247 @@ function renderWizard() {
   let body = "";
   if (w.step === 1) {
     body = `
-      <div class="wiz-sec">
-        <label class="field${state.addrErr ? " is-invalid" : ""}" id="wiz-addr-field"><span>Адрес объекта</span><input class="input" data-wf="address" required value="${esc(w.address)}" placeholder="Город, улица, дом" autocomplete="street-address">${state.addrErr ? `<small class="an-err">Укажите адрес объекта</small>` : ""}</label>
-        <div class="wiz-g2">
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Объект</h2></div>
+        <label class="field${state.addrErr ? " is-invalid" : ""}" id="wiz-addr-field">
+          <span>Адрес объекта</span>
+          <input class="input" data-wf="address" required value="${esc(w.address)}" placeholder="Город, улица, дом" autocomplete="street-address">
+          ${state.addrErr ? `<small class="an-err">Укажите адрес объекта</small>` : ""}
+        </label>
+        <div class="an-g2">
           <label class="field"><span>Кто заполняет</span><input class="input" data-wf="filler" value="${esc(w.filler)}" placeholder="Имя или должность"></label>
-          <label class="field"><span>Дата</span><input class="input" data-wf="date" value="${esc(w.date)}"></label>
+          <div class="field"><span>Дата</span>${datePick({ key: "wiz-date", value: w.date, label: "Дата заполнения" })}</div>
         </div>
       </div>
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Формат бизнеса</b><span>Можно несколько</span></div>
-        <div class="wiz-checks">${WIZ_FORMATS.map((f) => check("formats", f, f)).join("")}</div>
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Формат бизнеса</h2><span>Можно несколько</span></div>
+        <div class="an-checks">${WIZ_FORMATS.map((f) => check("formats", f, f)).join("")}</div>
         ${w.formats.includes("Другое") ? `<input class="input" data-wf="formatOther" value="${esc(w.formatOther)}" placeholder="Уточните формат">` : ""}
       </div>
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Посты, боксы и подъёмники</b></div>
-        <div class="wiz-g2">
-          <label class="field"><span>Мойка, шт.</span><input class="input num" inputmode="numeric" data-wf="postsWash" value="${esc(w.postsWash)}" placeholder="4"></label>
-          <label class="field"><span>Детейлинг, шт.</span><input class="input num" inputmode="numeric" data-wf="postsDetail" value="${esc(w.postsDetail)}" placeholder="2"></label>
-          <label class="field"><span>Подъёмники / сервис</span><input class="input num" inputmode="numeric" data-wf="postsService" value="${esc(w.postsService)}" placeholder="0"></label>
-          <label class="field"><span>Другое</span><input class="input" data-wf="postsOther" value="${esc(w.postsOther)}" placeholder="—"></label>
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Посты, боксы и подъёмники</h2></div>
+        <div class="an-g2">
+          <div class="field"><span>Мойка, шт.</span>${numPick0({ field: "postsWash", value: w.postsWash, min: 0, max: 60, label: "Посты мойки" })}</div>
+          <div class="field"><span>Детейлинг, шт.</span>${numPick0({ field: "postsDetail", value: w.postsDetail, min: 0, max: 60, label: "Боксы детейлинга" })}</div>
+          <div class="field"><span>Подъёмники / сервис</span>${numPick0({ field: "postsService", value: w.postsService, min: 0, max: 60, label: "Подъёмники" })}</div>
+          <label class="field"><span>Другое</span><input class="input" data-wf="postsOther" value="${esc(w.postsOther)}" placeholder="Например, шиномонтаж"></label>
         </div>
       </div>`;
   } else if (w.step === 2) {
     body = `
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Часы работы</b></div>
-        <div class="wiz-hours">
-          <div class="wiz-h-row"><span>Будни</span><input class="input num" data-wf="hoursWkFrom" value="${esc(w.hoursWkFrom)}" placeholder="09:00"><em>–</em><input class="input num" data-wf="hoursWkTo" value="${esc(w.hoursWkTo)}" placeholder="21:00"></div>
-          <div class="wiz-h-row"><span>Суббота</span><input class="input num" data-wf="hoursSatFrom" value="${esc(w.hoursSatFrom)}" placeholder="09:00"><em>–</em><input class="input num" data-wf="hoursSatTo" value="${esc(w.hoursSatTo)}" placeholder="21:00"></div>
-          <div class="wiz-h-row"><span>Воскресенье</span><input class="input num" data-wf="hoursSunFrom" value="${esc(w.hoursSunFrom)}" placeholder="10:00"><em>–</em><input class="input num" data-wf="hoursSunTo" value="${esc(w.hoursSunTo)}" placeholder="20:00"></div>
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Часы работы</h2></div>
+        <div class="an-hours">
+          <div class="an-h-row"><span>Будни</span>${dd({ key: "h-wk-from", value: w.hoursWkFrom, options: HOUR_OPTS, label: "Будни с" })}<em>–</em>${dd({ key: "h-wk-to", value: w.hoursWkTo, options: HOUR_OPTS, label: "Будни до" })}</div>
+          <div class="an-h-row"><span>Суббота</span>${dd({ key: "h-sat-from", value: w.hoursSatFrom, options: HOUR_OPTS, label: "Суббота с" })}<em>–</em>${dd({ key: "h-sat-to", value: w.hoursSatTo, options: HOUR_OPTS, label: "Суббота до" })}</div>
+          <div class="an-h-row"><span>Воскресенье</span>${dd({ key: "h-sun-from", value: w.hoursSunFrom, options: HOUR_OPTS, label: "Воскресенье с" })}<em>–</em>${dd({ key: "h-sun-to", value: w.hoursSunTo, options: HOUR_OPTS, label: "Воскресенье до" })}</div>
         </div>
       </div>
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Машин в день сейчас</b><span>Можно диапазоном</span></div>
-        <div class="wiz-g3">
-          <label class="field"><span>Будни</span><input class="input" data-wf="carsWk" value="${esc(w.carsWk)}" placeholder="15–25"></label>
-          <label class="field"><span>Суббота</span><input class="input" data-wf="carsSat" value="${esc(w.carsSat)}" placeholder="25–35"></label>
-          <label class="field"><span>Воскресенье</span><input class="input" data-wf="carsSun" value="${esc(w.carsSun)}" placeholder="20–30"></label>
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Машин в день сейчас</h2><span>Среднее значение</span></div>
+        <div class="an-g3">
+          <div class="field"><span>Будни</span>${numPick0({ field: "carsWk", value: w.carsWk, min: 0, max: 500, label: "Машин в будни" })}</div>
+          <div class="field"><span>Суббота</span>${numPick0({ field: "carsSat", value: w.carsSat, min: 0, max: 500, label: "Машин в субботу" })}</div>
+          <div class="field"><span>Воскресенье</span>${numPick0({ field: "carsSun", value: w.carsSun, min: 0, max: 500, label: "Машин в воскресенье" })}</div>
         </div>
       </div>
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Время обслуживания одной машины</b></div>
-        <div class="wiz-opts">${WIZ_SERVICE_TIMES.map((t) => opt("serviceTime", t, t)).join("")}</div>
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Максимальная ёмкость в день</h2><span>При полной загрузке</span></div>
+        <div class="an-g3">
+          <div class="field"><span>Будни</span>${numPick0({ field: "capWk", value: w.capWk, min: 1, max: 500, step: 5, label: "Ёмкость в будни" })}</div>
+          <div class="field"><span>Суббота</span>${numPick0({ field: "capSat", value: w.capSat, min: 1, max: 500, step: 5, label: "Ёмкость в субботу" })}</div>
+          <div class="field"><span>Воскресенье</span>${numPick0({ field: "capSun", value: w.capSun, min: 1, max: 500, step: 5, label: "Ёмкость в воскресенье" })}</div>
+        </div>
+      </div>
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Чек, время и очереди</h2></div>
+        <div class="an-g2">
+          <div class="field"><span>Средний чек (вилка)</span>${dd({ key: "avg-check", value: w.avgCheckBand, options: WIZ_CHECKS, label: "Средний чек" })}</div>
+          <div class="field"><span>Время обслуживания</span>${dd({ key: "srv-time", value: w.serviceTime, options: WIZ_SERVICE_TIMES, label: "Время обслуживания" })}</div>
+        </div>
         ${w.serviceTime === "По-разному" ? `<input class="input" data-wf="serviceTimeMain" value="${esc(w.serviceTimeMain)}" placeholder="Основная услуга">` : ""}
-      </div>`;
-  } else if (w.step === 3) {
-    body = `
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Средний чек на заезд</b><span>Вилка</span></div>
-        <div class="wiz-opts">${WIZ_CHECKS.map((c) => opt("avgCheckBand", c, c)).join("")}</div>
-      </div>
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Максимальная ёмкость в день</b></div>
-        <div class="wiz-g3">
-          <label class="field"><span>Будни</span><input class="input" data-wf="capWk" value="${esc(w.capWk)}" placeholder="35–40"></label>
-          <label class="field"><span>Суббота</span><input class="input" data-wf="capSat" value="${esc(w.capSat)}" placeholder="40–45"></label>
-          <label class="field"><span>Воскресенье</span><input class="input" data-wf="capSun" value="${esc(w.capSun)}" placeholder="35–40"></label>
-        </div>
-      </div>
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Очереди и отказы</b></div>
-        <div class="wiz-opts">${WIZ_QUEUES.map(([k, l]) => opt("queue", k, l)).join("")}</div>
+        <div class="field"><span>Очереди и отказы</span>${dd({ key: "queue", value: w.queue, options: WIZ_QUEUES, label: "Очереди и отказы" })}</div>
         ${w.queue === "peak" ? `<input class="input" data-wf="queuePeakNote" value="${esc(w.queuePeakNote)}" placeholder="Какие дни и часы пиковые?">` : ""}
         ${w.queue === "refusals" ? `<input class="input" data-wf="queueRefusalNote" value="${esc(w.queueRefusalNote)}" placeholder="Когда бывают отказы?">` : ""}
       </div>`;
-  } else if (w.step === 4) {
+  } else if (w.step === 3) {
     body = `
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Период прогноза</b></div>
-        <div class="wiz-periods">
-          ${WIZ_PERIODS.map(([p, sub]) => `<button type="button" class="wiz-period" data-act="wiz-pick" data-f="period" data-v="${esc(p)}" aria-pressed="${w.period === p}"><b>${esc(p)}</b><small>${esc(sub)}</small></button>`).join("")}
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Период прогноза</h2></div>
+        <div class="tabs" role="tablist" aria-label="Период прогноза">
+          ${WIZ_PERIODS.map((p) => `<button type="button" class="tab" role="tab" aria-selected="${w.period === p}" data-act="wiz-period" data-v="${p}">${p}</button>`).join("")}
         </div>
+        <p class="an-period-hint" id="period-hint">${esc(PERIOD_HINTS[w.period] || "")}</p>
       </div>
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Для чего нужен прогноз</b><span>Можно несколько</span></div>
-        <div class="wiz-checks">${WIZ_GOALS.map((g) => check("goals", g, g)).join("")}</div>
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Для чего нужен прогноз</h2><span>Можно несколько</span></div>
+        <div class="an-checks">${WIZ_GOALS.map((g) => check("goals", g, g)).join("")}</div>
         ${w.goals.includes("Другое") ? `<input class="input" data-wf="goalOther" value="${esc(w.goalOther)}" placeholder="Уточните цель">` : ""}
-      </div>`;
-  } else if (w.step === 5) {
+      </div>
+      <details class="an-details">
+        <summary><span>Как мы используем ответы</span>${icon("down")}</summary>
+        <div class="an-details-body">
+          <p>Собираем сами: погоду, автомобильный трафик, пробки, дорожные работы, конкурентов и их цены, население и экономику района.</p>
+          <p>Не спрашиваем: ИНН, ОГРН, точную выручку, маржу и коммерческую тайну.</p>
+        </div>
+      </details>`;
+  } else if (w.step === 4) {
     const sum = wizServicesSum(w);
     body = `
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Услуги и доля в выручке</b><span class="wiz-sum${sum > 105 ? " warn" : (sum >= 90 && sum <= 105 ? " ok" : "")}" id="wiz-srv-sum">Сумма: ${sum}%</span></div>
-        <div class="wiz-srv">
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Услуги и доля в выручке</h2><span class="an-sum${sum > 105 ? " warn" : (sum >= 90 && sum <= 105 ? " ok" : "")}" id="wiz-srv-sum">Сумма: ${sum}%</span></div>
+        <div class="an-srv-list">
           ${WIZ_SERVICES_LIST.map(([k, lbl]) => {
-            const row = w.services?.[k] || { share: "", check: "" };
-            return `<div class="wiz-srv-row">
-              <span>${k === "other" ? `<input class="input" data-wf="serviceOtherName" value="${esc(w.serviceOtherName)}" placeholder="Другая услуга">` : esc(lbl)}</span>
-              <input class="input num" inputmode="numeric" data-ws-share="${k}" value="${esc(row.share)}" placeholder="%">
-              <select class="input" data-ws-check="${k}" aria-label="Чек: ${esc(lbl)}">
-                ${WIZ_SRV_CHECKS.map((o) => `<option value="${esc(o)}"${row.check === o ? " selected" : ""}>${o || "Чек"}</option>`).join("")}
-              </select>
+            const row = w.services?.[k] || { share: 0, check: "" };
+            return `<div class="an-srv-row">
+              <span>${k === "other" ? `<input class="input" style="min-height:38px;background:var(--surface)" data-wf="serviceOtherName" value="${esc(w.serviceOtherName)}" placeholder="Другая услуга">` : esc(lbl)}</span>
+              <div class="num-step" data-min="0" data-max="100" data-step="5">
+                <button type="button" data-act="num-step" data-d="-1" aria-label="Уменьшить долю ${esc(lbl)}">${icon("minus")}</button>
+                <input class="num" data-ws-share="${k}" inputmode="numeric" value="${toNum(row.share)}" aria-label="Доля ${esc(lbl)}, %">
+                <button type="button" data-act="num-step" data-d="1" aria-label="Увеличить долю ${esc(lbl)}">${icon("plus")}</button>
+              </div>
+              ${dd({ key: `srv-chk-${k}`, value: row.check, options: WIZ_SRV_CHECKS, label: `Чек ${lbl}` })}
             </div>`;
           }).join("")}
         </div>
       </div>
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Запись и свободный заезд</b></div>
-        <div class="wiz-slider">
-          <div class="wiz-slider-top">
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Запись и свободный заезд</h2></div>
+        <div class="an-slider">
+          <div class="an-slider-top">
             <span>По записи: <b id="wiz-book-v">${w.bookingPct}%</b></span>
             <span>По факту: <b id="wiz-walk-v">${100 - w.bookingPct}%</b></span>
           </div>
-          <input class="wiz-range" type="range" min="0" max="100" step="5" data-wf-range="bookingPct" value="${w.bookingPct}" aria-label="Доля по записи">
+          <input class="an-range" type="range" min="0" max="100" step="5" data-wf-range="bookingPct" value="${w.bookingPct}" aria-label="Доля по записи">
+        </div>
+        <div class="an-g2">
+          <div class="field"><span>Постоянные клиенты</span>${dd({ key: "reg-share", value: w.regularShare, options: WIZ_REG_SHARE, label: "Доля постоянных" })}</div>
+          <div class="field"><span>Частота возврата</span>${dd({ key: "reg-freq", value: w.regularFreq, options: WIZ_REG_FREQ, label: "Частота возврата" })}</div>
         </div>
       </div>
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Постоянные клиенты</b></div>
-        <div class="wiz-opts">${["Меньше трети", "Около половины", "Больше двух третей"].map((v) => opt("regularShare", v, v)).join("")}</div>
-        <div class="wiz-opts">${["Раз в неделю", "Раз в 2 недели", "Раз в месяц", "Реже"].map((v) => opt("regularFreq", v, v)).join("")}</div>
-      </div>`;
-  } else if (w.step === 6) {
-    body = `
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Персонал</b></div>
-        <div class="wiz-g3">
-          <label class="field"><span>Бригад</span><input class="input num" inputmode="numeric" data-wf="crews" value="${esc(w.crews)}" placeholder="2"></label>
-          <label class="field"><span>Мастеров</span><input class="input num" inputmode="numeric" data-wf="masters" value="${esc(w.masters)}" placeholder="8"></label>
-          <label class="field"><span>Смен в день</span><input class="input num" inputmode="numeric" data-wf="shiftsPerDay" value="${esc(w.shiftsPerDay)}" placeholder="1"></label>
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Персонал</h2></div>
+        <div class="an-g3">
+          <div class="field"><span>Бригад</span>${numPick0({ field: "crews", value: w.crews, min: 0, max: 50, label: "Бригад" })}</div>
+          <div class="field"><span>Мастеров</span>${numPick0({ field: "masters", value: w.masters, min: 0, max: 200, label: "Мастеров" })}</div>
+          <div class="field"><span>Смен в день</span>${numPick0({ field: "shiftsPerDay", value: w.shiftsPerDay, min: 1, max: 4, label: "Смен в день" })}</div>
         </div>
-        <div class="wiz-sec-head" style="margin-top:6px"><span>Усиление в пик</span></div>
-        <div class="wiz-opts">${["Да, легко", "С трудом", "Нет, штат фиксированный"].map((v) => opt("peakBoost", v, v)).join("")}</div>
-        <div class="wiz-sec-head" style="margin-top:6px"><span>Причины простоя</span></div>
-        <div class="wiz-opts">${WIZ_IDLE_REASONS.map((v) => opt("idleReasons", v, v, true)).join("")}</div>
+        <div class="field"><span>Усиление в пик</span>${dd({ key: "peak-boost", value: w.peakBoost, options: WIZ_PEAK_BOOST, label: "Усиление в пик" })}</div>
+        <div class="an-checks">${WIZ_IDLE_REASONS.map((v) => check("idleReasons", v, v)).join("")}</div>
       </div>
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Сезонность</b><span>1 — пусто, 5 — пик</span></div>
-        <div class="wiz-months">
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Сезонность</h2><span>Нажмите на месяц: 1 — пусто, 5 — пик</span></div>
+        <div class="an-months">
           ${WIZ_MONTHS.map((m, idx) => {
             const lvl = w.season[idx] || 3;
-            return `<button type="button" class="wiz-m" data-act="wiz-month" data-idx="${idx}" data-lvl="${lvl}" aria-label="${m}: ${lvl} из 5"><span>${m}</span><b>${lvl}</b></button>`;
+            return `<button type="button" class="an-m" data-act="wiz-month" data-idx="${idx}" data-lvl="${lvl}" aria-label="${m}: ${lvl} из 5"><span>${m}</span><b>${lvl}</b></button>`;
           }).join("")}
         </div>
       </div>
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Переменные расходы в чеке</b></div>
-        <div class="wiz-opts">${WIZ_VAR_COSTS.map((v) => opt("varCosts", v, v)).join("")}</div>
-      </div>`;
-  } else if (w.step === 7) {
-    body = `
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Договорные клиенты</b></div>
-        <div class="wiz-checks one">${WIZ_CONTRACTS.map((v) => check("contracts", v, v)).join("")}</div>
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Экономика, договоры и реклама</h2></div>
+        <div class="field"><span>Переменные расходы в чеке</span>${dd({ key: "var-costs", value: w.varCosts, options: WIZ_VAR_COSTS, label: "Переменные расходы" })}</div>
+        <div class="an-checks one">${WIZ_CONTRACTS.map((v) => check("contracts", v, v)).join("")}</div>
+        <div class="an-g2">
+          <div class="field"><span>Реклама</span>${dd({ key: "ads-mode", value: w.adsMode, options: WIZ_ADS_MODE, label: "Реклама" })}</div>
+          <div class="field"><span>Кампания в ближайший месяц</span>${dd({ key: "ads-next", value: w.adsNextMonth, options: WIZ_ADS_NEXT, label: "Кампания скоро" })}</div>
+        </div>
       </div>
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Планы на 6 месяцев</b></div>
-        <div class="wiz-g2">
-          <label class="field"><span>Акции</span><input class="input" data-wf="planPromo" value="${esc(w.planPromo)}" placeholder="Весной −15%"></label>
+      <div class="an-sec">
+        <div class="an-sec-hd"><h2>Планы на 6 месяцев</h2><span>Коротко, по желанию</span></div>
+        <div class="an-g2">
+          <label class="field"><span>Акции</span><input class="input" data-wf="planPromo" value="${esc(w.planPromo)}" placeholder="Например, весной −15%"></label>
           <label class="field"><span>Расширение</span><input class="input" data-wf="planExpand" value="${esc(w.planExpand)}" placeholder="+1 пост в мае"></label>
           <label class="field"><span>Ремонт / закрытие</span><input class="input" data-wf="planRepair" value="${esc(w.planRepair)}" placeholder="Нет"></label>
           <label class="field"><span>Смена цен</span><input class="input" data-wf="planPrice" value="${esc(w.planPrice)}" placeholder="+10%"></label>
         </div>
         <input class="input" data-wf="planOther" value="${esc(w.planOther)}" placeholder="Другое">
-      </div>
-      <div class="wiz-sec">
-        <div class="wiz-sec-head"><b>Реклама</b></div>
-        <div class="wiz-opts">${["Не рекламируюсь", "Отдельные кампании", "Постоянный бюджет"].map((v) => opt("adsMode", v, v)).join("")}</div>
-        <div class="wiz-sec-head" style="margin-top:6px"><span>Кампания в ближайший месяц</span></div>
-        <div class="wiz-opts">${["Да", "Нет", "Не знаю"].map((v) => opt("adsNextMonth", v, v)).join("")}</div>
       </div>`;
   }
 
-  const foot = w.step === 4
-    ? `<button type="button" class="btn ghost" data-act="wiz-extend">Уточнить (+3 шага)</button>
-       <button type="button" class="btn primary" data-act="wiz-submit" data-mode="express">Отправить</button>`
-    : w.step === 7
-      ? `<button type="button" class="btn primary" data-act="wiz-submit" data-mode="extended">Отправить</button>`
-      : `<button type="button" class="btn primary" data-act="wiz-next">Далее</button>`;
+  const prevBtn = w.step > 1
+    ? `<button type="button" class="btn" data-act="wiz-prev">Назад</button>`
+    : `<a class="btn ghost" href="#/">Отмена</a>`;
+  const nextBtn = w.step < 3
+    ? `<button type="button" class="btn primary" data-act="wiz-next">Далее</button>`
+    : w.step === 3
+      ? `<button type="button" class="btn primary" data-act="wiz-submit" data-mode="express">Отправить</button>`
+      : `<button type="button" class="btn primary" data-act="wiz-submit" data-mode="extended">Отправить</button>`;
 
-  return `<div class="wrap"><div class="wiz-wrap">
-    <div class="wiz-bar">
-      <button type="button" class="wiz-back" data-act="wiz-prev">${icon("back")}${w.step === 1 ? "Аналитика" : "Назад"}</button>
-      <span class="wiz-step">${w.step} / ${totalSteps}</span>
-    </div>
-    <div class="wiz-progress"><span style="width:${pct}%"></span></div>
-    <form class="wiz-panel" id="wiz-form" novalidate>
-      <div class="wiz-head">
-        <h1>${esc(titles[w.step])}</h1>
-        ${w.step === 1 ? `<p>Диапазоны и «Не знаю» — без ИНН и выручки</p>` : ""}
+  return `<div class="wrap detail">
+    <a class="back" href="#/">${icon("back")}Аналитика</a>
+    <nav class="an-steps" aria-label="Этапы анкеты">
+      ${steps.map(([n, lbl]) => {
+        const cur = w.step === n;
+        const done = w.step > n;
+        return `<button type="button" class="an-step-btn${done ? " is-done" : ""}" data-act="wiz-step" data-step="${n}"${cur ? ' aria-current="step"' : ""}>
+          <span class="an-step-n">${done ? "✓" : n}</span>${lbl}${n === 4 ? " (опц.)" : ""}
+        </button>`;
+      }).join("")}
+    </nav>
+    <div class="d-grid">
+      <div class="d-main">
+        <form class="panel an-form" id="wiz-form" novalidate>
+          ${body}
+          <div class="an-nav-row">${prevBtn}${nextBtn}</div>
+        </form>
       </div>
-      ${body}
-      <div class="wiz-foot">${foot}</div>
-    </form>
-  </div></div>`;
+      <aside class="aside">${summaryCardHtml(w)}</aside>
+    </div>
+  </div>`;
 }
 
 function renderReport(id) {
   document.body.className = "detail-page";
   const req = state.requests.find((x) => x.id === id);
   if (!req) {
-    return `<div class="wrap"><div class="rep-wrap"><a class="wiz-back" href="#/">${icon("back")}Аналитика</a><div class="an-empty">Отчёт не найден</div></div></div>`;
+    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Аналитика</a><div class="empty"><h3>Отчёт не найден</h3><p>Возможно, заявка была удалена</p></div></div>`;
   }
   document.title = `${req.address} · Аналитика · СОУС`;
   const d = buildReportData(req);
+  const dt = /^\d{4}-\d{2}-\d{2}$/.test(req.date || "") ? dateLabel(req.date) : (req.date || "сегодня");
   const rows = [
-    ["Адрес", req.address],
-    ["Тип", req.mode === "extended" ? "Расширенная" : "Экспресс"],
-    ["Период", req.period || "Месяц"],
+    ["Период", d.periodLabel],
+    ["Режим", req.mode === "extended" ? "Расширенная" : "Экспресс"],
+    ["Дата", dt],
     ["Формат", req.formats?.length ? req.formats.join(", ") : "—"],
     ["Средний чек", req.avgCheckBand || "—"],
-    ["Поток (будни / сб / вс)", [req.carsWk, req.carsSat, req.carsSun].filter(Boolean).join(" / ") || "—"],
+    ["Поток (будни / сб / вс)", `${d.wk} / ${d.sat} / ${d.sun}`],
     ["Цели", req.goals?.length ? req.goals.join(", ") : "—"]
   ];
-  return `<div class="wrap"><div class="rep-wrap">
-    <div class="wiz-bar">
-      <a class="wiz-back" href="#/">${icon("back")}Аналитика</a>
-      <button type="button" class="btn sm ghost icon-only" data-act="del-req" data-id="${esc(req.id)}" aria-label="Удалить">${icon("trash")}</button>
-    </div>
-    <div class="rep-head">
-      <div>
-        <h1>${esc(req.address)}</h1>
-        <div class="rep-meta">${esc(req.period)} · ${req.mode === "extended" ? "Расширенная" : "Экспресс"} · ${esc(req.date || "сегодня")}</div>
+  return `<div class="wrap detail">
+    <a class="back" href="#/">${icon("back")}Аналитика</a>
+    <div class="d-grid">
+      <div class="d-main">
+        <div class="d-head" style="margin-bottom:4px">
+          <h1>${esc(req.address)}</h1>
+          <div class="facts"><span>${esc(d.periodLabel)}</span><span>${req.mode === "extended" ? "Расширенная" : "Экспресс"}</span><span>${esc(dt)}</span></div>
+        </div>
+        <section class="panel rep-kpis">
+          <div class="rep-kpi"><span>Прогноз потока</span><b>${fmt(d.forecastCars)} авто</b><small>за ${esc(d.periodLabel.toLowerCase())}</small></div>
+          <div class="rep-kpi"><span>Средний чек</span><b>${fmt(d.check)} ₽</b><small>${esc(req.avgCheckBand || "ориентир")}</small></div>
+          <div class="rep-kpi"><span>Потенциал выручки</span><b>${fmt(d.forecastRev)} ₽</b><small>оценка диапазона</small></div>
+          <div class="rep-kpi"><span>Загрузка в будни</span><b>${d.loadPct}%</b><small>${d.wk} авто / день</small></div>
+        </section>
+        <section class="panel">
+          <h2>Поток по дням недели</h2>
+          <div class="rep-chart">${reportChartSvg(d.daily)}</div>
+        </section>
+        <section class="panel">
+          <h2>Рекомендации</h2>
+          <div class="rep-recs">${d.recs.map((t, i) => `<div class="rep-rec"><b>0${i + 1}</b><span>${esc(t)}</span></div>`).join("")}</div>
+        </section>
       </div>
-      <div class="rep-acts">
-        <button type="button" class="btn primary" data-act="dl-report">Скачать PDF</button>
-      </div>
+      <aside class="aside">
+        <section class="panel action-card">
+          <h2>Параметры заявки</h2>
+          <div class="an-rows">${rows.map(([k, v]) => `<div class="an-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>
+          <button type="button" class="btn primary lg block" data-act="dl-report">Скачать PDF</button>
+          <button type="button" class="btn ghost block" data-act="del-req" data-id="${esc(req.id)}">Удалить отчёт</button>
+        </section>
+      </aside>
     </div>
-    <div class="rep-kpis">
-      <div class="rep-kpi"><span>Прогноз потока</span><b>${fmt(d.forecastCars)} авто</b><small>за ${esc((req.period || "месяц").toLowerCase())}</small></div>
-      <div class="rep-kpi"><span>Средний чек</span><b>${fmt(d.check)} ₽</b><small>${esc(req.avgCheckBand || "ориентир")}</small></div>
-      <div class="rep-kpi"><span>Потенциал выручки</span><b>${fmt(d.forecastRev)} ₽</b><small>оценка диапазона</small></div>
-      <div class="rep-kpi"><span>Загрузка в будни</span><b>${d.loadPct}%</b><small>${d.wk} авто / день</small></div>
-    </div>
-    <section class="rep-panel">
-      <h2>Поток по дням недели</h2>
-      <div class="rep-chart">${reportChartSvg(d.daily)}</div>
-    </section>
-    <section class="rep-panel">
-      <h2>Рекомендации</h2>
-      <div class="rep-recs">${d.recs.map((t, i) => `<div class="rep-rec"><b>0${i + 1}</b><span>${esc(t)}</span></div>`).join("")}</div>
-    </section>
-    <section class="rep-panel">
-      <h2>Параметры заявки</h2>
-      <div class="an-kv">${rows.map(([k, v]) => `<div class="an-kv-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>
-    </section>
-  </div></div>`;
+  </div>`;
 }
 
 function openRequestModal(id) {
@@ -711,15 +841,12 @@ function openRequestModal(id) {
     ["Период", req.period || "Месяц"],
     ["Формат", req.formats?.length ? req.formats.join(", ") : "—"],
     ["Средний чек", req.avgCheckBand || "—"],
-    ["Поток", [req.carsWk, req.carsSat, req.carsSun].filter(Boolean).join(" / ") || "—"],
-    ["Цели", req.goals?.length ? req.goals.join(", ") : "—"]
+    ["Поток", `${toNum(req.carsWk, 0)} / ${toNum(req.carsSat, 0)} / ${toNum(req.carsSun, 0)}`]
   ];
   openReqModalId = req.id;
   openModal(`${mHead("Заявка формируется", "")}
     <div class="m-body">
-      <div class="an-kv">
-        ${rows.map(([k, v]) => `<div class="an-kv-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}
-      </div>
+      <div class="an-rows">${rows.map(([k, v]) => `<div class="an-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>
     </div>
     <div class="m-foot">
       <button type="button" class="btn ghost" data-act="del-req" data-id="${esc(req.id)}">Удалить</button>
@@ -731,8 +858,8 @@ document.addEventListener("submit", (e) => {
   if (e.target.id === "wiz-form") {
     e.preventDefault();
     const w = state.wiz;
-    if (w.step === 4) PAGE.actions["wiz-submit"]({ dataset: { mode: "express" } });
-    else if (w.step === 7) PAGE.actions["wiz-submit"]({ dataset: { mode: "extended" } });
+    if (w.step === 3) PAGE.actions["wiz-submit"]({ dataset: { mode: "express" } });
+    else if (w.step === 4) PAGE.actions["wiz-submit"]({ dataset: { mode: "extended" } });
     else PAGE.actions["wiz-next"]();
   }
 });
@@ -742,14 +869,21 @@ document.addEventListener("input", (e) => {
   if (wf) {
     state.wiz[wf] = e.target.value;
     saveWiz();
-    if (wf === "address" && state.addrErr && e.target.value.trim()) {
-      state.addrErr = false;
-      const fld = $("#wiz-addr-field");
-      if (fld) {
-        fld.classList.remove("is-invalid");
-        fld.querySelector(".an-err")?.remove();
+    if (wf === "address") {
+      if (state.addrErr && e.target.value.trim()) {
+        state.addrErr = false;
+        const fld = $("#wiz-addr-field");
+        if (fld) { fld.classList.remove("is-invalid"); fld.querySelector(".an-err")?.remove(); }
       }
+      updateSummaryLive();
     }
+    return;
+  }
+  const wn = e.target.dataset.wn;
+  if (wn) {
+    state.wiz[wn] = toNum(e.target.value, 0);
+    saveWiz();
+    updateSummaryLive();
     return;
   }
   if (e.target.dataset.wfRange === "bookingPct") {
@@ -763,8 +897,8 @@ document.addEventListener("input", (e) => {
   }
   const wsShare = e.target.dataset.wsShare;
   if (wsShare) {
-    if (!state.wiz.services[wsShare]) state.wiz.services[wsShare] = { share: "", check: "" };
-    state.wiz.services[wsShare].share = e.target.value;
+    if (!state.wiz.services[wsShare]) state.wiz.services[wsShare] = { share: 0, check: "" };
+    state.wiz.services[wsShare].share = toNum(e.target.value, 0);
     saveWiz();
     const sum = wizServicesSum(state.wiz);
     const sEl = $("#wiz-srv-sum");
@@ -789,16 +923,14 @@ document.addEventListener("change", (e) => {
     if (val === "Другое") render();
     return;
   }
-  const wsCheck = e.target.dataset.wsCheck;
-  if (wsCheck) {
-    if (!state.wiz.services[wsCheck]) state.wiz.services[wsCheck] = { share: "", check: "" };
-    state.wiz.services[wsCheck].check = e.target.value;
+  if (e.target.name === "wiz-date") {
+    state.wiz.date = e.target.value;
     saveWiz();
   }
 });
 
 document.addEventListener("keydown", (e) => {
-  const row = e.target.closest?.(".an-row[data-act='open-req']");
+  const row = e.target.closest?.(".an-item[data-act='open-req']");
   if (row && (e.key === "Enter" || e.key === " ")) {
     e.preventDefault();
     openRequestModal(row.dataset.id);
@@ -819,6 +951,37 @@ const PAGE = {
     else if (r.startsWith("/report/")) $("#app").innerHTML = renderReport(decodeURIComponent(r.slice(8)));
     else $("#app").innerHTML = renderOverview();
   },
+  onDD(key, value) {
+    const map = {
+      "h-wk-from": "hoursWkFrom", "h-wk-to": "hoursWkTo",
+      "h-sat-from": "hoursSatFrom", "h-sat-to": "hoursSatTo",
+      "h-sun-from": "hoursSunFrom", "h-sun-to": "hoursSunTo",
+      "avg-check": "avgCheckBand",
+      "srv-time": "serviceTime",
+      "queue": "queue",
+      "reg-share": "regularShare",
+      "reg-freq": "regularFreq",
+      "peak-boost": "peakBoost",
+      "var-costs": "varCosts",
+      "ads-mode": "adsMode",
+      "ads-next": "adsNextMonth"
+    };
+    if (key.startsWith("srv-chk-")) {
+      const k = key.slice(8);
+      if (!state.wiz.services[k]) state.wiz.services[k] = { share: 0, check: "" };
+      state.wiz.services[k].check = value;
+      saveWiz();
+      return true;
+    }
+    if (map[key]) {
+      state.wiz[map[key]] = value;
+      saveWiz();
+      updateSummaryLive();
+      if (key === "srv-time" || key === "queue") render();
+      return true;
+    }
+    return false;
+  },
   roleHints: {
     guest: "создайте заявку на прогноз",
     employer: "прогноз потока и прибыли",
@@ -831,6 +994,7 @@ const PAGE = {
     "new-analytics": () => {
       closeModal();
       state.wiz = defaultWiz();
+      state.addrErr = false;
       saveWiz();
       location.hash = "#/new";
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -849,35 +1013,48 @@ const PAGE = {
       toast("Заявка удалена");
     },
     "dl-report": () => toast("PDF сформирован", "", "ok"),
-    "wiz-pick": (el) => {
-      const f = el.dataset.f, v = el.dataset.v;
-      if (!f) return;
-      if (f === "period") state.wiz[f] = v;
-      else state.wiz[f] = state.wiz[f] === v ? "" : v;
+    "wiz-step": (el) => {
+      const n = Number(el.dataset.step) || 1;
+      if (n > 1 && !String(state.wiz.address || "").trim()) {
+        state.addrErr = true;
+        state.wiz.step = 1;
+        saveWiz();
+        render();
+        $('input[data-wf="address"]')?.focus();
+        toast("Укажите адрес объекта", "", "warn");
+        return;
+      }
+      state.addrErr = false;
+      state.wiz.step = Math.max(1, Math.min(4, n));
+      if (n === 4) state.wiz.hasExtended = true;
       saveWiz();
       render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     },
-    "wiz-multi": (el) => {
-      const f = el.dataset.f, v = el.dataset.v;
-      if (!f) return;
-      const arr = Array.isArray(state.wiz[f]) ? [...state.wiz[f]] : [];
-      const i = arr.indexOf(v);
-      if (i >= 0) arr.splice(i, 1); else arr.push(v);
-      state.wiz[f] = arr;
+    "wiz-period": (el) => {
+      const v = el.dataset.v;
+      if (!v) return;
+      state.wiz.period = v;
       saveWiz();
-      render();
+      $$('.tabs [data-act="wiz-period"]').forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === v)));
+      const hEl = $("#period-hint");
+      if (hEl) hEl.textContent = PERIOD_HINTS[v] || "";
+      updateSummaryLive();
     },
     "wiz-month": (el) => {
       const idx = Number(el.dataset.idx);
       if (Number.isNaN(idx) || idx < 0 || idx > 11) return;
       const cur = Number(state.wiz.season[idx]) || 3;
-      state.wiz.season[idx] = cur >= 5 ? 1 : cur + 1;
+      const next = cur >= 5 ? 1 : cur + 1;
+      state.wiz.season[idx] = next;
       saveWiz();
-      render();
+      el.dataset.lvl = String(next);
+      el.setAttribute("aria-label", `${WIZ_MONTHS[idx]}: ${next} из 5`);
+      const b = $("b", el);
+      if (b) b.textContent = String(next);
     },
     "wiz-prev": () => {
-      if (state.wiz.step <= 1) { location.hash = "#/"; return; }
-      state.wiz.step -= 1;
+      state.wiz.step = Math.max(1, state.wiz.step - 1);
       saveWiz();
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -891,13 +1068,7 @@ const PAGE = {
         return;
       }
       state.addrErr = false;
-      state.wiz.step = Math.min(7, state.wiz.step + 1);
-      saveWiz();
-      render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    },
-    "wiz-extend": () => {
-      state.wiz.step = 5;
+      state.wiz.step = Math.min(4, state.wiz.step + 1);
       saveWiz();
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -927,7 +1098,7 @@ const PAGE = {
       scheduleReady(req);
       location.hash = "#/";
       render();
-      toast("Заявка отправлена", "Отчёт будет готов через пару секунд", "ok");
+      toast("Заявка отправлена", "Отчёт будет готов через 3 секунды", "ok");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
