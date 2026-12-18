@@ -1234,6 +1234,8 @@ function renderDetailsScreen() {
     : g0 === "promos" ? "plans"
     : g0 === "prices" || g0 === "supply" ? "services"
     : "services";
+  if (!state.openAccs) state.openAccs = new Set([defaultOpen]);
+  const isAccOpen = (k) => state.openAccs.has(k) ? " open" : "";
 
   const enabledSrvs = DETAIL_SERVICES.filter(([k]) => d.services[k]?.enabled);
   const srvSum = servicesSum(d);
@@ -1258,7 +1260,7 @@ function renderDetailsScreen() {
 
         <form id="an-details-form" novalidate class="an-acc-list">
           <!-- 1. Услуги и расходы -->
-          <details class="an-acc"${defaultOpen === "services" ? " open" : ""}>
+          <details class="an-acc" data-acc="services"${isAccOpen("services")}>
             <summary><span class="an-acc-title">Услуги и расходы</span><span class="an-acc-sum${srvSummary !== "Не заполнено" ? " has-val" : ""}">${esc(srvSummary)}</span>${icon("down")}</summary>
             <div class="an-acc-body">
               <div class="an-q">
@@ -1283,7 +1285,7 @@ function renderDetailsScreen() {
           </details>
 
           <!-- 2. Клиенты -->
-          <details class="an-acc"${defaultOpen === "clients" ? " open" : ""}>
+          <details class="an-acc" data-acc="clients"${isAccOpen("clients")}>
             <summary><span class="an-acc-title">Клиенты</span><span class="an-acc-sum${cliSummary !== "Не заполнено" ? " has-val" : ""}">${esc(cliSummary)}</span>${icon("down")}</summary>
             <div class="an-acc-body">
               <div class="an-q">
@@ -1309,7 +1311,7 @@ function renderDetailsScreen() {
           </details>
 
           <!-- 3. Смены и персонал -->
-          <details class="an-acc"${defaultOpen === "staff" ? " open" : ""}>
+          <details class="an-acc" data-acc="staff"${isAccOpen("staff")}>
             <summary><span class="an-acc-title">Смены и персонал</span><span class="an-acc-sum${staffSummary !== "Не заполнено" ? " has-val" : ""}">${esc(staffSummary)}</span>${icon("down")}</summary>
             <div class="an-acc-body">
               <div class="an-g3">
@@ -1324,7 +1326,7 @@ function renderDetailsScreen() {
           </details>
 
           <!-- 4. Сезонность -->
-          <details class="an-acc"${defaultOpen === "season" ? " open" : ""}>
+          <details class="an-acc" data-acc="season"${isAccOpen("season")}>
             <summary><span class="an-acc-title">Сезонность</span><span class="an-acc-sum${seasonSummary !== "Не заполнено" ? " has-val" : ""}">${esc(seasonSummary)}</span>${icon("down")}</summary>
             <div class="an-acc-body">
               <p class="an-hint">Выберите уровень загрузки, затем нажмите на нужные месяцы:</p>
@@ -1343,7 +1345,7 @@ function renderDetailsScreen() {
           </details>
 
           <!-- 5. Планы и реклама -->
-          <details class="an-acc"${defaultOpen === "plans" ? " open" : ""}>
+          <details class="an-acc" data-acc="plans"${isAccOpen("plans")}>
             <summary><span class="an-acc-title">Планы и реклама</span><span class="an-acc-sum${plansSummary !== "Не заполнено" ? " has-val" : ""}">${esc(plansSummary)}</span>${icon("down")}</summary>
             <div class="an-acc-body">
               <fieldset class="an-fieldset">
@@ -1713,6 +1715,15 @@ function fetchAddrSuggest(q) {
 }
 
 /* ---------- Обработчики событий ---------- */
+document.addEventListener("toggle", (e) => {
+  const acc = e.target;
+  if (acc?.matches?.("details.an-acc[data-acc]") && state.openAccs) {
+    const k = acc.dataset.acc;
+    if (acc.open) state.openAccs.add(k);
+    else state.openAccs.delete(k);
+  }
+}, true);
+
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".item-menu")) closeItemMenus();
   if (!e.target.closest(".an-addr-wrap")) closeAddrPop();
