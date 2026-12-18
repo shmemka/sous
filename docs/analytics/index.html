@@ -1174,8 +1174,7 @@ function renderExpressStep(stepNum) {
        <div class="an-form-btns-r"><button type="button" class="btn primary" data-act="step-next">Продолжить</button></div>`
     : `<button type="button" class="btn" data-act="step-prev">Назад</button>
        <div class="an-form-btns-r">
-         <button type="button" class="btn" data-act="go-details">Добавить детали · до 10 минут</button>
-         <button type="button" class="btn primary" data-act="submit-forecast">Получить прогноз</button>
+         <button type="button" class="btn primary" data-act="ask-details-or-submit">Получить прогноз</button>
        </div>`;
 
   return `<div class="wrap an-detail">
@@ -1527,6 +1526,17 @@ function focusFirstError() {
 }
 
 /* ---------- Диалоги ---------- */
+function askDetailsModal() {
+  openModal(`${mHead("Уточнить данные?", "")}
+    <div class="m-body">
+      <p class="prose">Можно заполнить дополнительные поля (услуги, персонал, сезонность и планы), чтобы получить более детальный отчёт.</p>
+    </div>
+    <div class="m-foot">
+      <button type="button" class="btn" data-act="go-details">Указать больше деталей</button>
+      <button type="button" class="btn primary" data-act="submit-forecast">Получить сейчас</button>
+    </div>`);
+}
+
 function howWeUseModal() {
   openModal(`${mHead("Как используем ответы", "")}
     <div class="m-body" style="display:grid;gap:12px">
@@ -1741,7 +1751,7 @@ document.addEventListener("submit", (e) => {
   if (e.target.id === "an-form") {
     e.preventDefault();
     if (state.wiz.step < 3) PAGE.actions["step-next"]();
-    else PAGE.actions["submit-forecast"]();
+    else PAGE.actions["ask-details-or-submit"]();
   } else if (e.target.id === "an-details-form") {
     e.preventDefault();
     PAGE.actions["submit-forecast"]();
@@ -2084,7 +2094,19 @@ const PAGE = {
       location.hash = `#/new/${target}`;
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
+    "ask-details-or-submit": () => {
+      for (const s of [1, 2, 3]) {
+        if (!validateStep(s)) {
+          location.hash = `#/new/${s}`;
+          render();
+          focusFirstError();
+          return;
+        }
+      }
+      askDetailsModal();
+    },
     "go-details": () => {
+      closeModal();
       for (const s of [1, 2, 3]) {
         if (!validateStep(s)) {
           location.hash = `#/new/${s}`;
@@ -2114,6 +2136,7 @@ const PAGE = {
       render();
     },
     "submit-forecast": () => {
+      closeModal();
       for (const s of [1, 2, 3]) {
         if (!validateStep(s)) {
           location.hash = `#/new/${s}`;
