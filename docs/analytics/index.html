@@ -191,29 +191,28 @@ html[data-theme="light"] :is(.an-row-card,.an-draft-card):hover::before{backgrou
 .an-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .an-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 
-/* Шаг 2: единая компактная таблица дней */
-.an-days-panel{padding:20px 24px;border-radius:var(--r-panel);display:grid;gap:14px}
+/* Шаг 2: вкладки дней недели (по одному дню на экране) */
+.an-days-panel{padding:24px;border-radius:var(--r-panel);display:grid;gap:18px}
 .an-days-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .an-days-head h2{font:600 18px/1.25 var(--font-display);margin:0;color:var(--text)}
-.an-days-cols{display:grid;grid-template-columns:112px minmax(0,1.25fr) minmax(0,1fr) 82px;gap:12px;padding:0 0 8px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--text-3)}
-.an-day-row{display:grid;grid-template-columns:112px minmax(0,1.25fr) minmax(0,1fr) 82px;gap:10px 12px;align-items:start;padding:12px 0}
-.an-day-row+.an-day-row{border-top:1px solid var(--line)}
-.an-day-name{display:grid;gap:6px;align-content:start}
-.an-day-name b{font-size:15px;font-weight:600;color:var(--text)}
-.an-day-modes{display:flex;gap:4px;flex-wrap:wrap}
-.an-day-mode{min-height:26px;padding:0 7px;border-radius:6px;background:var(--fill);color:var(--text-3);font-size:12px;font-weight:500;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.an-day-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--seg)}
+.an-day-tab{min-height:46px;padding:6px 8px;border-radius:9px;display:grid;gap:2px;justify-items:center;align-content:center;color:var(--text-2);font-size:14px;font-weight:500;transition:background-color .16s var(--ease),color .16s var(--ease),box-shadow .16s var(--ease)}
+.an-day-tab:hover{color:var(--text)}
+.an-day-tab small{font-size:12px;font-weight:500;color:var(--text-3);font-variant-numeric:tabular-nums}
+.an-day-tab[aria-selected="true"]{background:var(--seg-on);color:var(--text);font-weight:600;box-shadow:inset 0 1px 0 var(--edge-top)}
+html[data-theme="light"] .an-day-tab[aria-selected="true"]{background:#fff;box-shadow:0 1px 3px rgba(24,26,34,.10)}
+.an-day-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.an-day-mode{min-height:42px;padding:0 10px;border-radius:var(--r-control);background:var(--fill);color:var(--text-2);font-size:14px;font-weight:500;transition:background-color .14s var(--ease),color .14s var(--ease),box-shadow .14s var(--ease)}
 .an-day-mode:hover{background:var(--fill-2);color:var(--text)}
 .an-day-mode[aria-pressed="true"]{background:var(--seg-on);color:var(--text);font-weight:600;box-shadow:inset 0 1px 0 var(--edge-top)}
-html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(24,26,34,.12)}
-.an-day-lbl{display:none;font-size:12.5px;color:var(--text-3);margin-bottom:4px}
-.an-time-pair,.an-range-pair{display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr);gap:4px;align-items:center}
+html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(24,26,34,.10)}
+.an-day-fields{display:grid;gap:16px}
+.an-day-row2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:12px;align-items:start}
+.an-time-pair,.an-range-pair{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);gap:6px;align-items:center}
 .an-time-pair>em,.an-range-pair>em{font-style:normal;text-align:center;color:var(--text-3)}
-.an-day-row .dd-btn{padding:0 8px;font-size:14px;min-height:42px}
-.an-day-row .input{padding:0 10px;font-size:15px;min-height:42px;text-align:center}
-.an-day-unk{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;color:var(--text-3);cursor:pointer}
-.an-day-unk input{width:14px;height:14px;accent-color:var(--primary)}
-.an-day-closed{grid-column:2 / -1;font-size:14px;color:var(--text-3);padding:10px 0;margin:0}
-.an-day-warn{grid-column:1 / -1;margin-top:2px;padding:8px 12px;border-radius:8px;background:rgba(255,112,51,.12);color:var(--primary);font-size:13px}
+.an-day-closed{padding:14px 16px;border-radius:var(--r-control);background:var(--fill);font-size:14.5px;color:var(--text-2);margin:0}
+.an-day-warn{padding:10px 12px;border-radius:var(--r-control);background:rgba(255,112,51,.12);color:var(--primary);font-size:13.5px;line-height:1.45}
+.an-day-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
 
 /* Шаг 3: сетка периодов (не обрезается на 320px!) */
 .an-periods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -319,15 +318,6 @@ html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-s
   .an-wiz-aside{display:none}
   .an-mob-summary{display:block}
 }
-@media (max-width:720px){
-  .an-days-panel{padding:16px}
-  .an-days-cols{display:none}
-  .an-day-row{grid-template-columns:minmax(0,1fr) 82px;gap:10px}
-  .an-day-name{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .an-day-hours{grid-column:1 / -1}
-  .an-day-lbl{display:block}
-  .an-day-closed{grid-column:1 / -1;padding:2px 0 4px}
-}
 @media (max-width:640px){
   .an-head-row{flex-direction:column;align-items:stretch;gap:12px}
   .an-head-row h1{order:1}
@@ -335,8 +325,8 @@ html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-s
   .an-row-link{grid-template-columns:minmax(0,1fr);padding:14px 4px 14px 16px;gap:6px}
   .an-row-addr{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .an-row-right{padding-right:6px}
-  .an-group,.an-day-card,.an-rep-hero,.an-example-card{padding:16px}
-  .an-checks,.an-g2,.an-g3,.an-split-inputs{grid-template-columns:minmax(0,1fr)}
+  .an-group,.an-days-panel,.an-rep-hero,.an-example-card{padding:16px}
+  .an-checks,.an-g2,.an-g3,.an-split-inputs,.an-day-row2{grid-template-columns:minmax(0,1fr)}
   .an-periods{grid-template-columns:repeat(2,minmax(0,1fr))}
   .an-srv-item{grid-template-columns:minmax(0,1fr) 96px}
   .an-srv-item .dd{grid-column:1 / -1}
@@ -352,6 +342,7 @@ html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-s
 @media (max-width:380px){
   .an-months{grid-template-columns:repeat(3,minmax(0,1fr))}
   .an-kpis-2{grid-template-columns:minmax(0,1fr)}
+  .an-day-mode{font-size:13px;padding:0 6px}
 }
 </style>
 </head>
@@ -1044,25 +1035,30 @@ function updateSummaryLive() {
 }
 
 /* ---------- Экран B: 3 шага экспресс-анкеты ---------- */
-function renderDayBlock(key, title, d) {
+function dayTabBadge(d) {
+  if (d.mode === "closed") return "Выходной";
+  if (d.carsUnknown) return "?";
+  if (d.carsFrom || d.carsTo) return `${d.carsFrom || "?"}–${d.carsTo || "?"}`;
+  if (d.mode === "24h") return "24 ч";
+  return `${d.from || "09:00"}–${d.to || "21:00"}`;
+}
+
+function renderActiveDay(key, title, d) {
   const closed = d.mode === "closed";
   const allDay = d.mode === "24h";
   const fNum = parseIntStrict(d.carsFrom), tNum = parseIntStrict(d.carsTo), capNum = parseIntStrict(d.cap);
   const maxDemand = Math.max(fNum ?? 0, tNum ?? 0);
   const capWarn = !closed && !d.carsUnknown && capNum != null && capNum > 0 && maxDemand > capNum;
 
-  return `<div class="an-day-row" role="group" aria-label="${title}">
-    <div class="an-day-name">
-      <b>${title}</b>
-      <div class="an-day-modes">
-        <button type="button" class="an-day-mode" data-act="day-mode" data-day="${key}" data-m="open" aria-pressed="${d.mode === "open"}">Часы</button>
-        <button type="button" class="an-day-mode" data-act="day-mode" data-day="${key}" data-m="24h" aria-pressed="${allDay}">24 ч</button>
-        <button type="button" class="an-day-mode" data-act="day-mode" data-day="${key}" data-m="closed" aria-pressed="${closed}">Вых</button>
-      </div>
+  return `<div class="an-day-fields" role="tabpanel" aria-label="${title}">
+    <div class="an-day-modes">
+      <button type="button" class="an-day-mode" data-act="day-mode" data-day="${key}" data-m="open" aria-pressed="${d.mode === "open"}">По часам</button>
+      <button type="button" class="an-day-mode" data-act="day-mode" data-day="${key}" data-m="24h" aria-pressed="${allDay}">Круглосуточно</button>
+      <button type="button" class="an-day-mode" data-act="day-mode" data-day="${key}" data-m="closed" aria-pressed="${closed}">Выходной</button>
     </div>
-    ${closed ? `<p class="an-day-closed">Закрыто</p>` : `
-      <div class="an-day-hours">
-        <span class="an-day-lbl">Часы</span>
+    ${closed ? `<p class="an-day-closed">Выходной день, в расчёте 0 машин и 0 мест.</p>` : `
+      <div class="field">
+        <span>Часы работы</span>
         ${allDay ? `<div class="input" style="display:flex;align-items:center;justify-content:center;color:var(--text-2)">00:00 – 24:00</div>` : `
           <div class="an-time-pair">
             ${dd({ key: `d-${key}-from`, value: d.from || "09:00", options: HALF_HOURS, label: `${title}: с` })}
@@ -1070,21 +1066,24 @@ function renderDayBlock(key, title, d) {
             ${dd({ key: `d-${key}-to`, value: d.to || "21:00", options: HALF_HOURS, label: `${title}: до` })}
           </div>`}
       </div>
-      <div>
-        <span class="an-day-lbl">Машин в день</span>
-        <div class="an-range-pair">
-          <input class="input num" inputmode="numeric" data-day-f="${key}.carsFrom" value="${esc(d.carsFrom)}" placeholder="от" aria-label="${title}: машин от"${d.carsUnknown ? " disabled" : ""}>
-          <em>–</em>
-          <input class="input num" inputmode="numeric" data-day-f="${key}.carsTo" value="${esc(d.carsTo)}" placeholder="до" aria-label="${title}: машин до"${d.carsUnknown ? " disabled" : ""}>
+      <div class="an-day-row2">
+        <div class="field">
+          <span>Машин в день</span>
+          <div class="an-range-pair">
+            <input class="input num" inputmode="numeric" data-day-f="${key}.carsFrom" value="${esc(d.carsFrom)}" placeholder="От" aria-label="${title}: машин от"${d.carsUnknown ? " disabled" : ""}>
+            <em>–</em>
+            <input class="input num" inputmode="numeric" data-day-f="${key}.carsTo" value="${esc(d.carsTo)}" placeholder="До" aria-label="${title}: машин до"${d.carsUnknown ? " disabled" : ""}>
+          </div>
         </div>
-        <label class="an-day-unk"><input type="checkbox" data-day-unk="${key}"${d.carsUnknown ? " checked" : ""}><span>Не знаю</span></label>
+        <label class="field">
+          <span>Максимум мест</span>
+          <input class="input num" inputmode="numeric" data-day-f="${key}.cap" value="${esc(d.cap)}" placeholder="Например, 30" aria-label="${title}: максимум мест">
+        </label>
       </div>
-      <div>
-        <span class="an-day-lbl">Макс.</span>
-        <input class="input num" inputmode="numeric" data-day-f="${key}.cap" value="${esc(d.cap)}" placeholder="30" aria-label="${title}: максимум машин">
-      </div>
+      <label class="check"><input type="checkbox" data-day-unk="${key}"${d.carsUnknown ? " checked" : ""}><span>Не знаю сколько машин</span></label>
       ${capWarn ? `<div class="an-day-warn">Поток до ${maxDemand}, а максимум ${capNum}. Уточните лимит или отметьте отказы.</div>` : ""}
     `}
+    ${key === "wk" ? `<div class="an-day-foot"><button type="button" class="btn sm ghost" data-act="copy-wk-to-we">Применить к выходным</button></div>` : ""}
   </div>`;
 }
 
@@ -1165,19 +1164,19 @@ function renderExpressStep(stepNum) {
       </section>`;
   } else if (stepNum === 2) {
     const qHas = (v) => w.queues.includes(v);
+    const dayDefs = [["wk", "Будни"], ["sat", "Суббота"], ["sun", "Воскресенье"]];
+    const activeDay = state.dayTab || "wk";
+    const activeTitle = (dayDefs.find(([k]) => k === activeDay) || dayDefs[0])[1];
     body = `
       ${err.flow ? `<div class="an-storage-warn" id="err-flow">${esc(err.flow)}</div>` : ""}
       <section class="an-days-panel">
         <div class="an-days-head">
           <h2>График и поток</h2>
-          <button type="button" class="btn sm ghost" data-act="copy-wk-to-we">Копировать в выходные</button>
         </div>
-        <div>
-          <div class="an-days-cols" aria-hidden="true"><span>День</span><span>Часы</span><span>Машин в день</span><span>Макс.</span></div>
-          ${renderDayBlock("wk", "Будни", w.days.wk)}
-          ${renderDayBlock("sat", "Суббота", w.days.sat)}
-          ${renderDayBlock("sun", "Воскресенье", w.days.sun)}
+        <div class="an-day-tabs" role="tablist" aria-label="День недели">
+          ${dayDefs.map(([k, lbl]) => `<button type="button" class="an-day-tab" role="tab" data-act="day-tab" data-day="${k}" aria-selected="${activeDay === k}"><span>${lbl}</span><small id="an-day-badge-${k}">${esc(dayTabBadge(w.days[k]))}</small></button>`).join("")}
         </div>
+        ${renderActiveDay(activeDay, activeTitle, w.days[activeDay])}
       </section>
       <section class="an-group">
         <div class="an-g2">
@@ -1846,6 +1845,8 @@ document.addEventListener("input", (e) => {
   if (el.dataset.dayF) {
     const [dk, prop] = el.dataset.dayF.split(".");
     state.wiz.days[dk][prop] = el.value;
+    const badge = document.getElementById(`an-day-badge-${dk}`);
+    if (badge) badge.textContent = dayTabBadge(state.wiz.days[dk]);
     saveDraft();
     updateSummaryLive();
     return;
@@ -2018,6 +2019,8 @@ const PAGE = {
     if (key.startsWith("d-")) {
       const [, dk, prop] = key.split("-");
       state.wiz.days[dk][prop] = value;
+      const badge = document.getElementById(`an-day-badge-${dk}`);
+      if (badge) badge.textContent = dayTabBadge(state.wiz.days[dk]);
       saveDraft();
       updateSummaryLive();
       return true;
@@ -2103,6 +2106,10 @@ const PAGE = {
       state.wiz.address = el.dataset.addr || "";
       delete state.errors.address;
       saveDraft();
+      render();
+    },
+    "day-tab": (el) => {
+      state.dayTab = el.dataset.day || "wk";
       render();
     },
     "day-mode": (el) => {
