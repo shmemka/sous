@@ -27,6 +27,33 @@
 .an-row-main b{font-size:15px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .an-row-main span{font-size:13px;color:var(--text-3)}
 .an-row-status{font-size:13px;color:var(--text-2);white-space:nowrap}
+.an-row-status.is-ready{color:var(--ok);font-weight:500}
+
+/* Готовый отчёт (#/report/:id) */
+.rep-wrap{max-width:860px;margin:0 auto;padding:16px 0 72px;display:grid;gap:16px}
+.rep-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.rep-head h1{font:700 clamp(24px,3.2vw,32px)/1.12 var(--font-display);margin:0;color:var(--text)}
+.rep-meta{font-size:13.5px;color:var(--text-3);margin-top:4px}
+.rep-acts{display:flex;gap:8px;flex-wrap:wrap}
+.rep-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rep-kpi{padding:18px;border-radius:var(--r-panel);background:var(--surface);display:grid;gap:6px;align-content:start}
+.rep-kpi span{font-size:12.5px;color:var(--text-3)}
+.rep-kpi b{font:700 clamp(20px,2.2vw,24px)/1.1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
+.rep-kpi small{font-size:12px;color:var(--text-2)}
+.rep-panel{padding:22px;border-radius:var(--r-panel);background:var(--surface);display:grid;gap:14px}
+.rep-panel h2{font:600 16px/1.2 var(--font-display);margin:0;color:var(--text)}
+.rep-chart svg{display:block;width:100%;height:auto;max-height:220px}
+.rep-recs{display:grid;gap:0}
+.rep-rec{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:12px 0;font-size:14px;line-height:1.5;color:var(--text-2)}
+.rep-rec+.rep-rec{border-top:1px solid var(--line)}
+.rep-rec b{font-size:12.5px;font-weight:600;color:var(--text-3);font-variant-numeric:tabular-nums}
+@media (max-width:720px){
+  .rep-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rep-panel{padding:18px 16px}
+}
+@media (max-width:420px){
+  .rep-kpis{grid-template-columns:minmax(0,1fr)}
+}
 
 /* Пошаговая анкета на нативных примитивах sous.css */
 .wiz-wrap{max-width:600px;margin:0 auto;padding:16px 0 72px;display:grid;gap:16px}
@@ -247,6 +274,112 @@ function saveRequests() {
 
 Object.assign(state, { requests: loadRequests(), wiz: loadWiz() });
 
+const pendingTimers = new Map();
+function markRequestReady(id, notify = true) {
+  const req = state.requests.find((x) => x.id === id);
+  if (!req || req.status === "ready") return;
+  req.status = "ready";
+  req.readyAt = Date.now();
+  saveRequests();
+  pendingTimers.delete(id);
+  if (!route().startsWith("/new")) render();
+  if (notify) toast("Аналитика готова", req.address, "ok");
+}
+function scheduleReady(req) {
+  if (!req || req.status === "ready") return;
+  const elapsed = Date.now() - (Number(req.createdAt) || Date.now());
+  const left = 3000 - elapsed;
+  if (left <= 0) {
+    markRequestReady(req.id, false);
+    return;
+  }
+  if (pendingTimers.has(req.id)) return;
+  pendingTimers.set(req.id, setTimeout(() => markRequestReady(req.id, true), left));
+}
+state.requests.forEach((r) => {
+  if (r.status !== "ready") {
+    if (!r.createdAt) { r.status = "ready"; saveRequests(); }
+    else scheduleReady(r);
+  }
+});
+
+function parseRangeAvg(val, fallback) {
+  const nums = String(val || "").replace(/[^\d–\-.,\s]/g, "").match(/\d+/g);
+  if (!nums || !nums.length) return fallback;
+  const a = Number(nums[0]);
+  const b = nums.length > 1 ? Number(nums[1]) : a;
+  return Math.max(1, Math.round((a + b) / 2));
+}
+function parseCheckAvg(band) {
+  const map = {
+    "до 1 000 ₽": 850,
+    "1–3 тыс. ₽": 2000,
+    "3–10 тыс. ₽": 6500,
+    "10–30 тыс. ₽": 18000,
+    "30+ тыс. ₽": 38000
+  };
+  return map[band] || 4500;
+}
+function buildReportData(req) {
+  const wk = parseRangeAvg(req.carsWk, 18);
+  const sat = parseRangeAvg(req.carsSat, Math.round(wk * 1.35));
+  const sun = parseRangeAvg(req.carsSun, Math.round(wk * 1.2));
+  const weekCars = wk * 5 + sat + sun;
+  const check = parseCheckAvg(req.avgCheckBand);
+  const days = req.period === "Неделя" ? 7 : req.period === "Квартал" ? 90 : req.period === "Полгода" ? 180 : 30;
+  const totalCars = Math.round((weekCars / 7) * days);
+  const growth = req.mode === "extended" ? 1.12 : 1.07;
+  const forecastCars = Math.round(totalCars * growth);
+  const forecastRev = Math.round(forecastCars * check);
+  const capWk = parseRangeAvg(req.capWk, Math.round(wk * 1.45));
+  const loadPct = Math.min(98, Math.max(25, Math.round((wk / Math.max(1, capWk)) * 100)));
+  const daily = [
+    ["Пн", Math.round(wk * 0.88)],
+    ["Вт", Math.round(wk * 0.94)],
+    ["Ср", Math.round(wk * 1.0)],
+    ["Чт", Math.round(wk * 1.04)],
+    ["Пт", Math.round(wk * 1.14)],
+    ["Сб", sat],
+    ["Вс", sun]
+  ];
+  const recs = [];
+  if (req.queue === "peak" || req.queue === "refusals") {
+    recs.push("Пиковая нагрузка приходится на выходные: добавьте усиление смен в Пт–Вс или предложите скидку на утренние часы в будни.");
+  } else {
+    recs.push(`Текущая загрузка около ${loadPct}% в будни — есть запас для роста потока через акции в Пн–Ср.`);
+  }
+  recs.push(`Ожидаемый поток за ${req.period.toLowerCase()}: около ${fmt(forecastCars)} авто при среднем чеке ${fmt(check)} ₽.`);
+  if (req.goals?.includes("Закупки химии и расходников")) {
+    recs.push("Заложите запас химии и расходников на +10–15% к текущему расходу перед пиковыми выходными.");
+  } else if (req.formats?.length) {
+    recs.push(`Для формата «${req.formats[0]}» основной драйвер выручки — допродажа комплексов и возврат постоянных клиентов.`);
+  } else {
+    recs.push("Для более точного прогноза на квартал и полгода укажите сезонность по месяцам и долю постоянных клиентов.");
+  }
+  return { wk, sat, sun, forecastCars, check, forecastRev, loadPct, daily, recs };
+}
+
+function reportChartSvg(daily) {
+  const maxV = Math.max(1, ...daily.map(([, v]) => v));
+  const W = 720, H = 190, padL = 32, padR = 16, padT = 16, padB = 28;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const slot = plotW / daily.length;
+  const barW = Math.min(54, slot * 0.58);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Прогноз потока по дням недели">
+    <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--line)" stroke-width="1"/>
+    <text x="${padL - 8}" y="${padT + 8}" text-anchor="end" fill="var(--text-3)" font-size="11">${maxV}</text>
+    <text x="${padL - 8}" y="${padT + plotH + 4}" text-anchor="end" fill="var(--text-3)" font-size="11">0</text>
+    ${daily.map(([lbl, v], i) => {
+      const h = Math.max(4, Math.round((v / maxV) * plotH));
+      const x = Math.round(padL + i * slot + (slot - barW) / 2);
+      const y = padT + plotH - h;
+      const isPeak = v === maxV;
+      return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${isPeak ? "var(--primary)" : "var(--fill-2)"}"><title>${lbl}: ${v} авто</title></rect>
+        <text x="${x + barW / 2}" y="${H - 8}" text-anchor="middle" fill="var(--text-3)" font-size="11.5">${lbl}</text>`;
+    }).join("")}
+  </svg>`;
+}
+
 function wizServicesSum(w) {
   return WIZ_SERVICES_LIST.reduce((s, [k]) => s + (Number(String(w.services?.[k]?.share || "").replace(/\D/g, "")) || 0), 0);
 }
@@ -257,15 +390,18 @@ function renderOverview() {
   const items = state.requests;
 
   const content = items.length
-    ? `<div class="an-list">${items.map((r) => `
+    ? `<div class="an-list">${items.map((r) => {
+        const ready = r.status === "ready";
+        return `
         <div class="an-row" role="button" tabindex="0" data-act="open-req" data-id="${esc(r.id)}">
           <div class="an-row-main">
             <b>${esc(r.address)}</b>
             <span>${esc(r.period)} · ${r.mode === "extended" ? "Расширенная" : "Экспресс"} · ${esc(r.date || "сегодня")}</span>
           </div>
-          <span class="an-row-status">В работе · до 3 ч</span>
+          <span class="an-row-status${ready ? " is-ready" : ""}">${ready ? "Готово" : "В работе · до 3 ч"}</span>
           <button type="button" class="btn sm ghost icon-only" data-act="del-req" data-id="${esc(r.id)}" aria-label="Удалить">${icon("trash")}</button>
-        </div>`).join("")}</div>`
+        </div>`;
+      }).join("")}</div>`
     : `<div class="an-empty">Аналитик пока нет</div>`;
 
   return `<section class="head"><div class="wrap head-in">
@@ -492,9 +628,65 @@ function renderWizard() {
   </div></div>`;
 }
 
+function renderReport(id) {
+  document.body.className = "detail-page";
+  const req = state.requests.find((x) => x.id === id);
+  if (!req) {
+    return `<div class="wrap"><div class="rep-wrap"><a class="wiz-back" href="#/">${icon("back")}Аналитика</a><div class="an-empty">Отчёт не найден</div></div></div>`;
+  }
+  document.title = `${req.address} · Аналитика · СОУС`;
+  const d = buildReportData(req);
+  const rows = [
+    ["Адрес", req.address],
+    ["Тип", req.mode === "extended" ? "Расширенная" : "Экспресс"],
+    ["Период", req.period || "Месяц"],
+    ["Формат", req.formats?.length ? req.formats.join(", ") : "—"],
+    ["Средний чек", req.avgCheckBand || "—"],
+    ["Поток (будни / сб / вс)", [req.carsWk, req.carsSat, req.carsSun].filter(Boolean).join(" / ") || "—"],
+    ["Цели", req.goals?.length ? req.goals.join(", ") : "—"]
+  ];
+  return `<div class="wrap"><div class="rep-wrap">
+    <div class="wiz-bar">
+      <a class="wiz-back" href="#/">${icon("back")}Аналитика</a>
+      <button type="button" class="btn sm ghost icon-only" data-act="del-req" data-id="${esc(req.id)}" aria-label="Удалить">${icon("trash")}</button>
+    </div>
+    <div class="rep-head">
+      <div>
+        <h1>${esc(req.address)}</h1>
+        <div class="rep-meta">${esc(req.period)} · ${req.mode === "extended" ? "Расширенная" : "Экспресс"} · ${esc(req.date || "сегодня")}</div>
+      </div>
+      <div class="rep-acts">
+        <button type="button" class="btn primary" data-act="dl-report">Скачать PDF</button>
+      </div>
+    </div>
+    <div class="rep-kpis">
+      <div class="rep-kpi"><span>Прогноз потока</span><b>${fmt(d.forecastCars)} авто</b><small>за ${esc((req.period || "месяц").toLowerCase())}</small></div>
+      <div class="rep-kpi"><span>Средний чек</span><b>${fmt(d.check)} ₽</b><small>${esc(req.avgCheckBand || "ориентир")}</small></div>
+      <div class="rep-kpi"><span>Потенциал выручки</span><b>${fmt(d.forecastRev)} ₽</b><small>оценка диапазона</small></div>
+      <div class="rep-kpi"><span>Загрузка в будни</span><b>${d.loadPct}%</b><small>${d.wk} авто / день</small></div>
+    </div>
+    <section class="rep-panel">
+      <h2>Поток по дням недели</h2>
+      <div class="rep-chart">${reportChartSvg(d.daily)}</div>
+    </section>
+    <section class="rep-panel">
+      <h2>Рекомендации</h2>
+      <div class="rep-recs">${d.recs.map((t, i) => `<div class="rep-rec"><b>0${i + 1}</b><span>${esc(t)}</span></div>`).join("")}</div>
+    </section>
+    <section class="rep-panel">
+      <h2>Параметры заявки</h2>
+      <div class="an-kv">${rows.map(([k, v]) => `<div class="an-kv-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>
+    </section>
+  </div></div>`;
+}
+
 function openRequestModal(id) {
   const req = state.requests.find((x) => x.id === id);
   if (!req) return;
+  if (req.status === "ready") {
+    location.hash = `#/report/${encodeURIComponent(req.id)}`;
+    return;
+  }
   const rows = [
     ["Адрес", req.address],
     ["Тип", req.mode === "extended" ? "Расширенная" : "Экспресс"],
@@ -504,7 +696,7 @@ function openRequestModal(id) {
     ["Поток", [req.carsWk, req.carsSat, req.carsSun].filter(Boolean).join(" / ") || "—"],
     ["Цели", req.goals?.length ? req.goals.join(", ") : "—"]
   ];
-  openModal(`${mHead("Заявка на аналитику", "")}
+  openModal(`${mHead("Заявка в работе", "")}
     <div class="m-body">
       <div class="an-kv">
         ${rows.map(([k, v]) => `<div class="an-kv-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}
@@ -573,9 +765,17 @@ document.addEventListener("keydown", (e) => {
 
 const PAGE = {
   section: "/analytics",
-  currentPath: () => route().startsWith("/new") ? "/analytics/new" : "/analytics",
+  currentPath: () => {
+    const r = route();
+    if (r.startsWith("/new")) return "/analytics/new";
+    if (r.startsWith("/report/")) return "/analytics/report";
+    return "/analytics";
+  },
   render() {
-    $("#app").innerHTML = route().startsWith("/new") ? renderWizard() : renderOverview();
+    const r = route();
+    if (r.startsWith("/new")) $("#app").innerHTML = renderWizard();
+    else if (r.startsWith("/report/")) $("#app").innerHTML = renderReport(decodeURIComponent(r.slice(8)));
+    else $("#app").innerHTML = renderOverview();
   },
   roleHints: {
     guest: "создайте заявку на прогноз",
@@ -596,12 +796,16 @@ const PAGE = {
     "open-req": (el) => openRequestModal(el.dataset.id),
     "del-req": (el, e) => {
       e?.stopPropagation?.();
-      state.requests = state.requests.filter((x) => x.id !== el.dataset.id);
+      const id = el.dataset.id;
+      if (pendingTimers.has(id)) { clearTimeout(pendingTimers.get(id)); pendingTimers.delete(id); }
+      state.requests = state.requests.filter((x) => x.id !== id);
       saveRequests();
       closeModal();
+      if (route().startsWith("/report/")) location.hash = "#/";
       render();
       toast("Заявка удалена");
     },
+    "dl-report": () => toast("PDF сформирован", "", "ok"),
     "wiz-pick": (el) => {
       const f = el.dataset.f, v = el.dataset.v;
       if (!f) return;
@@ -661,16 +865,20 @@ const PAGE = {
         toast("Укажите адрес объекта", "", "warn");
         return;
       }
-      state.requests.unshift({
+      const req = {
         ...state.wiz,
         id: `an-${Date.now()}`,
         mode,
+        status: "processing",
+        createdAt: Date.now(),
         submittedAt: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
-      });
+      };
+      state.requests.unshift(req);
       saveRequests();
+      scheduleReady(req);
       location.hash = "#/";
       render();
-      toast("Заявка отправлена", "Прогноз будет готов в течение 3 часов", "ok");
+      toast("Заявка отправлена", "Отчёт будет готов через пару секунд", "ok");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
