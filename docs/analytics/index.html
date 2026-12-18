@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Аналитика рынка · СОУС</title>
+<title>Аналитика для бизнеса · СОУС</title>
 <meta name="description" content="ГеоАналитика СОУС: спрос, цены и конкуренты по районам города, сезонность услуг, свободные ниши и расчёт окупаемости точки">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -142,6 +142,92 @@ a.an-line-row:hover .icon{color:var(--primary);transform:translateX(2px)}
   .an-state-side{justify-items:start;text-align:left}
   .an-paywall{inset:12px 0 auto;padding:22px 16px}
 }
+/* Пошаговый мастер «Новая аналитика» */
+.wiz-wrap{max-width:820px;margin:0 auto;padding:18px 0 72px;display:grid;gap:16px}
+.wiz-top{display:grid;gap:10px}
+.wiz-top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wiz-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:12px;font-weight:600}
+.wiz-badge.ext{background:var(--fill);color:var(--text-2)}
+.wiz-title{font:700 clamp(24px,3.2vw,32px)/1.12 var(--font-display);margin:0}
+.wiz-sub{font-size:14px;line-height:1.5;color:var(--text-2);margin:0}
+.wiz-prog{display:grid;gap:8px}
+.wiz-prog-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--text-3)}
+.wiz-prog-meta b{color:var(--text);font-weight:600}
+.wiz-bar{height:6px;border-radius:999px;background:var(--fill-2);overflow:hidden}
+.wiz-bar>span{display:block;height:100%;border-radius:inherit;background:var(--accent-fill);transition:width .24s var(--ease-out)}
+.wiz-card{padding:22px;display:grid;gap:20px}
+.wiz-sec{display:grid;gap:10px}
+.wiz-sec+.wiz-sec{padding-top:18px;border-top:1px solid var(--line)}
+.wiz-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wiz-sec-head h2{font:600 16px/1.25 var(--font-display);margin:0}
+.wiz-sec-head span{font-size:12.5px;color:var(--text-3)}
+.wiz-chips{display:flex;flex-wrap:wrap;gap:8px}
+.wiz-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:10px;background:var(--fill);border:1px solid transparent;color:var(--text-2);font-size:13.5px;font-weight:500;cursor:pointer;text-align:left;transition:background-color .14s var(--ease),border-color .14s var(--ease),color .14s var(--ease)}
+.wiz-chip:hover{background:var(--fill-2);color:var(--text)}
+.wiz-chip[aria-pressed="true"]{background:var(--primary-soft);border-color:var(--primary-line);color:var(--primary);font-weight:600}
+.wiz-grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wiz-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wiz-hours{display:grid;gap:8px}
+.wiz-hour-row{display:grid;grid-template-columns:120px minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.wiz-hour-row>span{font-size:13.5px;font-weight:500;color:var(--text-2)}
+.wiz-hour-row>em{font-style:normal;color:var(--text-3);font-size:13px}
+.wiz-periods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wiz-period{display:grid;gap:3px;padding:14px 16px;border-radius:12px;background:var(--fill);border:1px solid transparent;text-align:left;cursor:pointer;transition:border-color .14s var(--ease),background-color .14s var(--ease)}
+.wiz-period:hover{background:var(--fill-2)}
+.wiz-period[aria-pressed="true"]{background:var(--primary-soft);border-color:var(--primary-line)}
+.wiz-period b{font-size:15px;font-weight:600;color:var(--text)}
+.wiz-period[aria-pressed="true"] b{color:var(--primary)}
+.wiz-period small{font-size:12.5px;color:var(--text-3);line-height:1.35}
+.wiz-details{border-radius:12px;background:var(--fill);padding:12px 14px}
+.wiz-details summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wiz-details summary::-webkit-details-marker{display:none}
+.wiz-details-body{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:13px;line-height:1.5;color:var(--text-2)}
+.wiz-details-body p{margin:0}
+.wiz-details-body b{color:var(--text)}
+.wiz-srv-list{display:grid;gap:8px}
+.wiz-srv-row{display:grid;grid-template-columns:minmax(0,1.2fr) 92px minmax(0,1fr);gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--fill)}
+.wiz-srv-row>b{font-size:13.5px;font-weight:500;color:var(--text)}
+.wiz-srv-row .input{min-height:38px;padding:0 10px;font-size:13.5px}
+.wiz-srv-sum{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:8px;background:var(--fill);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-2)}
+.wiz-srv-sum.ok{background:rgba(46,204,113,.14);color:var(--ok)}
+.wiz-split-box{display:grid;gap:10px;padding:14px 16px;border-radius:12px;background:var(--fill)}
+.wiz-split-vals{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.wiz-split-vals b{font-variant-numeric:tabular-nums;color:var(--primary)}
+.wiz-range{width:100%;accent-color:var(--primary);cursor:pointer;height:6px}
+.wiz-season{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.wiz-month{display:grid;gap:4px;justify-items:center;padding:10px 6px;border-radius:10px;background:var(--fill);border:1px solid transparent;cursor:pointer;transition:border-color .14s var(--ease),background-color .14s var(--ease)}
+.wiz-month:hover{background:var(--fill-2)}
+.wiz-month span{font-size:12px;font-weight:500;color:var(--text-3)}
+.wiz-month b{font:700 17px/1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
+.wiz-month[data-lvl="1"]{opacity:.7}
+.wiz-month[data-lvl="4"]{background:rgba(255,112,51,.12);border-color:rgba(255,112,51,.25)}
+.wiz-month[data-lvl="4"] b{color:var(--primary)}
+.wiz-month[data-lvl="5"]{background:var(--primary-soft);border-color:var(--primary-line)}
+.wiz-month[data-lvl="5"] b{color:var(--primary)}
+.wiz-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:4px}
+.wiz-foot-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.an-req-banner{padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center;border-color:var(--primary-line)}
+.an-req-banner-main{display:grid;gap:4px;min-width:0}
+.an-req-banner-main b{font-size:15.5px;font-weight:600;color:var(--text)}
+.an-req-banner-main p{margin:0;font-size:13.5px;color:var(--text-2);line-height:1.45}
+.an-req-banner-acts{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:720px){
+  .wiz-grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wiz-grid3{grid-template-columns:minmax(0,1fr)}
+  .wiz-srv-row{grid-template-columns:minmax(0,1fr) 84px}
+  .wiz-srv-row select{grid-column:1 / -1}
+  .wiz-season{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .an-req-banner{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  .wiz-card{padding:16px}
+  .wiz-hour-row{grid-template-columns:86px minmax(0,1fr) auto minmax(0,1fr);gap:6px}
+  .wiz-periods{grid-template-columns:minmax(0,1fr)}
+  .wiz-season{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wiz-foot{flex-direction:column-reverse;align-items:stretch}
+  .wiz-foot .btn,.wiz-foot-r .btn{width:100%;justify-content:center}
+  .wiz-foot-r{flex-direction:column;align-items:stretch}
+}
 </style>
 </head>
 <body>
@@ -199,13 +285,148 @@ function loadAnScope() {
 function saveAnScope() {
   try { sessionStorage.setItem("sous-an-scope", JSON.stringify({ city: state.city, district: state.district, period: state.period })); } catch {}
 }
+const WIZ_FORMATS = [
+  "Ручная мойка",
+  "Туннельная / конвейерная мойка",
+  "Самообслуживание",
+  "Детейлинг-студия",
+  "Автосервис / ТО и ремонт",
+  "Шиномонтаж",
+  "Другое"
+];
+const WIZ_SERVICE_TIMES = [
+  "до 30 мин",
+  "30–60 мин",
+  "1–2 ч",
+  "2–4 ч",
+  "более 4 ч",
+  "По-разному"
+];
+const WIZ_CHECKS = [
+  "до 1 000 ₽",
+  "1 000–3 000 ₽",
+  "3 000–10 000 ₽",
+  "10 000–30 000 ₽",
+  "более 30 000 ₽",
+  "Не знаю"
+];
+const WIZ_PERIODS = [
+  ["Неделя", "Главное — погода и трафик"],
+  ["Месяц", "Сезонность и текущая загрузка"],
+  ["Квартал", "Сезонный профиль и планы"],
+  ["Полгода", "Экономика, планы и расширение"]
+];
+const WIZ_GOALS = [
+  "План смен и сотрудников",
+  "Закупки химии и расходников",
+  "Акции и скидки",
+  "Цены",
+  "Найм / расширение",
+  "Другое"
+];
+const WIZ_QUEUES = [
+  ["none", "Очередей нет"],
+  ["peak", "Бывают в пик"],
+  ["refusals", "Бывают отказы из-за загрузки"],
+  ["unknown", "Не знаю"]
+];
+const WIZ_SERVICES_LIST = [
+  ["express", "Экспресс-мойка"],
+  ["complex", "Комплекс / мойка + салон"],
+  ["dryclean", "Химчистка салона"],
+  ["polish", "Полировка"],
+  ["ceramic", "Керамика / воск / PPF"],
+  ["tire", "Шиномонтаж"],
+  ["service", "ТО / мелкий ремонт"],
+  ["other", "Другое"]
+];
+const WIZ_SRV_CHECKS = ["", "до 1 000 ₽", "1–3 тыс. ₽", "3–10 тыс. ₽", "10–30 тыс. ₽", "30+ тыс. ₽"];
+const WIZ_MONTHS = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
+const WIZ_IDLE_REASONS = ["Нехватка персонала", "Слабый поток", "Ремонт оборудования", "Простоя нет"];
+const WIZ_VAR_COSTS = ["до 30%", "30–50%", "50–70%", "более 70%", "Не знаю"];
+const WIZ_CONTRACTS = ["Такси / каршеринг / доставка", "Абонементы / подписки", "Только розничные клиенты"];
+
+function defaultWiz() {
+  const today = new Date().toLocaleDateString("ru-RU");
+  const u = typeof roleAccountProfile === "function" && state.role !== "guest" ? roleAccountProfile(state.role) : null;
+  const services = {};
+  WIZ_SERVICES_LIST.forEach(([k]) => { services[k] = { share: "", check: "" }; });
+  return {
+    step: 1,
+    extended: false,
+    address: "",
+    filler: u?.name || "",
+    date: today,
+    formats: [],
+    formatOther: "",
+    postsWash: "",
+    postsDetail: "",
+    postsService: "",
+    postsOther: "",
+    hoursWkFrom: "09:00", hoursWkTo: "21:00",
+    hoursSatFrom: "09:00", hoursSatTo: "21:00",
+    hoursSunFrom: "10:00", hoursSunTo: "20:00",
+    carsWk: "", carsSat: "", carsSun: "",
+    serviceTime: "",
+    serviceTimeMain: "",
+    avgCheckBand: "",
+    capWk: "", capSat: "", capSun: "",
+    period: "Месяц",
+    goals: [],
+    goalOther: "",
+    queue: "",
+    queuePeakNote: "",
+    queueRefusalNote: "",
+    /* Расширение (шаги 5–7) */
+    services,
+    serviceOtherName: "",
+    bookingPct: 50,
+    regularShare: "",
+    regularFreq: "",
+    crews: "", masters: "", shiftsPerDay: "",
+    peakBoost: "",
+    idleReasons: [],
+    season: [2, 2, 3, 4, 5, 4, 4, 4, 3, 4, 3, 3],
+    varCosts: "",
+    contracts: [],
+    planPromo: "", planExpand: "", planRepair: "", planPrice: "", planOther: "",
+    adsMode: "",
+    adsNextMonth: ""
+  };
+}
+function loadWiz() {
+  try {
+    const raw = sessionStorage.getItem("sous-an-wiz");
+    if (!raw) return defaultWiz();
+    const parsed = JSON.parse(raw);
+    const base = defaultWiz();
+    return { ...base, ...parsed, services: { ...base.services, ...(parsed.services || {}) }, season: Array.isArray(parsed.season) && parsed.season.length === 12 ? parsed.season : base.season };
+  } catch { return defaultWiz(); }
+}
+function saveWiz() {
+  try { sessionStorage.setItem("sous-an-wiz", JSON.stringify(state.wiz)); } catch {}
+}
+function loadSavedRequest() {
+  try {
+    const raw = localStorage.getItem("sous-an-last-req");
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+function saveLastRequest(req) {
+  try {
+    if (req) localStorage.setItem("sous-an-last-req", JSON.stringify(req));
+    else localStorage.removeItem("sous-an-last-req");
+  } catch {}
+}
+
 const savedScope = loadAnScope();
 Object.assign(state, {
   city: AN_CITIES.includes(savedScope.city) ? savedScope.city : "Москва",
   district: savedScope.district || "Все районы",
   period: PERIODS.includes(savedScope.period) ? savedScope.period : "Месяц",
   anTab: "overview",
-  locRequest: null,
+  locRequest: loadSavedRequest(),
+  wiz: loadWiz(),
   rent: 180000,
   avgCheck: 12000
 });
@@ -321,53 +542,275 @@ function trendChartSvg(cur) {
   </svg>`;
 }
 
-function renderAddressRequest() {
-  const req = state.locRequest;
-  const formOrStatus = req
-    ? `<div class="an-req-status">
-        <span class="verified" style="color:var(--ok);font-weight:600">${icon("check")}Запрос принят в обработку</span>
-        <h3>Отчёт по локации готовится</h3>
-        <p>Адрес: <b>${esc(req.address)}</b>. Период прогноза: <b>${esc(req.period)}</b>. Вводные учтены (${esc(req.cars)} авто/день, средний чек ${fmt(req.check)} ₽). Персональный отчёт и прогноз по трафику и выручке будут готовы <b>в течение 3 часов</b> и появятся в личном кабинете.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
-          <button type="button" class="btn primary" data-act="an-tab" data-tab="overview">Открыть показатели по району</button>
-          <button type="button" class="btn" data-act="req-new">Новый запрос</button>
-        </div>
-      </div>`
-    : `<form class="an-req-form" id="loc-req-form" data-act-submit="loc-req-send">
-        <label class="field"><span>Адрес объекта</span><input class="input" name="address" required placeholder="Например, Москва, Мичуринский проспект, 59" value="${esc(state.city)}, "></label>
+function wizServicesSum(w) {
+  return WIZ_SERVICES_LIST.reduce((s, [k]) => s + (Number(String(w.services?.[k]?.share || "").replace(/\D/g, "")) || 0), 0);
+}
+
+function renderWizard() {
+  document.body.className = "detail-page";
+  document.title = "Новая аналитика · СОУС";
+  const w = state.wiz;
+  const isExt = w.step > 4;
+  const totalSteps = isExt ? 7 : 4;
+  const stepTitles = [
+    "",
+    "Объект и формат бизнеса",
+    "Режим работы и поток машин",
+    "Средний чек, ёмкость и очереди",
+    "Период и цель прогноза",
+    "Услуги, запись и постоянные клиенты",
+    "Персонал, сезонность и экономика",
+    "Договорные клиенты, планы и реклама"
+  ];
+  const pct = Math.round((w.step / totalSteps) * 100);
+  const chip = (field, val, label, multi = false) => {
+    const on = multi ? (Array.isArray(w[field]) && w[field].includes(val)) : (w[field] === val);
+    return `<button type="button" class="wiz-chip" data-act="${multi ? "wiz-multi" : "wiz-pick"}" data-f="${field}" data-v="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`;
+  };
+
+  let body = "";
+  if (w.step === 1) {
+    body = `
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>Объект</h2><span>Точные суммы, ИНН и ОГРН не нужны</span></div>
+        <label class="field"><span>Адрес объекта *</span><input class="input" data-wf="address" required value="${esc(w.address)}" placeholder="Например, Москва, Мичуринский проспект, 59"></label>
         <div class="grid2">
-          <div class="field"><span>Период прогноза</span>${dd({ key: "req-period", name: "period", value: state.period, options: PERIODS, label: "Период прогноза" })}</div>
-          <label class="field"><span>Средний чек в день, ₽</span><input class="input num" name="check" inputmode="numeric" required value="11500" placeholder="11 500"></label>
+          <label class="field"><span>Кто заполняет</span><input class="input" data-wf="filler" value="${esc(w.filler)}" placeholder="Имя или должность"></label>
+          <label class="field"><span>Дата</span><input class="input" data-wf="date" value="${esc(w.date)}" placeholder="18.12.2026"></label>
+        </div>
+      </div>
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>1. Формат бизнеса</h2><span>Можно несколько</span></div>
+        <div class="wiz-chips">${WIZ_FORMATS.map((f) => chip("formats", f, f, true)).join("")}</div>
+        ${w.formats.includes("Другое") ? `<label class="field"><span>Уточните формат</span><input class="input" data-wf="formatOther" value="${esc(w.formatOther)}" placeholder="Например, кузовной ремонт или оклейка"></label>` : ""}
+      </div>
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>2. Посты / боксы / подъёмники</h2><span>Можно примерно</span></div>
+        <div class="wiz-grid4">
+          <label class="field"><span>Мойка, шт.</span><input class="input num" inputmode="numeric" data-wf="postsWash" value="${esc(w.postsWash)}" placeholder="4"></label>
+          <label class="field"><span>Детейлинг, шт.</span><input class="input num" inputmode="numeric" data-wf="postsDetail" value="${esc(w.postsDetail)}" placeholder="2"></label>
+          <label class="field"><span>Подъёмники</span><input class="input num" inputmode="numeric" data-wf="postsService" value="${esc(w.postsService)}" placeholder="0"></label>
+          <label class="field"><span>Другое</span><input class="input" data-wf="postsOther" value="${esc(w.postsOther)}" placeholder="—"></label>
+        </div>
+      </div>`;
+  } else if (w.step === 2) {
+    body = `
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>3. Часы работы</h2><span>Формат 09:00 – 21:00</span></div>
+        <div class="wiz-hours">
+          <div class="wiz-hour-row"><span>Будни</span><input class="input num" data-wf="hoursWkFrom" value="${esc(w.hoursWkFrom)}" placeholder="09:00"><em>до</em><input class="input num" data-wf="hoursWkTo" value="${esc(w.hoursWkTo)}" placeholder="21:00"></div>
+          <div class="wiz-hour-row"><span>Суббота</span><input class="input num" data-wf="hoursSatFrom" value="${esc(w.hoursSatFrom)}" placeholder="09:00"><em>до</em><input class="input num" data-wf="hoursSatTo" value="${esc(w.hoursSatTo)}" placeholder="21:00"></div>
+          <div class="wiz-hour-row"><span>Воскресенье</span><input class="input num" data-wf="hoursSunFrom" value="${esc(w.hoursSunFrom)}" placeholder="10:00"><em>до</em><input class="input num" data-wf="hoursSunTo" value="${esc(w.hoursSunTo)}" placeholder="20:00"></div>
+        </div>
+      </div>
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>4. Сколько машин в день сейчас</h2><span>Можно диапазоном, например «20–30»</span></div>
+        <div class="wiz-grid3">
+          <label class="field"><span>Будни</span><input class="input" data-wf="carsWk" value="${esc(w.carsWk)}" placeholder="15–25"></label>
+          <label class="field"><span>Суббота</span><input class="input" data-wf="carsSat" value="${esc(w.carsSat)}" placeholder="25–35"></label>
+          <label class="field"><span>Воскресенье</span><input class="input" data-wf="carsSun" value="${esc(w.carsSun)}" placeholder="20–30"></label>
+        </div>
+      </div>
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>5. Типичное время обслуживания одной машины</h2><span>Выберите один вариант</span></div>
+        <div class="wiz-chips">${WIZ_SERVICE_TIMES.map((t) => chip("serviceTime", t, t, false)).join("")}</div>
+        ${w.serviceTime === "По-разному" ? `<label class="field"><span>Основная услуга</span><input class="input" data-wf="serviceTimeMain" value="${esc(w.serviceTimeMain)}" placeholder="Например, комплексная мойка 45 мин"></label>` : ""}
+      </div>`;
+  } else if (w.step === 3) {
+    body = `
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>6. Средний чек на один заезд</h2><span>Вилка — точная сумма не нужна</span></div>
+        <div class="wiz-chips">${WIZ_CHECKS.map((c) => chip("avgCheckBand", c, c, false)).join("")}</div>
+      </div>
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>7. Максимальная ёмкость в день</h2><span>Сколько можете обслужить при полной загрузке</span></div>
+        <div class="wiz-grid3">
+          <label class="field"><span>Будни</span><input class="input" data-wf="capWk" value="${esc(w.capWk)}" placeholder="35–40"></label>
+          <label class="field"><span>Суббота</span><input class="input" data-wf="capSat" value="${esc(w.capSat)}" placeholder="40–45"></label>
+          <label class="field"><span>Воскресенье</span><input class="input" data-wf="capSun" value="${esc(w.capSun)}" placeholder="35–40"></label>
+        </div>
+      </div>
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>10. Очереди и отказы</h2><span>Помогает оценить скрытый спрос</span></div>
+        <div class="wiz-chips">${WIZ_QUEUES.map(([k, l]) => chip("queue", k, l, false)).join("")}</div>
+        ${w.queue === "peak" ? `<label class="field"><span>Какие дни и часы пиковые?</span><input class="input" data-wf="queuePeakNote" value="${esc(w.queuePeakNote)}" placeholder="Например, Пт–Сб с 16:00 до 20:00"></label>` : ""}
+        ${w.queue === "refusals" ? `<label class="field"><span>Когда бывают отказы?</span><input class="input" data-wf="queueRefusalNote" value="${esc(w.queueRefusalNote)}" placeholder="Например, выходные и перед праздниками"></label>` : ""}
+      </div>`;
+  } else if (w.step === 4) {
+    body = `
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>8. Период прогноза</h2><span>От периода зависит набор факторов</span></div>
+        <div class="wiz-periods">
+          ${WIZ_PERIODS.map(([p, sub]) => `<button type="button" class="wiz-period" data-act="wiz-pick" data-f="period" data-v="${esc(p)}" aria-pressed="${w.period === p}"><b>${esc(p)}</b><small>${esc(sub)}</small></button>`).join("")}
+        </div>
+      </div>
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>9. Для чего нужен прогноз</h2><span>Можно несколько</span></div>
+        <div class="wiz-chips">${WIZ_GOALS.map((g) => chip("goals", g, g, true)).join("")}</div>
+        ${w.goals.includes("Другое") ? `<label class="field"><span>Своя цель</span><input class="input" data-wf="goalOther" value="${esc(w.goalOther)}" placeholder="Например, обосновать аренду новой точки"></label>` : ""}
+      </div>
+      <details class="wiz-details">
+        <summary><span>Как мы используем ответы и что не спрашиваем</span>${icon("down")}</summary>
+        <div class="wiz-details-body">
+          <p><b>Базовая кривая:</b> посты, часы, поток, время обслуживания, ёмкость и сезонность.</p>
+          <p><b>Собираем сами, без вопросов:</b> погода, автомобильный трафик, пробки, дорожные работы, конкуренты и их цены/рейтинги, население района, экономическая обстановка.</p>
+          <p><b>Не спрашиваем:</b> ИНН, ОГРН, точную выручку, маржу и коммерческую тайну.</p>
+        </div>
+      </details>`;
+  } else if (w.step === 5) {
+    const sum = wizServicesSum(w);
+    body = `
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>11. Основные услуги и доля в выручке</h2><span class="wiz-srv-sum${sum >= 90 && sum <= 110 ? " ok" : ""}" id="wiz-srv-sum">Сумма: ${sum}%</span></div>
+        <div class="wiz-srv-list">
+          ${WIZ_SERVICES_LIST.map(([k, lbl]) => {
+            const row = w.services?.[k] || { share: "", check: "" };
+            return `<div class="wiz-srv-row">
+              <b>${k === "other" ? `<input class="input" data-wf="serviceOtherName" value="${esc(w.serviceOtherName)}" placeholder="Другая услуга">` : esc(lbl)}</b>
+              <input class="input num" inputmode="numeric" data-ws-share="${k}" value="${esc(row.share)}" placeholder="0%">
+              <select class="input" data-ws-check="${k}" aria-label="Вилка чека: ${esc(lbl)}">
+                ${WIZ_SRV_CHECKS.map((opt) => `<option value="${esc(opt)}"${row.check === opt ? " selected" : ""}>${opt || "Чек (вилка)"}</option>`).join("")}
+              </select>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>12. Запись vs свободный заезд</h2><span>Сумма 100%</span></div>
+        <div class="wiz-split-box">
+          <div class="wiz-split-vals">
+            <span>По записи: <b id="wiz-book-v">${w.bookingPct}%</b></span>
+            <span>По факту: <b id="wiz-walk-v">${100 - w.bookingPct}%</b></span>
+          </div>
+          <input class="wiz-range" type="range" min="0" max="100" step="5" data-wf-range="bookingPct" value="${w.bookingPct}" aria-label="Доля по записи">
+        </div>
+      </div>
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>13. Постоянные клиенты</h2><span>Доля и частота возврата</span></div>
+        <div class="wiz-chips">${["Меньше трети", "Около половины", "Больше двух третей"].map((v) => chip("regularShare", v, v, false)).join("")}</div>
+        <div style="font-size:13px;color:var(--text-3);margin-top:4px">Как часто возвращается постоянный клиент:</div>
+        <div class="wiz-chips">${["Раз в неделю", "Раз в 2 недели", "Раз в месяц", "Реже"].map((v) => chip("regularFreq", v, v, false)).join("")}</div>
+      </div>`;
+  } else if (w.step === 6) {
+    body = `
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>14. Персонал</h2><span>Штат и гибкость в пик</span></div>
+        <div class="wiz-grid3">
+          <label class="field"><span>Бригад</span><input class="input num" inputmode="numeric" data-wf="crews" value="${esc(w.crews)}" placeholder="2"></label>
+          <label class="field"><span>Мастеров всего</span><input class="input num" inputmode="numeric" data-wf="masters" value="${esc(w.masters)}" placeholder="8"></label>
+          <label class="field"><span>Смен в день</span><input class="input num" inputmode="numeric" data-wf="shiftsPerDay" value="${esc(w.shiftsPerDay)}" placeholder="1"></label>
+        </div>
+        <div style="font-size:13px;color:var(--text-3);margin-top:4px">Можно ли усилить пик (выходные, праздники):</div>
+        <div class="wiz-chips">${["Да, легко", "С трудом", "Нет, штат фиксированный"].map((v) => chip("peakBoost", v, v, false)).join("")}</div>
+        <div style="font-size:13px;color:var(--text-3);margin-top:4px">Типичные причины простоя (можно несколько):</div>
+        <div class="wiz-chips">${WIZ_IDLE_REASONS.map((v) => chip("idleReasons", v, v, true)).join("")}</div>
+      </div>
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>15. Сезонность по месяцам</h2><span>Нажмите на месяц: 1 — пусто, 5 — в потолок</span></div>
+        <div class="wiz-season">
+          ${WIZ_MONTHS.map((m, idx) => {
+            const lvl = w.season[idx] || 3;
+            return `<button type="button" class="wiz-month" data-act="wiz-month" data-idx="${idx}" data-lvl="${lvl}" aria-label="${m}: загрузка ${lvl} из 5"><span>${m}</span><b>${lvl}</b></button>`;
+          }).join("")}
+        </div>
+      </div>
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>16. Экономика услуги</h2><span>Доля переменных расходов в чеке (химия, вода, расходники, сдельная оплата)</span></div>
+        <div class="wiz-chips">${WIZ_VAR_COSTS.map((v) => chip("varCosts", v, v, false)).join("")}</div>
+      </div>`;
+  } else if (w.step === 7) {
+    body = `
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>17. Договорные клиенты</h2><span>Можно несколько</span></div>
+        <div class="wiz-chips">${WIZ_CONTRACTS.map((v) => chip("contracts", v, v, true)).join("")}</div>
+      </div>
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>18. Планы на 6 месяцев</h2><span>Коротко, по желанию</span></div>
+        <div class="grid2">
+          <label class="field"><span>Акции</span><input class="input" data-wf="planPromo" value="${esc(w.planPromo)}" placeholder="Например, весенняя химчистка −15%"></label>
+          <label class="field"><span>Новый пост / расширение</span><input class="input" data-wf="planExpand" value="${esc(w.planExpand)}" placeholder="Например, +1 пост детейлинга в мае"></label>
         </div>
         <div class="grid2">
-          <label class="field"><span>Средняя проходимость, авто/день</span><input class="input num" name="cars" inputmode="numeric" required value="22" placeholder="22"></label>
-          <label class="field"><span>Основной сегмент авто</span><input class="input" name="segment" placeholder="Например, средний+ и премиум" value="Средний+ и премиум"></label>
+          <label class="field"><span>Ремонт / закрытие</span><input class="input" data-wf="planRepair" value="${esc(w.planRepair)}" placeholder="Нет или даты"></label>
+          <label class="field"><span>Смена цен</span><input class="input" data-wf="planPrice" value="${esc(w.planPrice)}" placeholder="Например, +10% с апреля"></label>
         </div>
-        <label class="field"><span>Часто запрашиваемые услуги</span><input class="input" name="services" placeholder="Мойка, химчистка, полировка, PPF" value="Комплексная мойка, химчистка, полировка"></label>
-        <div><button type="submit" class="btn primary lg">Заказать расчёт по локации</button></div>
-      </form>`;
-  return `<div class="an-req-grid">
-    <section class="panel">
-      <div class="panel-head"><h2>Персональный прогноз по адресу</h2></div>
-      <p class="prose" style="margin-bottom:16px">Укажите адрес точки и текущие показатели. Система сопоставит их с трафиком, погодой, плотностью конкурентов и платёжеспособностью в округе.</p>
-      ${formOrStatus}
+        <label class="field"><span>Другое</span><input class="input" data-wf="planOther" value="${esc(w.planOther)}" placeholder="Любые важные планы"></label>
+      </div>
+      <div class="wiz-sec">
+        <div class="wiz-sec-head"><h2>19. Реклама</h2><span>Текущее продвижение и планы</span></div>
+        <div class="wiz-chips">${["Не рекламируюсь", "Отдельные кампании", "Постоянный бюджет"].map((v) => chip("adsMode", v, v, false)).join("")}</div>
+        <div style="font-size:13px;color:var(--text-3);margin-top:4px">Планируете ли кампанию в ближайший месяц:</div>
+        <div class="wiz-chips">${["Да", "Нет", "Не знаю"].map((v) => chip("adsNextMonth", v, v, false)).join("")}</div>
+      </div>`;
+  }
+
+  let footRight = "";
+  if (w.step < 4) {
+    footRight = `<button type="button" class="btn primary" data-act="wiz-next">Далее${icon("right")}</button>`;
+  } else if (w.step === 4) {
+    footRight = `<button type="button" class="btn" data-act="wiz-extend">Уточнить прогноз (+3 шага)</button>
+      <button type="button" class="btn primary" data-act="wiz-submit" data-mode="express">${icon("check")}Отправить экспресс-заявку</button>`;
+  } else if (w.step < 7) {
+    footRight = `<button type="button" class="btn primary" data-act="wiz-next">Далее${icon("right")}</button>`;
+  } else {
+    footRight = `<button type="button" class="btn primary" data-act="wiz-submit" data-mode="extended">${icon("check")}Отправить расширенную заявку</button>`;
+  }
+
+  return `<div class="wrap"><div class="wiz-wrap">
+    <div class="wiz-top">
+      <div class="wiz-top-row">
+        <a class="back" href="#/">${icon("back")}Аналитика для бизнеса</a>
+        <span class="wiz-badge${isExt ? " ext" : ""}">${isExt ? "Расширение · по желанию" : "Экспресс-заявка · 2–3 мин"}</span>
+      </div>
+      <h1 class="wiz-title">Новая аналитика</h1>
+      <p class="wiz-sub">Можно диапазоном («20–30»), можно «Не знаю», можно несколько вариантов. Точные суммы, ИНН и ОГРН не нужны.</p>
+      <div class="wiz-prog">
+        <div class="wiz-prog-meta">
+          <b>Этап ${w.step} из ${totalSteps} · ${esc(stepTitles[w.step])}</b>
+          <span class="num">${pct}%</span>
+        </div>
+        <div class="wiz-bar"><span style="width:${pct}%"></span></div>
+      </div>
+    </div>
+
+    <section class="panel wiz-card">
+      ${body}
+      <div class="wiz-foot">
+        <button type="button" class="btn" data-act="wiz-prev">${icon("back")}${w.step === 1 ? "Отмена" : "Назад"}</button>
+        <div class="wiz-foot-r">${footRight}</div>
+      </div>
     </section>
-    <aside class="panel" style="display:grid;gap:12px">
-      <h2 style="margin:0">Что войдёт в отчёт</h2>
-      <ul class="bullets">
-        <li>${icon("check")}<span>Прогноз потока автомобилей на неделю, месяц, квартал или полгода</span></li>
-        <li>${icon("check")}<span>Оценка возможной выручки и оптимального среднего чека по локации</span></li>
-        <li>${icon("check")}<span>Какие услуги выгодно включать в прайс, а какие не окупятся</span></li>
-        <li>${icon("check")}<span>Готовность отчёта в течение 3 часов после отправки вводных</span></li>
-      </ul>
-      <button type="button" class="btn block" data-act="an-tab" data-tab="overview">Открыть показатели по району</button>
-    </aside>
-  </div>`;
+  </div></div>`;
+}
+
+function requestSummaryModal() {
+  const req = state.locRequest;
+  if (!req) return;
+  const rows = [
+    ["Адрес объекта", req.address],
+    ["Тип заявки", req.mode === "extended" ? "Расширенная (высокая точность)" : "Экспресс-заявка"],
+    ["Период прогноза", req.period],
+    ["Формат", req.formats?.length ? req.formats.join(", ") : "Не указан"],
+    ["Средний чек (вилка)", req.avgCheckBand || "Не указан"],
+    ["Поток в будни / сб / вс", [req.carsWk, req.carsSat, req.carsSun].filter(Boolean).join(" / ") || "Не указан"],
+    ["Цели прогноза", req.goals?.length ? req.goals.join(", ") : "Не указаны"]
+  ];
+  openModal(`${mHead("Заявка на прогноз принята", `Отправлена ${req.submittedAt || "сегодня"} · готовность в течение 3 часов`)}
+    <div class="m-body">
+      <div class="note">${icon("check")}<p>Система сопоставит ваши вводные с погодой, трафиком, пробками, конкурентами и экономикой района. Готовый отчёт появится в этом разделе и в личном кабинете.</p></div>
+      <div style="display:grid;gap:8px">
+        ${rows.map(([k, v]) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px"><span style="color:var(--text-3)">${esc(k)}</span><b style="text-align:right;color:var(--text)">${esc(v)}</b></div>`).join("")}
+      </div>
+    </div>
+    <div class="m-foot">
+      <button type="button" class="btn" data-act="new-analytics">Создать ещё одну</button>
+      <button type="button" class="btn primary" data-act="close">Готово</button>
+    </div>`);
 }
 
 function renderOverview() {
   document.body.className = "catalog-page";
-  document.title = "Аналитика рынка · СОУС";
+  document.title = "Аналитика для бизнеса · СОУС";
   saveAnScope();
   const cur = currentDistrictInfo();
   const calc = calcProfit();
@@ -376,27 +819,37 @@ function renderOverview() {
   const districtOpts = ["Все районы", ...DISTRICTS.map((d) => d.name)];
   const isGuest = state.role === "guest";
   const hasSub = !isGuest && SousStore.getProfileSub().active;
-  const isReq = !isGuest && state.anTab === "request";
-  const showPaywall = !isGuest && !hasSub && isReq;
+
+  const reqBanner = !state.locRequest ? "" : `<section class="panel an-req-banner" aria-label="Активная заявка на прогноз">
+    <div class="an-req-banner-main">
+      <span class="verified" style="color:var(--ok);font-size:12.5px;font-weight:600">${icon("check")}Заявка на прогноз принята · ${state.locRequest.mode === "extended" ? "Расширенная" : "Экспресс"}</span>
+      <b>${esc(state.locRequest.address)}</b>
+      <p>Период: ${esc(state.locRequest.period)}${state.locRequest.avgCheckBand ? ` · Чек: ${esc(state.locRequest.avgCheckBand)}` : ""}. Отчёт будет готов в течение 3 часов.</p>
+    </div>
+    <div class="an-req-banner-acts">
+      <button type="button" class="btn sm" data-act="req-summary">Сводка</button>
+      <button type="button" class="btn sm primary" data-act="new-analytics">${icon("plus")}Новая аналитика</button>
+    </div>
+  </section>`;
 
   const guestBanner = !isGuest ? "" : `<section class="panel an-state-card" aria-label="Пример отчёта и вход">
     <div class="an-state-main">
       <span class="an-state-kicker">Пример отчёта · ${esc(state.city)}</span>
-      <h2>Прогноз по вашему адресу доступен после входа</h2>
-      <p>Сейчас показана сводка по районам города. Войдите в аккаунт, чтобы рассчитать показатели для конкретной точки и выгрузить отчёт.</p>
+      <h2>Прогнозирование спроса и доходов по вашей локации</h2>
+      <p>Сейчас показана сводка по районам города. Нажмите «Новая аналитика», чтобы заполнить экспресс-анкету (2–3 минуты) по адресу вашего объекта.</p>
     </div>
     <div class="an-state-side">
-      <a class="btn primary" href="${pageHref("/login")}" data-act="auth-full">Войти</a>
+      <a class="btn primary" href="#/new">${icon("plus")}Новая аналитика</a>
     </div>
   </section>`;
 
-  const subBanner = (isGuest || hasSub || isReq) ? "" : `<section class="panel an-state-card" aria-label="Подключение подписки">
+  const subBanner = (isGuest || hasSub) ? "" : `<section class="panel an-state-card" aria-label="Подключение подписки">
     <div class="an-state-main">
       <span class="an-state-kicker">Пример отчёта · Тариф «Профессиональный»</span>
       <h2>Полная аналитика и прогноз по адресу</h2>
       <ul class="bullets">
         <li>${icon("check")}<span>Спрос, средний чек и конкуренты по всем районам</span></li>
-        <li>${icon("check")}<span>Расчёт трафика и выручки по конкретному адресу за 3 часа</span></li>
+        <li>${icon("check")}<span>Персональный прогноз потока и прибыли по адресу за 3 часа</span></li>
         <li>${icon("check")}<span>Рекомендации по услугам и выгрузка PDF-отчёта</span></li>
       </ul>
     </div>
@@ -405,20 +858,6 @@ function renderOverview() {
       <a class="btn primary" href="${pageHref("/dashboard/#/billing")}">Подключить подписку</a>
     </div>
   </section>`;
-
-  const paywallHtml = !showPaywall ? "" : `<div class="an-paywall">
-    <h2>Прогноз по адресу</h2>
-    <p>Расчёт потока автомобилей, среднего чека и выручки по конкретной локации входит в подписку «Профессиональный».</p>
-    <ul class="bullets">
-      <li>${icon("check")}<span>Трафик и плотность конкурентов вокруг точки</span></li>
-      <li>${icon("check")}<span>Какие услуги выгодно включить в прайс</span></li>
-      <li>${icon("check")}<span>Готовый PDF-отчёт в личном кабинете за 3 часа</span></li>
-    </ul>
-    <div class="an-paywall-foot">
-      <div class="an-paywall-price num">2 990 ₽ <small>/ мес</small></div>
-      <a class="btn primary" href="${pageHref("/dashboard/#/billing")}">Подключить подписку</a>
-    </div>
-  </div>`;
 
   const recSteps = cur.noData ? [] : [
     `Химчистка в районе «${cur.name}» растёт быстрее остальных услуг (${cur.chemGrowth}) — имеет смысл сделать на неё упор.`,
@@ -436,26 +875,20 @@ function renderOverview() {
       ${cur.noData ? "" : `<button type="button" class="btn sm" data-act="open-report">Открыть отчёт</button>`}
     </div>
     ${cur.noData
-      ? `<div class="note">${icon("info")}<p>По району «${esc(cur.name)}» недостаточно данных для рекомендаций. Выберите другой район или закажите расчёт по точному адресу.</p></div>`
+      ? `<div class="note">${icon("info")}<p>По району «${esc(cur.name)}» недостаточно данных для рекомендаций. Выберите другой район или создайте новую аналитику по точному адресу.</p></div>`
       : `<div class="an-rep-steps">${recSteps.map((s, i) => `<div class="an-rep-step"><b>0${i + 1}</b><span>${esc(s)}</span></div>`).join("")}</div>`}
   </section>`;
 
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">
-        <h1>Аналитика рынка</h1>
+        <h1>Аналитика для бизнеса</h1>
         <div class="an-head-acts">
           <a class="an-q-link" href="#/guide">${icon("info")}Справка</a>
-          ${hasSub ? `<button type="button" class="btn primary" data-act="open-report">${icon("download")}Скачать отчёт</button>` : ""}
+          <button type="button" class="btn primary" data-act="new-analytics">${icon("plus")}Новая аналитика</button>
         </div>
       </div>
-      <p class="lead">${hasSub ? "Спрос, средний чек и динамика заявок по районам города" : "Спрос, средний чек, сезонность и свободные ниши по районам города"}</p>
-      ${isGuest ? "" : `<div class="an-mode-bar">
-        <div class="tabs" role="tablist" aria-label="Разделы аналитики">
-          <button type="button" class="tab" role="tab" aria-selected="${!isReq}" data-act="an-tab" data-tab="overview">${hasSub ? "Показатели по району" : "Пример отчёта"}</button>
-          <button type="button" class="tab" role="tab" aria-selected="${isReq}" data-act="an-tab" data-tab="request">Прогноз по адресу</button>
-        </div>
-      </div>`}
-      ${isReq ? "" : `<div class="an-toolbar">
+      <p class="lead">Прогнозирование спроса и доходов по локации, средний чек и динамика заявок по районам</p>
+      <div class="an-toolbar">
         <div class="an-filters">
           ${dd({ key: "city", value: state.city, options: AN_CITIES, iconName: "pin", variant: "compact", label: "Город" })}
           ${dd({ key: "district", value: state.district, options: districtOpts, variant: "compact", label: "Район" })}
@@ -463,15 +896,15 @@ function renderOverview() {
         <div class="tabs" role="group" aria-label="Период анализа">
           ${PERIODS.map((p) => `<button type="button" class="tab" data-act="period" data-v="${p}" aria-selected="${state.period === p}">${p}</button>`).join("")}
         </div>
-      </div>`}
+      </div>
     </div></section>
 
-    <div class="wrap an-wrap an-paywall-wrap">
+    <div class="wrap an-wrap">
+      ${reqBanner}
       ${guestBanner}
       ${subBanner}
-      ${paywallHtml}
-      <div class="${showPaywall ? "an-blur" : ""}"${showPaywall ? ' inert aria-hidden="true"' : ""} style="display:grid;gap:16px">
-      ${isReq ? renderAddressRequest() : `<section class="panel an-hero" aria-label="Ключевые показатели и динамика">
+      <div style="display:grid;gap:16px">
+      <section class="panel an-hero" aria-label="Ключевые показатели и динамика">
         <div class="an-metrics">
           <div class="an-metric">
             <div class="an-metric-top"><span class="an-metric-lbl">Заявки на услуги</span>${!cur.noData ? `<span class="an-delta ok">${esc(cur.chemGrowth)}</span>` : `<span class="an-delta muted">Нет данных</span>`}</div>
@@ -556,7 +989,7 @@ function renderOverview() {
           <small id="calc-payback">${calc.noData ? "Выберите активный район" : (calc.payback ? `Окупаемость ${calc.payback} мес.` : "Увеличьте чек или снизьте аренду")}</small>
         </div>
       </section>
-      ${recsSection}`}
+      ${recsSection}
       </div>
     </div>`;
 }
@@ -612,6 +1045,35 @@ function reportModal() {
 }
 
 document.addEventListener("input", (e) => {
+  const wf = e.target.dataset.wf;
+  if (wf) {
+    state.wiz[wf] = e.target.value;
+    saveWiz();
+    return;
+  }
+  const wfr = e.target.dataset.wfRange;
+  if (wfr === "bookingPct") {
+    const v = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+    state.wiz.bookingPct = v;
+    saveWiz();
+    const bEl = $("#wiz-book-v"), wEl = $("#wiz-walk-v");
+    if (bEl) bEl.textContent = `${v}%`;
+    if (wEl) wEl.textContent = `${100 - v}%`;
+    return;
+  }
+  const wsShare = e.target.dataset.wsShare;
+  if (wsShare) {
+    if (!state.wiz.services[wsShare]) state.wiz.services[wsShare] = { share: "", check: "" };
+    state.wiz.services[wsShare].share = e.target.value;
+    saveWiz();
+    const sum = wizServicesSum(state.wiz);
+    const sEl = $("#wiz-srv-sum");
+    if (sEl) {
+      sEl.textContent = `Сумма: ${sum}%`;
+      sEl.classList.toggle("ok", sum >= 90 && sum <= 110);
+    }
+    return;
+  }
   const key = e.target.dataset.calc;
   if (!key) return;
   state[key] = e.target.value;
@@ -622,34 +1084,25 @@ document.addEventListener("input", (e) => {
   if (bEl) bEl.textContent = calc.noData ? "Выберите активный район" : (calc.payback ? `Окупаемость ${calc.payback} мес.` : "Увеличьте чек или снизьте аренду");
 });
 
-document.addEventListener("submit", (e) => {
-  if (e.target.dataset.actSubmit === "loc-req-send") {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const num = (v) => Number(String(v || "").replace(/\D/g, "")) || 0;
-    state.locRequest = {
-      address: String(fd.get("address") || "").trim() || `${state.city}, центральный район`,
-      period: String(fd.get("period") || state.period),
-      check: num(fd.get("check")) || 11500,
-      cars: num(fd.get("cars")) || 22,
-      segment: String(fd.get("segment") || "").trim(),
-      services: String(fd.get("services") || "").trim()
-    };
-    render();
-    toast("Запрос отправлен", "Персональный отчёт будет готов в течение 3 часов");
+document.addEventListener("change", (e) => {
+  const wsCheck = e.target.dataset.wsCheck;
+  if (wsCheck) {
+    if (!state.wiz.services[wsCheck]) state.wiz.services[wsCheck] = { share: "", check: "" };
+    state.wiz.services[wsCheck].check = e.target.value;
+    saveWiz();
   }
 });
 
 const PAGE = {
   section: "/analytics",
-  currentPath: () => route().startsWith("/guide") ? "/analytics/guide" : "/analytics",
+  currentPath: () => route().startsWith("/guide") ? "/analytics/guide" : route().startsWith("/new") ? "/analytics/new" : "/analytics",
   render() {
-    $("#app").innerHTML = route().startsWith("/guide") ? renderGuide() : renderOverview();
+    const r = route();
+    $("#app").innerHTML = r.startsWith("/guide") ? renderGuide() : r.startsWith("/new") ? renderWizard() : renderOverview();
   },
   onDD(key, value) {
     if (key === "city") { state.city = value; render(); }
     if (key === "district") { state.district = value; render(); }
-    if (key === "req-period") { state.period = value; }
   },
   authText: {
     report: ["Войдите, чтобы скачать отчёт", "Отчёт сформируется в PDF и сохранится в личном кабинете"]
@@ -669,13 +1122,90 @@ const PAGE = {
     client: "ознакомительный просмотр"
   },
   actions: {
-    "an-tab": (el) => {
-      state.anTab = el.dataset.tab || "overview";
+    "new-analytics": () => {
+      closeModal();
+      state.wiz = defaultWiz();
+      saveWiz();
+      location.hash = "#/new";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    "req-summary": requestSummaryModal,
+    "wiz-pick": (el) => {
+      const f = el.dataset.f, v = el.dataset.v;
+      if (!f) return;
+      state.wiz[f] = state.wiz[f] === v ? "" : v;
+      saveWiz();
       render();
     },
-    "req-new": () => {
-      state.locRequest = null;
+    "wiz-multi": (el) => {
+      const f = el.dataset.f, v = el.dataset.v;
+      if (!f) return;
+      const arr = Array.isArray(state.wiz[f]) ? [...state.wiz[f]] : [];
+      const i = arr.indexOf(v);
+      if (i >= 0) arr.splice(i, 1);
+      else arr.push(v);
+      state.wiz[f] = arr;
+      saveWiz();
       render();
+    },
+    "wiz-month": (el) => {
+      const idx = Number(el.dataset.idx);
+      if (Number.isNaN(idx) || idx < 0 || idx > 11) return;
+      const cur = Number(state.wiz.season[idx]) || 3;
+      state.wiz.season[idx] = cur >= 5 ? 1 : cur + 1;
+      saveWiz();
+      render();
+    },
+    "wiz-prev": () => {
+      if (state.wiz.step <= 1) {
+        location.hash = "#/";
+        return;
+      }
+      state.wiz.step -= 1;
+      saveWiz();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    "wiz-next": () => {
+      if (state.wiz.step === 1 && !String(state.wiz.address || "").trim()) {
+        const inp = $('input[data-wf="address"]');
+        if (inp) { inp.focus(); inp.reportValidity?.(); }
+        toast("Укажите адрес объекта", "Он нужен для анализа трафика и конкурентов", "warn");
+        return;
+      }
+      state.wiz.step = Math.min(7, state.wiz.step + 1);
+      saveWiz();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    "wiz-extend": () => {
+      state.wiz.extended = true;
+      state.wiz.step = 5;
+      saveWiz();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    "wiz-submit": (el) => {
+      const mode = el.dataset.mode === "extended" ? "extended" : "express";
+      if (!String(state.wiz.address || "").trim()) {
+        state.wiz.step = 1;
+        saveWiz();
+        render();
+        toast("Укажите адрес объекта", "Вернули вас на 1-й этап", "warn");
+        return;
+      }
+      const req = {
+        ...state.wiz,
+        mode,
+        submittedAt: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
+      };
+      state.locRequest = req;
+      saveLastRequest(req);
+      if (PERIODS.includes(req.period)) state.period = req.period;
+      location.hash = "#/";
+      render();
+      toast("Заявка на аналитику отправлена", "Персональный прогноз будет готов в течение 3 часов", "ok");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     },
     period: (el) => {
       state.period = el.dataset.v || "Месяц";
