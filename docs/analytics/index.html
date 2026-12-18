@@ -535,7 +535,7 @@ function writeJson(key, val) {
     else storeObj().setItem(key, JSON.stringify(val));
     storageError = "";
   } catch {
-    storageError = "Не удалось сохранить в браузер — данные останутся открытыми до перезагрузки вкладки.";
+    storageError = "Не удалось сохранить в браузер, данные останутся открытыми до перезагрузки вкладки.";
   }
 }
 
@@ -633,8 +633,8 @@ function periodBounds(period, baseIso) {
   }
   const fmtD = (dt) => `${dt.getDate()} ${MONTHS[dt.getMonth()]}`;
   const rangeText = s.getFullYear() === e.getFullYear()
-    ? `${fmtD(s)} — ${fmtD(e)} ${e.getFullYear()}`
-    : `${fmtD(s)} ${s.getFullYear()} — ${fmtD(e)} ${e.getFullYear()}`;
+    ? `${fmtD(s)} – ${fmtD(e)} ${e.getFullYear()}`
+    : `${fmtD(s)} ${s.getFullYear()} – ${fmtD(e)} ${e.getFullYear()}`;
   return { start: s, end: e, wkCount, satCount, sunCount, rangeText };
 }
 
@@ -773,24 +773,24 @@ function computeForecast(req) {
   const goals = req.goals || [];
   if (goals.includes("shifts") && busiest) {
     if (busiest.st.overflow > 0) {
-      recs.push(`${dayPrep(busiest.key)} спрос превышает мощность на ${busiest.st.overflow} машин — на эти часы нужна подменная смена или перенос части записи на ${calmest?.key === "wk" ? "будни" : "соседние дни"}.`);
+      recs.push(`${dayPrep(busiest.key)} спрос превышает мощность на ${busiest.st.overflow} машин: на эти часы нужна подменная смена или перенос части записи на ${calmest?.key === "wk" ? "будни" : "соседние дни"}.`);
     } else if (busiest.st.freeLo != null && busiest.st.freeLo <= 5) {
-      recs.push(`${dayPrep(busiest.key)} запас всего ${fmtRange(busiest.st.freeLo, busiest.st.freeHi, "мест")} — лучше держать полную смену без сокращений.`);
+      recs.push(`${dayPrep(busiest.key)} запас всего ${fmtRange(busiest.st.freeLo, busiest.st.freeHi, "мест")}, лучше держать полную смену без сокращений.`);
     }
   }
   if (goals.includes("supply")) {
     recs.push(`За период ожидается ${fmtRange(servedLo, servedHi, "обслуживаний")}. Подставьте это количество в <a href="${pageHref("/calculator")}">калькулятор расхода химии</a>, чтобы рассчитать закупку в литрах.`);
   }
   if (goals.includes("promos") && calmest && calmest.st.freeLo != null && calmest.st.freeLo > 0) {
-    recs.push(`Свободнее всего ${calmest.key === "wk" ? "в будни" : calmest.label.toLowerCase()} (остаётся ${fmtRange(calmest.st.freeLo, calmest.st.freeHi, "мест")} в день) — скидки и акции эффективнее запускать именно туда.`);
+    recs.push(`Свободнее всего ${calmest.key === "wk" ? "в будни" : calmest.label.toLowerCase()} (остаётся ${fmtRange(calmest.st.freeLo, calmest.st.freeHi, "мест")} в день), скидки и акции эффективнее запускать именно туда.`);
   }
   if (goals.includes("prices") && chk && chk.lo != null) {
     recs.push(`При текущем диапазоне чека ${chk.label} повышение среднего чека на 10% даст дополнительно около ${fmtMoneyRange(Math.round(revLo * 0.1), revHi ? Math.round(revHi * 0.1) : null)} без роста потока.`);
   }
   if (goals.includes("expand") && busiest && busiest.st.loadHi != null) {
     recs.push(busiest.st.loadHi >= 85
-      ? `Пиковая загрузка ${busiest.st.loadHi}% подтверждает упор в мощность — дополнительный пост окупится быстрее в пиковые дни.`
-      : `Сейчас загрузка не превышает ${busiest.st.loadHi}% — перед расширением выгоднее догрузить существующие посты.`);
+      ? `Пиковая загрузка ${busiest.st.loadHi}% подтверждает упор в мощность, дополнительный пост окупится быстрее в пиковые дни.`
+      : `Сейчас загрузка не превышает ${busiest.st.loadHi}%, перед расширением выгоднее догрузить существующие посты.`);
   }
 
   return {
@@ -982,11 +982,11 @@ function renderDayBlock(key, title, d, showCopyBtn) {
         <button type="button" class="an-day-mode" data-act="day-mode" data-day="${key}" data-m="closed" aria-pressed="${closed}">Выходной</button>
       </div>
     </div>
-    ${closed ? `<p class="an-day-closed">В этот день точка закрыта — в расчёте 0 машин и 0 мест.</p>` : `
+    ${closed ? `<p class="an-day-closed">В этот день точка закрыта, в расчёте 0 машин и 0 мест.</p>` : `
       <div class="an-day-grid">
         <div class="field">
           <span>${allDay ? "График" : "Часы работы"}</span>
-          ${allDay ? `<div class="input" style="display:flex;align-items:center;color:var(--text-2)">00:00 — 24:00</div>` : `
+          ${allDay ? `<div class="input" style="display:flex;align-items:center;color:var(--text-2)">00:00 – 24:00</div>` : `
             <div class="an-time-pair">
               ${dd({ key: `d-${key}-from`, value: d.from || "09:00", options: HALF_HOURS, label: `${title}: начало работы` })}
               <em>–</em>
@@ -1073,7 +1073,7 @@ function renderExpressStep(stepNum) {
 
         ${showPosts ? `<div class="an-q" style="padding-top:16px;border-top:1px solid var(--line)">
           <div class="an-q-hd"><h2>Сколько машин можно обслуживать одновременно?</h2></div>
-          <label class="check"><input type="checkbox" data-wf-chk="useTotalPosts"${w.useTotalPosts ? " checked" : ""}><span>Универсальные посты — указать общее число мест</span></label>
+          <label class="check"><input type="checkbox" data-wf-chk="useTotalPosts"${w.useTotalPosts ? " checked" : ""}><span>Универсальные посты: указать общее число мест</span></label>
           ${w.useTotalPosts
             ? `<div class="an-g2">${`<div class="field"><span>Всего рабочих мест</span><div class="num-step" data-min="0" data-max="99" data-step="1"><button type="button" data-act="num-step" data-d="-1" aria-label="Уменьшить">${icon("minus")}</button><input class="num" inputmode="numeric" data-wf="totalPosts" value="${esc(w.totalPosts)}" placeholder="0" aria-label="Всего рабочих мест"><button type="button" data-act="num-step" data-d="1" aria-label="Увеличить">${icon("plus")}</button></div></div>`}</div>`
             : `<div class="an-g2">
@@ -1282,7 +1282,7 @@ function renderDetailsScreen() {
             <summary><span class="an-acc-title">Смены и персонал</span><span class="an-acc-sum${staffSummary !== "Не заполнено" ? " has-val" : ""}">${esc(staffSummary)}</span>${icon("down")}</summary>
             <div class="an-acc-body">
               <div class="an-g3">
-                ${[["crews", "Бригад"], ["masters", "Мастеров всего"], ["shiftsPerDay", "Смен в день"]].map(([k, l]) => `<div class="field"><span>${l}</span><div class="num-step" data-min="0" data-max="200" data-step="1"><button type="button" data-act="num-step" data-d="-1" aria-label="Уменьшить ${l}">${icon("minus")}</button><input class="num" inputmode="numeric" data-det="${k}" value="${esc(d[k])}" placeholder="—" aria-label="${l}"><button type="button" data-act="num-step" data-d="1" aria-label="Увеличить ${l}">${icon("plus")}</button></div></div>`).join("")}
+                ${[["crews", "Бригад"], ["masters", "Мастеров всего"], ["shiftsPerDay", "Смен в день"]].map(([k, l]) => `<div class="field"><span>${l}</span><div class="num-step" data-min="0" data-max="200" data-step="1"><button type="button" data-act="num-step" data-d="-1" aria-label="Уменьшить ${l}">${icon("minus")}</button><input class="num" inputmode="numeric" data-det="${k}" value="${esc(d[k])}" placeholder="0" aria-label="${l}"><button type="button" data-act="num-step" data-d="1" aria-label="Увеличить ${l}">${icon("plus")}</button></div></div>`).join("")}
               </div>
               <div class="field"><span>Можно ли усилить пик (выходные, праздники)?</span>${dd({ key: "det-peak", value: d.peakBoost, options: PEAK_BOOST, label: "Усиление в пик" })}</div>
               <fieldset class="an-fieldset">
@@ -1304,8 +1304,8 @@ function renderDetailsScreen() {
               <div class="an-months">
                 ${MONTHS_SHORT.map((m, idx) => {
                   const v = d.season[idx];
-                  const txt = v ? SEASON_LEVELS[v - 1][1] : "—";
-                  return `<button type="button" class="an-m" data-act="season-cell" data-idx="${idx}"${v ? ` data-lvl="${v}"` : ""} aria-label="${m}: ${v ? `${v} — ${txt}` : "не задано"}"><span>${m}</span><b>${v || "—"}</b><small>${v ? txt : ""}</small></button>`;
+                  const txt = v ? SEASON_LEVELS[v - 1][1] : "нет";
+                  return `<button type="button" class="an-m" data-act="season-cell" data-idx="${idx}"${v ? ` data-lvl="${v}"` : ""} aria-label="${m}: ${v ? `${v}: ${txt}` : "не задано"}"><span>${m}</span><b>${v || "–"}</b><small>${v ? txt : ""}</small></button>`;
                 }).join("")}
               </div>
             </div>
@@ -1392,8 +1392,8 @@ function renderReportView(id, isExample = false) {
     "Расчёт выполнен по сценарию «Если поток останется таким же» на фактические рабочие дни выбранного периода.",
     "В этом примере погода, дорожные работы и трафик района не подключены."
   ];
-  if (fc.unknownDays.length) assumptions.push(`Не указан поток для: ${fc.unknownDays.join(", ")} — эти дни не включены в сумму.`);
-  if (!revText) assumptions.push("Средний чек не указан или выбран вариант «Не знаю» — финансовая оценка скрыта.");
+  if (fc.unknownDays.length) assumptions.push(`Не указан поток для: ${fc.unknownDays.join(", ")}. Эти дни не включены в сумму.`);
+  if (!revText) assumptions.push("Средний чек не указан или выбран вариант «Не знаю», финансовая оценка скрыта.");
 
   return `<div class="wrap an-detail"><div class="an-rep-wrap">
     <a class="back" href="#/">${icon("back")}К прогнозам</a>
@@ -1420,16 +1420,16 @@ function renderReportView(id, isExample = false) {
           <span>машин за ${esc(fc.period.toLowerCase())}</span>
         </div>
         <div class="an-kpi">
-          <b>${fc.loadLo != null ? fmtRange(fc.loadLo, fc.loadHi, "%") : "—"}</b>
+          <b>${fc.loadLo != null ? fmtRange(fc.loadLo, fc.loadHi, "%") : "–"}</b>
           <span>${fc.loadLo != null ? `загрузка за ${esc(fc.period.toLowerCase())}` : "максимум мест не указан"}</span>
         </div>
       </div>
       ${revText ? `<div class="an-econ-line">
         <div>Выручка за ${esc(fc.period.toLowerCase())} (при чеке ${esc(fc.chk.label)}): <b>${esc(revText)}</b>.</div>
         ${afterVarText
-          ? `<div>После переменных расходов (${esc(fc.vc.label)}): <b>${esc(afterVarText)}</b> — до аренды, налогов и постоянных затрат.</div>`
+          ? `<div>После переменных расходов (${esc(fc.vc.label)}): <b>${esc(afterVarText)}</b> (до аренды, налогов и постоянных затрат).</div>`
           : `<div style="color:var(--text-3)">Данных о переменных расходах нет, поэтому результат после затрат не показываем.</div>`}
-      </div>` : `<div class="an-econ-line" style="color:var(--text-3)">Средний чек не указан — оценка выручки недоступна.</div>`}
+      </div>` : `<div class="an-econ-line" style="color:var(--text-3)">Средний чек не указан, оценка выручки недоступна.</div>`}
     </section>
 
     <section class="an-group">
