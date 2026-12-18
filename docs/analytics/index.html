@@ -1091,7 +1091,7 @@ function renderExpressStep(stepNum) {
 
       <section class="an-group">
         <fieldset class="an-fieldset" id="err-formats">
-          <div class="an-q-hd"><legend>Чем занимается точка?</legend><span>Можно несколько</span></div>
+          <div class="an-q-hd"><legend>Чем занимается точка?</legend></div>
           <div class="an-checks">${FORMATS.map(([k, l]) => `<label class="check"><input type="checkbox" data-fmt="${k}"${w.formats.includes(k) ? " checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>
           ${hasOther ? `<label class="field"><span>Свой формат</span><input class="input" data-wf="formatOther" value="${esc(w.formatOther)}" placeholder="Например, кузовной ремонт"></label>` : ""}
           ${err.formats ? `<span class="an-field-err">${esc(err.formats)}</span>` : ""}
@@ -1161,7 +1161,7 @@ function renderExpressStep(stepNum) {
         </fieldset>
 
         <fieldset class="an-fieldset" id="err-goals" style="padding-top:16px;border-top:1px solid var(--line)">
-          <div class="an-q-hd"><legend>Что хотите спланировать?</legend><span>Можно несколько</span></div>
+          <div class="an-q-hd"><legend>Что хотите спланировать?</legend></div>
           <div class="an-checks">${GOALS.map(([k, l]) => `<label class="check"><input type="checkbox" data-goal="${k}"${w.goals.includes(k) ? " checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>
           ${w.goals.includes("other") ? `<label class="field"><span>Своя цель</span><input class="input" data-wf="goalOther" value="${esc(w.goalOther)}" placeholder="Например, оценить окупаемость нового поста"></label>` : ""}
           ${err.goals ? `<span class="an-field-err">${esc(err.goals)}</span>` : ""}
@@ -1203,13 +1203,13 @@ function renderExpressStep(stepNum) {
           ${body}
           <div class="an-form-foot">
             <div class="an-form-btns">${footBtns}</div>
-            <button type="button" class="an-link-btn" data-act="how-we-use">Как используем ответы</button>
           </div>
         </form>
       </div>
       <aside class="an-wiz-aside">
         <div class="an-summary-box">
           <h2>Ваши ответы</h2>
+          <button type="button" class="an-link-btn" style="margin-top:-8px" data-act="how-we-use">Как используем ответы</button>
           <div id="an-sum-desk">${summaryRowsHtml(w)}</div>
         </div>
       </aside>
@@ -1255,7 +1255,6 @@ function renderDetailsScreen() {
       <div class="an-wiz-main">
         <div class="an-step-head">
           <h1 id="step-h1" tabindex="-1">Детали прогноза</h1>
-          <p class="an-hint">Заполните только то, что знаете. Пустые разделы не блокируют расчёт.</p>
         </div>
 
         <form id="an-details-form" novalidate class="an-acc-list">
@@ -1354,7 +1353,7 @@ function renderDetailsScreen() {
               </fieldset>
               ${d.planSelected.length ? `<div class="an-g2">${d.planSelected.map((k) => {
                 const lbl = PLAN_EVENTS.find(([x]) => x === k)?.[1] || k;
-                return `<label class="field"><span>${esc(lbl)}</span><input class="input" data-det-plan="${k}" value="${esc(d.plans[k] || "")}" placeholder="Коротко опишите план"></label>`;
+                return `<label class="field"><span>${esc(lbl)}</span><input class="input" data-det-plan="${k}" value="${esc(d.plans[k] || "")}" placeholder="Опишите план"></label>`;
               }).join("")}</div>` : ""}
               <div class="an-g2" style="padding-top:12px;border-top:1px solid var(--line)">
                 <div class="field"><span>Текущая реклама</span>${dd({ key: "det-ads", value: d.adsMode, options: ADS_MODE, label: "Текущая реклама" })}</div>
@@ -1376,6 +1375,7 @@ function renderDetailsScreen() {
       <aside class="an-wiz-aside">
         <div class="an-summary-box">
           <h2>Ваши ответы</h2>
+          <button type="button" class="an-link-btn" style="margin-top:-8px" data-act="how-we-use">Как используем ответы</button>
           <div id="an-sum-desk">${summaryRowsHtml(w)}</div>
         </div>
       </aside>
