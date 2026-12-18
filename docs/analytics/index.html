@@ -131,20 +131,29 @@
 .an-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .an-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 
-/* Шаг 2: группы по дням (Будни / Суббота / Воскресенье) */
-.an-days{display:grid;gap:16px}
-.an-day-card{padding:20px;border-radius:var(--r-panel);background:var(--surface);display:grid;gap:14px}
-.an-day-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.an-day-head h2{font:600 18px/1.25 var(--font-display);margin:0;color:var(--text)}
-.an-day-modes{display:flex;gap:6px;flex-wrap:wrap}
-.an-day-mode{min-height:36px;padding:0 12px;border-radius:8px;background:var(--fill);color:var(--text-2);font-size:13.5px;font-weight:500;transition:background-color .14s var(--ease),color .14s var(--ease)}
+/* Шаг 2: единая компактная таблица дней */
+.an-days-panel{padding:20px 24px;border-radius:var(--r-panel);background:var(--surface);display:grid;gap:14px}
+.an-days-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.an-days-head h2{font:600 18px/1.25 var(--font-display);margin:0;color:var(--text)}
+.an-days-cols{display:grid;grid-template-columns:112px minmax(0,1.25fr) minmax(0,1fr) 82px;gap:12px;padding:0 0 8px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--text-3)}
+.an-day-row{display:grid;grid-template-columns:112px minmax(0,1.25fr) minmax(0,1fr) 82px;gap:10px 12px;align-items:start;padding:12px 0}
+.an-day-row+.an-day-row{border-top:1px solid var(--line)}
+.an-day-name{display:grid;gap:6px;align-content:start}
+.an-day-name b{font-size:15px;font-weight:600;color:var(--text)}
+.an-day-modes{display:flex;gap:4px;flex-wrap:wrap}
+.an-day-mode{min-height:26px;padding:0 7px;border-radius:6px;background:var(--fill);color:var(--text-3);font-size:12px;font-weight:500;transition:background-color .14s var(--ease),color .14s var(--ease)}
 .an-day-mode:hover{background:var(--fill-2);color:var(--text)}
 .an-day-mode[aria-pressed="true"]{background:var(--seg-on);color:var(--text);font-weight:600;box-shadow:inset 0 1px 0 var(--edge-top)}
-html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-shadow:0 1px 4px rgba(24,26,34,.11)}
-.an-day-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.2fr) minmax(0,.75fr);gap:12px;align-items:start}
-.an-time-pair,.an-range-pair{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);gap:6px;align-items:center}
+html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(24,26,34,.12)}
+.an-day-lbl{display:none;font-size:12.5px;color:var(--text-3);margin-bottom:4px}
+.an-time-pair,.an-range-pair{display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr);gap:4px;align-items:center}
 .an-time-pair>em,.an-range-pair>em{font-style:normal;text-align:center;color:var(--text-3)}
-.an-day-closed{font-size:14px;color:var(--text-3);margin:0}
+.an-day-row .dd-btn{padding:0 8px;font-size:14px;min-height:42px}
+.an-day-row .input{padding:0 10px;font-size:15px;min-height:42px;text-align:center}
+.an-day-unk{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;color:var(--text-3);cursor:pointer}
+.an-day-unk input{width:14px;height:14px;accent-color:var(--primary)}
+.an-day-closed{grid-column:2 / -1;font-size:14px;color:var(--text-3);padding:10px 0;margin:0}
+.an-day-warn{grid-column:1 / -1;margin-top:2px;padding:8px 12px;border-radius:8px;background:rgba(255,112,51,.12);color:var(--primary);font-size:13px}
 
 /* Шаг 3: сетка периодов (не обрезается на 320px!) */
 .an-periods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -248,7 +257,15 @@ html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-s
   .an-wiz-layout{grid-template-columns:minmax(0,1fr);gap:16px}
   .an-wiz-aside{display:none}
   .an-mob-summary{display:block}
-  .an-day-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:720px){
+  .an-days-panel{padding:16px}
+  .an-days-cols{display:none}
+  .an-day-row{grid-template-columns:minmax(0,1fr) 82px;gap:10px}
+  .an-day-name{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .an-day-hours{grid-column:1 / -1}
+  .an-day-lbl{display:block}
+  .an-day-closed{grid-column:1 / -1;padding:2px 0 4px}
 }
 @media (max-width:640px){
   .an-head-row{flex-direction:column;align-items:stretch;gap:12px}
@@ -966,51 +983,48 @@ function updateSummaryLive() {
 }
 
 /* ---------- Экран B: 3 шага экспресс-анкеты ---------- */
-function renderDayBlock(key, title, d, showCopyBtn) {
+function renderDayBlock(key, title, d) {
   const closed = d.mode === "closed";
   const allDay = d.mode === "24h";
   const fNum = parseIntStrict(d.carsFrom), tNum = parseIntStrict(d.carsTo), capNum = parseIntStrict(d.cap);
   const maxDemand = Math.max(fNum ?? 0, tNum ?? 0);
   const capWarn = !closed && !d.carsUnknown && capNum != null && capNum > 0 && maxDemand > capNum;
 
-  return `<section class="an-day-card" aria-label="${title}">
-    <div class="an-day-head">
-      <h2>${title}</h2>
-      <div class="an-day-modes" role="group" aria-label="Режим работы: ${title}">
+  return `<div class="an-day-row" role="group" aria-label="${title}">
+    <div class="an-day-name">
+      <b>${title}</b>
+      <div class="an-day-modes">
         <button type="button" class="an-day-mode" data-act="day-mode" data-day="${key}" data-m="open" aria-pressed="${d.mode === "open"}">Часы</button>
-        <button type="button" class="an-day-mode" data-act="day-mode" data-day="${key}" data-m="24h" aria-pressed="${allDay}">Круглосуточно</button>
-        <button type="button" class="an-day-mode" data-act="day-mode" data-day="${key}" data-m="closed" aria-pressed="${closed}">Выходной</button>
+        <button type="button" class="an-day-mode" data-act="day-mode" data-day="${key}" data-m="24h" aria-pressed="${allDay}">24 ч</button>
+        <button type="button" class="an-day-mode" data-act="day-mode" data-day="${key}" data-m="closed" aria-pressed="${closed}">Вых</button>
       </div>
     </div>
-    ${closed ? `<p class="an-day-closed">В этот день точка закрыта, в расчёте 0 машин и 0 мест.</p>` : `
-      <div class="an-day-grid">
-        <div class="field">
-          <span>${allDay ? "График" : "Часы работы"}</span>
-          ${allDay ? `<div class="input" style="display:flex;align-items:center;color:var(--text-2)">00:00 – 24:00</div>` : `
-            <div class="an-time-pair">
-              ${dd({ key: `d-${key}-from`, value: d.from || "09:00", options: HALF_HOURS, label: `${title}: начало работы` })}
-              <em>–</em>
-              ${dd({ key: `d-${key}-to`, value: d.to || "21:00", options: HALF_HOURS, label: `${title}: окончание работы` })}
-            </div>`}
-        </div>
-        <div class="field">
-          <span>Машин в день (от и до)</span>
-          <div class="an-range-pair">
-            <input class="input num" inputmode="numeric" data-day-f="${key}.carsFrom" value="${esc(d.carsFrom)}" placeholder="От" aria-label="${title}: машин от"${d.carsUnknown ? " disabled" : ""}>
+    ${closed ? `<p class="an-day-closed">Закрыто</p>` : `
+      <div class="an-day-hours">
+        <span class="an-day-lbl">Часы</span>
+        ${allDay ? `<div class="input" style="display:flex;align-items:center;justify-content:center;color:var(--text-2)">00:00 – 24:00</div>` : `
+          <div class="an-time-pair">
+            ${dd({ key: `d-${key}-from`, value: d.from || "09:00", options: HALF_HOURS, label: `${title}: с` })}
             <em>–</em>
-            <input class="input num" inputmode="numeric" data-day-f="${key}.carsTo" value="${esc(d.carsTo)}" placeholder="До" aria-label="${title}: машин до"${d.carsUnknown ? " disabled" : ""}>
-          </div>
-          <label class="check" style="margin-top:2px"><input type="checkbox" data-day-unk="${key}"${d.carsUnknown ? " checked" : ""}><span>Не знаю</span></label>
-        </div>
-        <label class="field">
-          <span>Максимум мест</span>
-          <input class="input num" inputmode="numeric" data-day-f="${key}.cap" value="${esc(d.cap)}" placeholder="Например, 30" aria-label="${title}: максимум машин">
-        </label>
+            ${dd({ key: `d-${key}-to`, value: d.to || "21:00", options: HALF_HOURS, label: `${title}: до` })}
+          </div>`}
       </div>
-      ${capWarn ? `<div class="an-field-warn">Обычно приезжает до ${maxDemand} машин, а мест указано ${capNum}. Уточните максимум или отметьте отказы ниже.</div>` : ""}
-      ${showCopyBtn ? `<div><button type="button" class="btn sm" data-act="copy-wk-to-we">Применить к выходным</button></div>` : ""}
+      <div>
+        <span class="an-day-lbl">Машин в день</span>
+        <div class="an-range-pair">
+          <input class="input num" inputmode="numeric" data-day-f="${key}.carsFrom" value="${esc(d.carsFrom)}" placeholder="от" aria-label="${title}: машин от"${d.carsUnknown ? " disabled" : ""}>
+          <em>–</em>
+          <input class="input num" inputmode="numeric" data-day-f="${key}.carsTo" value="${esc(d.carsTo)}" placeholder="до" aria-label="${title}: машин до"${d.carsUnknown ? " disabled" : ""}>
+        </div>
+        <label class="an-day-unk"><input type="checkbox" data-day-unk="${key}"${d.carsUnknown ? " checked" : ""}><span>Не знаю</span></label>
+      </div>
+      <div>
+        <span class="an-day-lbl">Макс.</span>
+        <input class="input num" inputmode="numeric" data-day-f="${key}.cap" value="${esc(d.cap)}" placeholder="30" aria-label="${title}: максимум машин">
+      </div>
+      ${capWarn ? `<div class="an-day-warn">Поток до ${maxDemand}, а максимум ${capNum}. Уточните лимит или отметьте отказы.</div>` : ""}
     `}
-  </section>`;
+  </div>`;
 }
 
 function renderExpressStep(stepNum) {
@@ -1089,27 +1103,34 @@ function renderExpressStep(stepNum) {
     const qHas = (v) => w.queues.includes(v);
     body = `
       ${err.flow ? `<div class="an-storage-warn" id="err-flow">${esc(err.flow)}</div>` : ""}
-      <div class="an-days">
-        ${renderDayBlock("wk", "Будни", w.days.wk, true)}
-        ${renderDayBlock("sat", "Суббота", w.days.sat, false)}
-        ${renderDayBlock("sun", "Воскресенье", w.days.sun, false)}
-      </div>
+      <section class="an-days-panel">
+        <div class="an-days-head">
+          <h2>График и поток</h2>
+          <button type="button" class="btn sm ghost" data-act="copy-wk-to-we">Копировать в выходные</button>
+        </div>
+        <div>
+          <div class="an-days-cols" aria-hidden="true"><span>День</span><span>Часы</span><span>Машин в день</span><span>Макс.</span></div>
+          ${renderDayBlock("wk", "Будни", w.days.wk)}
+          ${renderDayBlock("sat", "Суббота", w.days.sat)}
+          ${renderDayBlock("sun", "Воскресенье", w.days.sun)}
+        </div>
+      </section>
       <section class="an-group">
         <div class="an-g2">
-          <div class="field"><span>Сколько занимает один заезд?</span>${dd({ key: "srv-time", value: w.serviceTime, options: SERVICE_TIMES, label: "Время обслуживания" })}</div>
-          <div class="field"><span>Средний чек за визит</span>${dd({ key: "avg-check", value: w.avgCheckBand, options: CHECK_BANDS, label: "Средний чек за визит" })}</div>
+          <div class="field"><span>Время заезда</span>${dd({ key: "srv-time", value: w.serviceTime, options: SERVICE_TIMES, label: "Время заезда" })}</div>
+          <div class="field"><span>Средний чек</span>${dd({ key: "avg-check", value: w.avgCheckBand, options: CHECK_BANDS, label: "Средний чек" })}</div>
         </div>
-        ${w.serviceTime === "По-разному" ? `<label class="field"><span>Основная услуга</span><input class="input" data-wf="serviceTimeMain" value="${esc(w.serviceTimeMain)}" placeholder="Например, комплексная мойка 45 мин"></label>` : ""}
+        ${w.serviceTime === "По-разному" ? `<label class="field"><span>Основная услуга</span><input class="input" data-wf="serviceTimeMain" value="${esc(w.serviceTimeMain)}" placeholder="Например, мойка 45 мин"></label>` : ""}
         <fieldset class="an-fieldset" style="padding-top:16px;border-top:1px solid var(--line)">
-          <div class="an-q-hd"><legend>Бывают очереди или отказы?</legend></div>
+          <div class="an-q-hd"><legend>Очереди и отказы</legend></div>
           <div class="an-checks">
-            <label class="check"><input type="checkbox" data-queue="none"${qHas("none") ? " checked" : ""}><span>Очередей нет</span></label>
+            <label class="check"><input type="checkbox" data-queue="none"${qHas("none") ? " checked" : ""}><span>Нет</span></label>
             <label class="check"><input type="checkbox" data-queue="peak"${qHas("peak") ? " checked" : ""}><span>Бывают пики</span></label>
-            <label class="check"><input type="checkbox" data-queue="refusals"${qHas("refusals") ? " checked" : ""}><span>Бывают отказы из-за загрузки</span></label>
+            <label class="check"><input type="checkbox" data-queue="refusals"${qHas("refusals") ? " checked" : ""}><span>Бывают отказы</span></label>
             <label class="check"><input type="checkbox" data-queue="unknown"${qHas("unknown") ? " checked" : ""}><span>Не знаю</span></label>
           </div>
-          ${qHas("peak") ? `<label class="field"><span>Какие дни и часы пиковые?</span><input class="input" data-wf="queuePeakNote" value="${esc(w.queuePeakNote)}" placeholder="Например, Пт–Сб с 16:00 до 20:00"></label>` : ""}
-          ${qHas("refusals") ? `<label class="field"><span>Когда бывают отказы?</span><input class="input" data-wf="queueRefusalNote" value="${esc(w.queueRefusalNote)}" placeholder="Например, суббота днём"></label>` : ""}
+          ${qHas("peak") ? `<label class="field"><span>Когда пик</span><input class="input" data-wf="queuePeakNote" value="${esc(w.queuePeakNote)}" placeholder="Пт–Сб 16:00–20:00"></label>` : ""}
+          ${qHas("refusals") ? `<label class="field"><span>Когда отказы</span><input class="input" data-wf="queueRefusalNote" value="${esc(w.queueRefusalNote)}" placeholder="Суббота днём"></label>` : ""}
         </fieldset>
       </section>`;
   } else {
