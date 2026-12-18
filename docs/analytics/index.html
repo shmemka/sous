@@ -24,10 +24,62 @@
 /* Ошибка хранилища */
 .an-storage-warn{padding:12px 16px;border-radius:var(--r-control);background:rgba(255,105,97,.12);color:var(--danger);font-size:14px;line-height:1.45}
 
+/* Фирменная верхняя грань и свечение поверхностей СОУС (как у .panel/.card в sous.css) */
+.an-row-card,.an-draft-card,.an-summary-box,.an-group,.an-days-panel,.an-acc,.an-rep-hero,.an-info-acc,.an-loading-box,.an-mob-summary{
+  position:relative;
+  background:var(--surface);
+  box-shadow:var(--shadow);
+  transition:background-color .24s var(--ease-out),border-color .24s var(--ease-out),box-shadow .28s var(--ease-out),transform .24s var(--ease-out);
+}
+.an-row-card::before,.an-draft-card::before,.an-summary-box::before,.an-group::before,.an-days-panel::before,.an-acc::before,.an-rep-hero::before,.an-info-acc::before,.an-loading-box::before,.an-mob-summary::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(180deg,var(--edge-top) 0%,var(--edge-mid) 46%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+}
+html[data-theme="light"] :is(.an-row-card,.an-draft-card,.an-summary-box,.an-group,.an-days-panel,.an-acc,.an-rep-hero,.an-info-acc,.an-loading-box,.an-mob-summary)::before{
+  background:var(--edge-top);
+}
+.an-row-card:hover,.an-draft-card:hover{background:var(--surface-hover)}
+.an-row-card:hover::before,.an-draft-card:hover::before{
+  background:linear-gradient(180deg,var(--edge-hover-top) 0%,var(--edge-hover-mid) 52%,transparent 100%);
+}
+html[data-theme="light"] :is(.an-row-card,.an-draft-card):hover::before{background:var(--edge-hover-top)}
+
+/* Анимации появления в стиле sous.css (is-entering) */
+@keyframes anRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes anBarGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes anAccIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:no-preference){
+  #app.is-entering .an-main,#app.is-entering .an-wiz-main,#app.is-entering .an-rep-wrap,#app.is-entering .an-loading-box{animation:anRise .48s var(--ease-out) both}
+  #app.is-entering .an-wiz-aside{animation:anRise .52s var(--ease-out) .06s both}
+  #app.is-entering .an-list .an-row-card:nth-child(1){animation:anRise .44s var(--ease-out) .04s both}
+  #app.is-entering .an-list .an-row-card:nth-child(2){animation:anRise .44s var(--ease-out) .09s both}
+  #app.is-entering .an-list .an-row-card:nth-child(3){animation:anRise .44s var(--ease-out) .14s both}
+  #app.is-entering .an-list .an-row-card:nth-child(n+4){animation:anRise .44s var(--ease-out) .18s both}
+  #app.is-entering .an-bar-fill{transform-origin:left center;animation:anBarGrow .72s var(--ease-out) .12s both}
+  .an-acc[open]>.an-acc-body,.an-info-acc[open]>.an-info-acc-body,.an-mob-summary[open]>.an-mob-summary-body{animation:anAccIn .26s var(--ease-out) both}
+  .item-menu.open .item-menu-pop{animation:popIn .24s var(--ease-out)}
+}
+
+/* Аккордеоны: плавный поворот стрелки */
+.an-acc>summary .icon,.an-info-acc>summary .icon,.an-mob-summary>summary .icon{
+  color:var(--text-3);transition:transform .24s var(--ease-out),color .18s var(--ease);
+}
+.an-acc[open]>summary .icon,.an-info-acc[open]>summary .icon,.an-mob-summary[open]>summary .icon{
+  transform:rotate(180deg);color:var(--primary);
+}
+
+/* Тактильный отклик контролов */
+.an-period-btn,.an-day-mode,.an-m,.an-lvl-btn,.an-branch-pill{
+  transition:background-color .2s var(--ease-out),color .18s var(--ease),box-shadow .24s var(--ease-out),transform .16s var(--ease-out);
+}
+.an-period-btn:active,.an-day-mode:active,.an-m:active,.an-lvl-btn:active,.an-branch-pill:active{transform:scale(.96)}
+
 /* Списки и черновик на экране A */
 .an-sec-title{font:600 18px/1.25 var(--font-display);color:var(--text);margin:0 0 12px}
 .an-list{display:grid;gap:10px}
-.an-row-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:0;border-radius:var(--r-card);background:var(--surface);overflow:visible}
+.an-row-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:0;border-radius:var(--r-card);overflow:visible}
 .an-row-card:hover,.an-row-card:has(.item-menu.open){z-index:20}
 .an-row-link{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:16px 4px 16px 20px;min-width:0;color:inherit;text-decoration:none;border-radius:var(--r-card) 0 0 var(--r-card)}
 .an-row-link:hover .an-row-addr{color:var(--primary)}
@@ -39,7 +91,7 @@
 .an-status{font-size:13.5px;font-weight:500;color:var(--text-2);white-space:nowrap}
 .an-status.is-ready{color:var(--ok)}
 .an-status.is-err{color:var(--danger)}
-.an-draft-card{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 20px;border-radius:var(--r-card);background:var(--surface)}
+.an-draft-card{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 20px;border-radius:var(--r-card)}
 .an-draft-info{display:grid;gap:3px;min-width:0}
 .an-draft-info b{font-size:15.5px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
 .an-draft-info span{font-size:14px;color:var(--text-3)}
@@ -87,7 +139,7 @@
 .an-mob-summary-body{padding:0 16px 16px;display:grid;gap:10px}
 
 /* Правая спокойная сводка (только ответы пользователя) */
-.an-summary-box{padding:20px;border-radius:var(--r-panel);background:var(--surface);display:grid;gap:14px}
+.an-summary-box{padding:20px;border-radius:var(--r-panel);display:grid;gap:14px}
 .an-summary-box h2{font:600 16px/1.25 var(--font-display);margin:0;color:var(--text)}
 .an-summary-empty{font-size:14px;line-height:1.5;color:var(--text-3);margin:0}
 .an-kv{display:grid;gap:10px}
@@ -96,7 +148,7 @@
 .an-kv-row b{font-size:14.5px;font-weight:500;color:var(--text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 
 /* Группы вопросов — одна поверхность на смысловую группу */
-.an-group{padding:24px;border-radius:var(--r-panel);background:var(--surface);display:grid;gap:20px}
+.an-group{padding:24px;border-radius:var(--r-panel);display:grid;gap:20px}
 .an-q{display:grid;gap:8px;min-width:0}
 .an-q-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .an-q-hd h2,.an-q-hd legend{font:600 18px/1.3 var(--font-display);margin:0;color:var(--text);padding:0}
@@ -140,7 +192,7 @@
 .an-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 
 /* Шаг 2: единая компактная таблица дней */
-.an-days-panel{padding:20px 24px;border-radius:var(--r-panel);background:var(--surface);display:grid;gap:14px}
+.an-days-panel{padding:20px 24px;border-radius:var(--r-panel);display:grid;gap:14px}
 .an-days-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .an-days-head h2{font:600 18px/1.25 var(--font-display);margin:0;color:var(--text)}
 .an-days-cols{display:grid;grid-template-columns:112px minmax(0,1.25fr) minmax(0,1fr) 82px;gap:12px;padding:0 0 8px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--text-3)}
@@ -180,7 +232,7 @@ html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-s
 
 /* Экран C: 5 сворачиваемых разделов уточнений */
 .an-acc-list{display:grid;gap:12px}
-.an-acc{border-radius:var(--r-panel);background:var(--surface);overflow:hidden}
+.an-acc{border-radius:var(--r-panel);overflow:hidden}
 .an-acc>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:14px 20px;cursor:pointer;list-style:none}
 .an-acc>summary::-webkit-details-marker{display:none}
 .an-acc-title{font:600 17px/1.25 var(--font-display);color:var(--text)}
@@ -221,7 +273,7 @@ html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-s
 .an-rep-title-box h1{font:700 clamp(22px,3vw,30px)/1.18 var(--font-display);margin:0;color:var(--text);overflow-wrap:anywhere}
 .an-rep-sub{font-size:14px;color:var(--text-3)}
 .an-rep-acts{display:flex;align-items:center;gap:8px;flex:none}
-.an-rep-hero{padding:24px;border-radius:var(--r-panel);background:var(--surface);display:grid;gap:20px}
+.an-rep-hero{padding:24px;border-radius:var(--r-panel);display:grid;gap:20px}
 .an-verdict{display:grid;gap:8px}
 .an-verdict h2{font:700 clamp(20px,2.6vw,26px)/1.2 var(--font-display);margin:0;color:var(--text)}
 .an-verdict p{font-size:15.5px;line-height:1.5;color:var(--text-2);margin:0}
@@ -249,13 +301,13 @@ html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-s
 .an-rec-item a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
 
 /* Секции «Ваши ответы» и «Как считали» */
-.an-info-acc{border-radius:var(--r-panel);background:var(--surface)}
+.an-info-acc{border-radius:var(--r-panel)}
 .an-info-acc>summary{display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:14px 20px;font:600 16px/1.25 var(--font-display);color:var(--text);cursor:pointer;list-style:none}
 .an-info-acc>summary::-webkit-details-marker{display:none}
 .an-info-acc-body{padding:0 20px 20px;display:grid;gap:10px;font-size:14.5px;line-height:1.5;color:var(--text-2)}
 
 /* Состояние формирования */
-.an-loading-box{padding:36px 24px;border-radius:var(--r-panel);background:var(--surface);display:grid;gap:12px;justify-items:start}
+.an-loading-box{padding:36px 24px;border-radius:var(--r-panel);display:grid;gap:12px;justify-items:start}
 .an-loading-box h1{font:700 24px/1.2 var(--font-display);margin:0}
 .an-loading-box p{font-size:15px;color:var(--text-2);margin:0}
 
