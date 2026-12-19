@@ -13,6 +13,9 @@
   --accent-fill:linear-gradient(180deg,#d9410a 0%,#b53205 100%);
   --accent-fill-hover:linear-gradient(180deg,#e24710 0%,#c63706 100%);
   --accent-ring:inset 0 1px 0 rgba(255,225,195,.42),inset 0 0 0 1px rgba(255,200,160,.22);
+  --danger-fill:linear-gradient(180deg,#e03e36 0%,#b4231d 100%);
+  --danger-fill-hover:linear-gradient(180deg,#eb4940 0%,#c72a23 100%);
+  --danger-ring:inset 0 1px 0 rgba(255,215,212,.40),inset 0 0 0 1px rgba(255,190,185,.20);
   --bg:#0b0604;--surface:#160d09;--surface-2:#1d110c;--surface-hover:#251610;--sunken:#100906;
   --line:rgba(255,130,64,.16);--line-2:rgba(255,130,64,.28);--line-3:rgba(255,130,64,.42);
   --edge-top:rgba(255,130,64,.22);--edge-mid:rgba(255,130,64,.09);
@@ -61,9 +64,13 @@ ul{margin:0;padding:0;list-style:none}
 .btn:active{transform:scale(.985)}
 .btn.primary{background:var(--accent-fill);color:var(--on-primary);box-shadow:var(--accent-ring),0 6px 20px rgba(235,76,18,.30)}
 .btn.primary:hover{background:var(--accent-fill-hover)}
+.btn.danger{background:var(--danger-fill);color:var(--on-primary);box-shadow:var(--danger-ring),0 6px 20px rgba(224,62,54,.28)}
+.btn.danger:hover{background:var(--danger-fill-hover)}
 @media (hover:hover) and (pointer:fine){
   .btn.primary:hover{background:var(--accent-fill-hover);transform:scale(1.02);filter:brightness(1.05);box-shadow:var(--accent-ring),0 10px 28px rgba(235,76,18,.42)}
   .btn.primary:active{transform:scale(.985);filter:brightness(.98)}
+  .btn.danger:hover{background:var(--danger-fill-hover);transform:scale(1.02);filter:brightness(1.05);box-shadow:var(--danger-ring),0 10px 28px rgba(224,62,54,.40)}
+  .btn.danger:active{transform:scale(.985);filter:brightness(.98)}
 }
 .btn.ghost{background:transparent}
 .btn.ghost:hover{background:var(--fill)}
