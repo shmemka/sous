@@ -71,10 +71,10 @@ html[data-theme="light"] :is(.an-row-card,.an-draft-card):hover::before{backgrou
 }
 
 /* Тактильный отклик контролов */
-.an-period-btn,.an-day-mode,.an-m,.an-lvl-btn,.an-branch-pill{
+.an-period-btn,.an-day-mode,.an-m,.an-branch-pill{
   transition:background-color .2s var(--ease-out),color .18s var(--ease),box-shadow .24s var(--ease-out),transform .16s var(--ease-out);
 }
-.an-period-btn:active,.an-day-mode:active,.an-m:active,.an-lvl-btn:active,.an-branch-pill:active{transform:scale(.96)}
+.an-period-btn:active,.an-day-mode:active,.an-m:active,.an-branch-pill:active{transform:scale(.96)}
 
 /* Списки и черновик на экране A */
 .an-sec-title{font:600 18px/1.25 var(--font-display);color:var(--text);margin:0 0 12px}
@@ -277,18 +277,18 @@ html[data-theme="light"] .an-range{
 .an-range:focus-visible{box-shadow:0 0 0 3px var(--focus)}
 .an-range:disabled{opacity:.4;cursor:not-allowed}
 
-/* Сезонность 1–5 с явной шкалой */
-.an-season-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.an-lvl-btn{min-height:40px;padding:0 12px;border-radius:var(--r-control);background:var(--fill);color:var(--text-2);font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
-.an-lvl-btn[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);font-weight:600;box-shadow:var(--accent-ring),0 4px 14px rgba(235,76,18,.28)}
+/* Сезонность 1–5: dropdown по клику на месяц */
 .an-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.an-m{display:grid;gap:2px;justify-items:center;align-content:center;min-height:56px;padding:6px 4px;border-radius:var(--r-control);background:var(--fill);color:var(--text-2);transition:background-color .14s var(--ease)}
-.an-m:hover{background:var(--fill-2)}
-.an-m span{font-size:12.5px;color:var(--text-3)}
+.an-m-dd{display:block;min-width:0}
+.an-detail .an-m-dd .an-m{width:100%;display:grid;gap:2px;justify-items:center;align-content:center;min-height:60px;padding:8px 6px;border-radius:var(--r-control);background:var(--fill);color:var(--text-2);box-shadow:none;transition:background-color .14s var(--ease),box-shadow .14s var(--ease)}
+.an-detail .an-m-dd .an-m:hover{background:var(--fill-2)}
+.an-detail .an-m-dd.open .an-m{background:var(--fill-2);box-shadow:0 0 0 1.5px var(--primary)}
+.an-m .an-m-name{font-size:12.5px;color:var(--text-3)}
 .an-m b{font:600 15px/1.1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--text)}
-.an-m small{font-size:11px;color:var(--text-3)}
-.an-m[data-lvl="5"]{background:var(--primary-soft)}
-.an-m[data-lvl="5"] b,.an-m[data-lvl="5"] small{color:var(--primary)}
+.an-m small{font-size:11px;color:var(--text-3);line-height:1.2}
+.an-detail .an-m-dd .an-m[data-lvl="5"]{background:var(--primary-soft)}
+.an-detail .an-m-dd .an-m[data-lvl="5"] b,.an-detail .an-m-dd .an-m[data-lvl="5"] small{color:var(--primary)}
+.an-season-foot{display:flex;justify-content:flex-end}
 
 /* Экран D: Отчёт (всё в основном потоке, HTML-полосы >= 13px) */
 .an-rep-wrap{max-width:840px;display:grid;gap:20px}
@@ -482,6 +482,10 @@ const SEASON_LEVELS = [
   [4, "Плотно"],
   [5, "Очередь"]
 ];
+const SEASON_DD_OPTS = [
+  ["", "Не указано"],
+  ...SEASON_LEVELS.map(([lvl, txt]) => [String(lvl), `${lvl} · ${txt}`])
+];
 
 /* Контрольный пример из аудита — рассчитывается той же моделью computeForecast */
 const EXAMPLE_REQ = {
@@ -654,7 +658,6 @@ function syncOwnerStore() {
   state.wiz = loadedDraft ? normalizeWiz(loadedDraft) : emptyWiz();
   state.hasDraft = Boolean(loadedDraft && hasDraftData(state.wiz));
   state.errors = {};
-  state.seasonBrush = 4;
   state.requests.forEach((r) => {
     if (r.status === "processing") {
       if (!r.createdAt) { r.status = "ready"; saveRequests(); }
@@ -1405,18 +1408,23 @@ function renderDetailsScreen() {
           <details class="an-acc" data-acc="season"${isAccOpen("season")}>
             <summary><span class="an-acc-title">Сезонность</span><span class="an-acc-sum${seasonSummary !== "Не заполнено" ? " has-val" : ""}">${esc(seasonSummary)}</span>${icon("down")}</summary>
             <div class="an-acc-body">
-              <p class="an-hint">Выберите уровень загрузки, затем нажмите на нужные месяцы:</p>
-              <div class="an-season-bar" role="group" aria-label="Уровень загрузки">
-                ${SEASON_LEVELS.map(([lvl, txt]) => `<button type="button" class="an-lvl-btn" data-act="season-brush" data-lvl="${lvl}" aria-pressed="${state.seasonBrush === lvl}">${lvl} · ${txt}</button>`).join("")}
-                ${filledMonths ? `<button type="button" class="btn sm ghost" data-act="season-clear">Очистить</button>` : ""}
-              </div>
               <div class="an-months">
                 ${MONTHS_SHORT.map((m, idx) => {
                   const v = d.season[idx];
-                  const txt = v ? SEASON_LEVELS[v - 1][1] : "нет";
-                  return `<button type="button" class="an-m" data-act="season-cell" data-idx="${idx}"${v ? ` data-lvl="${v}"` : ""} aria-label="${m}: ${v ? `${v}: ${txt}` : "не задано"}"><span>${m}</span><b>${v || "–"}</b><small>${v ? txt : ""}</small></button>`;
+                  const txt = v ? SEASON_LEVELS[v - 1][1] : "";
+                  DD[`season-${idx}`] = SEASON_DD_OPTS;
+                  return `<div class="dd an-m-dd" data-dd="season-${idx}" data-value="${v ? String(v) : ""}">
+                    <input type="hidden" name="season-${idx}" value="${v ? String(v) : ""}">
+                    <button type="button" class="dd-btn an-m" data-act="dd" aria-haspopup="listbox" aria-expanded="false"${v ? ` data-lvl="${v}"` : ""} aria-label="${m}: ${v ? `${v}: ${txt}` : "не задано"}">
+                      <span class="dd-val" hidden>${v ? `${v} · ${txt}` : "Не указано"}</span>
+                      <span class="an-m-name">${m}</span>
+                      <b>${v || "–"}</b>
+                      <small>${txt}</small>
+                    </button>
+                  </div>`;
                 }).join("")}
               </div>
+              ${filledMonths ? `<div class="an-season-foot"><button type="button" class="btn sm ghost" data-act="season-clear">Очистить</button></div>` : ""}
             </div>
           </details>
 
@@ -2056,6 +2064,15 @@ const PAGE = {
       saveDraft();
       return true;
     }
+    if (key.startsWith("season-")) {
+      const idx = Number(key.slice(7));
+      if (!Number.isNaN(idx) && idx >= 0 && idx <= 11) {
+        state.wiz.details.season[idx] = value ? Number(value) : null;
+        saveDraft();
+        render();
+      }
+      return true;
+    }
     const map = {
       "srv-time": ["wiz", "serviceTime", true],
       "avg-check": ["wiz", "avgCheckBand", false],
@@ -2213,18 +2230,6 @@ const PAGE = {
       }
       location.hash = "#/new/details";
       window.scrollTo({ top: 0, behavior: "smooth" });
-    },
-    "season-brush": (el) => {
-      state.seasonBrush = Number(el.dataset.lvl) || 3;
-      render();
-    },
-    "season-cell": (el) => {
-      const idx = Number(el.dataset.idx);
-      if (Number.isNaN(idx) || idx < 0 || idx > 11) return;
-      const cur = state.wiz.details.season[idx];
-      state.wiz.details.season[idx] = cur === state.seasonBrush ? null : state.seasonBrush;
-      saveDraft();
-      render();
     },
     "season-clear": () => {
       state.wiz.details.season = Array(12).fill(null);
