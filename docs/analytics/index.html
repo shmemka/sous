@@ -374,6 +374,8 @@ html[data-theme="light"] .an-range{
   .an-periods{grid-template-columns:repeat(2,minmax(0,1fr))}
   .an-srv-item{grid-template-columns:minmax(0,1fr) 96px}
   .an-srv-item .dd{grid-column:1 / -1}
+  .an-acc>summary{padding:12px 14px}
+  .an-acc-body{padding:0 14px 16px}
   .an-season-list{grid-template-columns:minmax(0,1fr);gap:8px}
   .an-season-row{grid-template-columns:104px minmax(0,1fr)}
   .an-day-tabs{padding:3px}
@@ -388,13 +390,15 @@ html[data-theme="light"] .an-range{
   .an-form-btns{flex-direction:column-reverse;align-items:stretch}
   .an-form-btns-r{flex-direction:column;align-items:stretch;margin-left:0;width:100%}
   .an-form-btns .btn,.an-form-btns-r .btn{width:100%;justify-content:center}
-  .an-rep-acts{width:100%;justify-content:space-between}
+  .an-rep-acts{width:100%;justify-content:space-between;flex-wrap:wrap}
   .an-rep-acts>.btn{flex:1;justify-content:center}
 }
 @media (max-width:380px){
   .an-kpis-2{grid-template-columns:minmax(0,1fr)}
-  .an-day-mode{font-size:12.5px;padding:0 4px}
-  .an-season-row{grid-template-columns:90px minmax(0,1fr);padding-left:10px}
+  .an-day-mode{font-size:12px;padding:0 3px}
+  .an-srv-item{grid-template-columns:minmax(0,1fr) 86px}
+  .an-gate{padding:16px}
+  .an-season-row{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px}
 }
 </style>
 </head>
