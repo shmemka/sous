@@ -13,14 +13,14 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 /* QR-карта в стиле Posh (единая белая карточка для сканера + компактное окно) */
-.modal:has(.qr-wallet){width:min(380px,100%)}
+.modal:has(.qr-wallet){width:min(380px,100%);justify-self:center}
 .modal:has(.qr-wallet) .m-head{padding:16px 20px 10px;border-bottom:0;align-items:center}
 .modal:has(.qr-wallet) .m-head h2{font-size:16px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
 .modal:has(.qr-wallet) .m-body{padding:0 16px 14px}
-.modal:has(.qr-wallet) .m-foot{padding:0 16px 16px;border-top:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal:has(.qr-wallet) .m-foot{padding:0 16px calc(16px + env(safe-area-inset-bottom));border-top:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:transparent}
 .modal:has(.qr-wallet) .m-foot.is-single{grid-template-columns:1fr}
 .modal:has(.qr-wallet) .m-foot .btn{width:100%;justify-content:center;min-height:44px}
-.qr-wallet{background:#fff;color:#14110f;border-radius:18px;padding:20px 20px 18px;display:grid;justify-items:center;gap:14px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.qr-wallet{width:100%;background:#fff;color:#14110f;border-radius:18px;padding:20px 20px 18px;display:grid;justify-items:center;gap:14px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.28)}
 html[data-theme="light"] .qr-wallet{box-shadow:0 2px 16px rgba(24,18,14,.08),0 0 0 1px rgba(24,18,14,.08)}
 .qr-wallet-head{display:grid;gap:3px;width:100%}
 .qr-wallet-head h3{font:600 15.5px/1.3 var(--font-display);color:#14110f;margin:0;text-wrap:balance}
@@ -126,7 +126,16 @@ html[data-theme="light"] .qr-wallet{box-shadow:0 2px 16px rgba(24,18,14,.08),0 0
 .promo-how-num{width:28px;height:28px;border-radius:8px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font:700 13.5px/1 var(--font-display)}
 .promo-how-step b{display:block;font-size:14.5px;font-weight:600;color:var(--text);margin-bottom:2px}
 .promo-how-step p{margin:0;font-size:13px;line-height:1.45;color:var(--text-2)}
-@media(max-width:640px){.promo-tools-bar{gap:6px;margin-bottom:10px}.promo-tools-bar .promo-tool-btn{padding:0 10px;font-size:13px;gap:6px}.promo-tools-bar .promo-how-btn span{display:none}}
+@media(max-width:640px){
+  .promo-tools-bar{gap:6px;margin-bottom:10px}.promo-tools-bar .promo-tool-btn{padding:0 10px;font-size:13px;gap:6px}.promo-tools-bar .promo-how-btn span{display:none}
+  .modal:has(.qr-wallet){width:100%;max-width:none;justify-self:stretch;border-radius:20px 20px 0 0}
+  .modal:has(.qr-wallet) .m-head{padding:16px 16px 10px}
+  .modal:has(.qr-wallet) .m-body{padding:0 16px 14px}
+  .modal:has(.qr-wallet) .m-foot{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
+  .qr-wallet{padding:18px 16px 16px;gap:12px}
+  .qr-wallet-qr{width:min(220px,64vw)}
+  .qr-wallet-code{max-width:100%;font-size:14px;letter-spacing:.04em}
+}
 @media(max-width:520px){.promo-facts,.gen-code-row,.scan-manual-row{grid-template-columns:minmax(0,1fr)}.qr-frame{width:192px;height:192px;padding:12px}.receipt-row,.promo-preview-top,.gen-batch-row,.scan-res-head{flex-wrap:wrap}}
 </style>
 </head>
