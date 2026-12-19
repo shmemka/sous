@@ -139,7 +139,8 @@ html[data-theme="light"] .tariff-card.is-cur{background:rgba(217,65,10,.06);box-
 .inv-entry{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;transition:background-color .16s var(--ease),transform .18s var(--ease)}
 .inv-entry:hover{background:var(--surface-hover)}
 .inv-entry-l{display:flex;align-items:center;gap:14px;min-width:0}
-.inv-entry-ico{width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--primary);display:grid;place-items:center;flex:none}
+.inv-entry-ico{width:auto;height:auto;border-radius:0;background:transparent;color:var(--primary);display:grid;place-items:center;flex:none}
+.inv-entry-ico .icon{width:24px;height:24px}
 .inv-entry-txt{min-width:0;display:grid;gap:2px}
 .inv-entry-txt b{font-size:16px;font-weight:700;color:var(--text)}
 .inv-entry-txt span{font-size:13px;color:var(--text-3)}
@@ -151,9 +152,15 @@ html[data-theme="light"] .tariff-card.is-cur{background:rgba(217,65,10,.06);box-
 .set-row-info b{font-size:14px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
 .set-row-info span{font-size:12.5px;color:var(--text-3);line-height:1.4;overflow-wrap:anywhere}
 .set-row .switch,.set-row .btn,.set-row .bill-st{flex:none}
+.phone-val-line{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.phone-vcheck{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-4px 0 -4px -2px;padding:0;border-radius:50%;color:var(--text-3);cursor:pointer;transition:color .14s var(--ease),background-color .14s var(--ease)}
+.phone-vcheck:hover,.phone-vcheck:focus-visible{color:var(--text-2);background:var(--fill-2)}
+.phone-vcheck .icon,.phone-vcheck svg{width:16px;height:16px;display:block}
 @media (max-width:480px){
   .set-row{flex-wrap:wrap}
   .set-row-info{flex:1 1 100%}
+  .set-row.is-inline{flex-wrap:nowrap;align-items:center}
+  .set-row.is-inline .set-row-info{flex:1 1 auto}
 }
 .danger-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .guest-box{max-width:520px;margin:28px auto;padding:32px 24px;display:grid;gap:12px;justify-items:start}
@@ -237,7 +244,6 @@ html[data-theme="light"] .tariff-card.is-cur{background:rgba(217,65,10,.06);box-
   .dash-nav{padding:6px;gap:4px}
   .dash-nav-btn{min-height:38px;padding:6px 10px;font-size:12.5px}
   .inv-entry{padding:14px}
-  .inv-entry-ico{width:36px;height:36px}
   .inv-entry-txt b{font-size:14.5px}
 }
 </style>
@@ -897,8 +903,8 @@ function privacyTab() {
   return `<section class="panel">
       <div class="panel-head"><h2>Вход и активные сессии</h2><button type="button" class="btn sm" data-act="logout">${icon("login")}${isEmployeeSession() ? "Выйти из рабочего профиля" : "Выйти из аккаунта"}</button></div>
       <div class="set-list">
-        <div class="set-row">
-          <div class="set-row-info"><b>Телефон для входа</b><span>${esc(loginPhone || "Не указан")} · <span class="st-${phoneStatus[0]}">${phoneStatus[1]}</span></span></div>
+        <div class="set-row is-inline">
+          <div class="set-row-info"><b>Телефон для входа</b><span class="phone-val-line">${esc(loginPhone || "Не указан")}${loginPhone && acc?.loginPhoneStatus === "verified" ? `<button type="button" class="phone-vcheck" data-act="phone-vcheck" data-tip-title="Номер подтверждён" data-tip-text="Этот номер привязан к аккаунту и используется для входа." aria-label="Номер подтверждён">${icon("done")}</button>` : loginPhone ? ` · <span class="st-warn">Не подтверждён</span>` : ""}</span></div>
           ${isEmployeeSession() ? "" : `<button type="button" class="btn sm ghost icon-only" data-act="change-login-phone" aria-label="Изменить номер" title="Изменить номер">${icon("edit")}</button>`}
         </div>
         ${sessions.map((s) => `<div class="set-row">
@@ -1409,6 +1415,11 @@ const PAGE = {
       closeModal();
       render();
       toast("Фото удалено", "Сохраните профиль для применения");
+    },
+    "phone-vcheck": (el, e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      vTipAnchor === el ? hideVMarkTip() : showVMarkTip(el);
     },
     "change-login-phone": () => {
       const acc = SousStore.currentAccount();
