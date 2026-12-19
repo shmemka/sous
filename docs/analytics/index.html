@@ -224,6 +224,11 @@ html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-s
 
 /* Кнопки действий внизу формы */
 .an-form-foot{display:grid;gap:12px;padding-top:4px}
+.an-tpl-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 2px 0}
+.an-tpl-row .check{min-height:36px;font-size:14.5px;color:var(--text-2)}
+.an-ext-note{padding:18px 20px;border-radius:var(--r-panel);background:var(--fill);display:grid;gap:6px}
+.an-ext-note h2{font:600 16px/1.25 var(--font-display);margin:0;color:var(--text)}
+.an-ext-note p{font-size:14.5px;line-height:1.5;color:var(--text-2);margin:0}
 .an-form-btns{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .an-form-btns-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
 .an-link-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--text-3);font-size:14px;text-decoration:underline;text-underline-offset:3px;width:fit-content}
@@ -618,6 +623,7 @@ function storeObj() {
 }
 function reqKey() { return `sous-an-req-${ownerKey()}`; }
 function draftKey() { return `sous-an-draft-${ownerKey()}`; }
+function tplKey() { return `sous-an-tpl-${ownerKey()}`; }
 
 function readJson(key, fallback) {
   try {
@@ -658,6 +664,9 @@ function syncOwnerStore() {
   state.wiz = loadedDraft ? normalizeWiz(loadedDraft) : emptyWiz();
   state.hasDraft = Boolean(loadedDraft && hasDraftData(state.wiz));
   state.errors = {};
+  const tpl = loadTemplate();
+  state.rememberStep1 = Boolean(tpl?.step1);
+  state.saveStep2 = Boolean(tpl?.step2);
   state.requests.forEach((r) => {
     if (r.status === "processing") {
       if (!r.createdAt) { r.status = "ready"; saveRequests(); }
@@ -671,11 +680,73 @@ function saveDraft() {
   state.hasDraft = hasDraftData(state.wiz);
   writeJson(draftKey(), state.hasDraft ? state.wiz : null);
 }
-function clearDraft() {
-  state.wiz = emptyWiz();
+function clearDraft(useTemplate = false) {
+  state.wiz = useTemplate ? applyTemplateToWiz(emptyWiz()) : emptyWiz();
   state.hasDraft = false;
   state.errors = {};
   writeJson(draftKey(), null);
+}
+function loadTemplate() {
+  const t = readJson(tplKey(), null);
+  return t && typeof t === "object" ? t : {};
+}
+function saveTemplatePart(part) {
+  const tpl = loadTemplate();
+  const w = state.wiz;
+  if (part === "step1") {
+    tpl.step1 = {
+      address: w.address || "",
+      filler: w.filler || "",
+      formats: Array.isArray(w.formats) ? [...w.formats] : [],
+      formatOther: w.formatOther || "",
+      useTotalPosts: Boolean(w.useTotalPosts),
+      totalPosts: w.totalPosts || "",
+      posts: deepClone(w.posts || {})
+    };
+  } else if (part === "step2") {
+    tpl.step2 = {
+      days: deepClone(w.days || {}),
+      serviceTime: w.serviceTime || "",
+      serviceTimeMain: w.serviceTimeMain || "",
+      avgCheckBand: w.avgCheckBand || "",
+      queues: Array.isArray(w.queues) ? [...w.queues] : [],
+      queuePeakNote: w.queuePeakNote || "",
+      queueRefusalNote: w.queueRefusalNote || ""
+    };
+  }
+  writeJson(tplKey(), tpl);
+}
+function clearTemplatePart(part) {
+  const tpl = loadTemplate();
+  if (part) delete tpl[part];
+  else { writeJson(tplKey(), null); return; }
+  writeJson(tplKey(), (tpl.step1 || tpl.step2) ? tpl : null);
+}
+function applyTemplateToWiz(base) {
+  const tpl = loadTemplate();
+  if (tpl.step1) {
+    Object.assign(base, {
+      address: tpl.step1.address ?? base.address,
+      filler: tpl.step1.filler ?? base.filler,
+      formats: Array.isArray(tpl.step1.formats) ? [...tpl.step1.formats] : base.formats,
+      formatOther: tpl.step1.formatOther ?? base.formatOther,
+      useTotalPosts: Boolean(tpl.step1.useTotalPosts),
+      totalPosts: tpl.step1.totalPosts ?? base.totalPosts,
+      posts: Object.assign({}, base.posts, tpl.step1.posts || {})
+    });
+  }
+  if (tpl.step2) {
+    Object.assign(base, {
+      days: tpl.step2.days ? deepClone(tpl.step2.days) : base.days,
+      serviceTime: tpl.step2.serviceTime ?? base.serviceTime,
+      serviceTimeMain: tpl.step2.serviceTimeMain ?? base.serviceTimeMain,
+      avgCheckBand: tpl.step2.avgCheckBand ?? base.avgCheckBand,
+      queues: Array.isArray(tpl.step2.queues) ? [...tpl.step2.queues] : base.queues,
+      queuePeakNote: tpl.step2.queuePeakNote ?? base.queuePeakNote,
+      queueRefusalNote: tpl.step2.queueRefusalNote ?? base.queueRefusalNote
+    });
+  }
+  return base;
 }
 
 function markRequestReady(id) {
@@ -863,6 +934,9 @@ function computeForecast(req) {
   } else if (openKnown.length) {
     verdictTitle = `Ожидается ${fmtRange(servedLo, servedHi, "машин")} за ${period.toLowerCase()}`;
     verdictSub = "Укажите максимальное число мест в день, чтобы оценить свободную ёмкость и риск очередей.";
+  } else {
+    verdictTitle = "Предварительный профиль объекта сохранён";
+    verdictSub = "Поток по дням не указан. Мы учтём параметры точки при подготовке расширенного прогноза за 12–24 часа.";
   }
 
   /* Конкретные рекомендации по целям (1–2, без шаблонов) */
@@ -888,6 +962,15 @@ function computeForecast(req) {
     recs.push(busiest.st.loadHi >= 85
       ? `Пиковая загрузка ${busiest.st.loadHi}% подтверждает упор в мощность, дополнительный пост окупится быстрее в пиковые дни.`
       : `Сейчас загрузка не превышает ${busiest.st.loadHi}%, перед расширением выгоднее догрузить существующие посты.`);
+  }
+  if (!recs.length) {
+    if (busiest && busiest.st.cap != null) {
+      recs.push(`Самая плотная загрузка ожидается ${busiest.key === "wk" ? "в будни" : busiest.label.toLowerCase()}. Заранее проверьте расписание смен и запас расходников на эти дни.`);
+    } else if (openKnown.length) {
+      recs.push(`За период ожидается ${fmtRange(servedLo, servedHi, "машин")}. Чтобы точнее планировать смены и акции, укажите максимальное число мест в день.`);
+    } else {
+      recs.push("Для более точной внутренней сводки укажите примерный поток машин хотя бы за один рабочий день или дождитесь расширенного прогноза.");
+    }
   }
 
   return {
@@ -966,16 +1049,16 @@ function renderOverview() {
     return `<section class="head"><div class="wrap head-in">
         <div class="an-head-row">
           <h1>Аналитика для бизнеса</h1>
-          <button type="button" class="btn primary" data-act="new-forecast">${icon("plus")}Новый прогноз</button>
+          <button type="button" class="btn primary" data-act="new-forecast">${icon("plus")}Создать прогноз</button>
         </div>
-        <p class="an-lead">Оцените, сколько машин приедет и в какие дни может не хватить мест.</p>
+        <p class="an-lead">Рассчитайте, сколько машин приедет и в какие дни может не хватить мест.</p>
       </div></section>
       <div class="wrap an-main">
         ${warnHtml}
         <div class="empty">
           ${icon("chart", "lg")}
           <h3>Отчётов пока нет</h3>
-          <p>Нажмите «Новый прогноз», чтобы рассчитать поток и загрузку по адресу объекта</p>
+          <p>Создайте первый прогноз по кнопке «Создать прогноз», чтобы рассчитать поток, загрузку и получить рекомендации по вашему адресу</p>
         </div>
       </div>`;
   }
@@ -1022,7 +1105,7 @@ function renderOverview() {
   return `<section class="head"><div class="wrap head-in">
       <div class="an-head-row">
         <h1>Аналитика для бизнеса</h1>
-        <button type="button" class="btn primary" data-act="new-forecast">${icon("plus")}Новый прогноз</button>
+        <button type="button" class="btn primary" data-act="new-forecast">${icon("plus")}Создать прогноз</button>
       </div>
     </div></section>
     <div class="wrap an-main">${warnHtml}${draftHtml}${listHtml}</div>`;
@@ -1117,7 +1200,7 @@ function renderActiveDay(key, title, d) {
 
 function renderExpressStep(stepNum) {
   document.body.className = "detail-page";
-  document.title = `Новый прогноз · Шаг ${stepNum} из 3 · СОУС`;
+  document.title = `Создать прогноз · Шаг ${stepNum} из 3 · СОУС`;
   const w = state.wiz;
   w.step = stepNum;
   const stepTitles = ["", "Объект и формат", "Поток и загрузка", "Период и цель"];
@@ -1248,6 +1331,19 @@ function renderExpressStep(stepNum) {
       </section>`;
   }
 
+  const tpl = loadTemplate();
+  const tplRow = stepNum === 1
+    ? `<div class="an-tpl-row">
+        <label class="check"><input type="checkbox" data-tpl-chk="step1"${state.rememberStep1 ? " checked" : ""}><span>Запомнить меня</span></label>
+        ${tpl.step1 ? `<button type="button" class="btn sm ghost" data-act="clear-tpl" data-part="step1">Очистить шаблон</button>` : ""}
+      </div>`
+    : stepNum === 2
+      ? `<div class="an-tpl-row">
+          <label class="check"><input type="checkbox" data-tpl-chk="step2"${state.saveStep2 ? " checked" : ""}><span>Сохранить данные</span></label>
+          ${tpl.step2 ? `<button type="button" class="btn sm ghost" data-act="clear-tpl" data-part="step2">Очистить шаблон</button>` : ""}
+        </div>`
+      : "";
+
   const footBtns = stepNum < 3
     ? `${stepNum > 1 ? `<button type="button" class="btn" data-act="step-prev">Назад</button>` : `<span></span>`}
        <div class="an-form-btns-r"><button type="button" class="btn primary" data-act="step-next">Продолжить</button></div>`
@@ -1280,6 +1376,7 @@ function renderExpressStep(stepNum) {
         <form id="an-form" novalidate style="display:grid;gap:20px">
           ${body}
           <div class="an-form-foot">
+            ${tplRow}
             <div class="an-form-btns">${footBtns}</div>
           </div>
         </form>
@@ -1522,7 +1619,7 @@ function renderReportView(id, isExample = false) {
       </div>
       <div class="an-rep-acts">
         ${isExample
-          ? `<button type="button" class="btn primary" data-act="new-forecast">${icon("plus")}Новый прогноз</button>`
+          ? `<button type="button" class="btn primary" data-act="new-forecast">${icon("plus")}Создать прогноз</button>`
           : `<button type="button" class="btn primary" data-act="dl-report" data-id="${esc(req.id)}">${icon("download")}Скачать</button>${itemMenuHtml(req)}`}
       </div>
     </div>
@@ -1534,8 +1631,8 @@ function renderReportView(id, isExample = false) {
       </div>
       <div class="an-kpis-2">
         <div class="an-kpi">
-          <b>${fmtRange(fc.servedLo, fc.servedHi)}</b>
-          <span>машин за ${esc(fc.period.toLowerCase())}</span>
+          <b>${fc.servedHi > 0 ? fmtRange(fc.servedLo, fc.servedHi) : "–"}</b>
+          <span>${fc.servedHi > 0 ? `машин за ${esc(fc.period.toLowerCase())}` : "поток по дням не указан"}</span>
         </div>
         <div class="an-kpi">
           <b>${fc.loadLo != null ? fmtRange(fc.loadLo, fc.loadHi, "%") : "–"}</b>
@@ -1555,10 +1652,10 @@ function renderReportView(id, isExample = false) {
       ${barsHtml(fc)}
     </section>
 
-    ${fc.recs.length ? `<section class="an-group">
-      <div class="an-q-hd"><h2>На что обратить внимание</h2></div>
+    <section class="an-group">
+      <div class="an-q-hd"><h2>Рекомендации</h2></div>
       <div class="an-recs">${fc.recs.map((r) => `<p class="an-rec-item">${r}</p>`).join("")}</div>
-    </section>` : ""}
+    </section>
 
     <details class="an-info-acc">
       <summary><span>Ваши ответы</span>${icon("down")}</summary>
@@ -1567,12 +1664,10 @@ function renderReportView(id, isExample = false) {
       </div>
     </details>
 
-    <details class="an-info-acc">
-      <summary><span>Как считали</span>${icon("down")}</summary>
-      <div class="an-info-acc-body">
-        ${assumptions.map((a) => `<p style="margin:0">${esc(a)}</p>`).join("")}
-      </div>
-    </details>
+    <section class="an-ext-note">
+      <h2>Расширенный прогноз готовится</h2>
+      <p>Выше показана предварительная статистика и рекомендации по вашим внутренним данным. На основе ваших ответов и внешних данных платформы мы подготовим расширенный прогноз и отправим его в течение 12–24 часов.</p>
+    </section>
   </div></div>`;
 }
 
@@ -1586,9 +1681,9 @@ function validateStep(stepNum) {
   } else if (stepNum === 2) {
     const anyFlow = ["wk", "sat", "sun"].some((k) => {
       const d = w.days[k];
-      return d.mode !== "closed" && !d.carsUnknown && (parseIntStrict(d.carsFrom) != null || parseIntStrict(d.carsTo) != null);
+      return d.mode !== "closed" && (d.carsUnknown || parseIntStrict(d.carsFrom) != null || parseIntStrict(d.carsTo) != null);
     });
-    if (!anyFlow) errs.flow = "Для расчёта нужен примерный поток хотя бы за один рабочий день (или сохраните черновик и вернитесь позже).";
+    if (!anyFlow) errs.flow = "Для расчёта укажите примерный поток или отметьте «Не знаю сколько машин» хотя бы за один рабочий день.";
   } else if (stepNum === 3) {
     if (!w.period) errs.period = "Выберите период прогноза.";
     if (!w.goals?.length) errs.goals = "Выберите хотя бы одну цель.";
@@ -1938,6 +2033,19 @@ document.addEventListener("change", (e) => {
     render();
     return;
   }
+  if (el.dataset.tplChk) {
+    const part = el.dataset.tplChk;
+    if (part === "step1") state.rememberStep1 = el.checked;
+    if (part === "step2") state.saveStep2 = el.checked;
+    if (el.checked) {
+      saveTemplatePart(part);
+      toast(part === "step1" ? "Шаблон сохранён" : "Данные графика сохранены", "", "ok");
+    } else {
+      clearTemplatePart(part);
+    }
+    render();
+    return;
+  }
   if (el.dataset.dayUnk) {
     const dk = el.dataset.dayUnk;
     state.wiz.days[dk].carsUnknown = el.checked;
@@ -2106,13 +2214,21 @@ const PAGE = {
     "new-forecast": () => {
       closeModal();
       if (state.hasDraft) { confirmNewOverDraftModal(); return; }
-      clearDraft();
+      clearDraft(true);
       location.hash = "#/new/1";
     },
     "start-fresh": () => {
       closeModal();
-      clearDraft();
+      clearDraft(true);
       location.hash = "#/new/1";
+    },
+    "clear-tpl": (el) => {
+      const part = el.dataset.part;
+      clearTemplatePart(part);
+      if (part === "step1") state.rememberStep1 = false;
+      if (part === "step2") state.saveStep2 = false;
+      toast("Шаблон очищен", "", "ok");
+      render();
     },
     "continue-draft": () => {
       closeModal();
@@ -2188,6 +2304,8 @@ const PAGE = {
     "step-next": () => {
       const cur = state.wiz.step || 1;
       if (!validateStep(cur)) { render(); focusFirstError(); return; }
+      if (cur === 1 && state.rememberStep1) saveTemplatePart("step1");
+      if (cur === 2 && state.saveStep2) saveTemplatePart("step2");
       location.hash = `#/new/${Math.min(3, cur + 1)}`;
       window.scrollTo({ top: 0, behavior: "smooth" });
     },

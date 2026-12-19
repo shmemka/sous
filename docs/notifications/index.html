@@ -62,7 +62,7 @@ const ITEMS_BY_ROLE = {
   ],
   client: [
     { id: "n1", type: "order", icon: "zap", title: "Новое предложение по заявке", text: "Детейлинг Партнёр предложил 14 000 ₽ за полировку кузова", time: "15 минут назад", read: false, path: "/orders/order-001" },
-    { id: "n2", type: "promo", icon: "star", title: "Кэшбэк начислен", text: "1 250 ₽ доступны в разделе «Мои промокоды»", time: "2 часа назад", read: false, path: "/promos/my" },
+    { id: "n2", type: "promo", icon: "star", title: "Новая скидка по QR", text: "Скидка 15% у партнёра доступна в разделе «Мои промокоды»", time: "2 часа назад", read: false, path: "/promos/my" },
     { id: "n3", type: "message", icon: "message", title: "Напоминание о записи", text: "Завтра в 11:00 визит в Shine&Go, ул. Пушкина, 24", time: "Вчера", read: true, path: "/companies/company-001" },
   ],
   supplier: [
@@ -71,7 +71,7 @@ const ITEMS_BY_ROLE = {
   ],
   partner: [
     { id: "n1", type: "promo", icon: "star", title: "Активирован промокод по QR", text: "Скидка 20% на керамику применена на точке", time: "10 минут назад", read: false, path: "/promos/scan" },
-    { id: "n2", type: "message", icon: "message", title: "Новый чек на проверке", text: "Автовладелец отправил чек на 8 500 ₽ по программе кэшбэка", time: "2 часа назад", read: true, path: "/promos" },
+    { id: "n2", type: "message", icon: "message", title: "Новая активация QR-кода", text: "Автовладелец активировал промокод по вашей акции", time: "2 часа назад", read: true, path: "/promos" },
   ],
 };
 
@@ -128,7 +128,7 @@ const PAGE = {
       $("#app").innerHTML = `<section class="head"><div class="wrap head-in"><h1>Уведомления</h1></div></section>
         <div class="wrap"><div class="n-wrap"><section class="n-guest">
           <h2>Войдите, чтобы видеть уведомления</h2>
-          <p>Здесь появляются отклики на вакансии, ответы по заявкам, сообщения и начисления кэшбэка</p>
+          <p>Здесь появляются отклики на вакансии, ответы по заявкам, сообщения и уведомления об акциях и скидках</p>
           <a class="btn primary" href="${pageHref("/login")}" data-act="auth-full">Войти</a>
         </section></div></div>`;
       return;
@@ -190,9 +190,9 @@ const PAGE = {
     guest: "Предлагает войти, чтобы видеть персональные уведомления",
     employer: "Отклики, закупки и подтверждения смен",
     worker: "Приглашения на вакансии, срочные смены и сертификаты",
-    client: "Предложения по заявкам и начисления кэшбэка",
+    client: "Предложения по заявкам, акции и скидки",
     supplier: "Новые заявки на закупку и коллективные заказы",
-    partner: "Активации промокодов по QR и чеки кэшбэка",
+    partner: "Активации промокодов по QR и скидки",
   },
 };
 start();

@@ -40,6 +40,7 @@ const NAV_ICONS = {
   "/purchases/new": "plus",
   "/suppliers?tab=suppliers": "cart",
   "/orders": "edit",
+  "/orders?from=work": "edit",
   "/orders#/new": "edit",
   "/promos": "star",
   "/companies": "car",
@@ -58,11 +59,11 @@ const NAV = [
     ["/vacancies", "Вакансии и работа"],
     ["/specialists", "Специалисты и резюме"],
     ["/gigs", "Подработки и подмены"],
-    ["/orders", "Заявки автовладельцев"],
+    ["/orders?from=work", "Заявки автовладельцев"],
   ]],
   ["Автовладельцам", [
     ["/orders", "Заявки на услуги"],
-    ["/promos", "Акции и кэшбэк"],
+    ["/promos", "Акции и скидки"],
     ["/companies", "Точки обслуживания"],
   ]],
   ["Закупки и поставщики", [
@@ -234,7 +235,7 @@ const SousStore = (() => {
       "org-partner-1": {
         id: "org-partner-1", ownerProfileId: "prof-partner-1", role: "partner", publicId: "partner-001",
         name: "Детейлинг Партнёр", city: "Москва", contactPhone: "+7 (495) 555-04-04", email: "promo@partner.ru",
-        bio: "Партнёрские акции, кросс-промо и кэшбэк по QR-коду для автовладельцев.",
+        bio: "Партнёрские акции, кросс-промо и скидки по QR-коду для автовладельцев.",
         avatar: "", avatarRemoved: false, verifiedStatus: "verified",
         branches: [
           { id: "br-par-1", name: "Точка на Тверской", city: "Москва", address: "ул. Тверская, 18", phone: "+7 (495) 555-04-04", status: "Активен" },
@@ -278,7 +279,7 @@ const SousStore = (() => {
       "prof-partner-1": {
         id: "prof-partner-1", accountId: "acc-partner-1", role: "partner", organizationId: "org-partner-1", publicId: "partner-001", publicHidden: false, isDemo: true,
         name: "Детейлинг Партнёр", city: "Москва", contactPhone: "+7 (495) 555-04-04", email: "promo@partner.ru",
-        bio: "Партнёрские акции, кросс-промо и кэшбэк по QR-коду для автовладельцев.",
+        bio: "Партнёрские акции, кросс-промо и скидки по QR-коду для автовладельцев.",
         avatar: "", avatarRemoved: false, verifiedStatus: "verified",
         tariff: "Профессиональный", autoPay: true, phoneVisibility: "all",
         privacy: { online: true, messages: true }, prefs: {}, blocked: [], doneTasks: [], pausedIds: [],
@@ -1064,7 +1065,8 @@ function navItemHere(path) {
   if (typeof PAGE === "undefined") return false;
   if (PAGE.section === "/orders") {
     if (route() === "/new") return path === "/orders#/new";
-    return path === "/orders";
+    const fromWork = location.search.includes("from=work");
+    return fromWork ? path === "/orders?from=work" : path === "/orders";
   }
   if (PAGE.section === "/suppliers") {
     const isSup = (typeof state !== "undefined" && state.tab === "suppliers") || location.search.includes("tab=suppliers") || route() === "/suppliers";
@@ -1163,8 +1165,8 @@ function mobileMenu() {
       ${acc("Правовая информация", [
         ["/contacts", "Контакты"],
         ["/terms", "Оферта"],
-        ["/privacy", "Приватность"],
-        ["/consent", "Согласие на данные"],
+        ["/privacy", "Конфиденциальность"],
+        ["/consent", "Согласие на обработку"],
       ].map(([path, l]) => `<a href="${pageHref(path)}" class="${navItemHere(path) ? "here" : ""}" data-act="drawer-go"><span>${l}</span></a>`).join(""), false)}
     </div></aside>`;
   document.body.appendChild(wrap);
@@ -1270,8 +1272,8 @@ function renderFooter() {
       <a href="${pageHref("/sous-map")}">СОУС Карты</a>
       <a href="${pageHref("/contacts")}">Контакты</a>
       <a href="${pageHref("/terms")}" data-act="legal-go">Оферта</a>
-      <a href="${pageHref("/privacy")}" data-act="legal-go">Приватность</a>
-      <a href="${pageHref("/consent")}" data-act="legal-go">Согласие на данные</a>
+      <a href="${pageHref("/privacy")}" data-act="legal-go">Конфиденциальность</a>
+      <a href="${pageHref("/consent")}" data-act="legal-go">Согласие на обработку</a>
       <button type="button" class="link" style="text-align:left;font-size:13px" data-act="cookie-settings">Настройки cookie</button>
     </nav>
   </div></div>`;

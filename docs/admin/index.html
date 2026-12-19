@@ -120,7 +120,7 @@ const DEFAULT_ADMIN_DATA = {
     { id: "q1", name: "Гараж 77", kind: "Компания, документы ЕГРЮЛ", city: "Москва", time: "12 мин назад", status: "На проверке", tone: "warn", text: "Новая регистрация руководителя. Выписка ЕГРЮЛ и контакты руководителя загружены.", act: "recheck" },
     { id: "q2", name: "Детейлинг Партнёр", kind: "Запрос прав на компанию", city: "Москва", time: "24 мин назад", status: "Ожидает", tone: "warn", text: "Запрос на управление открытой карточкой компании из каталога.", act: "decision" },
     { id: "q3", targetId: "tr1", name: "Александр Волков", kind: "Сертификат специалиста", city: "Казань", time: "41 мин назад", status: "На проверке", tone: "warn", text: "Загружен сертификат УЦ СОУС по химчистке PRO для подтверждения.", act: "training" },
-    { id: "q4", targetId: "pr2", name: "Кэшбэк до 3 000 ₽ за химчистку", kind: "Программа кэшбэка", city: "Москва", time: "1 ч назад", status: "На проверке", tone: "warn", text: "Новая программа партнёра «Детейлинг Партнёр», подтверждение по чеку.", act: "cashback" },
+    { id: "q4", targetId: "pr2", name: "Скидка 15% на химчистку салона", kind: "Программа скидок", city: "Москва", time: "1 ч назад", status: "На проверке", tone: "warn", text: "Новое предложение партнёра «Детейлинг Партнёр», применение по QR-коду.", act: "cashback" },
     { id: "q5", targetId: "pr1", name: "Скидка 20% по QR на полировку", kind: "Акция партнёра", city: "Санкт-Петербург", time: "2 ч назад", status: "На проверке", tone: "warn", text: "Проверка условий акции и лимита применений перед публикацией.", act: "promo" }
   ],
   claims: [
@@ -136,7 +136,7 @@ const DEFAULT_ADMIN_DATA = {
     { id: "u1", name: "Shine&Go", role: "Руководитель", city: "Казань", phone: "+7 (999) 521-22-51", email: "hello@shinego.ru", joined: "12 марта 2026", items: "12 вакансий", sub: "Бизнес Про", status: "Проверен", tone: "ok" },
     { id: "u2", name: "Михаил Соколов", role: "Специалист", city: "Москва", phone: "+7 (916) 402-18-90", email: "sokolov@mail.ru", joined: "4 апреля 2026", items: "1 резюме, 6 смен", sub: "Базовый", status: "Жалобы", tone: "danger" },
     { id: "u3", name: "Koch Chemie Россия", role: "Поставщик", city: "Москва", phone: "+7 (495) 600-11-22", email: "opt@koch-ru.pro", joined: "19 февраля 2026", items: "4 оптовые партии", sub: "Поставщик Про", status: "Проверен", tone: "ok" },
-    { id: "u4", name: "Детейлинг Партнёр", role: "Партнёр", city: "Москва", phone: "+7 (903) 774-15-08", email: "promo@det-partner.ru", joined: "2 мая 2026", items: "3 акции, 2 кэшбэка", sub: "Партнёр", status: "На проверке", tone: "warn" }
+    { id: "u4", name: "Детейлинг Партнёр", role: "Партнёр", city: "Москва", phone: "+7 (903) 774-15-08", email: "promo@det-partner.ru", joined: "2 мая 2026", items: "3 акции, 2 скидки", sub: "Партнёр", status: "На проверке", tone: "warn" }
   ],
   reviews: [
     { id: "rv1", studio: "Wrap Lab", author: "Артём Г.", rating: "2/10", status: "На проверке", tone: "warn", text: "Долго ждал выдачу, не рекомендую. Документы о визите не прикреплены." },
@@ -144,7 +144,7 @@ const DEFAULT_ADMIN_DATA = {
   ],
   promos: [
     { id: "pr1", title: "Скидка 20% по QR на полировку", org: "Wrap Lab", kind: "Акция", status: "На проверке", tone: "warn", detail: "По QR-коду до оплаты, лимит 100 применений." },
-    { id: "pr2", title: "Кэшбэк до 3 000 ₽ за химчистку", org: "Детейлинг Партнёр", kind: "Кэшбэк", status: "На проверке", tone: "warn", detail: "Возврат по СБП после проверки чека, 3 спорных чека в очереди." }
+    { id: "pr2", title: "Скидка 15% на химчистку салона", org: "Детейлинг Партнёр", kind: "Скидка", status: "На проверке", tone: "warn", detail: "Разовая скидка по QR-коду или промокоду, проверка условий партнёра." }
   ],
   training: [
     { id: "tr1", title: "Химчистка салона PRO", author: "УЦ СОУС", certs: "14 сертификатов на проверке", status: "На проверке", tone: "warn", detail: "Запрос на обновление программы и выпуск номеров реестра #0490–#0503." },
@@ -322,7 +322,7 @@ function renderSectionBody() {
         <p class="adm-row-body">${esc(p.detail)}</p>
         <div class="adm-row-acts">
           <button type="button" class="btn sm primary" data-act="m-promo" data-id="${p.id}">Акция</button>
-          <button type="button" class="btn sm" data-act="m-cashback" data-id="${p.id}">Кэшбэк</button>
+          <button type="button" class="btn sm" data-act="m-cashback" data-id="${p.id}">Скидка</button>
         </div>
       </article>`).join("")}</div>`;
   }
@@ -502,7 +502,7 @@ function openPromoModModal(id, qid) {
 
 function openCashbackModModal(id, qid) {
   const p = ADMIN_DATA.promos.find((x) => x.id === id) || ADMIN_DATA.promos[1];
-  openModal(`${mHead("Модерация кэшбэка", esc(p.title))}
+  openModal(`${mHead("Модерация скидки", esc(p.title))}
     <form class="m-body" id="adm-mform">
       <div class="note">${icon("info")}<p>В очереди 3 спорных чека на возврат по СБП. Проверьте совпадение суммы и даты визита.</p></div>
       <div class="field"><span>Решение по программе</span>${dd({ key: "adm-cb", name: "status", value: "Подтвердить программу и чеки", options: ["Подтвердить программу и чеки", "Запросить уточнение у партнёра", "Приостановить начисления"] })}</div>
@@ -715,8 +715,8 @@ const PAGE = {
       if (p) { p.status = ok ? "Опубликовано" : warn ? "Уточнение" : "Приостановлено"; p.tone = ok ? "ok" : warn ? "warn" : "danger"; }
       const q = el.dataset.qid ? ADMIN_DATA.queue.find((x) => x.id === el.dataset.qid) : null;
       if (q) { q.status = p?.status || st; q.tone = p?.tone || "ok"; }
-      logAudit(`Программа кэшбэка «${p?.title}»: ${st}`);
-      closeModal(); render(); toast("Кэшбэк обновлён", p?.status || st);
+      logAudit(`Программа скидок «${p?.title}»: ${st}`);
+      closeModal(); render(); toast("Скидка обновлена", p?.status || st);
     },
     "save-training": (el) => {
       const f = $("#adm-mform");

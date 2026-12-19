@@ -330,7 +330,9 @@ function catalogView() {
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">${tabs || "<span></span>"}${headAction()}</div>
       <h1>Заявки автовладельцев</h1>
-      <p class="lead">Опубликуйте заявку, чтобы получить предложение от мастеров и исполнителей</p>
+      <p class="lead">${(state.role === "employer" || state.role === "worker" || new URLSearchParams(location.search).get("from") === "work")
+        ? "Заказы от автовладельцев в вашем городе: выберите подходящую заявку и отправьте предложение по цене и срокам"
+        : "Опубликуйте заявку, чтобы получить предложения от мастеров и студий"}</p>
       <div class="reference-tools">
         <form class="search" role="search" data-act-submit="search">
           <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Услуга, автомобиль или район" autocomplete="off"></label>
