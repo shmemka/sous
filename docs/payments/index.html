@@ -50,6 +50,80 @@
 .pay-ico .icon{width:28px;height:28px}
 .pay-ico.ok{background:rgba(66,201,122,.14);color:var(--ok)}
 .pay-ico.err{background:rgba(255,105,97,.14);color:var(--danger)}
+
+/* Минималистичная 3D зелёная filled галочка в круге */
+.pay-check3d{
+  position:relative;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;
+  background:
+    radial-gradient(64% 52% at 32% 24%,rgba(255,255,255,.48) 0%,rgba(255,255,255,0) 62%),
+    radial-gradient(115% 115% at 30% 20%,#6ef0a0 0%,#28b865 46%,#116d38 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,.55),
+    inset 0 -7px 14px rgba(5,42,20,.48),
+    0 14px 34px rgba(40,184,101,.40),
+    0 4px 12px rgba(0,0,0,.34);
+  transform-style:preserve-3d;
+}
+.pay-check3d::after{
+  content:"";position:absolute;inset:-8px;border-radius:50%;pointer-events:none;
+  border:2px solid rgba(94,234,152,.36);opacity:0;
+}
+.pay-check3d svg{
+  width:34px;height:34px;display:block;
+  filter:drop-shadow(0 2px 3px rgba(4,38,18,.42));
+}
+.pay-check3d svg path{
+  stroke-dasharray:28;stroke-dashoffset:0;
+}
+.pay-ok-scrim{
+  position:fixed;inset:0;z-index:120;display:grid;place-items:center;pointer-events:none;
+  background:radial-gradient(52% 42% at 50% 48%,rgba(16,46,28,.90) 0%,rgba(8,5,3,.97) 74%);
+  animation:payScrimOut .6s var(--ease-out) .74s forwards;
+}
+.pay-ok-scrim .pay-check3d{
+  width:92px;height:92px;
+  animation:payCheckHero .66s cubic-bezier(.16,1,.3,1) both;
+}
+.pay-ok-scrim .pay-check3d svg{width:44px;height:44px}
+.pay-ok-scrim .pay-check3d svg path{
+  stroke-dashoffset:28;
+  animation:payCheckDraw .42s cubic-bezier(.22,1,.36,1) .2s forwards;
+}
+.pay-ok-scrim .pay-check3d::after{
+  animation:payHaloPulse .72s var(--ease-out) .22s forwards;
+}
+.pay-card.is-success .pay-status .pay-check3d{
+  animation:payUiIn .5s var(--ease-out) .72s both;
+}
+.pay-card.is-success .pay-status h1{animation:payUiIn .52s var(--ease-out) .82s both}
+.pay-card.is-success .pay-status p{animation:payUiIn .52s var(--ease-out) .9s both}
+.pay-card.is-success .pay-rows{animation:payUiIn .54s var(--ease-out) .98s both}
+.pay-card.is-success .pay-actions{animation:payUiIn .54s var(--ease-out) 1.06s both}
+@keyframes payCheckHero{
+  0%{opacity:0;transform:perspective(520px) scale(.48) rotateX(22deg) rotateY(-16deg) translateY(18px)}
+  60%{opacity:1;transform:perspective(520px) scale(1.06) rotateX(-3deg) rotateY(2deg) translateY(0)}
+  100%{opacity:1;transform:perspective(520px) scale(1) rotateX(0) rotateY(0) translateY(0)}
+}
+@keyframes payCheckDraw{
+  from{stroke-dashoffset:28}
+  to{stroke-dashoffset:0}
+}
+@keyframes payHaloPulse{
+  0%{opacity:.75;transform:scale(.82)}
+  100%{opacity:0;transform:scale(1.42)}
+}
+@keyframes payScrimOut{
+  from{opacity:1}
+  to{opacity:0;visibility:hidden}
+}
+@keyframes payUiIn{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .pay-ok-scrim{display:none!important}
+  .pay-card.is-success :is(.pay-check3d,h1,p,.pay-rows,.pay-actions){animation:none!important;opacity:1!important;transform:none!important}
+}
 .pay-status h1{font:700 clamp(24px,3.2vw,30px)/1.12 var(--font-display)}
 .pay-status p{max-width:420px;font-size:14px;color:var(--text-2);line-height:1.5}
 .pay-list{display:grid;gap:10px}
@@ -423,10 +497,12 @@ function successView() {
   const paidAmt = meta.amount ?? p.amount;
   const receiptEmail = meta.email || state.email || "";
   document.title = "Оплата прошла успешно · СОУС";
-  return `<div class="wrap pay-wrap">
-    <section class="panel pay-card">
+  const check3d = `<div class="pay-check3d" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5.5 12.6L9.9 17L18.8 7.6" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+  return `<div class="pay-ok-scrim" aria-hidden="true">${check3d}</div>
+  <div class="wrap pay-wrap">
+    <section class="panel pay-card is-success">
       <div class="pay-status">
-        <div class="pay-ico ok">${icon("done", "lg")}</div>
+        ${check3d}
         <h1>Оплата прошла успешно</h1>
         <p>Платёж подтверждён. Доступ к «${esc(p.title)}» уже активен в вашем личном кабинете.${receiptEmail ? ` Электронный чек отправлен на ${esc(receiptEmail)}.` : ""}</p>
       </div>
