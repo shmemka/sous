@@ -59,16 +59,17 @@ html[data-theme="light"] .hero{background:radial-gradient(80% 70% at 72% 18%,rgb
 :is(.role-tab,.h-card):hover::before,.role-tab[aria-selected="true"]::before{background:linear-gradient(180deg,var(--edge-hover-top) 0%,var(--edge-hover-mid) 50%,transparent 100%)}
 html[data-theme="light"] :is(.role-tab,.h-card,.dir-col,.org-pill,.manifest,.end-box)::before{background:var(--edge-top)}
 html[data-theme="light"] :is(.role-tab,.h-card):hover::before,html[data-theme="light"] .role-tab[aria-selected="true"]::before{background:var(--edge-hover-top)}
-.hero-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);align-items:center}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(28px,4vw,56px);align-items:center}
 .hero-copy{position:relative;z-index:2}
-.hero h1{font:600 clamp(28px,6.2vw,52px)/1.08 var(--font-display);letter-spacing:-.03em}
-.hero h1 span{color:var(--primary)}
-.hero .lead{display:block;margin-top:16px;font-size:16.5px;line-height:1.55;color:var(--text-2);max-width:540px}
+.hero h1{font:600 clamp(28px,4.2vw,48px)/1.12 var(--font-display);letter-spacing:-.03em}
+.hero h1 .h1-mob-br{display:none}
+.hero h1 .h1-accent{display:block;margin-top:4px;color:var(--primary)}
+.hero .lead{display:block;margin-top:16px;font-size:16.5px;line-height:1.55;color:var(--text-2);max-width:560px}
 .r-head{margin:0 0 14px;font-size:15px;font-weight:600;color:var(--text-2)}
 .roles{scroll-margin-top:80px}
 .role-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .role-tab:nth-child(5){grid-column:1 / -1;justify-content:center}
-.role-tab{position:relative;overflow:hidden;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;min-height:54px;padding:12px 16px;border-radius:var(--r-card);font-size:15px;font-weight:600;line-height:1.2;text-align:left;color:var(--text);background:var(--card-bg);border:0;box-shadow:var(--card-shadow);transition:background .22s var(--ease-out),color .22s var(--ease-out),transform .24s var(--ease-out),box-shadow .28s var(--ease-out)}
+.role-tab{position:relative;overflow:hidden;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;min-height:58px;padding:14px 18px;border-radius:var(--r-card);font-size:15px;font-weight:600;line-height:1.2;text-align:left;color:var(--text);background:var(--card-bg);border:0;box-shadow:var(--card-shadow);transition:background .22s var(--ease-out),color .22s var(--ease-out),transform .24s var(--ease-out),box-shadow .28s var(--ease-out)}
 .role-tab:active{transform:scale(.97)}
 .role-tab .ti{display:grid;place-items:center;flex:none;color:var(--primary);transition:color .2s var(--ease-out),transform .26s var(--ease-out)}
 #app .role-tab .icon{width:20px;height:20px}
@@ -175,10 +176,14 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
   .dir-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:960px){
-  .hero-top{grid-template-columns:minmax(0,1fr)}
+  .hero-top{grid-template-columns:minmax(0,1fr);gap:24px}
+  .hero-copy{text-align:center}
+  .hero h1 .h1-mob-br{display:inline}
+  .hero h1 .h1-accent{white-space:nowrap}
+  .hero .lead{margin-inline:auto}
+  .r-head{margin:8px 0 12px;text-align:center}
   .role-panel{grid-template-columns:minmax(0,1fr);gap:24px}
   .role-tiles-head{display:block;grid-column:1 / -1}
-  .r-head{margin:24px 0 12px}
   .steps-row{grid-template-columns:minmax(0,1fr);gap:20px}
   .trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .faq-wrap{grid-template-columns:minmax(0,1fr)}
@@ -191,8 +196,9 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 }
 @media (max-width:640px){
   .hero{padding:24px 0 36px}
+  .hero h1{font-size:clamp(16px,4.8vw,28px);line-height:1.18}
   .hero .lead{display:block;margin-top:12px;font-size:14.5px}
-  .r-head{margin:20px 0 10px;font-size:14px}
+  .r-head{margin:4px 0 10px;font-size:14px}
   .role-tab{min-height:50px;padding:11px 12px;font-size:14px}
   .btn.reg{width:100%;max-width:100%;white-space:normal;text-align:center;line-height:1.25;padding:12px 16px}
   .role-tiles{grid-template-columns:minmax(0,1fr)}
@@ -210,9 +216,9 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 }
 @media (max-width:360px){
   .hero{padding:14px 0 24px}
-  .hero h1{font-size:21px;line-height:1.12}
-  .hero .lead{font-size:13px;margin-top:6px;line-height:1.38}
-  .r-head{margin:12px 0 6px;font-size:13px}
+  .hero h1{font-size:clamp(15px,4.7vw,17px);line-height:1.18}
+  .hero .lead{font-size:13px;margin-top:8px;line-height:1.4}
+  .r-head{margin:0 0 8px;font-size:13px}
   .role-tab{min-height:42px;padding:7px 10px;font-size:12px;gap:6px}
   .role-tile{padding:12px;gap:10px}
   .sec{padding:36px 0}
@@ -303,8 +309,8 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
     <div class="wrap">
       <div class="hero-top">
         <div class="hero-copy">
-          <h1>Экосистема сферы<br>автоуслуг :<br><span>Детейлинг.<br>Автомойка.<br>Автосервис</span></h1>
-          <p class="lead">Объединяет автовладельцев, руководителей, мастеров, поставщиков и партнёров. Заявки на услуги, работа, закупки и проверенные компании в одном месте.</p>
+          <h1>Экосистема сферы<br class="h1-mob-br"> автоуслуг :<span class="h1-accent">Детейлинг. Автомойка. Автосервис</span></h1>
+          <p class="lead">Объединяющая автовладельцев, руководителей, работодателей, мастеров, сотрудников, поставщиков и партнёров. Заявки на услуги, работа, закупки и проверенные компании в одном месте.</p>
         </div>
         <div class="hero-roles">
           <p class="r-head" id="r-head">Выберите вашу роль :</p>
