@@ -51,66 +51,64 @@
 .pay-ico.ok{background:rgba(66,201,122,.14);color:var(--ok)}
 .pay-ico.err{background:rgba(255,105,97,.14);color:var(--danger)}
 
-/* Минималистичная 3D зелёная filled галочка в круге */
-.pay-check3d{
-  position:relative;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;
-  background:
-    radial-gradient(64% 52% at 32% 24%,rgba(255,255,255,.48) 0%,rgba(255,255,255,0) 62%),
-    radial-gradient(115% 115% at 30% 20%,#6ef0a0 0%,#28b865 46%,#116d38 100%);
-  box-shadow:
-    inset 0 2px 3px rgba(255,255,255,.55),
-    inset 0 -7px 14px rgba(5,42,20,.48),
-    0 14px 34px rgba(40,184,101,.40),
-    0 4px 12px rgba(0,0,0,.34);
-  transform-style:preserve-3d;
+/* Реалистичный металлический 3D-жетон со сквозной гравированной галочкой */
+.pay-coin{
+  position:relative;width:82px;height:82px;perspective:680px;flex:none;
 }
-.pay-check3d::after{
-  content:"";position:absolute;inset:-8px;border-radius:50%;pointer-events:none;
-  border:2px solid rgba(94,234,152,.36);opacity:0;
+.pay-coin-body{
+  position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transform:rotateY(-16deg) rotateX(6deg);
 }
-.pay-check3d svg{
-  width:34px;height:34px;display:block;
-  filter:drop-shadow(0 2px 3px rgba(4,38,18,.42));
+.pay-coin-layer{
+  position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;
 }
-.pay-check3d svg path{
-  stroke-dasharray:28;stroke-dashoffset:0;
+.pay-coin-sheen{
+  position:absolute;inset:2px;border-radius:50%;overflow:hidden;pointer-events:none;
+  transform:translateZ(1px);
+}
+.pay-coin-sheen::before{
+  content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:52%;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(232,255,241,.42) 50%,rgba(255,255,255,0) 100%);
+  transform:skewX(-18deg) translateX(0);
+  opacity:0;
 }
 .pay-ok-scrim{
   position:fixed;inset:0;z-index:120;display:grid;place-items:center;pointer-events:none;
-  background:radial-gradient(52% 42% at 50% 48%,rgba(16,46,28,.90) 0%,rgba(8,5,3,.97) 74%);
-  animation:payScrimOut .6s var(--ease-out) .74s forwards;
+  background:radial-gradient(50% 42% at 50% 48%,rgba(14,34,22,.90) 0%,rgba(6,5,4,.98) 74%);
+  animation:payScrimOut .6s var(--ease-out) .84s forwards;
 }
-.pay-ok-scrim .pay-check3d{
-  width:92px;height:92px;
-  animation:payCheckHero .66s cubic-bezier(.16,1,.3,1) both;
+.pay-ok-scrim .pay-coin{
+  width:118px;height:118px;
+  animation:payCoinPop .8s cubic-bezier(.16,1,.3,1) both;
 }
-.pay-ok-scrim .pay-check3d svg{width:44px;height:44px}
-.pay-ok-scrim .pay-check3d svg path{
-  stroke-dashoffset:28;
-  animation:payCheckDraw .42s cubic-bezier(.22,1,.36,1) .2s forwards;
+.pay-ok-scrim .pay-coin-body{
+  animation:payCoinSpin .82s cubic-bezier(.16,1,.3,1) both;
 }
-.pay-ok-scrim .pay-check3d::after{
-  animation:payHaloPulse .72s var(--ease-out) .22s forwards;
+.pay-ok-scrim .pay-coin-sheen::before{
+  animation:paySheenSweep .72s var(--ease-out) .28s both;
 }
-.pay-card.is-success .pay-status .pay-check3d{
-  animation:payUiIn .5s var(--ease-out) .72s both;
+.pay-card.is-success .pay-status .pay-coin{
+  animation:payUiIn .55s var(--ease-out) .82s both;
+  filter:drop-shadow(0 16px 24px rgba(0,0,0,.42));
 }
-.pay-card.is-success .pay-status h1{animation:payUiIn .52s var(--ease-out) .82s both}
-.pay-card.is-success .pay-status p{animation:payUiIn .52s var(--ease-out) .9s both}
-.pay-card.is-success .pay-rows{animation:payUiIn .54s var(--ease-out) .98s both}
-.pay-card.is-success .pay-actions{animation:payUiIn .54s var(--ease-out) 1.06s both}
-@keyframes payCheckHero{
-  0%{opacity:0;transform:perspective(520px) scale(.48) rotateX(22deg) rotateY(-16deg) translateY(18px)}
-  60%{opacity:1;transform:perspective(520px) scale(1.06) rotateX(-3deg) rotateY(2deg) translateY(0)}
-  100%{opacity:1;transform:perspective(520px) scale(1) rotateX(0) rotateY(0) translateY(0)}
+.pay-card.is-success .pay-status h1{animation:payUiIn .52s var(--ease-out) .92s both}
+.pay-card.is-success .pay-status p{animation:payUiIn .52s var(--ease-out) 1s both}
+.pay-card.is-success .pay-rows{animation:payUiIn .54s var(--ease-out) 1.08s both}
+.pay-card.is-success .pay-actions{animation:payUiIn .54s var(--ease-out) 1.16s both}
+@keyframes payCoinPop{
+  0%{opacity:0;transform:scale(.62) translateY(16px)}
+  55%{opacity:1;transform:scale(1.03) translateY(0)}
+  100%{opacity:1;transform:scale(1) translateY(0)}
 }
-@keyframes payCheckDraw{
-  from{stroke-dashoffset:28}
-  to{stroke-dashoffset:0}
+@keyframes payCoinSpin{
+  0%{transform:rotateY(-68deg) rotateX(18deg)}
+  62%{transform:rotateY(-8deg) rotateX(3deg)}
+  100%{transform:rotateY(-16deg) rotateX(6deg)}
 }
-@keyframes payHaloPulse{
-  0%{opacity:.75;transform:scale(.82)}
-  100%{opacity:0;transform:scale(1.42)}
+@keyframes paySheenSweep{
+  0%{opacity:0;transform:skewX(-18deg) translateX(0)}
+  30%{opacity:1}
+  100%{opacity:0;transform:skewX(-18deg) translateX(460%)}
 }
 @keyframes payScrimOut{
   from{opacity:1}
@@ -122,7 +120,7 @@
 }
 @media (prefers-reduced-motion:reduce){
   .pay-ok-scrim{display:none!important}
-  .pay-card.is-success :is(.pay-check3d,h1,p,.pay-rows,.pay-actions){animation:none!important;opacity:1!important;transform:none!important}
+  .pay-card.is-success :is(.pay-coin,h1,p,.pay-rows,.pay-actions){animation:none!important;opacity:1!important;transform:none!important}
 }
 .pay-status h1{font:700 clamp(24px,3.2vw,30px)/1.12 var(--font-display)}
 .pay-status p{max-width:420px;font-size:14px;color:var(--text-2);line-height:1.5}
@@ -491,18 +489,86 @@ function stubView() {
   </div>`;
 }
 
+function coin3dMarkup(uid) {
+  const chkD = "M29 52.5L43.2 66.8L72.5 34.5";
+  const depthSlices = 9;
+  const sideLayers = [];
+  for (let i = depthSlices; i >= 1; i--) {
+    const shade = i === depthSlices ? "#082114" : i >= 7 ? "#0d3520" : i >= 4 ? "#1d633d" : "#3a9464";
+    sideLayers.push(`<svg class="pay-coin-layer" style="transform:translateZ(-${i}px)" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <mask id="${uid}-m-${i}">
+          <circle cx="50" cy="50" r="47" fill="#fff"/>
+          <path d="${chkD}" fill="none" stroke="#000" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </mask>
+        <linearGradient id="${uid}-e-${i}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${i <= 3 ? "#8adbb0" : "#1f613d"}"/>
+          <stop offset="48%" stop-color="${shade}"/>
+          <stop offset="100%" stop-color="#06190f"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="47" fill="url(#${uid}-e-${i})" mask="url(#${uid}-m-${i})"/>
+      <path d="${chkD}" fill="none" stroke="${i <= 2 ? "#7cd1a2" : "#072013"}" stroke-width="12.2" stroke-linecap="round" stroke-linejoin="round" opacity=".32" mask="url(#${uid}-m-${i})"/>
+    </svg>`);
+  }
+  return `<div class="pay-coin" aria-hidden="true">
+    <div class="pay-coin-body">
+      ${sideLayers.join("")}
+      <svg class="pay-coin-layer" style="transform:translateZ(0)" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <mask id="${uid}-cut">
+            <circle cx="50" cy="50" r="47" fill="#fff"/>
+            <path d="${chkD}" fill="none" stroke="#000" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </mask>
+          <linearGradient id="${uid}-face" x1="0.12" y1="0.06" x2="0.88" y2="0.94">
+            <stop offset="0%" stop-color="#d8f9e6"/>
+            <stop offset="22%" stop-color="#7cd4a1"/>
+            <stop offset="52%" stop-color="#2e8757"/>
+            <stop offset="78%" stop-color="#1d5f3c"/>
+            <stop offset="100%" stop-color="#489f6f"/>
+          </linearGradient>
+          <radialGradient id="${uid}-spec" cx="30%" cy="22%" r="62%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.56)"/>
+            <stop offset="45%" stop-color="rgba(255,255,255,0.08)"/>
+            <stop offset="100%" stop-color="rgba(6,28,16,0.22)"/>
+          </radialGradient>
+          <linearGradient id="${uid}-rim" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f2fff7"/>
+            <stop offset="35%" stop-color="#5ec28a"/>
+            <stop offset="70%" stop-color="#0d3821"/>
+            <stop offset="100%" stop-color="#7dd9a5"/>
+          </linearGradient>
+          <linearGradient id="${uid}-inbev" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#082415"/>
+            <stop offset="50%" stop-color="#1b5938"/>
+            <stop offset="100%" stop-color="#cbf7de"/>
+          </linearGradient>
+        </defs>
+        <g mask="url(#${uid}-cut)">
+          <circle cx="50" cy="50" r="47" fill="url(#${uid}-face)"/>
+          <circle cx="50" cy="50" r="47" fill="url(#${uid}-spec)"/>
+          <circle cx="50" cy="50" r="45.2" fill="none" stroke="url(#${uid}-rim)" stroke-width="2.6"/>
+          <circle cx="50" cy="50" r="42.4" fill="none" stroke="rgba(6,30,17,0.34)" stroke-width="0.9"/>
+          <path d="${chkD}" fill="none" stroke="url(#${uid}-inbev)" stroke-width="14.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <path d="${chkD}" fill="none" stroke="rgba(230,255,241,0.52)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" transform="translate(0.5 0.6)" opacity=".75"/>
+      </svg>
+      <div class="pay-coin-sheen"></div>
+    </div>
+  </div>`;
+}
+
 function successView() {
   const p = currentPay();
   const meta = loadPaidMeta()[p.id] || {};
   const paidAmt = meta.amount ?? p.amount;
   const receiptEmail = meta.email || state.email || "";
   document.title = "Оплата прошла успешно · СОУС";
-  const check3d = `<div class="pay-check3d" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5.5 12.6L9.9 17L18.8 7.6" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
-  return `<div class="pay-ok-scrim" aria-hidden="true">${check3d}</div>
+  return `<div class="pay-ok-scrim" aria-hidden="true">${coin3dMarkup("coin-hero")}</div>
   <div class="wrap pay-wrap">
     <section class="panel pay-card is-success">
       <div class="pay-status">
-        ${check3d}
+        ${coin3dMarkup("coin-card")}
         <h1>Оплата прошла успешно</h1>
         <p>Платёж подтверждён. Доступ к «${esc(p.title)}» уже активен в вашем личном кабинете.${receiptEmail ? ` Электронный чек отправлен на ${esc(receiptEmail)}.` : ""}</p>
       </div>
