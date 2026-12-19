@@ -12,21 +12,21 @@
 <link rel="stylesheet" href="../shared/sous.css?v=20261214v102">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
-.qr-pass{border-radius:16px;background:var(--fill);overflow:hidden;display:grid}
-.qr-pass-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px 18px 14px}
-.qr-pass-top h3{font-size:15px;font-weight:600;line-height:1.3;margin:0;color:var(--text)}
-.qr-pass-org{font-size:13px;color:var(--text-3);margin-top:3px}
-.qr-pass-val{font:700 22px/1.1 var(--font-display);color:var(--primary);white-space:nowrap;flex:none}
-.qr-pass-seam{border-top:1px dashed var(--line-2);margin:0 18px}
-.qr-pass-body{display:grid;justify-items:center;gap:14px;padding:20px 18px 18px;text-align:center}
-.qr-frame{width:212px;height:212px;padding:14px;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.22)}
-html[data-theme="light"] .qr-frame{box-shadow:0 2px 12px rgba(24,18,14,.08),0 0 0 1px rgba(24,18,14,.06)}
+.qr-pass{display:grid;justify-items:center;gap:14px;text-align:center}
+.qr-pass-top{display:grid;gap:4px;justify-items:center;width:100%}
+.qr-pass-top h3{font-size:16px;font-weight:600;line-height:1.3;margin:0;color:var(--text)}
+.qr-pass-org{font-size:13.5px;color:var(--text-3);line-height:1.4}
+.qr-pass-val{font-size:13.5px;font-weight:600;color:var(--primary)}
+.qr-pass-body{display:grid;justify-items:center;gap:14px;width:100%;text-align:center}
+.qr-sheet{display:grid;justify-items:center;gap:16px;padding:6px 0 4px;text-align:center}
+.qr-frame{width:208px;height:208px;padding:14px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.26)}
+html[data-theme="light"] .qr-frame{box-shadow:0 2px 14px rgba(24,18,14,.08),0 0 0 1px rgba(24,18,14,.07)}
 .qr-frame svg{width:100%;height:100%;display:block}
-.qr-code-pill{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--surface-2);color:var(--text);font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-size:14.5px;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:background-color .16s var(--ease)}
+.qr-code-pill{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:264px;min-height:46px;padding:0 16px;border-radius:12px;background:var(--fill);color:var(--text);font-family:var(--font-sans);font-variant-numeric:tabular-nums;font-size:15.5px;font-weight:600;letter-spacing:.06em;cursor:pointer;transition:background-color .16s var(--ease)}
 .qr-code-pill:hover{background:var(--fill-2)}
-.qr-code-pill .icon{width:15px;height:15px;color:var(--text-3);transition:color .16s var(--ease)}
+.qr-code-pill .icon{width:16px;height:16px;color:var(--text-3);flex:none;transition:color .16s var(--ease)}
 .qr-code-pill:hover .icon{color:var(--text)}
-.qr-pass-meta{font-size:13px;color:var(--text-3);line-height:1.45;max-width:300px}
+.qr-pass-meta{font-size:13px;color:var(--text-3);line-height:1.45;max-width:280px;margin:0}
 .qr-pass-tools{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%}
 .scan-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .scan-head h1{font-size:clamp(26px,3.6vw,34px);line-height:1.15}
@@ -979,26 +979,16 @@ function qrModal(id) {
   const foot = onMyPage
     ? `<button class="btn primary" data-act="close">Готово</button>`
     : `<button class="btn" data-act="close">Закрыть</button><a class="btn primary" href="${pageHref("/promos/my")}" data-act="close">Мои коды</a>`;
-  openModal(`${mHead("Промокод и QR", "")}
+  openModal(`${mHead(p.title, `${p.benefit ? `${esc(p.benefit)} · ` : ""}${esc(p.org)}, ${esc(p.city)}`)}
     <div class="m-body">
-      <div class="qr-pass">
-        <div class="qr-pass-top">
-          <div>
-            <h3>${esc(p.title)}</h3>
-            <div class="qr-pass-org">${esc(p.org)}, ${esc(p.city)}</div>
-          </div>
-          <div class="qr-pass-val num">${esc(p.benefit)}</div>
-        </div>
-        <div class="qr-pass-seam"></div>
-        <div class="qr-pass-body">
-          <div class="qr-frame">${qrSvgMarkup(code, 184)}</div>
-          <button type="button" class="qr-code-pill" data-act="copy-code" data-code="${esc(code)}" title="Нажмите, чтобы скопировать"><span>${esc(code)}</span>${icon("copy")}</button>
-          <p class="qr-pass-meta">Покажите QR-код сотруднику до оплаты. ${esc(p.until)}</p>
-          ${mine ? `<div class="qr-pass-tools">
-            <button type="button" class="btn sm" data-act="regen-qr" data-id="${p.id}">${icon("refresh")}Новый код</button>
-            <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(code)}">${icon("download")}Скачать SVG</button>
-          </div>` : ""}
-        </div>
+      <div class="qr-sheet">
+        <div class="qr-frame">${qrSvgMarkup(code, 184)}</div>
+        <button type="button" class="qr-code-pill" data-act="copy-code" data-code="${esc(code)}" title="Скопировать промокод"><span>${esc(code)}</span>${icon("copy")}</button>
+        <p class="qr-pass-meta">Покажите сотруднику до оплаты · ${esc(p.until)}</p>
+        ${mine ? `<div class="qr-pass-tools">
+          <button type="button" class="btn sm" data-act="regen-qr" data-id="${p.id}">${icon("refresh")}Новый код</button>
+          <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(code)}">${icon("download")}Скачать SVG</button>
+        </div>` : ""}
       </div>
     </div>
     <div class="m-foot">${foot}</div>`);
@@ -1071,16 +1061,12 @@ function generatorView() {
         <section class="panel" id="genQrCard">
           <div class="qr-pass">
             <div class="qr-pass-top">
-              <div>
-                <h3 id="genPassTitle">${esc(passTitle)}</h3>
-                <div class="qr-pass-org">${esc(passOrg)}</div>
-              </div>
-              ${passVal ? `<div class="qr-pass-val num">${esc(passVal)}</div>` : ""}
+              <h3 id="genPassTitle">${esc(passTitle)}</h3>
+              <div class="qr-pass-org">${passVal ? `<span class="qr-pass-val">${esc(passVal)}</span> · ` : ""}${esc(passOrg)}</div>
             </div>
-            <div class="qr-pass-seam"></div>
             <div class="qr-pass-body">
               <div class="qr-frame" id="genQrBox">${qrSvgMarkup(code, 184)}</div>
-              <button type="button" class="qr-code-pill" data-act="copy-code" data-code="${esc(code)}" id="genCopyBtn" title="Нажмите, чтобы скопировать"><span id="genQrText">${esc(code)}</span>${icon("copy")}</button>
+              <button type="button" class="qr-code-pill" data-act="copy-code" data-code="${esc(code)}" id="genCopyBtn" title="Скопировать промокод"><span id="genQrText">${esc(code)}</span>${icon("copy")}</button>
               <div class="qr-pass-tools">
                 <button type="button" class="btn sm" data-act="dl-qr" data-code="${esc(code)}" id="genDlBtn">${icon("download")}Скачать SVG</button>
                 <a class="btn sm" id="genScanLink" href="#/scan?code=${encodeURIComponent(code)}">Проверить в сканере</a>
