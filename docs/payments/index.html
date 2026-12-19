@@ -316,6 +316,7 @@ function renderInvoicesList() {
 
 function indexView() {
   document.title = "Счета на оплату · СОУС";
+  const hasFilter = state.invFilter && state.invFilter !== "all";
   return `<div class="wrap pay-catalog-wrap">
     <div class="pay-catalog-head">
       <a class="back" href="${pageHref("/dashboard/billing")}">${icon("back")}Назад</a>
@@ -325,6 +326,7 @@ function indexView() {
     <form class="search" role="search" data-act-submit="inv-search">
       <label class="s-field">${icon("search", "lg")}<input type="search" data-inv-q value="${esc(state.invQ)}" placeholder="Название услуги или номер счёта" aria-label="Поиск счетов" autocomplete="off"></label>
       <div class="s-field s-city">${dd({ key: "inv-status", value: state.invFilter, options: [["all", "Все счета"], ["due", "К оплате"], ["paid", "Оплаченные"]], variant: "bare", label: "Статус счёта" })}</div>
+      <button type="button" class="btn s-filter-btn" data-act="inv-sheet" aria-label="Фильтры">${icon("sliders")}${hasFilter ? `<span class="badge-n num">1</span>` : ""}</button>
       <button class="btn primary" type="submit">Найти</button>
     </form>
     <div id="inv-list-box">${renderInvoicesList()}</div>
@@ -504,14 +506,31 @@ const PAGE = {
   },
   onRoute: readHash,
   onDD(key, value) {
-    if (key === "inv-status") {
+    if (key === "inv-status" || key === "inv-sheet-status") {
       state.invFilter = value;
-      render();
+      const box = $("#inv-list-box");
+      if (box) box.innerHTML = renderInvoicesList();
+      const sa = $("#inv-sheet-apply");
+      if (sa) sa.textContent = `Показать: ${filteredInvoices().length}`;
+      const fBtn = $(".s-filter-btn");
+      if (fBtn) {
+        const badge = $(".badge-n", fBtn);
+        if (value && value !== "all") {
+          if (!badge) fBtn.insertAdjacentHTML("beforeend", `<span class="badge-n num">1</span>`);
+        } else if (badge) badge.remove();
+      }
+      if (key === "inv-status") render();
     }
   },
   render() { $("#app").innerHTML = renderPage(); },
   actions: {
-    "inv-reset": () => { state.invQ = ""; state.invFilter = "all"; render(); },
+    "inv-sheet": () => {
+      openModal(`${mHead("Фильтры")}<div class="m-body"><div class="sheet-filters">
+        <div class="field"><span>Статус счёта</span>${dd({ key: "inv-sheet-status", value: state.invFilter, options: [["all", "Все счета"], ["due", "К оплате"], ["paid", "Оплаченные"]], label: "Статус счёта" })}</div>
+      </div></div>
+      <div class="m-foot"><button type="button" class="btn" data-act="inv-reset">Сбросить</button><button type="button" class="btn primary" data-act="close" id="inv-sheet-apply">Показать: ${filteredInvoices().length}</button></div>`);
+    },
+    "inv-reset": () => { state.invQ = ""; state.invFilter = "all"; closeModal(); render(); },
     login: () => needAuth("login"),
     method: (el) => { state.method = el.dataset.id; render(); },
     "method-add": () => {
