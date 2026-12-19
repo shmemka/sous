@@ -250,7 +250,32 @@ html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-s
 /* Слайдер + прямой ввод */
 .an-split-box{display:grid;gap:12px;padding:14px;border-radius:var(--r-control);background:var(--fill)}
 .an-split-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.an-range{width:100%;accent-color:var(--primary);cursor:pointer;min-height:32px}
+.an-range{
+  -webkit-appearance:none;appearance:none;width:100%;height:8px;margin:12px 0;border-radius:999px;cursor:pointer;outline:none;
+  background:linear-gradient(90deg,#ff7a3d 0%,#d9410a 100%) left/var(--pct,50%) 100% no-repeat,var(--fill-2);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.28);
+  transition:opacity .16s var(--ease);
+}
+html[data-theme="light"] .an-range{
+  background:linear-gradient(90deg,#e24710 0%,#b53205 100%) left/var(--pct,50%) 100% no-repeat,var(--fill-2);
+  box-shadow:inset 0 1px 2px rgba(24,26,34,.12);
+}
+.an-range::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;cursor:pointer;
+  background:var(--accent-fill);border:2.5px solid #fff;
+  box-shadow:var(--accent-ring),0 2px 10px rgba(235,76,18,.48);
+  transition:transform .16s var(--ease),box-shadow .16s var(--ease);
+}
+.an-range:hover::-webkit-slider-thumb,.an-range:active::-webkit-slider-thumb{transform:scale(1.08);box-shadow:var(--accent-ring),0 4px 14px rgba(235,76,18,.6)}
+.an-range::-moz-range-thumb{
+  width:22px;height:22px;border-radius:50%;cursor:pointer;box-sizing:border-box;
+  background:var(--accent-fill);border:2.5px solid #fff;
+  box-shadow:var(--accent-ring),0 2px 10px rgba(235,76,18,.48);
+  transition:transform .16s var(--ease),box-shadow .16s var(--ease);
+}
+.an-range::-moz-range-track{height:8px;border-radius:999px;background:transparent}
+.an-range:focus-visible{box-shadow:0 0 0 3px var(--focus)}
+.an-range:disabled{opacity:.4;cursor:not-allowed}
 
 /* Сезонность 1–5 с явной шкалой */
 .an-season-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1346,7 +1371,7 @@ function renderDetailsScreen() {
                     <label class="field"><span>По записи, %</span><input class="input num" inputmode="numeric" id="det-book-in" data-det-book="1" value="${esc(d.bookingPct)}" placeholder="Например, 60"${d.bookingUnknown ? " disabled" : ""}></label>
                     <label class="field"><span>По факту, %</span><input class="input num" inputmode="numeric" id="det-walk-in" value="${d.bookingPct !== "" && !d.bookingUnknown ? 100 - Number(d.bookingPct) : ""}" placeholder="Остаток до 100" readonly tabindex="-1"></label>
                   </div>
-                  <input class="an-range" type="range" min="0" max="100" step="5" id="det-book-rng" value="${d.bookingPct !== "" ? Number(d.bookingPct) : 50}" aria-label="Доля по записи"${d.bookingUnknown ? " disabled" : ""}>
+                  <input class="an-range" type="range" min="0" max="100" step="5" id="det-book-rng" value="${d.bookingPct !== "" ? Number(d.bookingPct) : 50}" style="--pct:${d.bookingPct !== "" ? Number(d.bookingPct) : 50}%" aria-label="Доля по записи"${d.bookingUnknown ? " disabled" : ""}>
                   <label class="check"><input type="checkbox" data-det-chk="bookingUnknown"${d.bookingUnknown ? " checked" : ""}><span>Не знаю</span></label>
                 </div>
               </div>
@@ -1881,6 +1906,7 @@ document.addEventListener("input", (e) => {
     const bIn = $("#det-book-in"), wIn = $("#det-walk-in"), rng = $("#det-book-rng");
     if (el.id !== "det-book-in" && bIn) bIn.value = state.wiz.details.bookingPct;
     if (el.id !== "det-book-rng" && rng && v !== "") rng.value = String(v);
+    if (rng) rng.style.setProperty("--pct", `${v === "" ? 50 : v}%`);
     if (wIn) wIn.value = v === "" ? "" : String(100 - v);
   }
 });
