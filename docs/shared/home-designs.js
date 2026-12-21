@@ -518,7 +518,7 @@
                 <p>${r.desc}</p>
               </div>
               <div class="a-role-banner-acts">
-                <a class="a-btn-pri" href="${mainTile.href}" style="background:#fff;color:#14100d;box-shadow:none">${mainTile.title} →</a>
+                <a class="a-btn-white" href="${mainTile.href}">${mainTile.title} →</a>
                 <a class="a-btn-sec" href="${r.ctaHref}">${r.ctaText}</a>
               </div>
             </div>
@@ -624,7 +624,7 @@
           <h2 class="a-h2">Вступайте в сообщество автоуслуг</h2>
           <p>Заявки, работа, закупки и аналитика в одном кабинете</p>
         </div>
-        <a class="a-btn-pri" id="end-auth-btn" href="login/#/register" style="background:#fff;color:#14100d;box-shadow:none">Создать профиль</a>
+        <a class="a-btn-white" id="end-auth-btn" href="login/#/register">Создать профиль</a>
       </div>
     </section>`;
   }

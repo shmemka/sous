@@ -1513,10 +1513,10 @@ const pageSearchText = (value) => value.toLowerCase().replaceAll("ё", "е");
 
 const HOME_DESIGNS = [
   { id: "current", title: "Текущая версия" },
-  { id: "graphite", title: "1 · Журнал" },
-  { id: "luminous", title: "2 · Тёплый простор" },
-  { id: "bili", title: "3 · Шоурум" },
-  { id: "aurora", title: "4 · Фирменный свет" },
+  { id: "graphite", title: "Вариант 1" },
+  { id: "luminous", title: "Вариант 2" },
+  { id: "bili", title: "Вариант 3" },
+  { id: "aurora", title: "Вариант 4" },
 ];
 function homeDesign() {
   if (PAGE.section !== "/") return "";

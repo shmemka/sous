@@ -8,6 +8,9 @@
 body[data-home-design] {
   color-scheme: dark;
   overflow-x: clip;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-hover: 760ms;
@@ -23,6 +26,7 @@ body[data-home-design] .wrap {
 }
 body[data-home-design] :is(a, button, summary) {
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 body[data-home-design] :is(a, button, summary):focus-visible {
   outline: 2px solid #ff7b3a;
@@ -42,7 +46,7 @@ body[data-home-design] p {
   left: 0;
   width: 100%;
   height: 2px;
-  z-index: 95;
+  z-index: 60;
   pointer-events: none;
   transform-origin: left center;
   transform: scaleX(0);
@@ -246,7 +250,7 @@ body[data-home-design="graphite"] {
   --e-rule: rgba(248, 240, 232, 0.1);
   --e-ink: #f8f1ea;
   --e-ink-2: #b9aca0;
-  --e-ink-3: #83766c;
+  --e-ink-3: #96887d;
   --e-accent: #ef5e22;
   --e-font: "Golos Text", system-ui, -apple-system, sans-serif;
   background: var(--e-bg) !important;
@@ -726,14 +730,14 @@ body[data-home-design="graphite"] .footer {
 .e-faq summary::-webkit-details-marker {
   display: none;
 }
-.e-faq summary .icon {
+#app .e-faq summary .icon {
   width: 16px;
   height: 16px;
   color: var(--e-ink-3);
   flex: none;
   transition: transform 720ms var(--ease-out), color 720ms var(--ease-out);
 }
-.e-faq details[open] summary .icon {
+#app .e-faq details[open] summary .icon {
   transform: rotate(45deg);
   color: #ff9457;
 }
@@ -959,7 +963,7 @@ body[data-home-design="luminous"] .footer {
   position: relative;
   z-index: 1;
   flex: none;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 17px;
   border-radius: 999px;
   background: transparent;
@@ -1363,14 +1367,14 @@ body[data-home-design="luminous"] .footer {
 .r-faq summary::-webkit-details-marker {
   display: none;
 }
-.r-faq summary .icon {
+#app .r-faq summary .icon {
   width: 16px;
   height: 16px;
   color: var(--r-ink-3);
   flex: none;
   transition: transform 720ms var(--ease-out), color 720ms var(--ease-out);
 }
-.r-faq details[open] summary .icon {
+#app .r-faq details[open] summary .icon {
   transform: rotate(45deg);
   color: #ff9960;
 }
@@ -1588,7 +1592,7 @@ body[data-home-design="bili"] .footer {
 }
 .a-tab {
   flex: none;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 18px;
   border-radius: 999px;
   background: var(--a-surf);
@@ -1701,7 +1705,7 @@ body[data-home-design="bili"] .footer {
   justify-content: center;
   flex: none;
 }
-.a-tile-ic .icon {
+#app .a-tile-ic .icon {
   width: 17px;
   height: 17px;
 }
@@ -1866,28 +1870,18 @@ body[data-home-design="bili"] .footer {
 .a-chap summary::-webkit-details-marker {
   display: none;
 }
-.a-chap-num {
-  font-size: 13px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: #ff9457;
-}
 .a-chap-title {
   font-size: clamp(18px, 2vw, 22px);
   font-weight: 700;
   color: var(--a-ink);
 }
-.a-chap-cnt {
-  font-size: 12.5px;
-  color: var(--a-ink-3);
-}
-.a-chap summary .icon {
+#app .a-chap summary .icon {
   width: 18px;
   height: 18px;
   color: var(--a-ink-3);
   transition: transform 720ms var(--ease-out), color 720ms var(--ease-out);
 }
-.a-chap[open] summary .icon {
+#app .a-chap[open] summary .icon {
   transform: rotate(45deg);
   color: #ff9457;
 }
@@ -2031,16 +2025,41 @@ body[data-home-design="bili"] .footer {
 .a-faq-cols summary::-webkit-details-marker {
   display: none;
 }
-.a-faq-cols summary .icon {
+#app .a-faq-cols summary .icon {
   width: 16px;
   height: 16px;
   color: var(--a-ink-3);
   flex: none;
   transition: transform 720ms var(--ease-out), color 720ms var(--ease-out);
 }
-.a-faq-cols details[open] summary .icon {
+#app .a-faq-cols details[open] summary .icon {
   transform: rotate(45deg);
   color: #ff9457;
+}
+.a-btn-white {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 12px;
+  background: #fff;
+  color: #14100d;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  transition: transform 720ms var(--ease-out), opacity 720ms var(--ease-out), box-shadow 720ms var(--ease-out);
+}
+.a-btn-white:hover {
+  transform: translateY(-2px);
+  opacity: 0.95;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
+}
+.a-btn-white:active {
+  transform: scale(0.975);
 }
 .a-faq-cols details p {
   margin: 0;
@@ -2258,7 +2277,7 @@ body[data-home-design="aurora"] .footer {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 16px;
   border-radius: 12px;
   background: transparent;
@@ -2800,16 +2819,49 @@ body[data-home-design="aurora"] .footer {
 .s-faq summary::-webkit-details-marker {
   display: none;
 }
-.s-faq summary .icon {
+#app .s-faq summary .icon {
   width: 16px;
   height: 16px;
   color: var(--s-ink-3);
   flex: none;
   transition: transform 720ms var(--ease-out), color 720ms var(--ease-out);
 }
-.s-faq details[open] summary .icon {
+#app .s-faq details[open] summary .icon {
   transform: rotate(45deg);
   color: #ff9960;
+}
+
+/* Manifest chevron sizing & open rotation across all 4 variants */
+#app .e-manifest summary .icon,
+#app .r-manifest summary .icon,
+#app .a-manifest summary .icon,
+#app .s-manifest summary .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  transition: transform 720ms var(--ease-out);
+}
+#app .e-manifest[open] summary .icon,
+#app .r-manifest[open] summary .icon,
+#app .a-manifest[open] summary .icon,
+#app .s-manifest[open] summary .icon {
+  transform: rotate(180deg);
+}
+
+/* Prevent CSS Grid tracks from expanding past viewport when containing scrollers or long words */
+.e-hero-top > *,
+.e-role-split > *,
+.e-steps-split > *,
+.e-trust-split > *,
+.e-faq-split > *,
+.r-stage > *,
+.a-hero-grid > *,
+.a-role-banner > *,
+.a-split > *,
+.s-role-grid > *,
+.s-dir-layout > *,
+.s-trust-split > * {
+  min-width: 0;
 }
 .s-faq details p {
   margin: 0;
@@ -2886,6 +2938,9 @@ body[data-home-design="aurora"] .footer {
   }
   .s-dir-nav {
     display: flex;
+    gap: 8px;
+    padding-bottom: 4px;
+    max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
@@ -2946,8 +3001,8 @@ body[data-home-design="aurora"] .footer {
     gap: 20px;
     border-top: 0;
     border-bottom: 1px solid var(--e-rule);
-    margin-inline: -16px;
-    padding-inline: 16px;
+    margin-inline: -32px;
+    padding-inline: 32px;
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
@@ -2983,8 +3038,8 @@ body[data-home-design="aurora"] .footer {
   }
 
   .a-tabs {
-    margin-inline: -16px;
-    padding-inline: 16px;
+    margin-inline: -32px;
+    padding-inline: 32px;
   }
   .r-pill-track,
   .s-pill-track {
@@ -3023,6 +3078,14 @@ body[data-home-design="aurora"] .footer {
   .a-photo {
     min-height: 210px;
     max-height: 230px;
+  }
+}
+
+@media (max-width: 640px) {
+  .e-role-rail,
+  .a-tabs {
+    margin-inline: -16px;
+    padding-inline: 16px;
   }
 }
 
@@ -3095,6 +3158,7 @@ body[data-home-design="aurora"] .footer {
   .r-btn-light,
   .r-btn-ghost,
   .a-btn-pri,
+  .a-btn-white,
   .a-btn-sec,
   .s-btn-pri,
   .s-btn-sec,
@@ -3119,6 +3183,11 @@ body[data-home-design="aurora"] .footer {
 }
 
 @media (max-width: 360px) {
+  .e-role-rail,
+  .a-tabs {
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
   .e-h1,
   .r-h1,
   .a-h1,
@@ -3147,7 +3216,6 @@ body[data-home-design="aurora"] .footer {
   transition: transform 720ms var(--ease-out), color 720ms var(--ease-out);
 }
 .e-row-ic,
-.e-toc-ic,
 .r-tile-ic,
 .a-tile-ic,
 .s-tile-ic,
@@ -3182,7 +3250,6 @@ body[data-home-design="aurora"] .footer {
 
   /* Icon medallion hover bloom */
   .e-action-row:hover .e-row-ic,
-  .e-toc-link:hover .e-toc-ic,
   .r-tile:hover .r-tile-ic,
   .a-tile:hover .a-tile-ic,
   .a-chap-card:hover .a-tile-ic,
@@ -3216,9 +3283,13 @@ body[data-home-design="aurora"] .footer {
   .s-org:hover {
     transform: translate3d(4px, 0, 0);
   }
-  #app details:not([open]) > summary:hover .icon {
+  #app :is(.e-faq, .r-faq, .a-faq-cols, .s-faq) details:not([open]) > summary:hover .icon,
+  #app .a-chap:not([open]) > summary:hover .icon {
     color: #ff985c;
     transform: scale(1.14) rotate(12deg);
+  }
+  #app :is(.e-manifest, .r-manifest, .a-manifest, .s-manifest):not([open]) > summary:hover .icon {
+    transform: translate3d(0, 2px, 0);
   }
   .a-step-item:hover {
     transform: translate3d(4px, 0, 0);
