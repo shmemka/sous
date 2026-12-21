@@ -1,5 +1,5 @@
 (function () {
-  const VALID = new Set(["graphite", "luminous", "bili"]);
+  const VALID = new Set(["graphite", "luminous", "bili", "aurora"]);
 
   function getActiveHomeDesign() {
     const sp = new URLSearchParams(location.search).get("design");
@@ -31,57 +31,16 @@
     document.head.appendChild(link);
   }
 
-  /* Honest domain truths (unslop: zero invented vanity metrics, zero trailing periods on labels) */
-  const DIRECTIONS = {
-    detailing: {
-      label: "Детейлинг",
-      lead: "Полировка, керамика, плёнка и проверенные мастера рядом",
-      facts: [
-        ["Сверка по ФНС", "Юрлица и ИП подтверждаются за один рабочий день"],
-        ["Сертификаты IDA", "Подтверждённая квалификация мастеров в профиле"],
-        ["Прямые заявки", "Студии сами предлагают цену и время работы"],
-      ],
-    },
-    wash: {
-      label: "Автомойка",
-      lead: "Срочные подмены на смену, расчёт химии и акции для клиентов",
-      facts: [
-        ["Подмены в тот же день", "Открытая ставка и расчёт сразу после смены"],
-        ["Калькулятор расхода", "Точный расчёт автохимии на авто и на месяц"],
-        ["Прогноз загрузки", "Аналитика потока по вашему адресу без ИНН"],
-      ],
-    },
-    service: {
-      label: "Автосервис",
-      lead: "Заявки автовладельцев, найм механиков и коллективный опт",
-      facts: [
-        ["Без посредников", "Прямой контакт со специалистами и клиентами"],
-        ["Коллективный опт", "Общие закупки расходников по цене поставщика"],
-        ["Мультиаккаунт", "Администраторы работают без пароля владельца"],
-      ],
-    },
-  };
-
   const ROLES = [
     {
       id: "biz",
       num: "01",
+      icon: "i-store",
       label: "Руководитель",
-      desc: "Мастера на смену, клиенты из заявок, закупки и прогноз спроса",
-      points: ["Вакансии и срочные подмены", "Мультиаккаунт для команды", "Аналитика потока по локации"],
+      desc: "Мастера на смену, клиенты из заявок, закупки и прогноз спроса в одном кабинете",
+      points: ["Вакансии и срочные подмены", "Мультиаккаунт для команды", "Прогноз потока по локации"],
       ctaText: "Зарегистрировать компанию",
       ctaHref: "login/?role=employer#/register",
-      mock: {
-        kicker: "Кабинет студии · Сегодня",
-        badge: "ФНС ✓",
-        badgeOk: true,
-        rows: [
-          ["Полировщик на подмену", "Отклики мастеров с сертификатом", "6 500 ₽"],
-          ["Заявка · Керамика 9H", "Кроссовер · рядом с локацией", "Отклик"],
-        ],
-        footL: "Мультиаккаунт для администраторов",
-        footR: "Активно",
-      },
       tiles: [
         { main: true, icon: "i-brief", title: "Разместить вакансию", desc: "Постоянная работа и отклики мастеров", href: "vacancies/#/new" },
         { icon: "i-clock", title: "Найти подмену", desc: "Мастер на горящую смену", href: "gigs/#/new" },
@@ -93,21 +52,12 @@
     {
       id: "own",
       num: "02",
+      icon: "i-car",
       label: "Автовладелец",
-      desc: "Проверенные студии рядом, отклики с ценой и скидки по QR",
+      desc: "Проверенные студии рядом, прямые заявки с ценой и скидки по QR",
       points: ["Компании с отметкой ФНС", "Студии сами называют цену", "Скидки и кросс-промо по QR"],
       ctaText: "Войти как автовладелец",
       ctaHref: "login/?role=client#/register",
-      mock: {
-        kicker: "Отклики на заявку · Химчистка",
-        badge: "Предложения",
-        rows: [
-          ["Детейлинг Центр", "Завтра в 11:00 · отметка ФНС", "9 500 ₽"],
-          ["АвтоПрофи", "Сегодня в 16:00 · реальные отзывы", "8 900 ₽"],
-        ],
-        footL: "Выбор по цене, отзывам и адресу",
-        footR: "Открыть →",
-      },
       tiles: [
         { main: true, icon: "i-send", title: "Создать заявку", desc: "Студии предложат цену и время", href: "orders/#/new" },
         { icon: "i-pin", title: "Исполнители на карте", desc: "Рейтинг и отзывы рядом", href: "sous-map/" },
@@ -119,22 +69,12 @@
     {
       id: "pro",
       num: "03",
+      icon: "i-wrench",
       label: "Специалист",
-      desc: "Вакансии с открытой оплатой, смены с расчётом день в день",
+      desc: "Вакансии с открытой оплатой, смены с расчётом в конце дня и прямые заказы",
       points: ["Ставка за смену видна сразу", "Прямые заказы автовладельцев", "Сертификат Учебного центра"],
       ctaText: "Войти как специалист",
       ctaHref: "login/?role=worker#/register",
-      mock: {
-        kicker: "Смены и вакансии рядом",
-        badge: "Оплата сразу",
-        badgeOk: true,
-        rows: [
-          ["Срочная подмена · Детейлер", "10:00–20:00 · расчёт в конце дня", "6 800 ₽"],
-          ["Мастер автомойки · 2/2", "Открытая ставка · проверенная студия", "115 000 ₽"],
-        ],
-        footL: "Регистрация по номеру телефона",
-        footR: "Откликнуться →",
-      },
       tiles: [
         { main: true, icon: "i-brief", title: "Найти работу", desc: "Вакансии автомоек, детейлинга и СТО", href: "vacancies/" },
         { icon: "i-clock", title: "Взять подмену", desc: "Расчёт в конце смены", href: "gigs/" },
@@ -146,21 +86,12 @@
     {
       id: "sup",
       num: "04",
+      icon: "i-box",
       label: "Поставщик",
-      desc: "Прямые запросы студий на материалы и коллективный опт",
-      points: ["Запросы исполнителей на химию", "Сбор коллективных партий", "Спрос по районам"],
+      desc: "Прямые запросы студий на материалы и сбор коллективных оптовых партий",
+      points: ["Запросы исполнителей на химию", "Коллективные партии без посредников", "Аналитика спроса по районам"],
       ctaText: "Стать поставщиком",
       ctaHref: "login/?role=supplier#/register",
-      mock: {
-        kicker: "Коллективная партия · Керамика",
-        badge: "Набор объёма",
-        progress: 76,
-        rows: [
-          ["Партия автохимии · 380 из 500 л", "Студии заявляют объём напрямую", "Опт"],
-        ],
-        footL: "Эскроу-расчёт и контроль отгрузки",
-        footR: "Без посредников",
-      },
       tiles: [
         { main: true, icon: "i-doc", title: "Заявки на закупку", desc: "Откликайтесь на запросы студий", href: "supply-requests/" },
         { icon: "i-box", title: "Предложить опт", desc: "Собрать коллективную партию", href: "purchases/#/new" },
@@ -172,19 +103,12 @@
     {
       id: "par",
       num: "05",
+      icon: "i-puzzle",
       label: "Партнёр другой сферы",
-      desc: "QR-скидки и кросс-промо для автовладельцев на вашей локации",
+      desc: "QR-скидки и кросс-промо для автовладельцев рядом с вашей локацией",
       points: ["QR-коды с проверкой на кассе", "Показ по городу и роли", "Статистика сканирований"],
       ctaText: "Стать партнёром",
       ctaHref: "login/?role=partner#/register",
-      mock: {
-        kicker: "Кросс-промо · QR на кассе",
-        badge: "Активно",
-        badgeOk: true,
-        qr: { title: "Кофе −15% после мойки", sub: "Проверка кода на кассе за пару секунд" },
-        footL: "Таргет по локации рядом со студиями",
-        footR: "Учёт активаций",
-      },
       tiles: [
         { main: true, icon: "i-tag", title: "Разместить промокод", desc: "Предложение для автовладельцев", href: "promos/#/new" },
         { icon: "i-percent", title: "Создать кросс-промо", desc: "Совместная акция со студиями", href: "promos/#/new" },
@@ -195,53 +119,9 @@
   ];
 
   const STEPS = [
-    {
-      n: "01",
-      title: "Регистрация по роли",
-      short: "Вход по номеру телефона без лишних анкет",
-      preview: {
-        kicker: "Шаг 01 · Вход по номеру",
-        badge: "SMS-код",
-        rows: [
-          ["+7 (916) •••-••-01", "Подтверждение входа по SMS", "Готово"],
-        ],
-        chips: ["Руководитель", "Автовладелец", "Специалист", "Поставщик"],
-        footL: "Просмотр разделов открыт без входа",
-        footR: "30 сек",
-      },
-    },
-    {
-      n: "02",
-      title: "Проверка бизнеса по ФНС",
-      short: "Только для юрлиц и ИП — сверка за один рабочий день",
-      preview: {
-        kicker: "Шаг 02 · Верификация бизнеса",
-        badge: "ФНС ✓",
-        badgeOk: true,
-        rows: [
-          ["Юрлица и ИП", "Сверка ИНН/ОГРН по реестрам ФНС", "1 день"],
-          ["Автовладельцы и мастера", "Проверка документов не нужна", "Сразу"],
-        ],
-        footL: "Отметка появляется в профиле и на карте",
-        footR: "ЕГРЮЛ",
-      },
-    },
-    {
-      n: "03",
-      title: "Единый кабинет",
-      short: "Заявки, вакансии, смены, закупки и обучение в одном окне",
-      preview: {
-        kicker: "Шаг 03 · Рабочий кабинет",
-        badge: "Всё вместе",
-        rows: [
-          ["Заявки и чаты", "Прямые отклики без посредников", "Онлайн"],
-          ["Вакансии и подмены", "Поиск мастеров и смен рядом", "Без комиссий"],
-          ["Закупки и аналитика", "Оптовые партии и прогноз потока", "В кабинете"],
-        ],
-        footL: "Доступно с телефона и компьютера",
-        footR: "Единый вход",
-      },
-    },
+    { n: "01", title: "Регистрация по роли", short: "Вход по номеру телефона без лишних анкет" },
+    { n: "02", title: "Проверка бизнеса по ФНС", short: "Только для юрлиц и ИП — сверка за один рабочий день" },
+    { n: "03", title: "Единый кабинет", short: "Заявки, вакансии, смены, закупки и обучение в одном окне" },
   ];
 
   const DIRECTORY = [
@@ -321,26 +201,8 @@
     ["За что могут отозвать доступ?", "За подтверждённое нарушение отраслевого кодекса, подделку документов, систематические претензии или демпинг."],
   ];
 
-  const ORG_BADGE_SVG = `<svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="flex:none"><circle cx="16" cy="16" r="15" fill="rgba(232,88,30,.12)" stroke="rgba(232,88,30,.32)" stroke-width="1.2"/><path d="M16 7.8L23.5 11.6V13H8.5V11.6L16 7.8Z" fill="#e8581e"/><rect x="10.2" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#e8581e"/><rect x="14.9" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#e8581e"/><rect x="19.6" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#e8581e"/><rect x="8.5" y="22" width="15" height="1.8" rx="0.7" fill="#e8581e"/></svg>`;
+  const ORG_BADGE_SVG = `<svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="flex:none"><circle cx="16" cy="16" r="15" fill="rgba(255,134,66,.14)" stroke="rgba(255,134,66,.36)" stroke-width="1.2"/><path d="M16 7.8L23.5 11.6V13H8.5V11.6L16 7.8Z" fill="#ff8442"/><rect x="10.2" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#ff8442"/><rect x="14.9" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#ff8442"/><rect x="19.6" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#ff8442"/><rect x="8.5" y="22" width="15" height="1.8" rx="0.7" fill="#ff8442"/></svg>`;
   const sym = (id) => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
-
-  function renderMock(m) {
-    const qrCells = [1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1]
-      .map((v) => `<span${v ? "" : ' class="o"'}></span>`)
-      .join("");
-    return `
-      <div class="hd-mock">
-        <div class="hd-mock-top">
-          <span class="hd-mock-kicker">${m.kicker}</span>
-          <span class="hd-mock-badge${m.badgeOk ? " is-ok" : ""}">${m.badge}</span>
-        </div>
-        ${m.qr ? `<div class="hd-mock-qr"><div class="hd-mock-qr-box" aria-hidden="true">${qrCells}</div><div><b style="display:block;font-size:14px">${m.qr.title}</b><small style="display:block;margin-top:3px;font-size:12px;color:var(--mock-muted)">${m.qr.sub}</small></div></div>` : ""}
-        ${m.rows ? `<div class="hd-mock-rows">${m.rows.map(([t, s, v]) => `<div class="hd-mock-row"><div><b>${t}</b><small>${s}</small></div><span class="hd-mock-val">${v}</span></div>`).join("")}</div>` : ""}
-        ${m.progress ? `<div class="hd-mock-bar"><i style="width:${m.progress}%"></i></div>` : ""}
-        ${m.chips ? `<div class="hd-mock-chips">${m.chips.map((c) => `<span class="hd-mock-chip">${c}</span>`).join("")}</div>` : ""}
-        <div class="hd-mock-foot"><span>${m.footL}</span><span>${m.footR}</span></div>
-      </div>`;
-  }
 
   function faqMarkup(cls) {
     const first = FAQ.slice(0, 3).map(([q, a]) => `<details><summary><span>${q}</span>${sym("i-plus")}</summary><p>${a}</p></details>`).join("");
@@ -348,29 +210,21 @@
     return `<div class="${cls}">${first}<div class="hd-rest" hidden>${rest}</div><button class="hd-more" type="button" data-hd-more>Показать все ${FAQ.length} вопросов</button></div>`;
   }
 
-  /* ---------- 1. ЖУРНАЛ (Editorial Swiss Monograph — no boxes) ---------- */
+  /* ---------- 1. ЖУРНАЛ (Тёплая редакционная классика с медным светом) ---------- */
   function renderGraphite() {
-    const d0 = DIRECTIONS.detailing;
     return `
     <section class="e-hero">
-      <div class="wrap">
-        <div class="e-hero-top">
-          <div>
-            <h1 class="e-h1">Экосистема сферы автоуслуг</h1>
-            <div class="e-dir-row" role="tablist" aria-label="Направления">
-              ${Object.entries(DIRECTIONS).map(([k, v], i) => `<button class="e-dir-btn${i === 0 ? " is-on" : ""}" role="tab" aria-selected="${i === 0 ? "true" : "false"}" type="button" data-dir-pick="${k}">${v.label}</button>`).join("")}
-            </div>
+      <div class="wrap e-hero-top">
+        <h1 class="e-h1">
+          Экосистема сферы автоуслуг
+          <span class="e-h1-accent">Детейлинг. Автомойка. Автосервис</span>
+        </h1>
+        <div class="e-hero-side">
+          <p>Заявки на услуги, поиск мастеров, оптовые закупки и проверенные компании в одном пространстве</p>
+          <div class="e-acts">
+            <a class="e-btn" href="login/#/register">Создать профиль</a>
+            <a class="e-link" href="#roles">Выбрать роль →</a>
           </div>
-          <div class="e-hero-side">
-            <p data-dir-lead>${d0.lead}</p>
-            <div class="e-acts">
-              <a class="e-btn" href="login/#/register">Создать профиль</a>
-              <a class="e-link" href="#roles">Выбрать роль →</a>
-            </div>
-          </div>
-        </div>
-        <div class="e-facts" data-dir-facts>
-          ${d0.facts.map(([t, s]) => `<div class="e-fact"><b>${t}</b><span>${s}</span></div>`).join("")}
         </div>
       </div>
     </section>
@@ -397,6 +251,7 @@
                 <div class="e-action-rows">
                   ${r.tiles.map((t) => `
                     <a class="e-action-row${t.main ? " is-main" : ""}" href="${t.href}">
+                      <span class="e-row-ic">${sym(t.icon)}</span>
                       <span><b>${t.title}</b><small>${t.desc}</small></span>
                       <span class="e-row-arr" aria-hidden="true">→</span>
                     </a>`).join("")}
@@ -413,8 +268,8 @@
         <div class="e-sec-head">
           <h2 class="e-h2">Начать в три шага</h2>
         </div>
-        <div class="e-spec-grid">
-          ${STEPS.map((s) => `<div class="e-spec-col"><span class="e-spec-num">${s.n}</span><h3>${s.title}</h3><p>${s.short}</p></div>`).join("")}
+        <div class="e-steps-grid">
+          ${STEPS.map((s) => `<div class="e-step-card"><span class="e-step-num">${s.n}</span><h3>${s.title}</h3><p>${s.short}</p></div>`).join("")}
         </div>
       </div>
     </section>
@@ -442,7 +297,7 @@
       <div class="wrap">
         <div class="e-sec-head"><h2 class="e-h2">На чём строится доверие</h2></div>
         <div class="e-cols-4">
-          ${TRUST.map((t, idx) => `<div class="e-spec-col"><span class="e-spec-num">0${idx + 1}</span><h3>${t.title}</h3><p>${t.text}</p></div>`).join("")}
+          ${TRUST.map((t) => `<div class="e-trust-item">${sym(t.icon)}<h3>${t.title}</h3><p>${t.text}</p></div>`).join("")}
         </div>
         <div class="e-orgs">
           <div class="e-org"><img src="assets/logo.png?v=20261214v102" alt="" width="30" height="30"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
@@ -473,20 +328,16 @@
     </div>`;
   }
 
-  /* ---------- 2. ТЁПЛЫЙ ПРОСТОР (ФАВОРИТ — скользящие пилюли + живая витрина) ---------- */
+  /* ---------- 2. ТЁПЛЫЙ ПРОСТОР (Светящийся бронзовый минимализм, без мокапов) ---------- */
   function renderLuminous() {
-    const d0 = DIRECTIONS.detailing;
     return `
     <section class="r-hero">
       <div class="wrap">
-        <div class="r-kicker-track" data-slider-track data-slider-cls="r-kicker-slider" role="tablist" aria-label="Направления">
-          <span class="r-kicker-slider" aria-hidden="true"></span>
-          ${Object.entries(DIRECTIONS).map(([k, v], i) => `<button class="r-kicker-chip" role="tab" aria-selected="${i === 0 ? "true" : "false"}" type="button" data-dir-pick="${k}">${v.label}</button>`).join("")}
-        </div>
+        <p class="r-kicker">Детейлинг · Автомойка · Автосервис</p>
         <h1 class="r-h1">Экосистема сферы автоуслуг</h1>
-        <p class="r-lead" data-dir-lead>${d0.lead}</p>
+        <p class="r-lead">Заявки на услуги, поиск мастеров, оптовые закупки и проверенные компании в одном пространстве</p>
         <div class="r-hero-acts">
-          <a class="r-btn-light" href="login/#/register">Создать профиль</a>
+          <a class="r-btn-grad" href="login/#/register">Создать профиль</a>
           <a class="r-btn-ghost" href="#roles">Выбрать роль</a>
         </div>
       </div>
@@ -504,8 +355,9 @@
           ${ROLES.map((r, i) => `
             <div class="r-stage" role="tabpanel" data-hd-panel="${r.id}"${i === 0 ? "" : " hidden"}>
               <div class="r-stage-left">
+                <h2 class="r-stage-title">${r.label}</h2>
                 <p class="r-stage-desc">${r.desc}</p>
-                ${renderMock(r.mock)}
+                <ul class="r-points">${r.points.map((p) => `<li>${sym("i-check")}<span>${p}</span></li>`).join("")}</ul>
                 <div><a class="r-btn-light" href="${r.ctaHref}">${r.ctaText}</a></div>
               </div>
               <div class="r-tiles">
@@ -525,17 +377,10 @@
       <div class="wrap">
         <div class="r-sec-head">
           <h2 class="r-h2">Начать в три шага</h2>
-          <p class="r-note">Нажмите на шаг, чтобы посмотреть, как устроен вход</p>
+          <p class="r-note">Просмотр всех разделов открыт без регистрации</p>
         </div>
-        <div class="r-steps-stage">
-          <div class="r-step-nav">
-            ${STEPS.map((s, i) => `
-              <button class="r-step-btn${i === 0 ? " is-on" : ""}" type="button" data-step-pick="${i}">
-                <span>${s.n}</span>
-                <div><b>${s.title}</b><small>${s.short}</small></div>
-              </button>`).join("")}
-          </div>
-          <div class="r-step-preview" data-step-preview>${renderMock(STEPS[0].preview)}</div>
+        <div class="r-steps">
+          ${STEPS.map((s, idx) => `<div class="r-step${idx === 2 ? " is-lit" : ""}"><span class="r-step-n">${s.n}</span><h3>${s.title}</h3><p>${s.short}</p></div>`).join("")}
         </div>
       </div>
     </section>
@@ -544,7 +389,7 @@
       <div class="wrap">
         <div class="r-sec-head">
           <h2 class="r-h2">Что есть на платформе</h2>
-          <p class="r-note">Все разделы открыты для просмотра без регистрации</p>
+          <p class="r-note">Выберите направление, чтобы перейти в нужный раздел</p>
         </div>
         <div class="r-dir-shell">
           <div class="r-pill-track" data-slider-track data-slider-cls="r-pill-slider" role="tablist" aria-label="Категории разделов">
@@ -595,13 +440,13 @@
             <h2 class="r-h2">Вступайте в сообщество автоуслуг</h2>
             <p>Заявки, работа, закупки и аналитика в одном кабинете</p>
           </div>
-          <a class="r-btn-light" id="end-auth-btn" href="login/#/register">Создать профиль</a>
+          <a class="r-btn-grad" id="end-auth-btn" href="login/#/register">Создать профиль</a>
         </div>
       </div>
     </section>`;
   }
 
-  /* ---------- 3. ШОУРУМ (Full-Bleed студийное авто + чистая упаковка) ---------- */
+  /* ---------- 3. ШОУРУМ (Полноэкранный авто-шоурум, ОДИН переключатель ролей) ---------- */
   function renderBili() {
     return `
     <section class="a-hero">
@@ -609,26 +454,21 @@
         <img src="assets/home-bili-car.jpg" width="1408" height="768" alt="Спортивное купе в студийном медном свете">
       </div>
       <div class="a-hero-inner">
-        <div class="wrap">
-          <div class="a-hero-grid">
-            <div>
-              <p class="a-hero-sub">Экосистема сферы автоуслуг</p>
-              <h1 class="a-h1">
-                Детейлинг.<br>
-                Автомойка.<br>
-                <em>Автосервис</em>
-              </h1>
-            </div>
-            <div class="a-hero-right">
-              <p>Заявки на услуги, работа, закупки и проверенные студии в одном пространстве</p>
-              <div class="a-hero-acts">
-                <a class="a-btn-pri" href="#roles">Выбрать роль</a>
-                <a class="a-btn-sec" href="login/#/register">Создать профиль</a>
-              </div>
-            </div>
+        <div class="wrap a-hero-grid">
+          <div>
+            <p class="a-hero-sub">Экосистема сферы автоуслуг</p>
+            <h1 class="a-h1">
+              Детейлинг.<br>
+              Автомойка.<br>
+              <em>Автосервис</em>
+            </h1>
           </div>
-          <div class="a-dock" aria-label="Быстрый выбор роли">
-            ${ROLES.map((r, i) => `<button class="a-dock-btn${i === 0 ? " is-on" : ""}" type="button" data-hero-role="${r.id}">${r.label}</button>`).join("")}
+          <div class="a-hero-right">
+            <p>Заявки на услуги, работа, закупки и проверенные студии в одном пространстве</p>
+            <div class="a-hero-acts">
+              <a class="a-btn-pri" href="login/#/register">Создать профиль</a>
+              <a class="a-btn-sec" href="#roles">Выбрать роль</a>
+            </div>
           </div>
         </div>
       </div>
@@ -638,7 +478,7 @@
       <div class="wrap">
         <div class="a-sec-head">
           <h2 class="a-h2">Услуга в одно касание</h2>
-          <p class="a-note">Выберите роль, чтобы сразу перейти к задачам</p>
+          <p class="a-note">Выберите вашу роль, чтобы перейти к нужным задачам</p>
         </div>
         <div class="a-tabs" role="tablist" aria-label="Выберите вашу роль">
           ${ROLES.map((r, i) => `<button class="a-tab" type="button" role="tab" data-hd-tab="${r.id}" aria-selected="${i === 0 ? "true" : "false"}">${r.label}</button>`).join("")}
@@ -709,7 +549,7 @@
       <div class="wrap">
         <div class="a-sec-head"><h2 class="a-h2">На чём строится доверие</h2></div>
         <div class="a-trust-grid">
-          ${TRUST.map((t) => `<div class="a-trust-card"><b>${t.title}</b><p>${t.text}</p></div>`).join("")}
+          ${TRUST.map((t) => `<div class="a-trust-card">${sym(t.icon)}<b>${t.title}</b><p>${t.text}</p></div>`).join("")}
         </div>
         <div class="a-orgs">
           <div class="a-org"><img src="assets/logo.png?v=20261214v102" alt="" width="30" height="30"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
@@ -735,9 +575,140 @@
           <h2 class="a-h2">Вступайте в сообщество автоуслуг</h2>
           <p>Заявки, работа, закупки и аналитика в одном кабинете</p>
         </div>
-        <a class="a-btn-pri" id="end-auth-btn" href="login/#/register">Создать профиль</a>
+        <a class="a-btn-pri" id="end-auth-btn" href="login/#/register" style="background:#fff;color:#14100d;box-shadow:none">Создать профиль</a>
       </section>
     </div>`;
+  }
+
+  /* ---------- 4. ФИРМЕННЫЙ СВЕТ (AURORA — флагман в духе СОУС с Onest и градиентами) ---------- */
+  function renderAurora() {
+    return `
+    <section class="s-hero">
+      <div class="wrap">
+        <div class="s-hero-head">
+          <h1 class="s-h1">
+            Экосистема сферы автоуслуг
+            <span class="s-h1-grad">Детейлинг. Автомойка. Автосервис</span>
+          </h1>
+          <p class="s-lead">Заявки на услуги, поиск мастеров, оптовые закупки и проверенные студии в одном кабинете</p>
+          <div class="s-hero-acts">
+            <a class="s-btn-pri" href="login/#/register">Создать профиль</a>
+            <a class="s-btn-sec" href="#s-dir">Все разделы платформы</a>
+          </div>
+        </div>
+
+        <div class="s-stage-shell" id="roles">
+          <div class="s-pill-bar-wrap">
+            <div class="s-pill-track" data-slider-track data-slider-cls="s-pill-slider" role="tablist" aria-label="Выберите вашу роль">
+              <span class="s-pill-slider" aria-hidden="true"></span>
+              ${ROLES.map((r, i) => `<button class="s-tab" type="button" role="tab" data-hd-tab="${r.id}" aria-selected="${i === 0 ? "true" : "false"}">${sym(r.icon)}<span>${r.label}</span></button>`).join("")}
+            </div>
+          </div>
+
+          ${ROLES.map((r, i) => {
+            const mainTile = r.tiles[0];
+            const restTiles = r.tiles.slice(1);
+            return `
+            <div class="s-role-grid" role="tabpanel" data-hd-panel="${r.id}"${i === 0 ? "" : " hidden"}>
+              <div class="s-role-hero-card">
+                <div class="s-watermark" aria-hidden="true">${sym(r.icon)}</div>
+                <div>
+                  <h3>${r.label}</h3>
+                  <p>${r.desc}</p>
+                </div>
+                <div class="s-role-hero-acts">
+                  <a class="s-white-pill" href="${mainTile.href}"><span>${mainTile.title}</span><span aria-hidden="true">→</span></a>
+                  <a class="s-glass-pill" href="${r.ctaHref}">${r.ctaText}</a>
+                </div>
+              </div>
+              <div class="s-sub-tiles">
+                ${restTiles.map((t) => `
+                  <a class="s-tile s-spot" href="${t.href}">
+                    <div class="s-tile-top">
+                      <span class="s-tile-ic">${sym(t.icon)}</span>
+                      <span class="s-tile-arr" aria-hidden="true">→</span>
+                    </div>
+                    <div>
+                      <b>${t.title}</b>
+                      <small>${t.desc}</small>
+                    </div>
+                  </a>`).join("")}
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="s-sec">
+      <div class="wrap">
+        <div class="s-sec-head">
+          <h2 class="s-h2">Начать в три шага</h2>
+          <p class="s-note">Регистрация по номеру телефона, а просмотр разделов открыт сразу</p>
+        </div>
+        <div class="s-timeline">
+          ${STEPS.map((s) => `<div class="s-tcard s-spot"><span class="s-tnum">${s.n}</span><h3>${s.title}</h3><p>${s.short}</p></div>`).join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="s-sec" id="s-dir">
+      <div class="wrap">
+        <div class="s-sec-head">
+          <h2 class="s-h2">Что есть на платформе</h2>
+          <p class="s-note">Выберите направление, чтобы перейти в нужный раздел</p>
+        </div>
+        <div class="s-pill-track" data-slider-track data-slider-cls="s-pill-slider" role="tablist" aria-label="Категории разделов">
+          <span class="s-pill-slider" aria-hidden="true"></span>
+          ${DIRECTORY.map((c, i) => `<button class="s-tab" role="tab" type="button" data-cat-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}">${c.title}</button>`).join("")}
+        </div>
+        <div class="s-dir-bento">
+          ${DIRECTORY.flatMap((c, ci) => c.items.map((it, ii) => `
+            <a class="s-dcard s-spot${ii === 0 ? " is-feat" : ""}" href="${it.href}" data-cat-item="${c.id}"${ci === 0 ? "" : " hidden"}>
+              <div><b>${it.title}</b><small>${it.desc}</small></div>
+              <span class="s-dcard-go">Открыть →</span>
+            </a>`)).join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="s-sec">
+      <div class="wrap">
+        <div class="s-trust-box">
+          <h2 class="s-h2">На чём строится доверие</h2>
+          <div class="s-trust-grid">
+            ${TRUST.map((t) => `<div class="s-trust-item s-spot"><span class="s-trust-ic">${sym(t.icon)}</span><b>${t.title}</b><p>${t.text}</p></div>`).join("")}
+          </div>
+          <div class="s-orgs">
+            <div class="s-org"><img src="assets/logo.png?v=20261214v102" alt="" width="30" height="30"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
+            <div class="s-org">${ORG_BADGE_SVG}<span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
+          </div>
+          <details class="s-manifest">
+            <summary><span>Читать манифест СОУС</span>${sym("i-down")}</summary>
+            <div class="s-manifest-body">${MANIFEST.map((p) => `<p>${p}</p>`).join("")}</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="s-sec" id="faq">
+      <div class="wrap s-faq-wrap">
+        <div class="s-sec-head"><h2 class="s-h2">Частые вопросы</h2></div>
+        ${faqMarkup("s-faq")}
+      </div>
+    </section>
+
+    <section class="s-sec" style="padding-top:12px">
+      <div class="wrap">
+        <div class="s-cta">
+          <div>
+            <h2>Вступайте в российское сообщество автоуслуг</h2>
+            <p>Заявки, работа, закупки и аналитика в одном кабинете</p>
+          </div>
+          <a class="s-white-pill" id="end-auth-btn" href="login/#/register" style="min-height:52px;padding:0 28px;font-size:15px">Создать профиль</a>
+        </div>
+      </div>
+    </section>`;
   }
 
   function updateSlider(track) {
@@ -775,69 +746,24 @@
     if (design === "graphite") app.innerHTML = renderGraphite();
     else if (design === "luminous") app.innerHTML = renderLuminous();
     else if (design === "bili") app.innerHTML = renderBili();
+    else if (design === "aurora") app.innerHTML = renderAurora();
 
     app.querySelectorAll('[role="tablist"]').forEach(wireTablistKeyboard);
 
-    // 1. Direction switcher in Hero (concepts 1 & 2)
-    const dirBtns = Array.from(app.querySelectorAll("[data-dir-pick]"));
-    const dirLead = app.querySelector("[data-dir-lead]");
-    const dirFacts = app.querySelector("[data-dir-facts]");
-    dirBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const d = DIRECTIONS[btn.dataset.dirPick];
-        if (!d) return;
-        dirBtns.forEach((b) => {
-          const on = b === btn;
-          b.classList.toggle("is-on", on);
-          b.setAttribute("aria-selected", on ? "true" : "false");
-        });
-        updateSlider(btn.closest("[data-slider-track]"));
-        if (dirLead) dirLead.textContent = d.lead;
-        if (dirFacts) {
-          dirFacts.innerHTML = d.facts.map(([t, s]) => `<div class="e-fact"><b>${t}</b><span>${s}</span></div>`).join("");
-        }
-      });
-    });
-
-    // 2. Role tabs (all 3 concepts)
+    // 1. Role tabs (single switcher per concept — ZERO duplicates)
     const tabs = Array.from(app.querySelectorAll("[data-hd-tab]"));
     const panels = Array.from(app.querySelectorAll("[data-hd-panel]"));
-    const dockBtns = Array.from(app.querySelectorAll("[data-hero-role]"));
-
-    function selectRole(id, userInitiated) {
-      tabs.forEach((t) => {
-        const on = t.dataset.hdTab === id;
-        t.setAttribute("aria-selected", on ? "true" : "false");
-        if (on) {
-          updateSlider(t.closest("[data-slider-track]"));
-          if (userInitiated) t.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-        }
-      });
-      dockBtns.forEach((b) => b.classList.toggle("is-on", b.dataset.heroRole === id));
-      panels.forEach((p) => { p.hidden = p.dataset.hdPanel !== id; });
-    }
     tabs.forEach((tab) => {
-      tab.addEventListener("click", () => selectRole(tab.dataset.hdTab, true));
-    });
-    dockBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectRole(btn.dataset.heroRole, false);
-        document.getElementById("roles")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      tab.addEventListener("click", () => {
+        const id = tab.dataset.hdTab;
+        tabs.forEach((t) => t.setAttribute("aria-selected", t === tab ? "true" : "false"));
+        updateSlider(tab.closest("[data-slider-track]"));
+        tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        panels.forEach((p) => { p.hidden = p.dataset.hdPanel !== id; });
       });
     });
 
-    // 3. Interactive 3-step switcher (concept 2)
-    const stepBtns = Array.from(app.querySelectorAll("[data-step-pick]"));
-    const stepPrev = app.querySelector("[data-step-preview]");
-    stepBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.dataset.stepPick);
-        stepBtns.forEach((b) => b.classList.toggle("is-on", b === btn));
-        if (stepPrev && STEPS[idx]) stepPrev.innerHTML = renderMock(STEPS[idx].preview);
-      });
-    });
-
-    // Concept 3 step switcher over detailing photo
+    // 2. Concept 3 step switcher over detailing photo
     const aStepBtns = Array.from(app.querySelectorAll("[data-a-step]"));
     const aStepCap = app.querySelector("[data-a-step-cap]");
     aStepBtns.forEach((btn) => {
@@ -850,7 +776,7 @@
       });
     });
 
-    // 4. Category directory switcher (1 category at a time)
+    // 3. Category directory switcher (1 category at a time)
     const catTabs = Array.from(app.querySelectorAll("[data-cat-tab]"));
     const catItems = Array.from(app.querySelectorAll("[data-cat-item]"));
     catTabs.forEach((tab) => {
@@ -863,7 +789,7 @@
       });
     });
 
-    // 5. FAQ expand
+    // 4. FAQ expand
     const moreBtn = app.querySelector("[data-hd-more]");
     const rest = app.querySelector(".hd-rest");
     if (moreBtn && rest) {
@@ -873,13 +799,24 @@
       });
     }
 
-    // 6. Sliding pills & clean scroll reveal
+    // 5. Cursor spotlight for Aurora surfaces
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (design === "aurora" && !reduced && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      app.addEventListener("pointermove", (e) => {
+        const card = e.target.closest(".s-spot");
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        card.style.setProperty("--my", (e.clientY - r.top) + "px");
+      });
+    }
+
+    // 6. Sliding pills & crisp scroll reveal
     const syncSliders = () => app.querySelectorAll("[data-slider-track]").forEach(updateSlider);
     requestAnimationFrame(syncSliders);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSliders);
     window.addEventListener("resize", syncSliders, { passive: true });
 
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduced && typeof IntersectionObserver !== "undefined") {
       const vh = window.innerHeight || 800;
       const sections = Array.from(app.querySelectorAll("section"));
