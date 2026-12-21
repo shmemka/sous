@@ -31,30 +31,44 @@
     document.head.appendChild(link);
   }
 
+  /* Honest domain truths (unslop: zero invented vanity metrics, zero trailing periods on labels) */
   const DIRECTIONS = {
     detailing: {
       label: "Детейлинг",
-      lead: "Полировка, керамика, плёнка и проверенные мастера рядом.",
-      stats: [["420+", "студий на карте"], ["1 день", "сверка по ФНС"], ["5 ролей", "в одном кабинете"]],
+      lead: "Полировка, керамика, плёнка и проверенные мастера рядом",
+      facts: [
+        ["Сверка по ФНС", "Юрлица и ИП подтверждаются за один рабочий день"],
+        ["Сертификаты IDA", "Подтверждённая квалификация мастеров в профиле"],
+        ["Прямые заявки", "Студии сами предлагают цену и время работы"],
+      ],
     },
     wash: {
       label: "Автомойка",
-      lead: "Поиск мойщиков на смену, расчёт химии и акции для клиентов.",
-      stats: [["680+", "автомоек"], ["В день смены", "оплата подмен"], ["Онлайн", "калькулятор химии"]],
+      lead: "Срочные подмены на смену, расчёт химии и акции для клиентов",
+      facts: [
+        ["Подмены в тот же день", "Открытая ставка и расчёт сразу после смены"],
+        ["Калькулятор расхода", "Точный расчёт автохимии на авто и на месяц"],
+        ["Прогноз загрузки", "Аналитика потока по вашему адресу без ИНН"],
+      ],
     },
     service: {
       label: "Автосервис",
-      lead: "Прямые заявки автовладельцев, механики и оптовые закупки.",
-      stats: [["540+", "СТО и сервисов"], ["Без посредников", "отклики с ценой"], ["Опт", "коллективные партии"]],
+      lead: "Заявки автовладельцев, найм механиков и коллективный опт",
+      facts: [
+        ["Без посредников", "Прямой контакт со специалистами и клиентами"],
+        ["Коллективный опт", "Общие закупки расходников по цене поставщика"],
+        ["Мультиаккаунт", "Администраторы работают без пароля владельца"],
+      ],
     },
   };
 
   const ROLES = [
     {
       id: "biz",
+      num: "01",
       label: "Руководитель",
-      desc: "Мастера на смену, клиенты из заявок, закупки и прогноз спроса.",
-      chips: ["Проверка по ЕГРЮЛ", "Мультиаккаунт", "Аналитика локации"],
+      desc: "Мастера на смену, клиенты из заявок, закупки и прогноз спроса",
+      points: ["Вакансии и срочные подмены", "Мультиаккаунт для команды", "Аналитика потока по локации"],
       ctaText: "Зарегистрировать компанию",
       ctaHref: "login/?role=employer#/register",
       mock: {
@@ -62,10 +76,10 @@
         badge: "ФНС ✓",
         badgeOk: true,
         rows: [
-          ["Полировщик на подмену", "4 отклика с сертификатом", "6 500 ₽"],
-          ["Заявка · Керамика 9H", "BMW X5 · 2 км от вас", "28 000 ₽"],
+          ["Полировщик на подмену", "Отклики мастеров с сертификатом", "6 500 ₽"],
+          ["Заявка · Керамика 9H", "Кроссовер · рядом с локацией", "Отклик"],
         ],
-        footL: "Мультиаккаунт: 2 администратора",
+        footL: "Мультиаккаунт для администраторов",
         footR: "Активно",
       },
       tiles: [
@@ -73,25 +87,26 @@
         { icon: "i-clock", title: "Найти подмену", desc: "Мастер на горящую смену", href: "gigs/#/new" },
         { icon: "i-users", title: "База специалистов", desc: "Резюме и сертификаты", href: "specialists/" },
         { icon: "i-send", title: "Заявки клиентов", desc: "Предложите свою цену", href: "orders/" },
-        { icon: "i-calc", title: "Калькулятор химии", desc: "Расход на авто и месяц", href: "calculator/" },
+        { icon: "i-calc", title: "Калькулятор химии", desc: "Расчёт на авто и месяц", href: "calculator/" },
       ],
     },
     {
       id: "own",
+      num: "02",
       label: "Автовладелец",
-      desc: "Проверенные студии рядом, отклики с ценой и скидки по QR.",
-      chips: ["Отзывы клиентов", "Скидки по QR", "Выбор на карте"],
+      desc: "Проверенные студии рядом, отклики с ценой и скидки по QR",
+      points: ["Компании с отметкой ФНС", "Студии сами называют цену", "Скидки и кросс-промо по QR"],
       ctaText: "Войти как автовладелец",
       ctaHref: "login/?role=client#/register",
       mock: {
         kicker: "Отклики на заявку · Химчистка",
-        badge: "3 предложения",
+        badge: "Предложения",
         rows: [
-          ["Детейлинг Центр · ★ 4.9", "Завтра в 11:00 · 1,4 км", "9 500 ₽"],
-          ["АвтоПрофи · ★ 4.8", "Сегодня в 16:00 · 2,1 км", "8 900 ₽"],
+          ["Детейлинг Центр", "Завтра в 11:00 · отметка ФНС", "9 500 ₽"],
+          ["АвтоПрофи", "Сегодня в 16:00 · реальные отзывы", "8 900 ₽"],
         ],
-        footL: "Обе компании проверены по ФНС",
-        footR: "Выбрать →",
+        footL: "Выбор по цене, отзывам и адресу",
+        footR: "Открыть →",
       },
       tiles: [
         { main: true, icon: "i-send", title: "Создать заявку", desc: "Студии предложат цену и время", href: "orders/#/new" },
@@ -103,9 +118,10 @@
     },
     {
       id: "pro",
+      num: "03",
       label: "Специалист",
-      desc: "Вакансии с открытой оплатой, смены с расчётом день в день.",
-      chips: ["Ставка видна сразу", "Прямые заказы", "Сертификат IDA"],
+      desc: "Вакансии с открытой оплатой, смены с расчётом день в день",
+      points: ["Ставка за смену видна сразу", "Прямые заказы автовладельцев", "Сертификат Учебного центра"],
       ctaText: "Войти как специалист",
       ctaHref: "login/?role=worker#/register",
       mock: {
@@ -113,10 +129,10 @@
         badge: "Оплата сразу",
         badgeOk: true,
         rows: [
-          ["Срочная подмена · Детейлер", "Завтра 10:00–20:00 · ЮЗАО", "6 800 ₽"],
-          ["Мастер автомойки · 2/2", "Оклад + процент", "115 000 ₽"],
+          ["Срочная подмена · Детейлер", "10:00–20:00 · расчёт в конце дня", "6 800 ₽"],
+          ["Мастер автомойки · 2/2", "Открытая ставка · проверенная студия", "115 000 ₽"],
         ],
-        footL: "Студии проверены по ЕГРЮЛ",
+        footL: "Регистрация по номеру телефона",
         footR: "Откликнуться →",
       },
       tiles: [
@@ -129,19 +145,20 @@
     },
     {
       id: "sup",
+      num: "04",
       label: "Поставщик",
-      desc: "Прямые запросы студий на материалы и коллективный опт.",
-      chips: ["Запросы бизнеса", "Коллективный опт", "Аналитика спроса"],
+      desc: "Прямые запросы студий на материалы и коллективный опт",
+      points: ["Запросы исполнителей на химию", "Сбор коллективных партий", "Спрос по районам"],
       ctaText: "Стать поставщиком",
       ctaHref: "login/?role=supplier#/register",
       mock: {
         kicker: "Коллективная партия · Керамика",
-        badge: "Набор 76%",
+        badge: "Набор объёма",
         progress: 76,
         rows: [
-          ["Объём партии · 380 из 500 л", "14 студий подтвердили заказ", "Опт −22%"],
+          ["Партия автохимии · 380 из 500 л", "Студии заявляют объём напрямую", "Опт"],
         ],
-        footL: "До закрытия набора 3 дня",
+        footL: "Эскроу-расчёт и контроль отгрузки",
         footR: "Без посредников",
       },
       tiles: [
@@ -154,18 +171,19 @@
     },
     {
       id: "par",
+      num: "05",
       label: "Партнёр другой сферы",
-      desc: "QR-скидки и кросс-промо для автовладельцев на вашей локации.",
-      chips: ["Проверка QR на кассе", "Таргет по городу", "Статистика"],
+      desc: "QR-скидки и кросс-промо для автовладельцев на вашей локации",
+      points: ["QR-коды с проверкой на кассе", "Показ по городу и роли", "Статистика сканирований"],
       ctaText: "Стать партнёром",
       ctaHref: "login/?role=partner#/register",
       mock: {
         kicker: "Кросс-промо · QR на кассе",
         badge: "Активно",
         badgeOk: true,
-        qr: { title: "Кофе −15% после мойки", sub: "142 активации · 3 студии рядом" },
-        footL: "Проверка кода за 2 секунды",
-        footR: "Аналитика сканов",
+        qr: { title: "Кофе −15% после мойки", sub: "Проверка кода на кассе за пару секунд" },
+        footL: "Таргет по локации рядом со студиями",
+        footR: "Учёт активаций",
       },
       tiles: [
         { main: true, icon: "i-tag", title: "Разместить промокод", desc: "Предложение для автовладельцев", href: "promos/#/new" },
@@ -180,48 +198,48 @@
     {
       n: "01",
       title: "Регистрация по роли",
-      short: "Вход по номеру телефона за 30 секунд.",
+      short: "Вход по номеру телефона без лишних анкет",
       preview: {
-        kicker: "Шаг 01 · Быстрый вход",
-        badge: "Без пароля",
+        kicker: "Шаг 01 · Вход по номеру",
+        badge: "SMS-код",
         rows: [
-          ["+7 (916) 555-01-01", "SMS-код подтверждения", "SMS ✓"],
+          ["+7 (916) •••-••-01", "Подтверждение входа по SMS", "Готово"],
         ],
         chips: ["Руководитель", "Автовладелец", "Специалист", "Поставщик"],
-        footL: "Просмотр разделов открыт сразу",
+        footL: "Просмотр разделов открыт без входа",
         footR: "30 сек",
       },
     },
     {
       n: "02",
       title: "Проверка бизнеса по ФНС",
-      short: "Только для юрлиц и ИП. Сверка занимает 1 рабочий день.",
+      short: "Только для юрлиц и ИП — сверка за один рабочий день",
       preview: {
-        kicker: "Шаг 02 · Верификация компании",
-        badge: "ФНС подтверждена",
+        kicker: "Шаг 02 · Верификация бизнеса",
+        badge: "ФНС ✓",
         badgeOk: true,
         rows: [
-          ["ООО «Детейлинг Партнёр»", "ИНН и ЕГРЮЛ сверены автоматически", "✓"],
-          ["Автовладельцам и мастерам", "Проверка документов не требуется", "Сразу"],
+          ["Юрлица и ИП", "Сверка ИНН/ОГРН по реестрам ФНС", "1 день"],
+          ["Автовладельцы и мастера", "Проверка документов не нужна", "Сразу"],
         ],
         footL: "Отметка появляется в профиле и на карте",
-        footR: "1 день",
+        footR: "ЕГРЮЛ",
       },
     },
     {
       n: "03",
       title: "Единый кабинет",
-      short: "Заявки, вакансии, подмены, закупки и обучение в одном окне.",
+      short: "Заявки, вакансии, смены, закупки и обучение в одном окне",
       preview: {
-        kicker: "Шаг 03 · Рабочее пространство",
-        badge: "Всё под рукой",
+        kicker: "Шаг 03 · Рабочий кабинет",
+        badge: "Всё вместе",
         rows: [
-          ["Активные заявки", "Новые отклики и сообщения", "12"],
-          ["Вакансии и смены", "Подбор мастеров без комиссий", "4"],
-          ["Коллективные закупки", "Доступ к оптовым ценам", "−20%"],
+          ["Заявки и чаты", "Прямые отклики без посредников", "Онлайн"],
+          ["Вакансии и подмены", "Поиск мастеров и смен рядом", "Без комиссий"],
+          ["Закупки и аналитика", "Оптовые партии и прогноз потока", "В кабинете"],
         ],
-        footL: "Работает с телефона и компьютера",
-        footR: "24/7",
+        footL: "Доступно с телефона и компьютера",
+        footR: "Единый вход",
       },
     },
   ];
@@ -232,7 +250,7 @@
       title: "Работа",
       items: [
         { title: "Вакансии", desc: "Постоянная работа и найм мастеров", href: "vacancies/" },
-        { title: "Специалисты", desc: "База резюме с опытом и сертификатами", href: "specialists/" },
+        { title: "Специалисты", desc: "Резюме с опытом и сертификатами", href: "specialists/" },
         { title: "Подмены", desc: "Срочные смены с оплатой в тот же день", href: "gigs/" },
       ],
     },
@@ -242,8 +260,8 @@
       items: [
         { title: "Заявки на услуги", desc: "Студии откликаются со своей ценой", href: "orders/" },
         { title: "Акции и скидки", desc: "Скидки и кросс-промо по QR", href: "promos/" },
-        { title: "Точки обслуживания", desc: "Проверенные автомойки, детейлинг, СТО", href: "companies/" },
-        { title: "СОУС Карты", desc: "Все исполнители на карте города", href: "sous-map/" },
+        { title: "Точки обслуживания", desc: "Автомойки, детейлинг и автосервисы", href: "companies/" },
+        { title: "СОУС Карты", desc: "Исполнители на карте города", href: "sous-map/" },
       ],
     },
     {
@@ -252,7 +270,7 @@
       items: [
         { title: "Заявки на закупку", desc: "Запросы студий на автохимию", href: "supply-requests/" },
         { title: "Коллективный опт", desc: "Совместные партии со скидкой", href: "suppliers/" },
-        { title: "Поставщики", desc: "Каталог дистрибьюторов и прайсы", href: "suppliers/?tab=suppliers" },
+        { title: "Поставщики", desc: "Дистрибьюторы и прайсы", href: "suppliers/?tab=suppliers" },
       ],
     },
     {
@@ -268,7 +286,7 @@
       title: "Сообщество",
       items: [
         { title: "Лента новостей", desc: "Главное в отрасли и у участников", href: "feed/" },
-        { title: "Чаты", desc: "Личные диалоги и рабочие каналы", href: "chats/" },
+        { title: "Чаты", desc: "Личные диалоги и каналы", href: "chats/" },
         { title: "Чёрные списки", desc: "Предупреждения по городам и ролям", href: "blacklist/" },
         { title: "Учебный центр", desc: "Обучение и сертификация мастеров", href: "training/" },
         { title: "Мероприятия", desc: "Выставки, встречи и форумы", href: "events/" },
@@ -277,10 +295,10 @@
   ];
 
   const TRUST = [
-    { icon: "i-shield", title: "Сверка по ФНС", text: "Юрлица и ИП проходят проверку по реестрам." },
-    { icon: "i-cap", title: "Сертификация", text: "Обучение и экзамены по стандартам IDA." },
-    { icon: "i-doc", title: "Кодекс отрасли", text: "Понятные правила и защита от демпинга." },
-    { icon: "i-lock", title: "Приватность ролей", text: "Раздельная видимость данных участников." },
+    { icon: "i-shield", title: "Сверка по ФНС", text: "Юрлица и ИП проходят проверку по реестрам" },
+    { icon: "i-cap", title: "Сертификация", text: "Обучение и экзамены по стандартам IDA" },
+    { icon: "i-doc", title: "Кодекс отрасли", text: "Единые правила и защита от демпинга" },
+    { icon: "i-lock", title: "Приватность ролей", text: "Раздельная видимость данных участников" },
   ];
 
   const MANIFEST = [
@@ -307,7 +325,9 @@
   const sym = (id) => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
 
   function renderMock(m) {
-    const qrCells = [1,1,0,1, 1,0,1,0, 0,1,1,1, 1,0,1,1].map((v) => `<span${v ? "" : ' class="o"'}></span>`).join("");
+    const qrCells = [1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1]
+      .map((v) => `<span${v ? "" : ' class="o"'}></span>`)
+      .join("");
     return `
       <div class="hd-mock">
         <div class="hd-mock-top">
@@ -323,57 +343,68 @@
   }
 
   function faqMarkup(cls) {
-    const first = FAQ.slice(0, 4).map(([q, a]) => `<details><summary><span>${q}</span>${sym("i-plus")}</summary><p>${a}</p></details>`).join("");
-    const rest = FAQ.slice(4).map(([q, a]) => `<details><summary><span>${q}</span>${sym("i-plus")}</summary><p>${a}</p></details>`).join("");
+    const first = FAQ.slice(0, 3).map(([q, a]) => `<details><summary><span>${q}</span>${sym("i-plus")}</summary><p>${a}</p></details>`).join("");
+    const rest = FAQ.slice(3).map(([q, a]) => `<details><summary><span>${q}</span>${sym("i-plus")}</summary><p>${a}</p></details>`).join("");
     return `<div class="${cls}">${first}<div class="hd-rest" hidden>${rest}</div><button class="hd-more" type="button" data-hd-more>Показать все ${FAQ.length} вопросов</button></div>`;
   }
 
-  /* ---------- 1. РЕДАКЦИОННЫЙ ---------- */
+  /* ---------- 1. ЖУРНАЛ (Editorial Swiss Monograph — no boxes) ---------- */
   function renderGraphite() {
     const d0 = DIRECTIONS.detailing;
     return `
     <section class="e-hero">
-      <div class="wrap e-hero-grid">
-        <div>
-          <h1 class="e-h1">Экосистема сферы автоуслуг</h1>
-          <div class="e-dir-switch" role="tablist" aria-label="Направления">
-            ${Object.entries(DIRECTIONS).map(([k, v], i) => `<button class="e-dir-word${i === 0 ? " is-on" : ""}" type="button" data-dir-pick="${k}">${v.label}</button>`).join("")}
+      <div class="wrap">
+        <div class="e-hero-top">
+          <div>
+            <h1 class="e-h1">Экосистема сферы автоуслуг</h1>
+            <div class="e-dir-row" role="tablist" aria-label="Направления">
+              ${Object.entries(DIRECTIONS).map(([k, v], i) => `<button class="e-dir-btn${i === 0 ? " is-on" : ""}" role="tab" aria-selected="${i === 0 ? "true" : "false"}" type="button" data-dir-pick="${k}">${v.label}</button>`).join("")}
+            </div>
           </div>
-          <div class="e-live-strip" data-dir-stats>
-            ${d0.stats.map(([n, l]) => `<span><strong>${n}</strong> ${l}</span>`).join("")}
+          <div class="e-hero-side">
+            <p data-dir-lead>${d0.lead}</p>
+            <div class="e-acts">
+              <a class="e-btn" href="login/#/register">Создать профиль</a>
+              <a class="e-link" href="#roles">Выбрать роль →</a>
+            </div>
           </div>
         </div>
-        <div class="e-hero-side">
-          <p data-dir-lead>${d0.lead} Заявки, работа, закупки и проверенные компании в одном месте.</p>
-          <div class="e-acts">
-            <a class="e-btn" href="login/#/register">Создать профиль</a>
-            <a class="e-link" href="#roles">Выбрать роль →</a>
-          </div>
+        <div class="e-facts" data-dir-facts>
+          ${d0.facts.map(([t, s]) => `<div class="e-fact"><b>${t}</b><span>${s}</span></div>`).join("")}
         </div>
       </div>
     </section>
 
     <section class="e-sec" id="roles">
       <div class="wrap">
-        <div class="e-tabs" role="tablist" aria-label="Выберите вашу роль">
-          ${ROLES.map((r, i) => `<button class="e-tab" role="tab" data-hd-tab="${r.id}" aria-selected="${i === 0 ? "true" : "false"}">${r.label}</button>`).join("")}
+        <div class="e-sec-head">
+          <h2 class="e-h2">Выберите вашу роль</h2>
+          <p class="e-sub">Инструменты для каждого участника отрасли</p>
         </div>
-        ${ROLES.map((r, i) => `
-          <div class="e-role-panel" role="tabpanel" data-hd-panel="${r.id}"${i === 0 ? "" : " hidden"}>
-            <div class="e-role-summary">
-              <p class="e-role-lead">${r.desc}</p>
-              <div class="e-role-tags">${r.chips.map((c) => `<span class="e-role-tag">${c}</span>`).join("")}</div>
-              ${renderMock(r.mock)}
-              <a class="e-role-cta" href="${r.ctaHref}">${r.ctaText} →</a>
-            </div>
-            <div class="e-action-rows">
-              ${r.tiles.map((t) => `
-                <a class="e-action-row${t.main ? " is-main" : ""}" href="${t.href}">
-                  <span><b>${t.title}</b><small>${t.desc}</small></span>
-                  <span class="e-row-arr">→</span>
-                </a>`).join("")}
-            </div>
-          </div>`).join("")}
+        <div class="e-role-split">
+          <div class="e-role-rail" role="tablist" aria-label="Роли на платформе">
+            ${ROLES.map((r, i) => `
+              <button class="e-role-item" type="button" role="tab" data-hd-tab="${r.id}" aria-selected="${i === 0 ? "true" : "false"}">
+                <span>${r.num}</span>
+                <span>${r.label}</span>
+                <i aria-hidden="true">→</i>
+              </button>`).join("")}
+          </div>
+          <div>
+            ${ROLES.map((r, i) => `
+              <div class="e-role-detail" role="tabpanel" data-hd-panel="${r.id}"${i === 0 ? "" : " hidden"}>
+                <p class="e-role-lead">${r.desc}</p>
+                <div class="e-action-rows">
+                  ${r.tiles.map((t) => `
+                    <a class="e-action-row${t.main ? " is-main" : ""}" href="${t.href}">
+                      <span><b>${t.title}</b><small>${t.desc}</small></span>
+                      <span class="e-row-arr" aria-hidden="true">→</span>
+                    </a>`).join("")}
+                </div>
+                <a class="e-role-cta" href="${r.ctaHref}">${r.ctaText} →</a>
+              </div>`).join("")}
+          </div>
+        </div>
       </div>
     </section>
 
@@ -381,17 +412,9 @@
       <div class="wrap">
         <div class="e-sec-head">
           <h2 class="e-h2">Начать в три шага</h2>
-          <p class="e-sub">Нажмите на шаг, чтобы посмотреть, как устроен вход.</p>
         </div>
-        <div class="e-steps-wrap">
-          <div class="e-step-list">
-            ${STEPS.map((s, i) => `
-              <button class="e-step-btn${i === 0 ? " is-on" : ""}" type="button" data-step-pick="${i}">
-                <span>${s.n}</span>
-                <div><b>${s.title}</b><small>${s.short}</small></div>
-              </button>`).join("")}
-          </div>
-          <div data-step-preview>${renderMock(STEPS[0].preview)}</div>
+        <div class="e-spec-grid">
+          ${STEPS.map((s) => `<div class="e-spec-col"><span class="e-spec-num">${s.n}</span><h3>${s.title}</h3><p>${s.short}</p></div>`).join("")}
         </div>
       </div>
     </section>
@@ -400,16 +423,16 @@
       <div class="wrap">
         <div class="e-sec-head">
           <h2 class="e-h2">Что есть на платформе</h2>
-          <p class="e-sub">Любой раздел открыт для просмотра без регистрации.</p>
+          <p class="e-sub">Любой раздел открыт для просмотра без регистрации</p>
         </div>
         <div class="e-tabs" role="tablist" aria-label="Категории разделов">
-          ${DIRECTORY.map((c, i) => `<button class="e-tab" type="button" data-cat-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}">${c.title}</button>`).join("")}
+          ${DIRECTORY.map((c, i) => `<button class="e-tab" role="tab" type="button" data-cat-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}">${c.title}</button>`).join("")}
         </div>
         <div class="e-dir-list">
           ${DIRECTORY.flatMap((c, ci) => c.items.map((it) => `
             <a class="e-dir-row" href="${it.href}" data-cat-item="${c.id}"${ci === 0 ? "" : " hidden"}>
               <div><b>${it.title}</b><span>${it.desc}</span></div>
-              <i>→</i>
+              <i aria-hidden="true">→</i>
             </a>`)).join("")}
         </div>
       </div>
@@ -419,7 +442,7 @@
       <div class="wrap">
         <div class="e-sec-head"><h2 class="e-h2">На чём строится доверие</h2></div>
         <div class="e-cols-4">
-          ${TRUST.map((t, idx) => `<div class="e-col"><span class="e-col-num">0${idx + 1}</span><h3>${t.title}</h3><p>${t.text}</p></div>`).join("")}
+          ${TRUST.map((t, idx) => `<div class="e-spec-col"><span class="e-spec-num">0${idx + 1}</span><h3>${t.title}</h3><p>${t.text}</p></div>`).join("")}
         </div>
         <div class="e-orgs">
           <div class="e-org"><img src="assets/logo.png?v=20261214v102" alt="" width="30" height="30"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
@@ -443,24 +466,25 @@
       <section class="e-end">
         <div>
           <h2 class="e-h2">Вступайте в сообщество автоуслуг</h2>
-          <p>Заявки, работа, закупки и аналитика в одном кабинете.</p>
+          <p>Заявки, работа, закупки и аналитика в одном кабинете</p>
         </div>
         <a class="e-btn" id="end-auth-btn" href="login/#/register">Создать профиль</a>
       </section>
     </div>`;
   }
 
-  /* ---------- 2. ТЁПЛЫЙ ПРОСТОР (ФАВОРИТ) ---------- */
+  /* ---------- 2. ТЁПЛЫЙ ПРОСТОР (ФАВОРИТ — скользящие пилюли + живая витрина) ---------- */
   function renderLuminous() {
     const d0 = DIRECTIONS.detailing;
     return `
     <section class="r-hero">
       <div class="wrap">
-        <div class="r-kicker-row" role="tablist" aria-label="Направления">
-          ${Object.entries(DIRECTIONS).map(([k, v], i) => `<button class="r-kicker-chip${i === 0 ? " is-on" : ""}" type="button" data-dir-pick="${k}">${v.label}</button>`).join("")}
+        <div class="r-kicker-track" data-slider-track data-slider-cls="r-kicker-slider" role="tablist" aria-label="Направления">
+          <span class="r-kicker-slider" aria-hidden="true"></span>
+          ${Object.entries(DIRECTIONS).map(([k, v], i) => `<button class="r-kicker-chip" role="tab" aria-selected="${i === 0 ? "true" : "false"}" type="button" data-dir-pick="${k}">${v.label}</button>`).join("")}
         </div>
         <h1 class="r-h1">Экосистема сферы автоуслуг</h1>
-        <p class="r-lead" data-dir-lead>${d0.lead} Заявки, работа, закупки и проверенные компании в одном месте.</p>
+        <p class="r-lead" data-dir-lead>${d0.lead}</p>
         <div class="r-hero-acts">
           <a class="r-btn-light" href="login/#/register">Создать профиль</a>
           <a class="r-btn-ghost" href="#roles">Выбрать роль</a>
@@ -472,16 +496,15 @@
       <div class="wrap">
         <div class="r-role-box">
           <div class="r-role-top">
-            <div class="r-pill-track" data-slider-track role="tablist" aria-label="Выберите вашу роль">
+            <div class="r-pill-track" data-slider-track data-slider-cls="r-pill-slider" role="tablist" aria-label="Выберите вашу роль">
               <span class="r-pill-slider" aria-hidden="true"></span>
-              ${ROLES.map((r, i) => `<button class="r-tab" role="tab" data-hd-tab="${r.id}" aria-selected="${i === 0 ? "true" : "false"}">${r.label}</button>`).join("")}
+              ${ROLES.map((r, i) => `<button class="r-tab" type="button" role="tab" data-hd-tab="${r.id}" aria-selected="${i === 0 ? "true" : "false"}">${r.label}</button>`).join("")}
             </div>
           </div>
           ${ROLES.map((r, i) => `
             <div class="r-stage" role="tabpanel" data-hd-panel="${r.id}"${i === 0 ? "" : " hidden"}>
               <div class="r-stage-left">
                 <p class="r-stage-desc">${r.desc}</p>
-                <div class="r-stage-chips">${r.chips.map((c) => `<span class="r-stage-chip">${c}</span>`).join("")}</div>
                 ${renderMock(r.mock)}
                 <div><a class="r-btn-light" href="${r.ctaHref}">${r.ctaText}</a></div>
               </div>
@@ -489,8 +512,8 @@
                 ${r.tiles.map((t) => `
                   <a class="r-tile${t.main ? " is-main" : ""}" href="${t.href}">
                     ${t.main
-                      ? `<span class="r-tile-ic">${sym(t.icon)}</span><div style="flex:1;min-width:0"><b>${t.title}</b><small>${t.desc}</small></div><span class="r-tile-arr">→</span>`
-                      : `<div class="r-tile-head"><span class="r-tile-ic">${sym(t.icon)}</span><span class="r-tile-arr">→</span></div><div><b>${t.title}</b><small>${t.desc}</small></div>`}
+                      ? `<span class="r-tile-ic">${sym(t.icon)}</span><div style="flex:1;min-width:0"><b>${t.title}</b><small>${t.desc}</small></div><span class="r-tile-arr" aria-hidden="true">→</span>`
+                      : `<div class="r-tile-head"><span class="r-tile-ic">${sym(t.icon)}</span><span class="r-tile-arr" aria-hidden="true">→</span></div><div><b>${t.title}</b><small>${t.desc}</small></div>`}
                   </a>`).join("")}
               </div>
             </div>`).join("")}
@@ -502,7 +525,7 @@
       <div class="wrap">
         <div class="r-sec-head">
           <h2 class="r-h2">Начать в три шага</h2>
-          <p class="r-note">Выберите шаг, чтобы увидеть, как всё устроено внутри.</p>
+          <p class="r-note">Нажмите на шаг, чтобы посмотреть, как устроен вход</p>
         </div>
         <div class="r-steps-stage">
           <div class="r-step-nav">
@@ -521,12 +544,12 @@
       <div class="wrap">
         <div class="r-sec-head">
           <h2 class="r-h2">Что есть на платформе</h2>
-          <p class="r-note">Все разделы открыты для просмотра без регистрации.</p>
+          <p class="r-note">Все разделы открыты для просмотра без регистрации</p>
         </div>
         <div class="r-dir-shell">
-          <div class="r-pill-track" data-slider-track role="tablist" aria-label="Категории разделов">
+          <div class="r-pill-track" data-slider-track data-slider-cls="r-pill-slider" role="tablist" aria-label="Категории разделов">
             <span class="r-pill-slider" aria-hidden="true"></span>
-            ${DIRECTORY.map((c, i) => `<button class="r-tab" type="button" data-cat-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}">${c.title}</button>`).join("")}
+            ${DIRECTORY.map((c, i) => `<button class="r-tab" role="tab" type="button" data-cat-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}">${c.title}</button>`).join("")}
           </div>
           <div class="r-dir-cards">
             ${DIRECTORY.flatMap((c, ci) => c.items.map((it) => `
@@ -570,7 +593,7 @@
         <div class="r-cta">
           <div>
             <h2 class="r-h2">Вступайте в сообщество автоуслуг</h2>
-            <p>Заявки, работа, закупки и аналитика в одном кабинете.</p>
+            <p>Заявки, работа, закупки и аналитика в одном кабинете</p>
           </div>
           <a class="r-btn-light" id="end-auth-btn" href="login/#/register">Создать профиль</a>
         </div>
@@ -578,12 +601,12 @@
     </section>`;
   }
 
-  /* ---------- 3. АВТОМОБИЛЬНЫЙ ---------- */
+  /* ---------- 3. ШОУРУМ (Full-Bleed студийное авто + чистая упаковка) ---------- */
   function renderBili() {
     return `
     <section class="a-hero">
       <div class="a-hero-media">
-        <img src="assets/home-bili-car.jpg" alt="Спортивное купе в студийном медном свете">
+        <img src="assets/home-bili-car.jpg" width="1408" height="768" alt="Спортивное купе в студийном медном свете">
       </div>
       <div class="a-hero-inner">
         <div class="wrap">
@@ -597,7 +620,7 @@
               </h1>
             </div>
             <div class="a-hero-right">
-              <p>Заявки на услуги, работа, закупки и проверенные студии — в одном пространстве для всей отрасли.</p>
+              <p>Заявки на услуги, работа, закупки и проверенные студии в одном пространстве</p>
               <div class="a-hero-acts">
                 <a class="a-btn-pri" href="#roles">Выбрать роль</a>
                 <a class="a-btn-sec" href="login/#/register">Создать профиль</a>
@@ -615,23 +638,23 @@
       <div class="wrap">
         <div class="a-sec-head">
           <h2 class="a-h2">Услуга в одно касание</h2>
-          <p class="a-note">Выберите роль, чтобы сразу перейти к задачам.</p>
+          <p class="a-note">Выберите роль, чтобы сразу перейти к задачам</p>
         </div>
         <div class="a-tabs" role="tablist" aria-label="Выберите вашу роль">
-          ${ROLES.map((r, i) => `<button class="a-tab" role="tab" data-hd-tab="${r.id}" aria-selected="${i === 0 ? "true" : "false"}">${r.label}</button>`).join("")}
+          ${ROLES.map((r, i) => `<button class="a-tab" type="button" role="tab" data-hd-tab="${r.id}" aria-selected="${i === 0 ? "true" : "false"}">${r.label}</button>`).join("")}
         </div>
         ${ROLES.map((r, i) => `
           <div class="a-role-grid" role="tabpanel" data-hd-panel="${r.id}"${i === 0 ? "" : " hidden"}>
             <div class="a-role-left">
               <p class="a-role-desc">${r.desc}</p>
-              ${renderMock(r.mock)}
+              <ul class="a-role-points">${r.points.map((p) => `<li>${p}</li>`).join("")}</ul>
               <div><a class="a-btn-pri" href="${r.ctaHref}">${r.ctaText}</a></div>
             </div>
             <div class="a-tiles">
               ${r.tiles.map((t) => `
                 <a class="a-tile${t.main ? " is-main" : ""}" href="${t.href}">
                   <div><b>${t.title}</b><small>${t.desc}</small></div>
-                  <span>→</span>
+                  <span aria-hidden="true">→</span>
                 </a>`).join("")}
             </div>
           </div>`).join("")}
@@ -642,11 +665,11 @@
       <div class="wrap">
         <div class="a-sec-head">
           <h2 class="a-h2">Начать в три шага</h2>
-          <p class="a-note">Вход по телефону и автоматическая сверка бизнеса по ФНС.</p>
+          <p class="a-note">Вход по телефону и автоматическая сверка бизнеса по ФНС</p>
         </div>
         <div class="a-split">
           <div class="a-photo">
-            <img src="assets/home-bili-detail.jpg" alt="Студийный детейлинг и контроль качества" loading="lazy">
+            <img src="assets/home-bili-detail.jpg" width="896" height="1152" alt="Студийный детейлинг и контроль качества" loading="lazy">
             <div class="a-photo-cap" data-a-step-cap>
               <b>${STEPS[0].title}</b>
               <small>${STEPS[0].short}</small>
@@ -667,10 +690,10 @@
       <div class="wrap">
         <div class="a-sec-head">
           <h2 class="a-h2">Что есть на платформе</h2>
-          <p class="a-note">Просмотр всех разделов открыт без регистрации.</p>
+          <p class="a-note">Просмотр всех разделов открыт без регистрации</p>
         </div>
         <div class="a-tabs" role="tablist" aria-label="Категории разделов">
-          ${DIRECTORY.map((c, i) => `<button class="a-tab" type="button" data-cat-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}">${c.title}</button>`).join("")}
+          ${DIRECTORY.map((c, i) => `<button class="a-tab" role="tab" type="button" data-cat-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}">${c.title}</button>`).join("")}
         </div>
         <div class="a-dir-cards">
           ${DIRECTORY.flatMap((c, ci) => c.items.map((it) => `
@@ -684,9 +707,7 @@
 
     <section class="a-sec">
       <div class="wrap">
-        <div class="a-sec-head">
-          <h2 class="a-h2">На чём строится доверие</h2>
-        </div>
+        <div class="a-sec-head"><h2 class="a-h2">На чём строится доверие</h2></div>
         <div class="a-trust-grid">
           ${TRUST.map((t) => `<div class="a-trust-card"><b>${t.title}</b><p>${t.text}</p></div>`).join("")}
         </div>
@@ -712,7 +733,7 @@
       <section class="a-cta">
         <div>
           <h2 class="a-h2">Вступайте в сообщество автоуслуг</h2>
-          <p>Заявки, работа, закупки и аналитика в одном кабинете.</p>
+          <p>Заявки, работа, закупки и аналитика в одном кабинете</p>
         </div>
         <a class="a-btn-pri" id="end-auth-btn" href="login/#/register">Создать профиль</a>
       </section>
@@ -721,11 +742,31 @@
 
   function updateSlider(track) {
     if (!track) return;
-    const slider = track.querySelector(".r-pill-slider");
+    const cls = track.dataset.sliderCls || "r-pill-slider";
+    const slider = track.querySelector("." + cls);
     const active = track.querySelector('[aria-selected="true"]');
     if (!slider || !active) return;
     slider.style.width = active.offsetWidth + "px";
     slider.style.transform = `translate3d(${active.offsetLeft}px,0,0)`;
+  }
+
+  function wireTablistKeyboard(tablist) {
+    const items = Array.from(tablist.querySelectorAll('[role="tab"]'));
+    if (items.length < 2) return;
+    tablist.addEventListener("keydown", (e) => {
+      const idx = items.indexOf(document.activeElement);
+      if (idx < 0) return;
+      let next = -1;
+      if (e.key === "ArrowRight") next = (idx + 1) % items.length;
+      else if (e.key === "ArrowLeft") next = (idx - 1 + items.length) % items.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = items.length - 1;
+      if (next >= 0) {
+        e.preventDefault();
+        items[next].focus();
+        items[next].click();
+      }
+    });
   }
 
   function mount() {
@@ -735,19 +776,25 @@
     else if (design === "luminous") app.innerHTML = renderLuminous();
     else if (design === "bili") app.innerHTML = renderBili();
 
+    app.querySelectorAll('[role="tablist"]').forEach(wireTablistKeyboard);
+
     // 1. Direction switcher in Hero (concepts 1 & 2)
     const dirBtns = Array.from(app.querySelectorAll("[data-dir-pick]"));
     const dirLead = app.querySelector("[data-dir-lead]");
-    const dirStats = app.querySelector("[data-dir-stats]");
+    const dirFacts = app.querySelector("[data-dir-facts]");
     dirBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        const key = btn.dataset.dirPick;
-        const d = DIRECTIONS[key];
+        const d = DIRECTIONS[btn.dataset.dirPick];
         if (!d) return;
-        dirBtns.forEach((b) => b.classList.toggle("is-on", b === btn));
-        if (dirLead) dirLead.textContent = `${d.lead} Заявки, работа, закупки и проверенные компании в одном месте.`;
-        if (dirStats) {
-          dirStats.innerHTML = d.stats.map(([n, l]) => `<span><strong>${n}</strong> ${l}</span>`).join("");
+        dirBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle("is-on", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        updateSlider(btn.closest("[data-slider-track]"));
+        if (dirLead) dirLead.textContent = d.lead;
+        if (dirFacts) {
+          dirFacts.innerHTML = d.facts.map(([t, s]) => `<div class="e-fact"><b>${t}</b><span>${s}</span></div>`).join("");
         }
       });
     });
@@ -779,7 +826,7 @@
       });
     });
 
-    // 3. Interactive 3-step switcher (concepts 1 & 2)
+    // 3. Interactive 3-step switcher (concept 2)
     const stepBtns = Array.from(app.querySelectorAll("[data-step-pick]"));
     const stepPrev = app.querySelector("[data-step-preview]");
     stepBtns.forEach((btn) => {
@@ -809,9 +856,7 @@
     catTabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         const cat = tab.dataset.catTab;
-        catTabs.forEach((t) => {
-          t.setAttribute("aria-selected", t === tab ? "true" : "false");
-        });
+        catTabs.forEach((t) => t.setAttribute("aria-selected", t === tab ? "true" : "false"));
         updateSlider(tab.closest("[data-slider-track]"));
         tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
         catItems.forEach((it) => { it.hidden = it.dataset.catItem !== cat; });
@@ -828,11 +873,30 @@
       });
     }
 
-    // 6. Initialize sliding pills after layout + fonts
+    // 6. Sliding pills & clean scroll reveal
     const syncSliders = () => app.querySelectorAll("[data-slider-track]").forEach(updateSlider);
     requestAnimationFrame(syncSliders);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSliders);
     window.addEventListener("resize", syncSliders, { passive: true });
+
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced && typeof IntersectionObserver !== "undefined") {
+      const vh = window.innerHeight || 800;
+      const sections = Array.from(app.querySelectorAll("section"));
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          en.target.dataset.hdReveal = "in";
+          io.unobserve(en.target);
+        });
+      }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 });
+      sections.forEach((sec) => {
+        if (sec.getBoundingClientRect().top > vh * 0.92) {
+          sec.dataset.hdReveal = "wait";
+          io.observe(sec);
+        }
+      });
+    }
   }
 
   if (document.getElementById("app")) {
