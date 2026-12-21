@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/sous.css?v=20261214v102">
+<link rel="stylesheet" href="shared/home-designs.css?v=20261221v1">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 :root{
@@ -581,6 +582,7 @@ html[data-theme="light"] .end-box{background:radial-gradient(64% 130% at 96% 0%,
 
 <script src="shared/pages.js?v=20261214v102"></script>
 <script src="shared/sous.js?v=20261214v102"></script>
+<script src="shared/home-designs.js?v=20261221v1"></script>
 <script>
 const PAGE = {
   section: "/",
@@ -588,7 +590,10 @@ const PAGE = {
   render() {
     const endBtn = document.getElementById("end-auth-btn");
     if (endBtn) {
-      endBtn.textContent = state.role !== "guest" ? "Перейти в кабинет" : "Создать профиль";
+      const label = state.role !== "guest" ? "Перейти в кабинет" : "Создать профиль";
+      const span = endBtn.querySelector("span");
+      if (span) span.textContent = label;
+      else endBtn.textContent = label;
       endBtn.href = state.role !== "guest" ? "dashboard/" : "login/#/register";
     }
   }

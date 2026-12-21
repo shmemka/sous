@@ -700,6 +700,7 @@ a.pp-row:hover{background:var(--fill-2)}
 .pp-unavailable,.pp-unavailable .pp-row-st{color:var(--text-3);opacity:.65}
 .pp-empty{padding:14px 8px;color:var(--text-3);font-size:13px}
 .pp-designs{padding:4px 0 2px}
+.pp-designs+.pp-designs{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .pp-designs h4{margin:2px 0 8px;font-size:14px;font-weight:600}
 .pp-designs ul{display:grid;gap:6px}
 .pp-design{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:61px;padding:8px;border-radius:var(--r-control);background:var(--fill)}
@@ -710,6 +711,10 @@ a.pp-row:hover{background:var(--fill-2)}
 .pp-design>.icon{color:var(--text-3)}
 .pp-design[aria-current="true"]>.icon{color:var(--primary)}
 .pp-swatch{height:34px;border-radius:6px}
+.pp-swatch-home-current{background:linear-gradient(140deg,#120d0a 52%,#e05a1f 53%,#8a2b0a 100%)}
+.pp-swatch-home-graphite{background:linear-gradient(140deg,#0d0f12 52%,#ff5c28 53%,#232830 100%)}
+.pp-swatch-home-luminous{background:linear-gradient(140deg,#0b0c0f 42%,#f5f2eb 43%,#ff6b2b 78%)}
+.pp-swatch-home-bili{background:linear-gradient(140deg,#f6efe7 36%,#f25a1a 37%,#0c0704 100%)}
 .pp-swatch-sous-v3{background:linear-gradient(140deg,#0b0604 52%,#ff7033 53%,#d9410a 100%)}
 .pp-swatch-sous-v2{background:linear-gradient(140deg,#0c0a09 55%,#e53914 56%,#2d1510 100%)}
 .pp-swatch-sous-v2-steel{background:linear-gradient(140deg,#0d0908 55%,#ff5a26 56%,#8a2410 100%)}
