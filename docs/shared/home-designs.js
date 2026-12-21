@@ -827,26 +827,26 @@
           const show = it.dataset.catItem === cat;
           it.hidden = !show;
           if (show) {
-            it.style.animationDelay = (visIdx++ * 60) + "ms";
+            it.style.animationDelay = (visIdx++ * 110) + "ms";
           }
         });
       });
     });
 
-    // 4. FAQ expand with silky stagger
+    // 4. FAQ expand with unhurried blur-glide stagger
     const moreBtn = app.querySelector("[data-hd-more]");
     const rest = app.querySelector(".hd-rest");
     if (moreBtn && rest) {
       moreBtn.addEventListener("click", () => {
         rest.hidden = false;
         Array.from(rest.children).forEach((el, idx) => {
-          el.style.animation = `hdEnter 520ms cubic-bezier(0.16, 1, 0.3, 1) ${idx * 55}ms both`;
+          el.style.animation = `hdEnter 1100ms cubic-bezier(0.16, 1, 0.3, 1) ${idx * 105}ms backwards`;
         });
         moreBtn.remove();
       });
     }
 
-    // 5. Silky interruptible Web Animations API accordion for all FAQ & Manifest <details>
+    // 5. Dreamy interruptible Web Animations API accordion (3x smoother + blur-fade)
     const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduced) {
       app.addEventListener("click", (e) => {
@@ -866,13 +866,16 @@
           const endH = sum.offsetHeight;
           if (body) {
             det._hdBodyAnim = body.animate(
-              [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-6px)" }],
-              { duration: 260, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }
+              [
+                { opacity: 1, filter: "blur(0px)", transform: "translateY(0)" },
+                { opacity: 0, filter: "blur(6px)", transform: "translateY(-8px)" },
+              ],
+              { duration: 540, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
             );
           }
           const anim = det.animate(
             [{ height: startH + "px" }, { height: endH + "px" }],
-            { duration: 380, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+            { duration: 720, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
           );
           det._hdAnim = anim;
           anim.onfinish = () => {
@@ -891,13 +894,16 @@
           const endH = det.offsetHeight;
           if (body) {
             det._hdBodyAnim = body.animate(
-              [{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "translateY(0)" }],
-              { duration: 460, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+              [
+                { opacity: 0, filter: "blur(8px)", transform: "translateY(-10px)" },
+                { opacity: 1, filter: "blur(0px)", transform: "translateY(0)" },
+              ],
+              { duration: 880, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
             );
           }
           const anim = det.animate(
             [{ height: startH + "px" }, { height: endH + "px" }],
-            { duration: 500, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+            { duration: 920, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
           );
           det._hdAnim = anim;
           anim.onfinish = () => {
@@ -909,39 +915,135 @@
       });
     }
 
-    // 6. Cursor spotlight (Aurora + Luminous)
-    if ((design === "aurora" || design === "luminous") && !reduced && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    // 6. Scroll progress ribbon + silky lerped parallax across all 4 designs
+    if (!reduced) {
+      let bar = document.querySelector(".hd-progress");
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.className = "hd-progress";
+        bar.setAttribute("aria-hidden", "true");
+        document.body.appendChild(bar);
+      }
+      let progTarget = 0;
+      let progCur = 0;
+      let carTargetY = 0;
+      let carCurY = 0;
+      let detailTargetY = 0;
+      let detailCurY = 0;
+      let rafScroll = 0;
+      const isDesktop = () => window.matchMedia && window.matchMedia("(min-width: 761px)").matches;
+      const carImg = design === "bili" ? app.querySelector(".a-hero-media img") : null;
+      const detailImg = design === "bili" ? app.querySelector(".a-photo img") : null;
+
+      const tickScroll = () => {
+        progCur += (progTarget - progCur) * 0.085;
+        bar.style.transform = `scaleX(${Math.max(0, Math.min(1, progCur)).toFixed(4)})`;
+        let keep = Math.abs(progTarget - progCur) > 0.0008;
+
+        if (carImg && isDesktop()) {
+          carCurY += (carTargetY - carCurY) * 0.065;
+          carImg.style.transform = `translate3d(0, ${carCurY.toFixed(2)}px, 0) scale(1.04)`;
+          if (Math.abs(carTargetY - carCurY) > 0.15) keep = true;
+        }
+        if (detailImg && isDesktop()) {
+          detailCurY += (detailTargetY - detailCurY) * 0.065;
+          detailImg.style.transform = `translate3d(0, ${detailCurY.toFixed(2)}px, 0) scale(1.06)`;
+          if (Math.abs(detailTargetY - detailCurY) > 0.15) keep = true;
+        }
+        rafScroll = keep ? requestAnimationFrame(tickScroll) : 0;
+      };
+
+      const onScroll = () => {
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        progTarget = Math.max(0, Math.min(1, (window.scrollY || 0) / docH));
+        if (carImg && isDesktop()) {
+          carTargetY = Math.min(window.scrollY || 0, 760) * 0.16;
+        }
+        if (detailImg && isDesktop()) {
+          const rect = detailImg.parentElement.getBoundingClientRect();
+          const rel = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
+          detailTargetY = Math.max(-24, Math.min(24, rel * -22));
+        }
+        if (!rafScroll) rafScroll = requestAnimationFrame(tickScroll);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // 7. Ultra-smooth Cursor Spotlight + Subtle 3D Magnetic Card Tilt (desktop fine pointer)
+    if (!reduced && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const TILT_SEL = ".s-tile, .s-dcard, .s-tcard, .s-role-hero-card, .r-tile, .r-dir-card, .r-step, .a-tile, .a-chap-card";
+      let activeCard = null;
+      let tx = 0, ty = 0, cx = 0, cy = 0, tiltRaf = 0;
+
+      const tickTilt = () => {
+        if (!activeCard) { tiltRaf = 0; return; }
+        cx += (tx - cx) * 0.09;
+        cy += (ty - cy) * 0.09;
+        activeCard.style.transform = `perspective(900px) rotateX(${cy.toFixed(2)}deg) rotateY(${cx.toFixed(2)}deg) translate3d(0, -3px, 0)`;
+        if (Math.abs(tx - cx) > 0.03 || Math.abs(ty - cy) > 0.03) {
+          tiltRaf = requestAnimationFrame(tickTilt);
+        } else {
+          tiltRaf = 0;
+        }
+      };
+
+      const releaseCard = (el) => {
+        if (!el) return;
+        if (el._hdTiltTimer) clearTimeout(el._hdTiltTimer);
+        el.style.transition = "transform 950ms cubic-bezier(0.16, 1, 0.3, 1), background-color 760ms cubic-bezier(0.16, 1, 0.3, 1)";
+        el.style.transform = "";
+        el._hdTiltTimer = setTimeout(() => {
+          if (el !== activeCard) {
+            el.style.transition = "";
+            el.classList.remove("hd-tilt");
+          }
+          el._hdTiltTimer = 0;
+        }, 980);
+      };
+
       app.addEventListener("pointermove", (e) => {
-        const card = e.target.closest(".s-spot, .r-tile, .r-dir-card, .r-step");
-        if (!card) return;
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", (e.clientX - r.left) + "px");
-        card.style.setProperty("--my", (e.clientY - r.top) + "px");
+        const spot = e.target.closest(".s-spot, .r-tile, .r-dir-card, .r-step");
+        if (spot) {
+          const r = spot.getBoundingClientRect();
+          spot.style.setProperty("--mx", (e.clientX - r.left) + "px");
+          spot.style.setProperty("--my", (e.clientY - r.top) + "px");
+        }
+        const hit = e.target.closest(TILT_SEL);
+        const card = hit && hit.dataset.hdReveal !== "wait" ? hit : null;
+        if (card !== activeCard) {
+          if (activeCard) releaseCard(activeCard);
+          activeCard = card;
+          cx = 0; cy = 0;
+          if (activeCard) {
+            if (activeCard._hdTiltTimer) {
+              clearTimeout(activeCard._hdTiltTimer);
+              activeCard._hdTiltTimer = 0;
+            }
+            activeCard.classList.add("hd-tilt");
+            activeCard.style.transition = "background-color 760ms cubic-bezier(0.16, 1, 0.3, 1)";
+          }
+        }
+        if (activeCard) {
+          const r = activeCard.getBoundingClientRect();
+          const px = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
+          const py = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
+          tx = px * 4.2;
+          ty = -py * 4.2;
+          if (!tiltRaf) tiltRaf = requestAnimationFrame(tickTilt);
+        }
+      });
+
+      app.addEventListener("pointerleave", () => {
+        if (activeCard) {
+          const prev = activeCard;
+          activeCard = null;
+          releaseCard(prev);
+        }
       });
     }
 
-    // 7. Gentle desktop parallax on Showroom studio car (Concept 3)
-    if (design === "bili" && !reduced && window.matchMedia && window.matchMedia("(min-width: 761px)").matches) {
-      const carImg = app.querySelector(".a-hero-media img");
-      if (carImg) {
-        let targetY = 0;
-        let currentY = 0;
-        let rafId = 0;
-        const tick = () => {
-          currentY += (targetY - currentY) * 0.1;
-          carImg.style.transform = `translate3d(0, ${currentY.toFixed(2)}px, 0) scale(1.03)`;
-          if (Math.abs(targetY - currentY) > 0.15) rafId = requestAnimationFrame(tick);
-          else rafId = 0;
-        };
-        window.addEventListener("scroll", () => {
-          const y = Math.min(window.scrollY || 0, 700);
-          targetY = y * 0.14;
-          if (!rafId) rafId = requestAnimationFrame(tick);
-        }, { passive: true });
-      }
-    }
-
-    // 8. Sliding pills & silky staggered scroll choreography
+    // 8. Sliding pills & unhurried staggered blur-glide scroll choreography
     const syncSliders = () => app.querySelectorAll("[data-slider-track]").forEach(updateSlider);
     requestAnimationFrame(syncSliders);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSliders);
@@ -959,14 +1061,15 @@
         entries.forEach((en) => {
           if (!en.isIntersecting) return;
           en.target.dataset.hdReveal = "in";
+          setTimeout(() => { en.target.style.transitionDelay = ""; }, 2200);
           io.unobserve(en.target);
         });
-      }, { rootMargin: "0px 0px -4% 0px", threshold: 0.05 });
+      }, { rootMargin: "0px 0px -3% 0px", threshold: 0.04 });
       targets.forEach((el) => {
         if (el.getBoundingClientRect().top > vh * 0.94) {
           const sibIdx = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
           el.dataset.hdReveal = "wait";
-          el.style.transitionDelay = ((Math.max(0, sibIdx) % 4) * 75) + "ms";
+          el.style.transitionDelay = ((Math.max(0, sibIdx) % 4) * 145) + "ms";
           io.observe(el);
         }
       });
