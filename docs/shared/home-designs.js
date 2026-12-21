@@ -264,12 +264,13 @@
     </section>
 
     <section class="e-sec e-sec-tint">
-      <div class="wrap">
-        <div class="e-sec-head">
+      <div class="wrap e-steps-split">
+        <div class="e-sticky">
           <h2 class="e-h2">Начать в три шага</h2>
+          <p class="e-sub">Вход по телефону, а просмотр разделов открыт сразу</p>
         </div>
-        <div class="e-steps-grid">
-          ${STEPS.map((s) => `<div class="e-step-card"><span class="e-step-num">${s.n}</span><h3>${s.title}</h3><p>${s.short}</p></div>`).join("")}
+        <div class="e-chapters">
+          ${STEPS.map((s) => `<div class="e-chapter"><span class="e-step-num">${s.n}</span><div><h3>${s.title}</h3><p>${s.short}</p></div></div>`).join("")}
         </div>
       </div>
     </section>
@@ -278,17 +279,16 @@
       <div class="wrap">
         <div class="e-sec-head">
           <h2 class="e-h2">Что есть на платформе</h2>
-          <p class="e-sub">Любой раздел открыт для просмотра без регистрации</p>
+          <p class="e-sub">Оглавление всех разделов — любой открыт без регистрации</p>
         </div>
-        <div class="e-tabs" role="tablist" aria-label="Категории разделов">
-          ${DIRECTORY.map((c, i) => `<button class="e-tab" role="tab" type="button" data-cat-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}">${c.title}</button>`).join("")}
-        </div>
-        <div class="e-dir-list">
-          ${DIRECTORY.flatMap((c, ci) => c.items.map((it) => `
-            <a class="e-dir-row" href="${it.href}" data-cat-item="${c.id}"${ci === 0 ? "" : " hidden"}>
-              <div><b>${it.title}</b><span>${it.desc}</span></div>
-              <i aria-hidden="true">→</i>
-            </a>`)).join("")}
+        <div class="e-toc">
+          ${DIRECTORY.map((c) => `
+            <div class="e-toc-group">
+              <div class="e-toc-cat">${c.title}</div>
+              <div class="e-toc-links">
+                ${c.items.map((it) => `<a class="e-toc-link" href="${it.href}"><b>${it.title}</b><span>${it.desc}</span><i aria-hidden="true">→</i></a>`).join("")}
+              </div>
+            </div>`).join("")}
         </div>
       </div>
     </section>
@@ -296,34 +296,40 @@
     <section class="e-sec e-sec-tint">
       <div class="wrap">
         <div class="e-sec-head"><h2 class="e-h2">На чём строится доверие</h2></div>
-        <div class="e-cols-4">
-          ${TRUST.map((t) => `<div class="e-trust-item">${sym(t.icon)}<h3>${t.title}</h3><p>${t.text}</p></div>`).join("")}
+        <div class="e-trust-split">
+          <div class="e-cross-grid">
+            ${TRUST.map((t) => `<div class="e-cross-cell">${sym(t.icon)}<h3>${t.title}</h3><p>${t.text}</p></div>`).join("")}
+          </div>
+          <div class="e-trust-side">
+            <div class="e-org"><img src="assets/logo.png?v=20261214v102" alt="" width="30" height="30"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
+            <div class="e-org">${ORG_BADGE_SVG}<span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
+            <details class="e-manifest">
+              <summary><span>Манифест СОУС</span>${sym("i-down")}</summary>
+              <div class="e-manifest-body">${MANIFEST.map((p) => `<p>${p}</p>`).join("")}</div>
+            </details>
+          </div>
         </div>
-        <div class="e-orgs">
-          <div class="e-org"><img src="assets/logo.png?v=20261214v102" alt="" width="30" height="30"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
-          <div class="e-org">${ORG_BADGE_SVG}<span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
-        </div>
-        <details class="e-manifest">
-          <summary><span>Манифест СОУС</span>${sym("i-down")}</summary>
-          <div class="e-manifest-body">${MANIFEST.map((p) => `<p>${p}</p>`).join("")}</div>
-        </details>
       </div>
     </section>
 
     <section class="e-sec" id="faq">
-      <div class="wrap e-faq-wrap">
-        <h2 class="e-h2">Частые вопросы</h2>
+      <div class="wrap e-faq-split">
+        <div class="e-sticky">
+          <h2 class="e-h2">Частые вопросы</h2>
+          <p class="e-sub">Верификация, сертификация, закупки и защита данных</p>
+          <a class="e-role-cta" href="contacts/">Задать вопрос поддержке →</a>
+        </div>
         ${faqMarkup("e-faq")}
       </div>
     </section>
 
     <div class="wrap">
       <section class="e-end">
-        <div>
-          <h2 class="e-h2">Вступайте в сообщество автоуслуг</h2>
+        <h2 class="e-end-title">Вступайте в российское сообщество автоуслуг</h2>
+        <div class="e-end-foot">
           <p>Заявки, работа, закупки и аналитика в одном кабинете</p>
+          <a class="e-btn" id="end-auth-btn" href="login/#/register">Создать профиль</a>
         </div>
-        <a class="e-btn" id="end-auth-btn" href="login/#/register">Создать профиль</a>
       </section>
     </div>`;
   }
@@ -483,21 +489,30 @@
         <div class="a-tabs" role="tablist" aria-label="Выберите вашу роль">
           ${ROLES.map((r, i) => `<button class="a-tab" type="button" role="tab" data-hd-tab="${r.id}" aria-selected="${i === 0 ? "true" : "false"}">${r.label}</button>`).join("")}
         </div>
-        ${ROLES.map((r, i) => `
-          <div class="a-role-grid" role="tabpanel" data-hd-panel="${r.id}"${i === 0 ? "" : " hidden"}>
-            <div class="a-role-left">
-              <p class="a-role-desc">${r.desc}</p>
-              <ul class="a-role-points">${r.points.map((p) => `<li>${p}</li>`).join("")}</ul>
-              <div><a class="a-btn-pri" href="${r.ctaHref}">${r.ctaText}</a></div>
+        ${ROLES.map((r, i) => {
+          const mainTile = r.tiles[0];
+          const restTiles = r.tiles.slice(1);
+          return `
+          <div class="a-role-stage" role="tabpanel" data-hd-panel="${r.id}"${i === 0 ? "" : " hidden"}>
+            <div class="a-role-banner">
+              <div>
+                <h3>${r.label}</h3>
+                <p>${r.desc}</p>
+              </div>
+              <div class="a-role-banner-acts">
+                <a class="a-btn-pri" href="${mainTile.href}" style="background:#fff;color:#14100d;box-shadow:none">${mainTile.title} →</a>
+                <a class="a-btn-sec" href="${r.ctaHref}">${r.ctaText}</a>
+              </div>
             </div>
-            <div class="a-tiles">
-              ${r.tiles.map((t) => `
-                <a class="a-tile${t.main ? " is-main" : ""}" href="${t.href}">
+            <div class="a-tiles-4">
+              ${restTiles.map((t) => `
+                <a class="a-tile" href="${t.href}">
                   <div><b>${t.title}</b><small>${t.desc}</small></div>
-                  <span aria-hidden="true">→</span>
+                  <span class="a-tile-go">Перейти →</span>
                 </a>`).join("")}
             </div>
-          </div>`).join("")}
+          </div>`;
+        }).join("")}
       </div>
     </section>
 
@@ -508,19 +523,19 @@
           <p class="a-note">Вход по телефону и автоматическая сверка бизнеса по ФНС</p>
         </div>
         <div class="a-split">
-          <div class="a-photo">
-            <img src="assets/home-bili-detail.jpg" width="896" height="1152" alt="Студийный детейлинг и контроль качества" loading="lazy">
-            <div class="a-photo-cap" data-a-step-cap>
-              <b>${STEPS[0].title}</b>
-              <small>${STEPS[0].short}</small>
-            </div>
-          </div>
           <div class="a-step-cards">
             ${STEPS.map((s, i) => `
               <button class="a-step-item${i === 0 ? " is-on" : ""}" type="button" data-a-step="${i}">
                 <strong>${s.n}</strong>
                 <div><b>${s.title}</b><small>${s.short}</small></div>
               </button>`).join("")}
+          </div>
+          <div class="a-photo">
+            <img src="assets/home-bili-detail.jpg" width="896" height="1152" alt="Студийный детейлинг и контроль качества" loading="lazy">
+            <div class="a-photo-cap" data-a-step-cap>
+              <b>${STEPS[0].title}</b>
+              <small>${STEPS[0].short}</small>
+            </div>
           </div>
         </div>
       </div>
@@ -530,26 +545,33 @@
       <div class="wrap">
         <div class="a-sec-head">
           <h2 class="a-h2">Что есть на платформе</h2>
-          <p class="a-note">Просмотр всех разделов открыт без регистрации</p>
+          <p class="a-note">Раскройте нужное направление — любой раздел открыт без входа</p>
         </div>
-        <div class="a-tabs" role="tablist" aria-label="Категории разделов">
-          ${DIRECTORY.map((c, i) => `<button class="a-tab" role="tab" type="button" data-cat-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}">${c.title}</button>`).join("")}
-        </div>
-        <div class="a-dir-cards">
-          ${DIRECTORY.flatMap((c, ci) => c.items.map((it) => `
-            <a class="a-dir-card" href="${it.href}" data-cat-item="${c.id}"${ci === 0 ? "" : " hidden"}>
-              <div><b>${it.title}</b><small>${it.desc}</small></div>
-              <span>Открыть →</span>
-            </a>`)).join("")}
+        <div class="a-chapters">
+          ${DIRECTORY.map((c, idx) => `
+            <details class="a-chap"${idx === 0 ? " open" : ""}>
+              <summary>
+                <span class="a-chap-num">0${idx + 1}</span>
+                <span class="a-chap-title">${c.title}</span>
+                <span class="a-chap-cnt">${c.items.length} разд.</span>
+                ${sym("i-plus")}
+              </summary>
+              <div class="a-chap-grid">
+                ${c.items.map((it) => `<a class="a-chap-card" href="${it.href}"><div><b>${it.title}</b><small>${it.desc}</small></div><span class="a-tile-go">Открыть →</span></a>`).join("")}
+              </div>
+            </details>`).join("")}
         </div>
       </div>
     </section>
 
     <section class="a-sec">
       <div class="wrap">
-        <div class="a-sec-head"><h2 class="a-h2">На чём строится доверие</h2></div>
-        <div class="a-trust-grid">
-          ${TRUST.map((t) => `<div class="a-trust-card">${sym(t.icon)}<b>${t.title}</b><p>${t.text}</p></div>`).join("")}
+        <div class="a-trust-head">
+          <h2 class="a-h2">На чём строится доверие</h2>
+          <p class="a-note" style="margin-inline:auto">Отраслевые стандарты и верификация бизнеса</p>
+        </div>
+        <div class="a-trust-open">
+          ${TRUST.map((t) => `<div class="a-trust-pillar">${sym(t.icon)}<b>${t.title}</b><p>${t.text}</p></div>`).join("")}
         </div>
         <div class="a-orgs">
           <div class="a-org"><img src="assets/logo.png?v=20261214v102" alt="" width="30" height="30"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
@@ -563,21 +585,27 @@
     </section>
 
     <section class="a-sec" id="faq">
-      <div class="wrap a-faq-wrap">
+      <div class="wrap">
         <div class="a-sec-head"><h2 class="a-h2">Частые вопросы</h2></div>
-        ${faqMarkup("a-faq")}
+        <div class="a-faq-cols">
+          ${FAQ.slice(0, 6).map(([q, a]) => `<details><summary><span>${q}</span>${sym("i-plus")}</summary><p>${a}</p></details>`).join("")}
+        </div>
+        <div class="hd-rest a-faq-cols" style="border-top:0" hidden>
+          ${FAQ.slice(6).map(([q, a]) => `<details><summary><span>${q}</span>${sym("i-plus")}</summary><p>${a}</p></details>`).join("")}
+        </div>
+        <button class="hd-more" type="button" data-hd-more>Показать все ${FAQ.length} вопросов</button>
       </div>
     </section>
 
-    <div class="wrap">
-      <section class="a-cta">
+    <section class="a-cta-band">
+      <div class="wrap a-cta-in">
         <div>
           <h2 class="a-h2">Вступайте в сообщество автоуслуг</h2>
           <p>Заявки, работа, закупки и аналитика в одном кабинете</p>
         </div>
         <a class="a-btn-pri" id="end-auth-btn" href="login/#/register" style="background:#fff;color:#14100d;box-shadow:none">Создать профиль</a>
-      </section>
-    </div>`;
+      </div>
+    </section>`;
   }
 
   /* ---------- 4. ФИРМЕННЫЙ СВЕТ (AURORA — флагман в духе СОУС с Onest и градиентами) ---------- */
@@ -646,7 +674,7 @@
           <h2 class="s-h2">Начать в три шага</h2>
           <p class="s-note">Регистрация по номеру телефона, а просмотр разделов открыт сразу</p>
         </div>
-        <div class="s-timeline">
+        <div class="s-staircase">
           ${STEPS.map((s) => `<div class="s-tcard s-spot"><span class="s-tnum">${s.n}</span><h3>${s.title}</h3><p>${s.short}</p></div>`).join("")}
         </div>
       </div>
@@ -656,37 +684,43 @@
       <div class="wrap">
         <div class="s-sec-head">
           <h2 class="s-h2">Что есть на платформе</h2>
-          <p class="s-note">Выберите направление, чтобы перейти в нужный раздел</p>
+          <p class="s-note">Выберите направление слева — каждый раздел открыт без входа</p>
         </div>
-        <div class="s-pill-track" data-slider-track data-slider-cls="s-pill-slider" role="tablist" aria-label="Категории разделов">
-          <span class="s-pill-slider" aria-hidden="true"></span>
-          ${DIRECTORY.map((c, i) => `<button class="s-tab" role="tab" type="button" data-cat-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}">${c.title}</button>`).join("")}
-        </div>
-        <div class="s-dir-bento">
-          ${DIRECTORY.flatMap((c, ci) => c.items.map((it, ii) => `
-            <a class="s-dcard s-spot${ii === 0 ? " is-feat" : ""}" href="${it.href}" data-cat-item="${c.id}"${ci === 0 ? "" : " hidden"}>
-              <div><b>${it.title}</b><small>${it.desc}</small></div>
-              <span class="s-dcard-go">Открыть →</span>
-            </a>`)).join("")}
+        <div class="s-dir-layout">
+          <div class="s-dir-nav" role="tablist" aria-label="Категории разделов">
+            ${DIRECTORY.map((c, i) => `<button class="s-dir-navbtn" role="tab" type="button" data-cat-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}"><span>${c.title}</span><span style="font-size:12px;opacity:.6">${c.items.length}</span></button>`).join("")}
+          </div>
+          <div class="s-dir-bento">
+            ${DIRECTORY.flatMap((c, ci) => c.items.map((it, ii) => `
+              <a class="s-dcard s-spot${ii === 0 ? " is-feat" : ""}" href="${it.href}" data-cat-item="${c.id}"${ci === 0 ? "" : " hidden"}>
+                <div><b>${it.title}</b><small>${it.desc}</small></div>
+                <span class="s-dcard-go">Открыть →</span>
+              </a>`)).join("")}
+          </div>
         </div>
       </div>
     </section>
 
     <section class="s-sec">
-      <div class="wrap">
-        <div class="s-trust-box">
-          <h2 class="s-h2">На чём строится доверие</h2>
-          <div class="s-trust-grid">
-            ${TRUST.map((t) => `<div class="s-trust-item s-spot"><span class="s-trust-ic">${sym(t.icon)}</span><b>${t.title}</b><p>${t.text}</p></div>`).join("")}
+      <div class="wrap s-trust-split">
+        <div class="s-trust-shield">
+          <div>
+            <h2 class="s-h2">На чём строится доверие</h2>
+            <p>Единое верифицированное пространство с понятными правилами, проверкой компаний и сертификацией мастеров</p>
           </div>
-          <div class="s-orgs">
-            <div class="s-org"><img src="assets/logo.png?v=20261214v102" alt="" width="30" height="30"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
-            <div class="s-org">${ORG_BADGE_SVG}<span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
+          <div>
+            <div class="s-orgs">
+              <div class="s-org"><img src="assets/logo.png?v=20261214v102" alt="" width="30" height="30"><span>Всероссийская Общественная Организация развития сферы Автоуслуг</span></div>
+              <div class="s-org">${ORG_BADGE_SVG}<span>Национальное Профессиональное Сообщество Автомойки и Детейлинга</span></div>
+            </div>
+            <details class="s-manifest">
+              <summary><span>Читать манифест СОУС</span>${sym("i-down")}</summary>
+              <div class="s-manifest-body">${MANIFEST.map((p) => `<p>${p}</p>`).join("")}</div>
+            </details>
           </div>
-          <details class="s-manifest">
-            <summary><span>Читать манифест СОУС</span>${sym("i-down")}</summary>
-            <div class="s-manifest-body">${MANIFEST.map((p) => `<p>${p}</p>`).join("")}</div>
-          </details>
+        </div>
+        <div class="s-trust-grid">
+          ${TRUST.map((t) => `<div class="s-trust-item s-spot"><span class="s-trust-ic">${sym(t.icon)}</span><div><b>${t.title}</b><p>${t.text}</p></div></div>`).join("")}
         </div>
       </div>
     </section>
@@ -916,10 +950,10 @@
     if (!reduced && typeof IntersectionObserver !== "undefined") {
       const vh = window.innerHeight || 800;
       const targets = Array.from(app.querySelectorAll(
-        ".e-sec-head, .e-step-card, .e-trust-item, .e-end, " +
+        ".e-sec-head, .e-chapter, .e-toc-group, .e-cross-cell, .e-end, " +
         ".r-sec-head, .r-role-box, .r-step, .r-dir-shell, .r-trust-item, .r-cta, " +
-        ".a-sec-head, .a-photo, .a-step-item, .a-trust-card, .a-cta, " +
-        ".s-sec-head, .s-tcard, .s-trust-item, .s-cta"
+        ".a-sec-head, .a-photo, .a-step-item, .a-chap, .a-trust-pillar, .a-cta-band, " +
+        ".s-sec-head, .s-tcard, .s-trust-shield, .s-trust-item, .s-cta"
       ));
       const io = new IntersectionObserver((entries) => {
         entries.forEach((en) => {
