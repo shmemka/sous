@@ -16,15 +16,13 @@
   const design = getActiveHomeDesign();
   if (!design) return;
 
-  // All 3 concepts are strictly in dark theme
   document.documentElement.dataset.theme = "dark";
   document.body.dataset.homeDesign = design;
 
-  // Load Google Fonts on demand for the active concept
   const FONT_HREFS = {
     graphite: "https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap",
-    luminous: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700&display=swap",
-    bili: "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap",
+    luminous: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap",
+    bili: "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap",
   };
   if (FONT_HREFS[design]) {
     const link = document.createElement("link");
@@ -224,7 +222,7 @@
     ["Какие условия отзыва доступа к платформе?", "Подтверждённое нарушение отраслевого кодекса, фальсификация документов, многократные подтверждённые претензии или демпинг. Предусмотрено предварительное уведомление и апелляционная комиссия."],
   ];
 
-  const ORG_BADGE_SVG = `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="flex:none"><circle cx="16" cy="16" r="15" fill="rgba(255,112,51,.14)" stroke="rgba(255,112,51,.36)" stroke-width="1.2"/><path d="M16 7.8L23.5 11.6V13H8.5V11.6L16 7.8Z" fill="#ff6624"/><rect x="10.2" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#ff6624"/><rect x="14.9" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#ff6624"/><rect x="19.6" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#ff6624"/><rect x="8.5" y="22" width="15" height="1.8" rx="0.7" fill="#ff6624"/></svg>`;
+  const ORG_BADGE_SVG = `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="flex:none"><circle cx="16" cy="16" r="15" fill="rgba(232,88,30,.12)" stroke="rgba(232,88,30,.32)" stroke-width="1.2"/><path d="M16 7.8L23.5 11.6V13H8.5V11.6L16 7.8Z" fill="#e8581e"/><rect x="10.2" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#e8581e"/><rect x="14.9" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#e8581e"/><rect x="19.6" y="14.2" width="2.2" height="6.8" rx="0.6" fill="#e8581e"/><rect x="8.5" y="22" width="15" height="1.8" rx="0.7" fill="#e8581e"/></svg>`;
 
   const sym = (id) => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
 
@@ -234,13 +232,13 @@
     return `<div class="${cls}">${first}<div class="hd-rest" hidden>${rest}</div><button class="hd-more" type="button" data-hd-more>Показать ещё 6 вопросов</button></div>`;
   }
 
-  /* ---------- 1. GRAPHITE ---------- */
+  /* ---------- 1. GRAPHITE (Тёплый уголь) ---------- */
   function renderGraphite() {
     const allDir = DIRECTORY.flatMap((c) => c.items.map((it) => ({ ...it, catId: c.id, catTitle: c.title })));
     return `
     <section class="g-hero">
       <div class="wrap">
-        <div class="g-kicker"><i></i>Экосистема автоуслуг · Детейлинг · Автомойка · Автосервис</div>
+        <p class="g-kicker">Экосистема автоуслуг · Детейлинг · Автомойка · Автосервис</p>
         <div class="g-hero-grid">
           <div>
             <h1 class="g-h1">
@@ -251,7 +249,7 @@
             <div class="g-pillars">
               <div class="g-pillar"><strong>5 ролей</strong><span>Единое пространство участников</span></div>
               <div class="g-pillar"><strong>ФНС</strong><span>Проверка компаний за 1 день</span></div>
-              <div class="g-pillar"><strong>0 ₽</strong><span>Просмотр разделов без входа</span></div>
+              <div class="g-pillar"><strong>17 разделов</strong><span>Открыты для просмотра без входа</span></div>
             </div>
             <div class="g-hero-acts">
               <a class="g-btn-pri" href="login/#/register">Создать профиль ${sym("i-arrow")}</a>
@@ -261,8 +259,7 @@
 
           <div class="g-console" id="roles">
             <div class="g-console-bar">
-              <span class="g-console-label">Выберите вашу роль · быстрый старт</span>
-              <span class="g-console-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="g-console-label">Выберите вашу роль</span>
             </div>
             <div class="g-tabs" role="tablist" aria-label="Выберите вашу роль">
               ${ROLES.map((r, i) => `<button class="g-tab" role="tab" data-hd-tab="${r.id}" aria-selected="${i === 0 ? "true" : "false"}">${sym(r.icon)}<span>${r.label}</span></button>`).join("")}
@@ -343,7 +340,7 @@
     <section class="g-sec" id="faq">
       <div class="wrap g-faq-grid">
         <div>
-          <div class="g-eyebrow">База знаний</div>
+          <div class="g-eyebrow">Справка</div>
           <h2 class="g-h2">Частые вопросы</h2>
           <p class="g-note" style="margin-top:12px">Правила верификации, сертификации, коллективных закупок и защиты данных в сообществе.</p>
           <a class="g-reg-link" style="margin-top:16px" href="contacts/">Задать вопрос поддержке ${sym("i-arrow")}</a>
@@ -352,7 +349,7 @@
       </div>
     </section>
 
-    <section class="g-sec" style="border-top:0;padding-top:12px">
+    <section class="g-sec" style="border-top:0;padding-top:16px">
       <div class="wrap">
         <div class="g-cta">
           <div>
@@ -365,18 +362,14 @@
     </section>`;
   }
 
-  /* ---------- 2. LUMINOUS ---------- */
+  /* ---------- 2. LUMINOUS (Тёплый свет и кремовый контраст) ---------- */
   function renderLuminous() {
     return `
     <section class="l-hero">
       <div class="wrap">
         <div class="l-hero-head">
-          <div class="l-pills">
-            <span class="l-pill is-warm">Детейлинг</span>
-            <span class="l-pill">Автомойка</span>
-            <span class="l-pill">Автосервис</span>
-          </div>
-          <h1 class="l-h1">Экосистема <span>сферы автоуслуг</span></h1>
+          <p class="l-kicker">Детейлинг · Автомойка · Автосервис</p>
+          <h1 class="l-h1">Экосистема сферы автоуслуг</h1>
           <p class="l-lead">Объединяющая автовладельцев, руководителей, работодателей, мастеров, сотрудников, поставщиков и партнёров. Заявки на услуги, работа, закупки и проверенные компании в одном месте.</p>
         </div>
 
@@ -390,8 +383,8 @@
           <div class="l-stage" role="tabpanel" data-hd-panel="${r.id}"${i === 0 ? "" : " hidden"}>
             <div class="l-cream-card">
               <div>
-                <span class="l-cream-tag">${sym(r.icon)}<span>${r.label}</span></span>
-                <h3 style="margin-top:16px">Услуга в одно касание</h3>
+                <p class="l-cream-role">${r.label}</p>
+                <h3>Услуга в одно касание</h3>
                 <p>${r.desc}</p>
                 <ul class="l-cream-checks">${r.checks.map((c) => `<li>${sym("i-check")}<span>${c}</span></li>`).join("")}</ul>
               </div>
@@ -420,7 +413,7 @@
         <div class="l-sec-head"><h2 class="l-h2">Начать в три шага</h2></div>
         <div class="l-steps">
           ${STEPS.map((s, idx) => `
-            <article class="l-step${idx === 1 ? " is-glow" : idx === 2 ? " is-light" : ""}">
+            <article class="l-step${idx === 2 ? " is-light" : ""}">
               <span class="l-step-n">${s.n}</span>
               <h3>${s.title}</h3>
               <p>${s.text}</p>
@@ -470,13 +463,13 @@
       <div class="wrap">
         <div class="l-sec-head">
           <h2 class="l-h2">Частые вопросы</h2>
-          <a class="l-pill is-warm" href="contacts/">Задать вопрос поддержке →</a>
+          <a class="l-text-link" href="contacts/">Задать вопрос поддержке →</a>
         </div>
         ${faqMarkup("l-faq")}
       </div>
     </section>
 
-    <section class="l-sec" style="padding-top:12px">
+    <section class="l-sec" style="padding-top:16px">
       <div class="wrap">
         <div class="l-cta">
           <div>
@@ -489,7 +482,7 @@
     </section>`;
   }
 
-  /* ---------- 3. BILI REFERENCE ---------- */
+  /* ---------- 3. BILI REFERENCE (Медный редакционный со студийными авто-фото) ---------- */
   function renderBili() {
     const dirThemes = ["is-cream", "is-orange", "is-dark", "is-dark", "is-cream"];
     return `
@@ -497,11 +490,11 @@
       <div class="wrap">
         <div class="b-frame">
           <div class="b-frame-bg">
-            <img src="assets/home-v3-hero.jpg" alt="Специалист индустрии автоуслуг">
+            <img src="assets/home-bili-car.jpg" alt="Спортивное купе в тёплом медном студийном свете">
           </div>
 
           <div class="b-hero-top">
-            <span class="b-tag"><i></i>Экосистема сферы автоуслуг — СОУС</span>
+            <span class="b-tag">Экосистема сферы автоуслуг · СОУС</span>
           </div>
 
           <div class="b-hero-mid">
@@ -512,10 +505,9 @@
             </h1>
 
             <aside class="b-float-card">
-              <div class="b-float-status"><i></i>Открыто без регистрации</div>
-              <div class="b-float-img"><img src="assets/works/w2.jpg" alt="Студия детейлинга"></div>
+              <div class="b-float-img"><img src="assets/home-bili-detail.jpg" alt="Полировка и керамическое покрытие кузова"></div>
               <strong>Услуга в одно касание</strong>
-              <span>Заявки, вакансии, закупки и карта студий</span>
+              <span>Заявки, вакансии, закупки и проверенные студии</span>
               <a class="b-float-cta" href="login/#/register"><span>Создать профиль</span><span class="b-circle-arr">↗</span></a>
             </aside>
           </div>
@@ -528,7 +520,7 @@
               </div>
               <div class="b-kpi is-glass">
                 <strong>17</strong>
-                <span>Рабочих разделов в одном кабинете</span>
+                <span>Рабочих разделов без регистрации</span>
               </div>
             </div>
             <div class="b-hero-lead-box">
@@ -542,7 +534,7 @@
         </div>
 
         <div class="b-strip">
-          <span class="b-strip-cap">Единая цифровая инфраструктура отрасли автоуслуг</span>
+          <span class="b-strip-cap">Единая цифровая среда для всех участников отрасли</span>
           <div class="b-strip-items">
             <span>детейлинг</span><span>автомойка</span><span>автосервис</span><span>закупки</span><span>аналитика</span><span>обучение</span>
           </div>
@@ -553,7 +545,7 @@
     <section class="b-sec" id="roles">
       <div class="wrap">
         <div class="b-sec-top">
-          <span class="b-tag"><i></i>Выберите роль</span>
+          <span class="b-tag">Выберите роль</span>
           <h2 class="b-h2">Услуга в одно касание <span>для каждой роли</span></h2>
         </div>
 
@@ -565,12 +557,9 @@
           <div class="b-role-grid" role="tabpanel" data-hd-panel="${r.id}"${i === 0 ? "" : " hidden"}>
             <div class="b-rcard is-cream is-summary">
               <div>
-                <div class="b-rcard-top">
-                  <h3>${r.label}</h3>
-                  <span class="b-circle-arr is-dark">↗</span>
-                </div>
+                <h3>${r.label}</h3>
                 <p>${r.desc}</p>
-                <ul>${r.checks.map((c) => `<li>• ${c}</li>`).join("")}</ul>
+                <ul>${r.checks.map((c) => `<li>— ${c}</li>`).join("")}</ul>
               </div>
               <div>
                 <a class="b-pill-btn is-orange" href="${r.ctaHref}"><span>${r.ctaText}</span><span class="b-circle-arr">↗</span></a>
@@ -596,31 +585,31 @@
     <section class="b-sec">
       <div class="wrap">
         <div class="b-sec-top">
-          <span class="b-tag"><i></i>Доверие и стандарты</span>
-          <h2 class="b-h2">Мы строим среду <span>с понятными правилами</span></h2>
+          <span class="b-tag">Доверие</span>
+          <h2 class="b-h2">Понятные правила <span>для всей отрасли</span></h2>
         </div>
 
         <div class="b-about-grid">
           <div class="b-about-photo">
-            <img src="assets/works/w3.jpg" alt="Процесс детейлинга автомобиля" loading="lazy">
-            <div class="b-photo-badge"><span class="b-circle-arr is-orange" style="width:22px;height:22px;font-size:11px">✓</span><span>Сверка компаний по реестрам ФНС</span></div>
+            <img src="assets/home-bili-detail.jpg" alt="Студийный детейлинг и контроль качества" loading="lazy">
+            <div class="b-photo-badge">Сверка компаний по реестрам ФНС</div>
           </div>
 
           <div class="b-about-right">
             <div>
-              <p class="b-about-lead">Начать в три шага: регистрация по роли по номеру телефона, подтверждение статуса для бизнеса за 1 рабочий день и единый личный кабинет для всех задач.</p>
-              <div style="margin-top:18px;display:grid;gap:10px">
-                ${STEPS.map((s) => `<div style="display:flex;gap:12px;font-size:13.5px;line-height:1.5;color:var(--b-muted)"><strong style="color:var(--b-orange)">${s.n}</strong><span><strong style="color:#fff">${s.title}.</strong> ${s.text}</span></div>`).join("")}
+              <p class="b-about-lead">Начать в три шага: регистрация по роли по номеру телефона, подтверждение статуса для бизнеса за 1 рабочий день и единый личный кабинет.</p>
+              <div style="margin-top:20px;display:grid;gap:12px">
+                ${STEPS.map((s) => `<div style="display:flex;gap:12px;font-size:13.5px;line-height:1.55;color:var(--b-muted)"><strong style="color:var(--b-orange)">${s.n}</strong><span><strong style="color:#fff">${s.title}.</strong> ${s.text}</span></div>`).join("")}
               </div>
             </div>
 
             <div class="b-about-cards">
               <div class="b-stat-box is-cream">
                 <div>
-                  <strong>ФНС + IDA</strong>
+                  <strong>ФНС · IDA</strong>
                   <p>Подтверждение юрлиц и ИП по реестрам ФНС, сертификация мастеров по отраслевым стандартам и раздельная видимость ролей.</p>
                 </div>
-                <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700">
+                <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600">
                   <img src="assets/logo.png?v=20261214v102" alt="" width="28" height="28">
                   <span>ВОО развития сферы Автоуслуг и НПСАиД</span>
                 </div>
@@ -628,7 +617,7 @@
 
               <div class="b-stat-box is-amber">
                 <div>
-                  <strong>4 опоры</strong>
+                  <strong>4 принципа</strong>
                   <p>${TRUST.map((t) => t.title).join(" · ")}</p>
                 </div>
                 <a class="b-pill-btn is-white" style="align-self:flex-start" href="login/#/register"><span>Присоединиться</span><span class="b-circle-arr is-orange">↗</span></a>
@@ -647,13 +636,13 @@
     <section class="b-sec" id="b-dir">
       <div class="wrap">
         <div class="b-sec-top">
-          <span class="b-tag"><i></i>Разделы платформы</span>
+          <span class="b-tag">Разделы</span>
           <h2 class="b-h2">Что есть <span>на платформе</span></h2>
         </div>
         <div class="b-dir-grid">
           ${DIRECTORY.map((c, idx) => `
             <div class="b-dir-card ${dirThemes[idx % dirThemes.length]}">
-              <h3><span>${c.title}</span><span class="b-circle-arr ${dirThemes[idx % dirThemes.length] === "is-cream" ? "is-dark" : ""}" style="width:26px;height:26px;font-size:12px">↗</span></h3>
+              <h3>${c.title}</h3>
               <div class="b-dir-links">
                 ${c.items.map((it) => `<a href="${it.href}"><span>${it.title}<small>${it.desc}</small></span><span>→</span></a>`).join("")}
               </div>
@@ -665,7 +654,7 @@
     <section class="b-sec" id="faq">
       <div class="wrap">
         <div class="b-sec-top">
-          <span class="b-tag"><i></i>Вопросы</span>
+          <span class="b-tag">Вопросы</span>
           <div>
             <h2 class="b-h2" style="margin-bottom:24px">Частые <span>вопросы</span></h2>
             ${faqMarkup("b-faq")}
@@ -674,7 +663,7 @@
       </div>
     </section>
 
-    <section class="b-sec" style="padding-top:12px">
+    <section class="b-sec" style="padding-top:16px">
       <div class="wrap">
         <div class="b-cta">
           <div>
@@ -694,7 +683,6 @@
     else if (design === "luminous") app.innerHTML = renderLuminous();
     else if (design === "bili") app.innerHTML = renderBili();
 
-    // Role tab switcher
     const tabs = Array.from(app.querySelectorAll("[data-hd-tab]"));
     const panels = Array.from(app.querySelectorAll("[data-hd-panel]"));
     tabs.forEach((tab) => {
@@ -705,7 +693,6 @@
       });
     });
 
-    // Graphite directory category filter
     const catBtns = Array.from(app.querySelectorAll("[data-g-cat]"));
     const dirItems = Array.from(app.querySelectorAll("[data-g-item]"));
     catBtns.forEach((btn) => {
@@ -716,7 +703,6 @@
       });
     });
 
-    // FAQ show more
     const moreBtn = app.querySelector("[data-hd-more]");
     const rest = app.querySelector(".hd-rest");
     if (moreBtn && rest) {
