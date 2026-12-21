@@ -2791,6 +2791,10 @@ body[data-home-design="aurora"] .footer {
   display: grid;
   gap: 10px;
 }
+.s-faq .hd-rest:not([hidden]) {
+  display: grid;
+  gap: 10px;
+}
 .s-faq details {
   border-radius: 18px;
   padding: 0 22px;
@@ -3225,7 +3229,6 @@ body[data-home-design="aurora"] .footer {
 .e-step-num,
 .r-step-n,
 .s-tnum {
-  display: inline-block;
   transition: transform 820ms var(--ease-out), filter 820ms var(--ease-out);
 }
 .e-org,
