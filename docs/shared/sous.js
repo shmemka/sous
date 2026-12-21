@@ -1513,9 +1513,9 @@ const pageSearchText = (value) => value.toLowerCase().replaceAll("ё", "е");
 
 const HOME_DESIGNS = [
   { id: "current", title: "Текущая версия" },
-  { id: "graphite", title: "1 · Тёплый уголь" },
-  { id: "luminous", title: "2 · Свет и контраст" },
-  { id: "bili", title: "3 · Медный (референс)" },
+  { id: "graphite", title: "1 · Редакционный" },
+  { id: "luminous", title: "2 · Тёплый простор" },
+  { id: "bili", title: "3 · Автомобильный" },
 ];
 function homeDesign() {
   if (PAGE.section !== "/") return "";
