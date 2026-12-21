@@ -225,6 +225,7 @@ body[data-home-design="aurora"]::before {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
   transition: background-color 720ms var(--ease-out), transform 720ms var(--ease-out);
 }
 .hd-more:hover {
@@ -232,6 +233,37 @@ body[data-home-design="aurora"]::before {
 }
 .hd-more:active {
   transform: scale(0.975);
+}
+
+/* Mobile-only elements hidden on desktop */
+.hd-dots,
+.e-toc-tabs,
+.e-toc-ic {
+  display: none;
+}
+
+/* Touch ergonomics across all interactive controls */
+body[data-home-design] :where(a, button, summary) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Scrollability edge-fade affordance for horizontal tab rails (MWG) */
+@property --hd-fade-s {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --hd-fade-e {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes hdFadeStart {
+  to { --hd-fade-s: var(--hd-fade-size, 24px); }
+}
+@keyframes hdFadeEnd {
+  from { --hd-fade-e: var(--hd-fade-size, 24px); }
 }
 
 /* ==========================================================================
@@ -1679,6 +1711,27 @@ body[data-home-design="bili"] .footer {
   line-height: 1.42;
   color: var(--a-ink-2);
 }
+.a-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.a-tile-ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 134, 66, 0.14);
+  color: #ff985c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.a-tile-ic .icon {
+  width: 17px;
+  height: 17px;
+}
 .a-tile-go {
   font-size: 12.5px;
   font-weight: 600;
@@ -2545,6 +2598,31 @@ body[data-home-design="aurora"] .footer {
   color: var(--s-ink-2);
   max-width: 440px;
 }
+.s-dcard-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.s-dcard-ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: rgba(255, 134, 66, 0.16);
+  color: #ff9b5e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.s-dcard-ic .icon {
+  width: 18px;
+  height: 18px;
+}
+.s-dcard.is-feat .s-dcard-ic {
+  background: rgba(255, 180, 128, 0.2);
+  color: #ffd0aa;
+}
 .s-dcard-go {
   font-size: 13.5px;
   font-weight: 700;
@@ -2798,51 +2876,188 @@ body[data-home-design="aurora"] .footer {
 }
 
 @media (max-width: 760px) {
-  .e-toc-group,
-  .e-toc-link,
-  .e-cross-grid,
-  .r-steps,
-  .r-dir-cards,
-  .a-chap-grid,
+  body[data-home-design] {
+    padding-bottom: 68px;
+  }
+
   .a-faq-cols,
-  .s-dir-bento,
   .r-orgs {
     grid-template-columns: 1fr;
-  }
-  .e-toc-link {
-    gap: 2px;
-    padding: 12px 0;
-  }
-  .e-toc-link i {
-    display: none;
-  }
-  .e-cross-cell {
-    padding: 18px 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--e-rule);
-  }
-  .e-cross-cell:last-child {
-    border-bottom: 0;
-  }
-  .e-chapter {
-    grid-template-columns: 52px minmax(0, 1fr);
-    gap: 14px;
-  }
-  .e-step-num {
-    font-size: 34px;
   }
   .s-dcard.is-feat {
     grid-column: auto;
   }
 
-  /* Concept 1 mobile: single-row swipeable role rail */
+  /* Smooth scroll on mobile decks when motion is allowed */
+  @media (prefers-reduced-motion: no-preference) {
+    .e-chapters,
+    .e-toc-links,
+    .r-steps,
+    .r-dir-cards,
+    .a-tiles-4,
+    .a-chap-grid,
+    .s-staircase,
+    .s-dir-bento {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* ========================================================================
+     SHARED APP-LIKE MOBILE SWIPE DECKS (82% peek + live pill dots)
+     ======================================================================== */
+  .e-chapters,
+  .e-toc-links,
+  .r-steps,
+  .r-dir-cards,
+  .a-tiles-4,
+  .a-chap-grid,
+  .s-staircase,
+  .s-dir-bento {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin-inline: -16px;
+    padding: 4px 16px 10px;
+    scroll-padding-inline: 16px;
+  }
+  .e-chapters::-webkit-scrollbar,
+  .e-toc-links::-webkit-scrollbar,
+  .r-steps::-webkit-scrollbar,
+  .r-dir-cards::-webkit-scrollbar,
+  .a-tiles-4::-webkit-scrollbar,
+  .a-chap-grid::-webkit-scrollbar,
+  .s-staircase::-webkit-scrollbar,
+  .s-dir-bento::-webkit-scrollbar {
+    display: none;
+  }
+
+  .e-chapters > *,
+  .e-toc-links > *,
+  .r-steps > *,
+  .r-dir-cards > *,
+  .a-tiles-4 > *,
+  .a-chap-grid > *,
+  .s-staircase > *,
+  .s-dir-bento > * {
+    flex: 0 0 82%;
+    max-width: 300px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /* Live pill pagination dots under every mobile swipe deck */
+  .hd-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    margin-top: 8px;
+  }
+  .hd-dots[hidden] {
+    display: none;
+  }
+  .hd-dot {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 9px 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .hd-dot::before {
+    content: "";
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 224, 198, 0.24);
+    transition: width 520ms var(--ease-out), background-color 520ms var(--ease-out), box-shadow 520ms var(--ease-out);
+  }
+  .hd-dot[aria-current="true"]::before {
+    width: 22px;
+    background: linear-gradient(90deg, #ff9957 0%, #eb551a 100%);
+    box-shadow: 0 0 10px rgba(255, 128, 56, 0.55);
+  }
+  .hd-dot:focus-visible {
+    outline: 2px solid #ff9957;
+    outline-offset: 1px;
+    border-radius: 999px;
+  }
+
+  /* Edge-fade scrollability hints on horizontal tab rails */
+  .e-role-rail,
+  .e-toc-tabs,
+  .r-pill-track,
+  .a-tabs,
+  .s-pill-track,
+  .s-dir-nav {
+    --hd-fade-size: 26px;
+    scroll-padding-inline: var(--hd-fade-size);
+    mask:
+      linear-gradient(#000, #000) no-clip subtract,
+      linear-gradient(to right, #000, transparent) 0 0 / var(--hd-fade-s) 100% no-repeat no-clip,
+      linear-gradient(to left, #000, transparent) 100% 0 / var(--hd-fade-e) 100% no-repeat no-clip;
+    animation: hdFadeStart linear both, hdFadeEnd linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--hd-fade-size), calc(100% - var(--hd-fade-size)) 100%;
+    transition: --hd-fade-s 220ms ease, --hd-fade-e 220ms ease;
+  }
+  @supports not (animation-timeline: scroll()) {
+    .e-role-rail,
+    .e-toc-tabs,
+    .r-pill-track,
+    .a-tabs,
+    .s-pill-track,
+    .s-dir-nav {
+      animation: none;
+    }
+    .hd-more-start { --hd-fade-s: 26px; }
+    .hd-more-end { --hd-fade-e: 26px; }
+  }
+
+  /* Tactile mobile tap press on interactive cards */
+  .e-action-row:active,
+  .e-toc-link:active,
+  .r-tile:active,
+  .r-dir-card:active,
+  .a-tile:active,
+  .a-chap-card:active,
+  .s-tile:active,
+  .s-dcard:active {
+    transform: scale(0.975);
+  }
+
+  /* ========================================================================
+     CONCEPT 1 (ЖУРНАЛ) MOBILE — VISUAL CARDS + TABBED SWIPE DIRECTORY
+     ======================================================================== */
+  .e-hero {
+    padding: 22px 0 24px;
+    background: radial-gradient(90% 80% at 50% 0%, rgba(235, 92, 32, 0.22), transparent 72%);
+  }
+  .e-hero-side {
+    padding: 18px 16px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(35, 29, 25, 0.94) 0%, rgba(24, 20, 17, 0.96) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 224, 196, 0.1), 0 16px 36px rgba(0, 0, 0, 0.34);
+  }
+
+  /* Concept 1 mobile: single-row swipeable pill rail */
   .e-role-rail {
     display: flex;
-    gap: 20px;
+    gap: 8px;
     border-top: 0;
-    border-bottom: 1px solid var(--e-rule);
+    border-bottom: 0;
     margin-inline: -16px;
-    padding-inline: 16px;
+    padding: 4px 16px 10px;
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
@@ -2857,30 +3072,264 @@ body[data-home-design="aurora"] .footer {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 8px 0 12px;
+    padding: 0 16px;
+    border-radius: 999px;
     border-bottom: 0;
-    background: transparent !important;
-    font-size: 14.5px;
+    background: rgba(255, 240, 224, 0.06) !important;
+    font-size: 13.5px;
+    font-weight: 600;
     white-space: nowrap;
   }
+  .e-role-item[aria-selected="true"] {
+    background: var(--grad-warm) !important;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(232, 86, 26, 0.32);
+  }
   .e-role-item span:first-child,
-  .e-role-item i {
+  .e-role-item i,
+  .e-role-item[aria-selected="true"]::after {
     display: none;
   }
-  .e-role-item[aria-selected="true"]::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: var(--grad-warm);
+
+  .e-role-lead {
+    font-size: 15px;
+    margin-bottom: 14px;
+    color: var(--e-ink-2);
   }
 
-  .a-tabs {
-    margin-inline: -16px;
-    padding-inline: 16px;
+  /* Action rows become a tactile 2-col icon tile matrix (featured main tile full-width) */
+  .e-action-rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    border-top: 0;
   }
+  .e-action-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 118px;
+    padding: 14px;
+    border-bottom: 0;
+    border-radius: 18px;
+    background: #1d1815;
+    box-shadow: inset 0 1px 0 rgba(255, 226, 198, 0.08);
+  }
+  .e-action-row.is-main {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    min-height: 76px;
+    padding: 16px;
+    background: linear-gradient(132deg, #2d160b 0%, #8e320e 58%, #e4571c 100%);
+    box-shadow: 0 14px 32px rgba(232, 86, 26, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .e-action-row.is-main .e-row-ic {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+  }
+  .e-action-row.is-main b,
+  .e-action-row.is-main .e-row-arr {
+    color: #fff;
+  }
+  .e-action-row.is-main small {
+    color: rgba(255, 255, 255, 0.86);
+  }
+  .e-row-ic {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255, 134, 66, 0.14);
+    color: #ff985c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .e-action-row:not(.is-main) .e-row-arr {
+    display: none;
+  }
+  .e-action-row b {
+    display: block;
+    font-size: 14px;
+    line-height: 1.24;
+  }
+  .e-action-row small {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.38;
+  }
+
+  /* Concept 1 steps: visual swipeable cards */
+  .e-chapter {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 164px;
+    padding: 20px 18px;
+    border-top: 0;
+    border-bottom: 0;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #211b17 0%, #181310 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 224, 196, 0.09);
+  }
+  .e-step-num {
+    font-size: 36px;
+    line-height: 1;
+  }
+
+  /* Concept 1 directory: tabbed category pills + horizontal swipe cards (no 17-line text wall!) */
+  .e-toc-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -16px 14px;
+    padding: 2px 16px 6px;
+  }
+  .e-toc-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .e-toc-tab {
+    flex: none;
+    min-height: 40px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 240, 224, 0.07);
+    color: var(--e-ink-2);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 420ms var(--ease-out), color 420ms var(--ease-out);
+  }
+  .e-toc-tab[aria-selected="true"] {
+    background: var(--grad-warm);
+    color: #fff;
+  }
+  .e-toc-group {
+    display: none;
+    padding: 0;
+    border-bottom: 0;
+  }
+  .e-toc-group.is-active {
+    display: block;
+  }
+  .e-toc-cat {
+    display: none;
+  }
+  .e-toc-link {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 148px;
+    padding: 18px 16px;
+    border-bottom: 0;
+    border-radius: 18px;
+    background: #1d1815;
+    box-shadow: inset 0 1px 0 rgba(255, 226, 198, 0.08);
+  }
+  .e-toc-ic {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255, 134, 66, 0.14);
+    color: #ff985c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .e-toc-ic .icon {
+    width: 17px;
+    height: 17px;
+  }
+  .e-toc-link b {
+    font-size: 15.5px;
+  }
+  .e-toc-link span:not(.e-toc-ic) {
+    font-size: 12.5px;
+    line-height: 1.42;
+  }
+  .e-toc-link i {
+    display: inline-block;
+    font-style: normal;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ff9457;
+    margin-top: 2px;
+  }
+
+  /* Concept 1 trust: 2x2 visual icon card grid */
+  .e-cross-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .e-cross-cell {
+    padding: 16px 14px;
+    border: 0;
+    border-radius: 18px;
+    background: #1d1815;
+    box-shadow: inset 0 1px 0 rgba(255, 226, 198, 0.08);
+  }
+  .e-cross-cell .icon {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 10px;
+  }
+  .e-cross-cell h3 {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  .e-cross-cell p {
+    font-size: 12px;
+    line-height: 1.4;
+    margin-top: 5px;
+  }
+
+  /* Concept 1 FAQ & End CTA visual surfaces */
+  .e-faq details {
+    border-bottom: 0;
+    margin-bottom: 8px;
+    padding: 0 14px;
+    border-radius: 16px;
+    background: #1b1613;
+    box-shadow: inset 0 1px 0 rgba(255, 226, 198, 0.06);
+  }
+  .e-end {
+    padding: 24px 18px;
+    border-radius: 22px;
+    border-top: 0;
+    background: linear-gradient(135deg, #2b150a 0%, #7d2c0d 55%, #d94e16 100%);
+    box-shadow: 0 18px 42px rgba(232, 86, 26, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  .e-end-title {
+    color: #fff;
+  }
+  .e-end-foot p {
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .e-end .e-btn {
+    background: #fff;
+    color: #161210;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  }
+
+  /* ========================================================================
+     CONCEPT 2 (ТЁПЛЫЙ ПРОСТОР) MOBILE — COMPACT 2x2 TILES & SNAP DECKS
+     (Desktop layout/structure stays 100% untouched)
+     ======================================================================== */
   .r-pill-track,
   .s-pill-track {
     width: 100%;
@@ -2895,29 +3344,230 @@ body[data-home-design="aurora"] .footer {
     border-radius: 10px;
     padding: 8px 13px;
     font-size: 13px;
+    min-height: 40px;
+  }
+  .r-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .r-points li {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(255, 240, 224, 0.06);
+    font-size: 12px;
+    gap: 6px;
+  }
+  .r-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .r-tile {
+    padding: 14px;
+    gap: 14px;
+    border-radius: 16px;
+    min-height: 118px;
+  }
+  .r-tile.is-main {
+    grid-column: 1 / -1;
+    min-height: 74px;
+    padding: 15px 14px;
+  }
+  .r-tile b {
+    font-size: 13.5px;
+    line-height: 1.24;
+  }
+  .r-tile small {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+  .r-step {
+    min-height: 168px;
+    padding: 20px 18px;
+  }
+  .r-dir-shell .r-dir-cards {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+    margin-top: 14px;
+  }
+  .r-dir-card {
+    min-height: 138px;
+    padding: 18px 16px;
+  }
+  .r-trust-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .r-trust-item {
+    padding: 16px 13px;
+    border-radius: 18px;
+    background: rgba(255, 240, 224, 0.045);
+    box-shadow: inset 0 1px 0 rgba(255, 226, 198, 0.08);
+  }
+  .r-trust-item .icon {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 10px;
+  }
+  .r-trust-item b {
+    font-size: 13.5px;
+  }
+  .r-trust-item p {
+    font-size: 12px;
+    line-height: 1.38;
   }
 
-  /* Concept 3 mobile hero: clean car top melting into bg */
+  /* ========================================================================
+     CONCEPT 3 (ШОУРУМ) MOBILE — OVERLAPPING CAR HERO + VISUAL STEP WIDGET
+     ======================================================================== */
+  .a-tabs {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
   .a-hero {
     display: block;
     min-height: 0;
   }
   .a-hero-media {
     position: relative;
-    height: 240px;
+    height: 286px;
   }
   .a-hero-media img {
-    object-position: 62% 55%;
+    object-position: 62% 52%;
   }
   .a-hero-media::after {
-    background: linear-gradient(180deg, rgba(20, 16, 13, 0.14) 0%, transparent 40%, #14100d 100%);
+    background: linear-gradient(180deg, rgba(20, 16, 13, 0.16) 0%, rgba(20, 16, 13, 0.18) 38%, rgba(20, 16, 13, 0.92) 84%, #14100d 100%);
   }
   .a-hero-inner {
-    padding: 4px 0 30px;
+    margin-top: -64px;
+    padding: 0 0 28px;
+  }
+  .a-tile {
+    min-height: 142px;
+    padding: 18px 16px;
+  }
+
+  /* Steps showcase: detailing photo on top, interactive 01/02/03 pill strip below */
+  .a-split {
+    gap: 12px;
   }
   .a-photo {
-    min-height: 210px;
-    max-height: 230px;
+    order: -1;
+    min-height: 236px;
+    max-height: 256px;
+    border-radius: 22px;
+  }
+  .a-step-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .a-step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 10px;
+    min-height: 82px;
+    border-radius: 16px;
+  }
+  .a-step-item strong {
+    font-size: 18px;
+  }
+  .a-step-item b {
+    font-size: 12px;
+    line-height: 1.24;
+  }
+  .a-step-item small {
+    display: none;
+  }
+
+  .a-chap-card {
+    min-height: 138px;
+    padding: 18px 16px;
+  }
+  .a-trust-open {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    text-align: left;
+  }
+  .a-trust-pillar {
+    padding: 16px 14px;
+    border-radius: 18px;
+    background: var(--a-surf);
+    box-shadow: inset 0 1px 0 rgba(255, 226, 198, 0.08);
+  }
+  .a-trust-pillar .icon {
+    width: 28px;
+    height: 28px;
+    margin: 0 0 10px;
+  }
+  .a-trust-pillar b {
+    font-size: 13.5px;
+  }
+  .a-trust-pillar p {
+    font-size: 12px;
+    line-height: 1.38;
+  }
+
+  /* ========================================================================
+     CONCEPT 4 (ФИРМЕННЫЙ СВЕТ) MOBILE — 2x2 WIDGET GRID + LUMINOUS DECKS
+     ======================================================================== */
+  .s-sub-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .s-tile {
+    padding: 14px;
+    gap: 14px;
+    border-radius: 18px;
+    min-height: 122px;
+  }
+  .s-tile b {
+    font-size: 13.5px;
+    line-height: 1.24;
+  }
+  .s-tile small {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+  .s-tcard {
+    min-height: 172px;
+    padding: 20px 18px;
+  }
+  .s-dcard {
+    min-height: 148px;
+    padding: 18px 16px;
+  }
+  .s-dcard.is-feat {
+    min-height: 148px;
+  }
+  .s-trust-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .s-trust-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px 14px;
+    border-radius: 18px;
+  }
+  .s-trust-item b {
+    font-size: 13.5px;
+  }
+  .s-trust-item p {
+    font-size: 12px;
+    line-height: 1.38;
   }
 }
 
@@ -2925,23 +3575,23 @@ body[data-home-design="aurora"] .footer {
   .e-hero,
   .r-hero,
   .s-hero {
-    padding: 28px 0 28px;
+    padding: 20px 0 22px;
   }
   .e-sec,
   .r-sec,
   .a-sec,
   .s-sec {
-    padding: 34px 0;
+    padding: 28px 0;
   }
   .e-h1,
   .r-h1,
   .a-h1,
   .s-h1 {
-    font-size: 29px;
+    font-size: 28px;
     line-height: 1.08;
   }
   .e-h1-accent {
-    font-size: 18px;
+    font-size: 17px;
   }
   .e-h2,
   .r-h2,
@@ -2957,25 +3607,13 @@ body[data-home-design="aurora"] .footer {
   .s-trust-shield,
   .s-cta,
   .a-role-banner {
-    padding: 20px 16px;
+    padding: 18px 14px;
     border-radius: 20px;
   }
-  .r-tiles,
-  .a-tiles-4,
-  .a-trust-open,
-  .s-sub-tiles,
-  .r-trust-grid,
-  .s-trust-grid {
-    grid-template-columns: 1fr;
-  }
-  .a-trust-open {
-    text-align: left;
-  }
-  .a-trust-pillar .icon {
-    margin: 0 0 10px;
-  }
-  .r-tile.is-main {
-    grid-column: auto;
+  .r-dir-shell .r-dir-cards {
+    margin-inline: -14px;
+    padding-inline: 14px;
+    scroll-padding-inline: 14px;
   }
   .e-btn,
   .r-btn-grad,
@@ -3010,13 +3648,48 @@ body[data-home-design="aurora"] .footer {
   .r-h1,
   .a-h1,
   .s-h1 {
-    font-size: 26px;
+    font-size: 25px;
   }
   .e-h2,
   .r-h2,
   .a-h2,
   .s-h2 {
-    font-size: 21px;
+    font-size: 20px;
+  }
+  .e-action-rows,
+  .e-cross-grid,
+  .r-tiles,
+  .r-trust-grid,
+  .a-trust-open,
+  .s-sub-tiles,
+  .s-trust-grid {
+    gap: 8px;
+  }
+  .e-action-row,
+  .e-cross-cell,
+  .r-tile,
+  .r-trust-item,
+  .a-trust-pillar,
+  .s-tile,
+  .s-trust-item {
+    padding: 12px 11px;
+    border-radius: 15px;
+  }
+  .e-chapters > *,
+  .e-toc-links > *,
+  .r-steps > *,
+  .r-dir-cards > *,
+  .a-tiles-4 > *,
+  .a-chap-grid > *,
+  .s-staircase > *,
+  .s-dir-bento > * {
+    flex-basis: 85%;
+  }
+  .a-step-item {
+    padding: 10px 8px;
+  }
+  .a-step-item b {
+    font-size: 11px;
   }
 }
 
