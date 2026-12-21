@@ -763,7 +763,7 @@
       });
     });
 
-    // 2. Concept 3 step switcher over detailing photo
+    // 2. Concept 3 step switcher over detailing photo (smooth crossfade glide)
     const aStepBtns = Array.from(app.querySelectorAll("[data-a-step]"));
     const aStepCap = app.querySelector("[data-a-step-cap]");
     aStepBtns.forEach((btn) => {
@@ -771,7 +771,10 @@
         const idx = Number(btn.dataset.aStep);
         aStepBtns.forEach((b) => b.classList.toggle("is-on", b === btn));
         if (aStepCap && STEPS[idx]) {
+          aStepCap.style.animation = "none";
           aStepCap.innerHTML = `<b>${STEPS[idx].title}</b><small>${STEPS[idx].short}</small>`;
+          void aStepCap.offsetWidth;
+          aStepCap.style.animation = "";
         }
       });
     });
@@ -785,25 +788,97 @@
         catTabs.forEach((t) => t.setAttribute("aria-selected", t === tab ? "true" : "false"));
         updateSlider(tab.closest("[data-slider-track]"));
         tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-        catItems.forEach((it) => { it.hidden = it.dataset.catItem !== cat; });
+        let visIdx = 0;
+        catItems.forEach((it) => {
+          const show = it.dataset.catItem === cat;
+          it.hidden = !show;
+          if (show) {
+            it.style.animationDelay = (visIdx++ * 60) + "ms";
+          }
+        });
       });
     });
 
-    // 4. FAQ expand
+    // 4. FAQ expand with silky stagger
     const moreBtn = app.querySelector("[data-hd-more]");
     const rest = app.querySelector(".hd-rest");
     if (moreBtn && rest) {
       moreBtn.addEventListener("click", () => {
         rest.hidden = false;
+        Array.from(rest.children).forEach((el, idx) => {
+          el.style.animation = `hdEnter 520ms cubic-bezier(0.16, 1, 0.3, 1) ${idx * 55}ms both`;
+        });
         moreBtn.remove();
       });
     }
 
-    // 5. Cursor spotlight for Aurora surfaces
+    // 5. Silky interruptible Web Animations API accordion for all FAQ & Manifest <details>
     const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (design === "aurora" && !reduced && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    if (!reduced) {
+      app.addEventListener("click", (e) => {
+        const sum = e.target.closest("details > summary");
+        if (!sum) return;
+        const det = sum.parentElement;
+        if (!det || typeof det.animate !== "function") return;
+        e.preventDefault();
+        if (det._hdAnim) { det._hdAnim.cancel(); det._hdAnim = null; }
+        if (det._hdBodyAnim) { det._hdBodyAnim.cancel(); det._hdBodyAnim = null; }
+        const body = sum.nextElementSibling;
+        const isClosing = det.open && !det._hdClosing;
+        if (isClosing) {
+          det._hdClosing = true;
+          det.classList.add("hd-animating");
+          const startH = det.offsetHeight;
+          const endH = sum.offsetHeight;
+          if (body) {
+            det._hdBodyAnim = body.animate(
+              [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-6px)" }],
+              { duration: 260, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }
+            );
+          }
+          const anim = det.animate(
+            [{ height: startH + "px" }, { height: endH + "px" }],
+            { duration: 380, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+          );
+          det._hdAnim = anim;
+          anim.onfinish = () => {
+            det.open = false;
+            det._hdClosing = false;
+            det.classList.remove("hd-animating");
+            det.style.height = "";
+            if (det._hdBodyAnim) { det._hdBodyAnim.cancel(); det._hdBodyAnim = null; }
+            det._hdAnim = null;
+          };
+        } else {
+          det._hdClosing = false;
+          det.classList.add("hd-animating");
+          const startH = det.open ? det.offsetHeight : sum.offsetHeight;
+          det.open = true;
+          const endH = det.offsetHeight;
+          if (body) {
+            det._hdBodyAnim = body.animate(
+              [{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "translateY(0)" }],
+              { duration: 460, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+            );
+          }
+          const anim = det.animate(
+            [{ height: startH + "px" }, { height: endH + "px" }],
+            { duration: 500, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+          );
+          det._hdAnim = anim;
+          anim.onfinish = () => {
+            det.classList.remove("hd-animating");
+            det.style.height = "";
+            det._hdAnim = null;
+          };
+        }
+      });
+    }
+
+    // 6. Cursor spotlight (Aurora + Luminous)
+    if ((design === "aurora" || design === "luminous") && !reduced && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       app.addEventListener("pointermove", (e) => {
-        const card = e.target.closest(".s-spot");
+        const card = e.target.closest(".s-spot, .r-tile, .r-dir-card, .r-step");
         if (!card) return;
         const r = card.getBoundingClientRect();
         card.style.setProperty("--mx", (e.clientX - r.left) + "px");
@@ -811,7 +886,28 @@
       });
     }
 
-    // 6. Sliding pills & crisp scroll reveal
+    // 7. Gentle desktop parallax on Showroom studio car (Concept 3)
+    if (design === "bili" && !reduced && window.matchMedia && window.matchMedia("(min-width: 761px)").matches) {
+      const carImg = app.querySelector(".a-hero-media img");
+      if (carImg) {
+        let targetY = 0;
+        let currentY = 0;
+        let rafId = 0;
+        const tick = () => {
+          currentY += (targetY - currentY) * 0.1;
+          carImg.style.transform = `translate3d(0, ${currentY.toFixed(2)}px, 0) scale(1.03)`;
+          if (Math.abs(targetY - currentY) > 0.15) rafId = requestAnimationFrame(tick);
+          else rafId = 0;
+        };
+        window.addEventListener("scroll", () => {
+          const y = Math.min(window.scrollY || 0, 700);
+          targetY = y * 0.14;
+          if (!rafId) rafId = requestAnimationFrame(tick);
+        }, { passive: true });
+      }
+    }
+
+    // 8. Sliding pills & silky staggered scroll choreography
     const syncSliders = () => app.querySelectorAll("[data-slider-track]").forEach(updateSlider);
     requestAnimationFrame(syncSliders);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSliders);
@@ -819,18 +915,25 @@
 
     if (!reduced && typeof IntersectionObserver !== "undefined") {
       const vh = window.innerHeight || 800;
-      const sections = Array.from(app.querySelectorAll("section"));
+      const targets = Array.from(app.querySelectorAll(
+        ".e-sec-head, .e-step-card, .e-trust-item, .e-end, " +
+        ".r-sec-head, .r-role-box, .r-step, .r-dir-shell, .r-trust-item, .r-cta, " +
+        ".a-sec-head, .a-photo, .a-step-item, .a-trust-card, .a-cta, " +
+        ".s-sec-head, .s-tcard, .s-trust-item, .s-cta"
+      ));
       const io = new IntersectionObserver((entries) => {
         entries.forEach((en) => {
           if (!en.isIntersecting) return;
           en.target.dataset.hdReveal = "in";
           io.unobserve(en.target);
         });
-      }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 });
-      sections.forEach((sec) => {
-        if (sec.getBoundingClientRect().top > vh * 0.92) {
-          sec.dataset.hdReveal = "wait";
-          io.observe(sec);
+      }, { rootMargin: "0px 0px -4% 0px", threshold: 0.05 });
+      targets.forEach((el) => {
+        if (el.getBoundingClientRect().top > vh * 0.94) {
+          const sibIdx = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+          el.dataset.hdReveal = "wait";
+          el.style.transitionDelay = ((Math.max(0, sibIdx) % 4) * 75) + "ms";
+          io.observe(el);
         }
       });
     }
