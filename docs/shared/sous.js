@@ -1524,7 +1524,30 @@ function vacancyDesign() {
   return "";
 }
 
+const HOME_DESIGNS = [
+  { id: "home-current", title: "Текущая версия", slug: "" },
+  { id: "home-coyc", title: "1 · Оригинал coyc.pro", slug: "coyc" },
+  { id: "home-light", title: "2 · Светлая витрина", slug: "light" },
+  { id: "home-bili", title: "3 · Медный редакционный", slug: "bili" },
+];
+function homeDesignHref(slug) {
+  if (!slug) return pageHref("/");
+  const root = window.parent !== window ? "../" : siteRoot();
+  const base = `${root}home-designs/${slug}/`;
+  return location.protocol === "file:" ? `${base}index.html` : base;
+}
+
 function vacancyDesignsMarkup() {
+  const onHome = PAGE.section === "/";
+  const renderHomeItem = ({ id, title, slug }) => {
+    const active = onHome && !slug;
+    return `
+    <li><a class="pp-design" data-act="page-go" href="${esc(homeDesignHref(slug))}"${active ? ' aria-current="true"' : ""}>
+      <span class="pp-swatch pp-swatch-${id}" aria-hidden="true"></span>
+      <span><b>${title}</b></span>
+      ${icon(active ? "check" : "right")}
+    </a></li>`;
+  };
   const current = vacancyDesign() || "sous-v3";
   const href = pageHref("/vacancies");
   const inArchive = VACANCY_DESIGNS_ARCHIVE.some((d) => d.id === current);
@@ -1534,7 +1557,11 @@ function vacancyDesignsMarkup() {
       <span><b>${title}</b></span>
       ${icon(id === current ? "check" : "right")}
     </a></li>`;
-  return `<section class="pp-designs" aria-label="Варианты дизайна вакансий">
+  return `<section class="pp-designs" aria-label="Варианты дизайна главной">
+    <h4>Главная</h4>
+    <ul>${HOME_DESIGNS.map(renderHomeItem).join("")}</ul>
+  </section>
+  <section class="pp-designs" aria-label="Варианты дизайна вакансий">
     <h4>Вакансии</h4>
     <ul>${VACANCY_DESIGNS.map(renderItem).join("")}</ul>
     <details class="pp-archive"${inArchive ? " open" : ""}>
