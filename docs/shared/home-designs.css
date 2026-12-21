@@ -564,12 +564,7 @@ body[data-home-design="luminous"] .footer {
   padding: clamp(44px, 6vw, 80px) 0;
 }
 .r-sec-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
   margin-bottom: 28px;
-  flex-wrap: wrap;
 }
 .r-h2 {
   margin: 0;
@@ -580,8 +575,8 @@ body[data-home-design="luminous"] .footer {
   color: var(--r-ink);
 }
 .r-note {
-  margin: 0;
-  max-width: 440px;
+  margin: 10px 0 0;
+  max-width: 520px;
   font-size: 15px;
   line-height: 1.55;
   color: var(--r-ink-2);
@@ -1062,12 +1057,7 @@ body[data-home-design="bili"] .footer {
   border-top: 1px solid var(--a-rule);
 }
 .a-sec-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 36px;
-  flex-wrap: wrap;
+  margin-bottom: 32px;
 }
 .a-h2 {
   margin: 0;
@@ -1078,9 +1068,9 @@ body[data-home-design="bili"] .footer {
   color: var(--a-ink);
 }
 .a-note {
-  margin: 0;
-  max-width: 440px;
-  font-size: 14.5px;
+  margin: 10px 0 0;
+  max-width: 520px;
+  font-size: 15px;
   line-height: 1.6;
   color: var(--a-ink-2);
 }
@@ -1197,75 +1187,80 @@ body[data-home-design="bili"] .footer {
   opacity: 0.9;
 }
 
-/* Editorial Photo Split (Detailing Studio Photo + Steps & Trust) */
+/* 3 Steps (clean 3-col grid, no unrelated photo) */
+.a-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.a-step-card {
+  padding: 28px 24px;
+  border-radius: 18px;
+  background: var(--a-surf);
+}
+.a-step-card strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--a-accent);
+  margin-bottom: 14px;
+}
+.a-step-card h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--a-ink);
+}
+.a-step-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--a-ink-2);
+}
+
+/* Trust Split: Proportional Detailing Photo + Tight 2x2 Trust Cards (zero empty hole) */
 .a-split {
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-  gap: clamp(28px, 4.5vw, 60px);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 16px;
   align-items: stretch;
 }
 .a-photo {
-  border-radius: 20px;
+  border-radius: 18px;
   overflow: hidden;
-  min-height: 440px;
+  max-height: 360px;
   background: #1a130f;
 }
 .a-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 45%;
 }
-.a-split-body {
+.a-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.a-trust-card {
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--a-surf);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 32px;
+  justify-content: center;
 }
-.a-step-rows {
-  border-top: 1px solid var(--a-rule);
-}
-.a-step-row {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 16px;
-  padding: 20px 0;
-  border-bottom: 1px solid var(--a-rule);
-}
-.a-step-row strong {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--a-accent);
-  padding-top: 2px;
-}
-.a-step-row h3 {
-  margin: 0 0 6px;
-  font-size: 16px;
+.a-trust-card b {
+  display: block;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--a-ink);
+  margin-bottom: 8px;
 }
-.a-step-row p {
+.a-trust-card p {
   margin: 0;
   font-size: 14px;
   line-height: 1.55;
-  color: var(--a-ink-2);
-}
-.a-trust-mini {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-.a-trust-mini b {
-  display: block;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--a-ink);
-  margin-bottom: 4px;
-}
-.a-trust-mini p {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
   color: var(--a-ink-2);
 }
 
@@ -1465,7 +1460,8 @@ body[data-home-design="bili"] .footer {
   .r-orgs,
   .a-dir-grid,
   .a-orgs,
-  .a-trust-mini {
+  .a-steps-grid,
+  .a-trust-grid {
     grid-template-columns: 1fr;
   }
   .e-col {

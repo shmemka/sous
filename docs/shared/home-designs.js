@@ -507,17 +507,24 @@
           <h2 class="a-h2">Начать в три шага</h2>
           <p class="a-note">Понятный вход по номеру телефона и проверка юридических лиц по ФНС.</p>
         </div>
+        <div class="a-steps-grid">
+          ${STEPS.map((s) => `<div class="a-step-card"><strong>${s.n}</strong><h3>${s.title}</h3><p>${s.text}</p></div>`).join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="a-sec">
+      <div class="wrap">
+        <div class="a-sec-head">
+          <h2 class="a-h2">На чём строится доверие</h2>
+          <p class="a-note">Единые отраслевые стандарты, проверка компаний и сертификация мастеров.</p>
+        </div>
         <div class="a-split">
           <div class="a-photo">
-            <img src="assets/home-bili-detail.jpg" alt="Студийный детейлинг кузова" loading="lazy">
+            <img src="assets/home-bili-detail.jpg" alt="Студийный детейлинг и контроль качества" loading="lazy">
           </div>
-          <div class="a-split-body">
-            <div class="a-step-rows">
-              ${STEPS.map((s) => `<div class="a-step-row"><strong>${s.n}</strong><div><h3>${s.title}</h3><p>${s.text}</p></div></div>`).join("")}
-            </div>
-            <div class="a-trust-mini">
-              ${TRUST.map((t) => `<div><b>${t.title}</b><p>${t.text}</p></div>`).join("")}
-            </div>
+          <div class="a-trust-grid">
+            ${TRUST.map((t) => `<div class="a-trust-card"><b>${t.title}</b><p>${t.text}</p></div>`).join("")}
           </div>
         </div>
         <div class="a-orgs">
