@@ -299,15 +299,12 @@
           <h2 class="e-h2">Что есть на платформе</h2>
           <p class="e-sub">Оглавление всех разделов — любой открыт без регистрации</p>
         </div>
-        <div class="e-toc-tabs" role="tablist" aria-label="Категории разделов">
-          ${DIRECTORY.map((c, i) => `<button class="e-toc-tab" type="button" role="tab" data-etoc-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}">${c.title}</button>`).join("")}
-        </div>
         <div class="e-toc">
-          ${DIRECTORY.map((c, i) => `
-            <div class="e-toc-group${i === 0 ? " is-active" : ""}" data-etoc-panel="${c.id}">
+          ${DIRECTORY.map((c) => `
+            <div class="e-toc-group">
               <div class="e-toc-cat">${c.title}</div>
-              <div class="e-toc-links" data-hd-deck>
-                ${c.items.map((it) => `<a class="e-toc-link" href="${it.href}"><span class="e-toc-ic" aria-hidden="true">${sym(it.icon)}</span><b>${it.title}</b><span>${it.desc}</span><i aria-hidden="true">→</i></a>`).join("")}
+              <div class="e-toc-links">
+                ${c.items.map((it) => `<a class="e-toc-link" href="${it.href}"><b>${it.title}</b><span>${it.desc}</span><i aria-hidden="true">→</i></a>`).join("")}
               </div>
             </div>`).join("")}
         </div>
@@ -843,7 +840,6 @@
     });
 
     // 3. Category directory switcher (1 category at a time)
-    const deckUpdaters = [];
     const catTabs = Array.from(app.querySelectorAll("[data-cat-tab]"));
     const catItems = Array.from(app.querySelectorAll("[data-cat-item]"));
     catTabs.forEach((tab) => {
@@ -860,27 +856,6 @@
             it.style.animationDelay = (visIdx++ * 110) + "ms";
           }
         });
-        deckUpdaters.forEach((fn) => fn(true));
-      });
-    });
-
-    // 3b. Concept 1 mobile TOC category tabs (desktop shows full monograph)
-    const etocTabs = Array.from(app.querySelectorAll("[data-etoc-tab]"));
-    const etocPanels = Array.from(app.querySelectorAll("[data-etoc-panel]"));
-    etocTabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const cat = tab.dataset.etocTab;
-        etocTabs.forEach((t) => t.setAttribute("aria-selected", t === tab ? "true" : "false"));
-        tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-        etocPanels.forEach((p) => {
-          const active = p.dataset.etocPanel === cat;
-          p.classList.toggle("is-active", active);
-          if (active) {
-            const deck = p.querySelector("[data-hd-deck]");
-            if (deck) deck.scrollLeft = 0;
-          }
-        });
-        deckUpdaters.forEach((fn) => fn(false));
       });
     });
 
@@ -1094,119 +1069,27 @@
       });
     }
 
-    // 8. Sliding pills, mobile swipe-deck pagination dots & scrollability hints
+    // 8. Sliding pills & unhurried staggered blur-glide scroll choreography
     const syncSliders = () => app.querySelectorAll("[data-slider-track]").forEach(updateSlider);
     requestAnimationFrame(syncSliders);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSliders);
     window.addEventListener("resize", syncSliders, { passive: true });
 
-    // Mobile horizontal snap decks with live pill dots (visible <= 760px only)
-    const DECK_SEL = ".e-chapters, .e-toc-links, .r-steps, .r-dir-cards, .a-tiles-4, .a-chap-grid, .s-staircase, .s-dir-bento";
-    app.querySelectorAll(DECK_SEL).forEach((deck) => {
-      const dotsNav = document.createElement("nav");
-      dotsNav.className = "hd-dots";
-      dotsNav.setAttribute("aria-label", "Навигация по карточкам");
-      deck.insertAdjacentElement("afterend", dotsNav);
-
-      let visSlides = [];
-      let dotBtns = [];
-      let activeIdx = 0;
-      let scrollRaf = 0;
-
-      const setActive = (idx) => {
-        if (idx === activeIdx && dotBtns[idx] && dotBtns[idx].getAttribute("aria-current") === "true") return;
-        activeIdx = idx;
-        dotBtns.forEach((b, i) => {
-          if (i === idx) b.setAttribute("aria-current", "true");
-          else b.removeAttribute("aria-current");
-        });
-      };
-
-      const syncFromScroll = () => {
-        scrollRaf = 0;
-        if (!visSlides.length) return;
-        const left = deck.scrollLeft + 24;
-        let best = 0;
-        let bestDist = Infinity;
-        visSlides.forEach((sl, i) => {
-          const d = Math.abs(sl.offsetLeft - left);
-          if (d < bestDist) { bestDist = d; best = i; }
-        });
-        setActive(best);
-      };
-
-      const rebuild = (resetScroll) => {
-        visSlides = Array.from(deck.children).filter((el) => !el.hidden);
-        if (resetScroll) deck.scrollLeft = 0;
-        activeIdx = 0;
-        dotsNav.innerHTML = "";
-        dotBtns = [];
-        if (visSlides.length < 2) {
-          dotsNav.hidden = true;
-          return;
-        }
-        dotsNav.hidden = false;
-        visSlides.forEach((sl, i) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "hd-dot";
-          btn.setAttribute("aria-label", `Карточка ${i + 1} из ${visSlides.length}`);
-          if (i === 0) btn.setAttribute("aria-current", "true");
-          btn.addEventListener("click", () => {
-            setActive(i);
-            const pad = parseFloat(getComputedStyle(deck).paddingLeft) || 16;
-            deck.scrollTo({ left: Math.max(0, sl.offsetLeft - pad), behavior: reduced ? "auto" : "smooth" });
-          });
-          dotsNav.appendChild(btn);
-          dotBtns.push(btn);
-        });
-      };
-
-      deck.addEventListener("scroll", () => {
-        if (!scrollRaf) scrollRaf = requestAnimationFrame(syncFromScroll);
-      }, { passive: true });
-
-      rebuild(false);
-      deckUpdaters.push(rebuild);
-    });
-
-    // Scrollability fade hints fallback for horizontal tab rails (when scroll() timeline unsupported)
-    if (typeof IntersectionObserver !== "undefined" && (!window.CSS || !CSS.supports("animation-timeline", "scroll()"))) {
-      app.querySelectorAll(".e-role-rail, .e-toc-tabs, .r-pill-track, .a-tabs, .s-pill-track, .s-dir-nav").forEach((rail) => {
-        const items = Array.from(rail.querySelectorAll('[role="tab"]'));
-        if (items.length < 2) return;
-        const first = items[0];
-        const last = items[items.length - 1];
-        const obs = new IntersectionObserver((entries) => {
-          entries.forEach((en) => {
-            if (en.target === first) rail.classList.toggle("hd-more-start", en.intersectionRatio < 0.98);
-            if (en.target === last) rail.classList.toggle("hd-more-end", en.intersectionRatio < 0.98);
-          });
-        }, { root: rail, threshold: 0.98, rootMargin: "1px" });
-        obs.observe(first);
-        obs.observe(last);
-      });
-    }
-
     if (!reduced && typeof IntersectionObserver !== "undefined") {
       const vh = window.innerHeight || 800;
-      const mobileDeck = window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
       const revealSel = [
         // Concept 1 (Graphite)
-        ".e-sec-head", ".e-role-split", ".e-sticky",
-        mobileDeck ? ".e-chapters" : ".e-chapter",
-        ".e-toc-tabs", ".e-toc-group", ".e-cross-cell", ".e-trust-side", ".e-faq", ".e-end",
+        ".e-sec-head", ".e-role-split", ".e-sticky", ".e-chapter",
+        ".e-toc-group", ".e-cross-cell", ".e-trust-side", ".e-faq", ".e-end",
         // Concept 2 (Luminous)
-        ".r-sec-head", ".r-role-box",
-        mobileDeck ? ".r-steps" : ".r-step",
+        ".r-sec-head", ".r-role-box", ".r-step",
         ".r-dir-shell", ".r-trust-band", ".r-trust-item", ".r-orgs", ".r-manifest", ".r-faq", ".r-cta",
         // Concept 3 (Bili)
         ".a-sec-head", ".a-tabs", ".a-role-banner", ".a-tiles-4",
         ".a-step-cards", ".a-photo", ".a-chap",
         ".a-trust-head", ".a-trust-pillar", ".a-orgs", ".a-manifest", ".a-faq-cols", ".a-cta-band",
         // Concept 4 (Aurora)
-        ".s-sec-head",
-        mobileDeck ? ".s-staircase" : ".s-tcard",
+        ".s-sec-head", ".s-tcard",
         ".s-dir-layout", ".s-trust-shield", ".s-trust-item", ".s-faq", ".s-cta",
       ].join(", ");
 
