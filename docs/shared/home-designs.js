@@ -119,9 +119,27 @@
   ];
 
   const STEPS = [
-    { n: "01", title: "Регистрация по роли", short: "Вход по номеру телефона без лишних анкет" },
-    { n: "02", title: "Проверка бизнеса по ФНС", short: "Только для юрлиц и ИП — сверка за один рабочий день" },
-    { n: "03", title: "Единый кабинет", short: "Заявки, вакансии, смены, закупки и обучение в одном окне" },
+    {
+      n: "01",
+      title: "Регистрация по роли",
+      short: "Вход по номеру телефона без лишних анкет",
+      img: "assets/home-bili-step1.jpg",
+      alt: "Салон автомобиля и ключ в студийном медном свете",
+    },
+    {
+      n: "02",
+      title: "Проверка бизнеса по ФНС",
+      short: "Только для юрлиц и ИП — сверка за один рабочий день",
+      img: "assets/home-bili-step2.jpg",
+      alt: "Премиальная студия детейлинга в тёплом освещении",
+    },
+    {
+      n: "03",
+      title: "Единый кабинет",
+      short: "Заявки, вакансии, смены, закупки и обучение в одном окне",
+      img: "assets/home-bili-detail.jpg",
+      alt: "Студийный детейлинг и зеркальная полировка кузова",
+    },
   ];
 
   const DIRECTORY = [
@@ -537,7 +555,9 @@
               </button>`).join("")}
           </div>
           <div class="a-photo">
-            <img src="assets/home-bili-detail.jpg" width="896" height="1152" alt="Студийный детейлинг и контроль качества" loading="lazy">
+            <div class="a-photo-stage">
+              ${STEPS.map((s, i) => `<img class="a-photo-slide${i === 0 ? " is-on" : ""}" data-a-slide="${i}" src="${s.img}" width="1280" height="960" alt="${s.alt}"${i === 0 ? "" : ' loading="lazy"'}>`).join("")}
+            </div>
             <div class="a-photo-cap" data-a-step-cap>
               <b>${STEPS[0].title}</b>
               <small>${STEPS[0].short}</small>
@@ -557,9 +577,7 @@
           ${DIRECTORY.map((c, idx) => `
             <details class="a-chap"${idx === 0 ? " open" : ""}>
               <summary>
-                <span class="a-chap-num">0${idx + 1}</span>
                 <span class="a-chap-title">${c.title}</span>
-                <span class="a-chap-cnt">${c.items.length} разд.</span>
                 ${sym("i-plus")}
               </summary>
               <div class="a-chap-grid">
@@ -694,7 +712,7 @@
         </div>
         <div class="s-dir-layout">
           <div class="s-dir-nav" role="tablist" aria-label="Категории разделов">
-            ${DIRECTORY.map((c, i) => `<button class="s-dir-navbtn" role="tab" type="button" data-cat-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}"><span>${c.title}</span><span style="font-size:12px;opacity:.6">${c.items.length}</span></button>`).join("")}
+            ${DIRECTORY.map((c, i) => `<button class="s-dir-navbtn" role="tab" type="button" data-cat-tab="${c.id}" aria-selected="${i === 0 ? "true" : "false"}"><span>${c.title}</span></button>`).join("")}
           </div>
           <div class="s-dir-bento">
             ${DIRECTORY.flatMap((c, ci) => c.items.map((it, ii) => `
@@ -806,13 +824,15 @@
       });
     });
 
-    // 2. Concept 3 step switcher over detailing photo (smooth crossfade glide)
+    // 2. Concept 3 step switcher with silky multi-photo crossfade
     const aStepBtns = Array.from(app.querySelectorAll("[data-a-step]"));
+    const aStepSlides = Array.from(app.querySelectorAll("[data-a-slide]"));
     const aStepCap = app.querySelector("[data-a-step-cap]");
     aStepBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = Number(btn.dataset.aStep);
         aStepBtns.forEach((b) => b.classList.toggle("is-on", b === btn));
+        aStepSlides.forEach((sl) => sl.classList.toggle("is-on", Number(sl.dataset.aSlide) === idx));
         if (aStepCap && STEPS[idx]) {
           aStepCap.style.animation = "none";
           aStepCap.innerHTML = `<b>${STEPS[idx].title}</b><small>${STEPS[idx].short}</small>`;
@@ -964,7 +984,7 @@
       let rafScroll = 0;
       const isDesktop = () => window.matchMedia && window.matchMedia("(min-width: 761px)").matches;
       const carImg = design === "bili" ? app.querySelector(".a-hero-media img") : null;
-      const detailImg = design === "bili" ? app.querySelector(".a-photo img") : null;
+      const detailImg = design === "bili" ? app.querySelector(".a-photo-stage") : null;
 
       const tickScroll = () => {
         progCur += (progTarget - progCur) * 0.085;
@@ -1170,25 +1190,44 @@
 
     if (!reduced && typeof IntersectionObserver !== "undefined") {
       const vh = window.innerHeight || 800;
-      const targets = Array.from(app.querySelectorAll(
-        ".e-sec-head, .e-chapter, .e-toc-group, .e-cross-cell, .e-end, " +
-        ".r-sec-head, .r-role-box, .r-step, .r-dir-shell, .r-trust-item, .r-cta, " +
-        ".a-sec-head, .a-photo, .a-step-item, .a-chap, .a-trust-pillar, .a-cta-band, " +
-        ".s-sec-head, .s-tcard, .s-trust-shield, .s-trust-item, .s-cta"
-      ));
+      const mobileDeck = window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
+      const revealSel = [
+        // Concept 1 (Graphite)
+        ".e-sec-head", ".e-role-split", ".e-sticky",
+        mobileDeck ? ".e-chapters" : ".e-chapter",
+        ".e-toc-tabs", ".e-toc-group", ".e-cross-cell", ".e-trust-side", ".e-faq", ".e-end",
+        // Concept 2 (Luminous)
+        ".r-sec-head", ".r-role-box",
+        mobileDeck ? ".r-steps" : ".r-step",
+        ".r-dir-shell", ".r-trust-band", ".r-trust-item", ".r-orgs", ".r-manifest", ".r-faq", ".r-cta",
+        // Concept 3 (Bili)
+        ".a-sec-head", ".a-tabs", ".a-role-banner", ".a-tiles-4",
+        ".a-step-cards", ".a-photo", ".a-chap",
+        ".a-trust-head", ".a-trust-pillar", ".a-orgs", ".a-manifest", ".a-faq-cols", ".a-cta-band",
+        // Concept 4 (Aurora)
+        ".s-sec-head",
+        mobileDeck ? ".s-staircase" : ".s-tcard",
+        ".s-dir-layout", ".s-trust-shield", ".s-trust-item", ".s-faq", ".s-cta",
+      ].join(", ");
+
+      const targets = Array.from(app.querySelectorAll(revealSel));
       const io = new IntersectionObserver((entries) => {
         entries.forEach((en) => {
           if (!en.isIntersecting) return;
           en.target.dataset.hdReveal = "in";
-          setTimeout(() => { en.target.style.transitionDelay = ""; }, 2200);
+          setTimeout(() => { en.target.style.transitionDelay = ""; }, 2300);
           io.unobserve(en.target);
         });
-      }, { rootMargin: "0px 0px -3% 0px", threshold: 0.04 });
+      }, { rootMargin: "0px 0px -2% 0px", threshold: 0.02 });
+
       targets.forEach((el) => {
-        if (el.getBoundingClientRect().top > vh * 0.94) {
+        if (el.hidden) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.height === 0 && rect.width === 0) return;
+        if (rect.top > vh * 0.86) {
           const sibIdx = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
           el.dataset.hdReveal = "wait";
-          el.style.transitionDelay = ((Math.max(0, sibIdx) % 4) * 145) + "ms";
+          el.style.transitionDelay = ((Math.max(0, sibIdx) % 4) * 135) + "ms";
           io.observe(el);
         }
       });
