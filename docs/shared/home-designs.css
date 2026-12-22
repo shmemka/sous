@@ -3828,6 +3828,351 @@ html[data-theme="light"] .s-trust-shield h2 {
   }
 }
 
+/* ==========================================================================
+   VARIANT 2 (LUMINOUS) — NATIVE iOS-STYLE MOBILE ADAPTATION (≤ 760px & 320px)
+   Compact vertical rhythm, grouped native rows, zero text walls, dark + light.
+   Desktop (> 760px) and Variants 1, 3, 4 stay completely untouched.
+   ========================================================================== */
+@media (max-width: 760px) {
+  body[data-home-design="luminous"] {
+    padding-bottom: 68px;
+  }
+
+  /* Compact native hero so Role Switcher card enters above/near the fold */
+  body[data-home-design="luminous"] .r-hero {
+    padding: 20px 0 18px;
+  }
+  body[data-home-design="luminous"] .r-kicker {
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+  body[data-home-design="luminous"] .r-h1 {
+    font-size: clamp(27px, 7.2vw, 34px);
+    line-height: 1.08;
+  }
+  body[data-home-design="luminous"] .r-lead {
+    margin: 10px auto 18px;
+    font-size: 14.5px;
+    line-height: 1.48;
+    max-width: 340px;
+  }
+  body[data-home-design="luminous"] .r-hero-acts {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 8px;
+    max-width: 420px;
+    margin-inline: auto;
+  }
+  body[data-home-design="luminous"] .r-hero-acts .r-btn-grad,
+  body[data-home-design="luminous"] .r-hero-acts .r-btn-ghost {
+    min-height: 46px;
+    padding: 0 14px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  body[data-home-design="luminous"] .r-sec {
+    padding: 22px 0;
+  }
+  body[data-home-design="luminous"] .r-sec-head {
+    margin-bottom: 14px;
+  }
+  body[data-home-design="luminous"] .r-h2 {
+    font-size: 21px;
+    line-height: 1.15;
+  }
+  body[data-home-design="luminous"] .r-note {
+    font-size: 13.5px;
+    margin-top: 4px;
+  }
+
+  /* Native grouped Role Card: tabs -> concise lead -> primary CTA + iOS rows -> bottom CTA */
+  body[data-home-design="luminous"] .r-role-box {
+    padding: 14px;
+    border-radius: 22px;
+  }
+  body[data-home-design="luminous"] .r-role-top {
+    margin-bottom: 14px;
+  }
+  body[data-home-design="luminous"] .r-pill-track {
+    padding: 4px;
+    border-radius: 13px;
+  }
+  body[data-home-design="luminous"] .r-pill-slider {
+    top: 4px;
+    bottom: 4px;
+    border-radius: 9px;
+  }
+  body[data-home-design="luminous"] .r-tab {
+    min-height: 44px;
+    padding: 6px 13px;
+    font-size: 13px;
+    border-radius: 9px;
+  }
+
+  body[data-home-design="luminous"] .r-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  body[data-home-design="luminous"] .r-stage-left {
+    display: contents;
+  }
+  body[data-home-design="luminous"] .r-stage-title,
+  body[data-home-design="luminous"] .r-points {
+    display: none;
+  }
+  body[data-home-design="luminous"] .r-stage-desc {
+    order: 1;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.46;
+  }
+  body[data-home-design="luminous"] .r-tiles {
+    order: 2;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  body[data-home-design="luminous"] .r-stage-left > div {
+    order: 3;
+    margin-top: 2px;
+  }
+  body[data-home-design="luminous"] .r-btn-light {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 14px;
+    font-size: 14px;
+  }
+
+  /* Transform role tiles into crisp native iOS horizontal list rows */
+  body[data-home-design="luminous"] .r-tile {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 58px;
+    padding: 12px 14px;
+    border-radius: 15px;
+  }
+  body[data-home-design="luminous"] .r-tile-head {
+    display: contents;
+  }
+  body[data-home-design="luminous"] .r-tile-ic {
+    order: 1;
+  }
+  body[data-home-design="luminous"] .r-tile > div:not(.r-tile-head) {
+    order: 2;
+    min-width: 0;
+  }
+  body[data-home-design="luminous"] .r-tile-arr {
+    order: 3;
+    font-size: 15px;
+  }
+  body[data-home-design="luminous"] .r-tile.is-main {
+    display: flex;
+    align-items: center;
+    min-height: 68px;
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+  body[data-home-design="luminous"] .r-tile b {
+    font-size: 14.5px;
+    line-height: 1.24;
+  }
+  body[data-home-design="luminous"] .r-tile small {
+    font-size: 12.5px;
+    line-height: 1.35;
+    margin-top: 2px;
+  }
+
+  /* Compact horizontal timeline step cards instead of tall vertical blocks */
+  body[data-home-design="luminous"] .r-steps {
+    gap: 8px;
+  }
+  body[data-home-design="luminous"] .r-step {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 3px;
+    align-items: start;
+    padding: 15px 16px;
+    border-radius: 17px;
+  }
+  body[data-home-design="luminous"] .r-step-n {
+    grid-row: 1 / 3;
+    align-self: center;
+    font-size: 26px;
+    margin-bottom: 0;
+  }
+  body[data-home-design="luminous"] .r-step h3 {
+    font-size: 15px;
+    margin: 0;
+    line-height: 1.25;
+  }
+  body[data-home-design="luminous"] .r-step p {
+    font-size: 13px;
+    line-height: 1.42;
+  }
+
+  /* Native iOS grouped directory list rows */
+  body[data-home-design="luminous"] .r-dir-shell {
+    padding: 14px;
+    border-radius: 22px;
+  }
+  body[data-home-design="luminous"] .r-dir-cards {
+    gap: 8px;
+    margin-top: 12px;
+  }
+  body[data-home-design="luminous"] .r-dir-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 58px;
+    padding: 12px 14px;
+    border-radius: 15px;
+  }
+  body[data-home-design="luminous"] .r-dir-card > div {
+    flex: 1;
+    min-width: 0;
+  }
+  body[data-home-design="luminous"] .r-dir-card b {
+    font-size: 14.5px;
+  }
+  body[data-home-design="luminous"] .r-dir-card small {
+    font-size: 12.5px;
+    line-height: 1.36;
+    margin-top: 2px;
+  }
+  body[data-home-design="luminous"] .r-dir-card-go {
+    flex: none;
+    white-space: nowrap;
+    font-size: 12.5px;
+  }
+
+  /* Compact 2x2 centered visual Trust grid (short labels fit effortlessly down to 320px) */
+  body[data-home-design="luminous"] .r-trust-band {
+    padding: 24px 16px;
+    border-radius: 22px;
+  }
+  body[data-home-design="luminous"] .r-trust-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+    margin-top: 22px;
+  }
+  body[data-home-design="luminous"] .r-trust-item {
+    padding: 4px 2px;
+  }
+  body[data-home-design="luminous"] #app .r-trust-item .icon,
+  body[data-home-design="luminous"] .r-trust-item .icon {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 10px;
+  }
+  body[data-home-design="luminous"] .r-trust-item b {
+    font-size: 13.5px;
+    line-height: 1.24;
+    margin-bottom: 4px;
+  }
+  body[data-home-design="luminous"] .r-trust-item p {
+    font-size: 12px;
+    line-height: 1.38;
+  }
+  body[data-home-design="luminous"] .r-orgs {
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 18px;
+  }
+  body[data-home-design="luminous"] .r-org {
+    font-size: 12.5px;
+    line-height: 1.36;
+    gap: 10px;
+  }
+  body[data-home-design="luminous"] .r-manifest {
+    margin-top: 14px;
+  }
+  body[data-home-design="luminous"] .r-manifest summary {
+    padding: 0 16px;
+    border-radius: 999px;
+    background: rgba(255, 240, 224, 0.06);
+    font-size: 13.5px;
+  }
+  html[data-theme="light"] body[data-home-design="luminous"] .r-manifest summary {
+    background: #f1f0ee;
+  }
+
+  /* Native iOS inset-grouped FAQ card */
+  body[data-home-design="luminous"] .r-faq {
+    padding: 2px 16px 14px;
+    border-radius: 20px;
+    background: var(--r-surf);
+    box-shadow: inset 0 1px 0 rgba(255, 240, 224, 0.08);
+  }
+  html[data-theme="light"] body[data-home-design="luminous"] .r-faq {
+    box-shadow:
+      0 1px 2px rgba(24, 26, 32, 0.04),
+      inset 0 0 0 1px rgba(24, 26, 32, 0.08);
+  }
+  body[data-home-design="luminous"] .r-faq summary {
+    min-height: 50px;
+    padding: 12px 0;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  body[data-home-design="luminous"] .r-faq details p {
+    font-size: 13px;
+    line-height: 1.5;
+    padding-bottom: 14px;
+  }
+  body[data-home-design="luminous"] .r-faq .hd-more {
+    width: 100%;
+    margin-top: 12px;
+    border-radius: 12px;
+  }
+
+  /* Compact final CTA */
+  body[data-home-design="luminous"] .r-cta {
+    padding: 22px 18px;
+    border-radius: 22px;
+    text-align: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  body[data-home-design="luminous"] .r-cta p {
+    font-size: 13.5px;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 360px) {
+  body[data-home-design="luminous"] .r-hero-acts {
+    grid-template-columns: 1fr;
+  }
+  body[data-home-design="luminous"] .r-h1 {
+    font-size: 25px;
+  }
+  body[data-home-design="luminous"] .r-role-box,
+  body[data-home-design="luminous"] .r-dir-shell {
+    padding: 12px;
+    border-radius: 18px;
+  }
+  body[data-home-design="luminous"] .r-tile,
+  body[data-home-design="luminous"] .r-dir-card {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+  body[data-home-design="luminous"] .r-trust-grid {
+    gap: 14px 10px;
+  }
+  body[data-home-design="luminous"] #app .r-trust-item .icon,
+  body[data-home-design="luminous"] .r-trust-item .icon {
+    width: 40px;
+    height: 40px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
