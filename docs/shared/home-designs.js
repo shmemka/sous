@@ -16,7 +16,6 @@
   const design = getActiveHomeDesign();
   if (!design) return;
 
-  document.documentElement.dataset.theme = "dark";
   document.body.dataset.homeDesign = design;
 
   const FONT_HREFS = {

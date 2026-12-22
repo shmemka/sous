@@ -3334,6 +3334,455 @@ body[data-home-design="aurora"] .footer {
   }
 }
 
+/* ==========================================================================
+   LIGHT THEME FOR ALL 4 VARIANTS (html[data-theme="light"])
+   Warm alabaster/porcelain daylight surfaces, WCAG AA contrast, soft shadows,
+   flagship light-mode polish on Variant 2 (luminous).
+   ========================================================================== */
+html[data-theme="light"] body[data-home-design] {
+  color-scheme: light;
+  --grad-warm: linear-gradient(135deg, #f36a27 0%, #df4b12 52%, #bf3508 100%);
+  --grad-text: linear-gradient(100deg, #b83606 0%, #e04f14 45%, #f06a24 72%, #c93d08 100%);
+  --grad-num: linear-gradient(180deg, #eb5b20 0%, #b53408 100%);
+}
+html[data-theme="light"] .hd-progress {
+  box-shadow: 0 0 10px rgba(217, 75, 18, 0.35);
+}
+html[data-theme="light"] .hd-more {
+  background: rgba(26, 20, 16, 0.06);
+  color: inherit;
+}
+html[data-theme="light"] .hd-more:hover {
+  background: rgba(26, 20, 16, 0.11);
+}
+
+/* ---------- LIGHT: VARIANT 1 (GRAPHITE — Warm Editorial Paper) ---------- */
+html[data-theme="light"] body[data-home-design="graphite"] {
+  --e-bg: #f9f6f1;
+  --e-bg-2: #f1eae1;
+  --e-bg-3: #e7ddd1;
+  --e-rule: rgba(26, 20, 16, 0.11);
+  --e-ink: #191410;
+  --e-ink-2: #594c42;
+  --e-ink-3: #786a5e;
+  --e-accent: #d44810;
+}
+html[data-theme="light"] body[data-home-design="graphite"]::before {
+  background:
+    radial-gradient(58% 42% at 88% 4%, rgba(240, 106, 36, 0.14), rgba(217, 75, 18, 0.04) 48%, transparent 74%),
+    radial-gradient(40% 30% at 14% 18%, rgba(255, 170, 106, 0.1), transparent 68%) !important;
+}
+html[data-theme="light"] body[data-home-design="graphite"] .top {
+  background: rgba(249, 246, 241, 0.88);
+  border-bottom-color: var(--e-rule);
+}
+html[data-theme="light"] body[data-home-design="graphite"] .footer {
+  background: #efe8de;
+  border-top-color: var(--e-rule);
+}
+html[data-theme="light"] .e-btn {
+  box-shadow: 0 10px 26px rgba(212, 72, 16, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+html[data-theme="light"] .e-link:hover,
+html[data-theme="light"] .e-role-item[aria-selected="true"] span:first-child,
+html[data-theme="light"] .e-role-item[aria-selected="true"] i,
+html[data-theme="light"] .e-row-ic,
+html[data-theme="light"] .e-action-row.is-main .e-row-arr,
+html[data-theme="light"] .e-role-cta,
+html[data-theme="light"] .e-toc-cat,
+html[data-theme="light"] .e-toc-link:hover i,
+html[data-theme="light"] #app .e-cross-cell .icon,
+html[data-theme="light"] .e-manifest summary,
+html[data-theme="light"] #app .e-faq details[open] summary .icon {
+  color: #cc420c;
+}
+html[data-theme="light"] .e-role-item:hover,
+html[data-theme="light"] .e-action-row:hover,
+html[data-theme="light"] .e-toc-link:hover {
+  background: rgba(26, 20, 16, 0.04);
+}
+html[data-theme="light"] .e-role-item[aria-selected="true"] {
+  color: var(--e-ink);
+  background: linear-gradient(90deg, rgba(212, 72, 16, 0.12), rgba(212, 72, 16, 0.02));
+}
+html[data-theme="light"] .e-action-row.is-main {
+  background: linear-gradient(90deg, rgba(212, 72, 16, 0.14), rgba(212, 72, 16, 0.03));
+}
+html[data-theme="light"] .e-action-row.is-main:hover {
+  background: linear-gradient(90deg, rgba(212, 72, 16, 0.2), rgba(212, 72, 16, 0.06));
+}
+html[data-theme="light"] #app .e-cross-cell .icon {
+  filter: drop-shadow(0 8px 18px rgba(212, 72, 16, 0.2));
+}
+
+/* ---------- LIGHT: VARIANT 2 (LUMINOUS — Flagship Sunlit Alabaster) ---------- */
+html[data-theme="light"] body[data-home-design="luminous"] {
+  --r-bg: #faf6f1;
+  --r-surf: #ffffff;
+  --r-surf-2: #f5ede4;
+  --r-surf-3: #ede1d3;
+  --r-ink: #1a1410;
+  --r-ink-2: #5c4e43;
+  --r-ink-3: #7d6d60;
+  --r-accent: #d94b12;
+}
+html[data-theme="light"] body[data-home-design="luminous"]::before {
+  background:
+    radial-gradient(70% 42% at 50% 0%, rgba(244, 118, 52, 0.16), rgba(235, 91, 32, 0.05) 48%, transparent 74%) !important;
+}
+html[data-theme="light"] body[data-home-design="luminous"] .top {
+  background: rgba(250, 246, 241, 0.88);
+  border-bottom-color: rgba(26, 20, 16, 0.08);
+}
+html[data-theme="light"] body[data-home-design="luminous"] .footer {
+  background: #f2eae0;
+  border-top-color: rgba(26, 20, 16, 0.08);
+}
+html[data-theme="light"] .r-btn-grad {
+  box-shadow: 0 12px 28px rgba(217, 75, 18, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+html[data-theme="light"] .r-btn-light {
+  background: #1a1410;
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(26, 20, 16, 0.18);
+}
+html[data-theme="light"] .r-btn-light:hover {
+  opacity: 0.92;
+}
+html[data-theme="light"] .r-btn-ghost {
+  background: rgba(26, 20, 16, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(26, 20, 16, 0.09);
+  color: var(--r-ink);
+}
+html[data-theme="light"] .r-btn-ghost:hover {
+  background: rgba(26, 20, 16, 0.11);
+}
+html[data-theme="light"] .r-role-box {
+  background:
+    radial-gradient(65% 70% at 100% 0%, rgba(244, 118, 52, 0.08), transparent 62%),
+    var(--r-surf);
+  box-shadow:
+    0 1px 2px rgba(26, 20, 16, 0.04),
+    0 18px 46px rgba(26, 20, 16, 0.07),
+    inset 0 0 0 1px rgba(26, 20, 16, 0.06);
+}
+html[data-theme="light"] .r-pill-track {
+  background: #efe7dd;
+  box-shadow: inset 0 1px 2px rgba(26, 20, 16, 0.06);
+}
+html[data-theme="light"] .r-pill-slider {
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(26, 20, 16, 0.1), 0 1px 2px rgba(26, 20, 16, 0.05);
+}
+html[data-theme="light"] .r-tab {
+  color: var(--r-ink-2);
+}
+html[data-theme="light"] .r-tab:hover,
+html[data-theme="light"] .r-tab[aria-selected="true"] {
+  color: var(--r-ink);
+}
+html[data-theme="light"] #app .r-points .icon {
+  color: #d94b12;
+}
+html[data-theme="light"] .r-tile {
+  background: var(--r-surf-2);
+  box-shadow: inset 0 0 0 1px rgba(26, 20, 16, 0.05);
+}
+html[data-theme="light"] .r-tile:not(.is-main):hover {
+  background: var(--r-surf-3);
+}
+html[data-theme="light"] .r-tile.is-main {
+  background: var(--grad-warm);
+  box-shadow: 0 14px 30px rgba(217, 75, 18, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+html[data-theme="light"] .r-tile-ic {
+  color: #d94b12;
+}
+html[data-theme="light"] .r-tile.is-main .r-tile-ic {
+  color: #fff;
+}
+html[data-theme="light"] .r-tile::after,
+html[data-theme="light"] .r-dir-card::after,
+html[data-theme="light"] .r-step::after {
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(235, 91, 32, 0.09), transparent 68%);
+}
+html[data-theme="light"] .r-step {
+  background: var(--r-surf);
+  box-shadow:
+    0 1px 2px rgba(26, 20, 16, 0.04),
+    0 12px 32px rgba(26, 20, 16, 0.055),
+    inset 0 0 0 1px rgba(26, 20, 16, 0.06);
+}
+html[data-theme="light"] .r-step.is-lit {
+  background:
+    radial-gradient(90% 100% at 100% 0%, rgba(244, 118, 52, 0.15), transparent 64%),
+    var(--r-surf);
+}
+html[data-theme="light"] .r-dir-shell {
+  background: var(--r-surf);
+  box-shadow:
+    0 1px 2px rgba(26, 20, 16, 0.04),
+    0 16px 42px rgba(26, 20, 16, 0.06),
+    inset 0 0 0 1px rgba(26, 20, 16, 0.06);
+}
+html[data-theme="light"] .r-dir-card {
+  background: var(--r-surf-2);
+  box-shadow: inset 0 0 0 1px rgba(26, 20, 16, 0.05);
+}
+html[data-theme="light"] .r-dir-card:hover {
+  background: var(--r-surf-3);
+}
+html[data-theme="light"] .r-dir-card-go,
+html[data-theme="light"] .r-manifest summary,
+html[data-theme="light"] #app .r-faq details[open] summary .icon {
+  color: #cc420c;
+}
+html[data-theme="light"] .r-trust-band {
+  background:
+    radial-gradient(64% 58% at 50% 0%, rgba(244, 118, 52, 0.14), transparent 64%),
+    var(--r-surf);
+  box-shadow:
+    0 1px 2px rgba(26, 20, 16, 0.04),
+    0 18px 46px rgba(26, 20, 16, 0.06),
+    inset 0 0 0 1px rgba(26, 20, 16, 0.06);
+}
+html[data-theme="light"] #app .r-trust-item .icon {
+  color: #e04f14;
+  filter: drop-shadow(0 10px 20px rgba(217, 75, 18, 0.22));
+}
+html[data-theme="light"] .r-orgs {
+  border-top-color: rgba(26, 20, 16, 0.09);
+}
+html[data-theme="light"] .r-faq details {
+  border-bottom-color: rgba(26, 20, 16, 0.1);
+}
+html[data-theme="light"] .r-cta {
+  background:
+    radial-gradient(95% 150% at 86% 50%, rgba(243, 106, 39, 0.2) 0%, rgba(223, 75, 18, 0.08) 40%, rgba(223, 75, 18, 0.02) 66%, transparent 86%),
+    linear-gradient(120deg, #ffffff 0%, #fcf6ee 48%, #fae8d6 84%, #f7dec6 100%);
+  box-shadow:
+    0 18px 46px rgba(26, 20, 16, 0.07),
+    inset 0 0 0 1px rgba(217, 75, 18, 0.14);
+}
+
+/* ---------- LIGHT: VARIANT 3 (BILI — Bright Showroom Gallery) ---------- */
+html[data-theme="light"] body[data-home-design="bili"] {
+  --a-bg: #faf6f2;
+  --a-surf: #ffffff;
+  --a-surf-2: #f3ebe2;
+  --a-rule: rgba(26, 20, 16, 0.1);
+  --a-ink: #1a1410;
+  --a-ink-2: #5b4e43;
+  --a-ink-3: #7a6b5e;
+  --a-accent: #d94b12;
+}
+html[data-theme="light"] body[data-home-design="bili"] .top {
+  background: rgba(250, 246, 242, 0.88);
+  border-bottom-color: var(--a-rule);
+}
+html[data-theme="light"] body[data-home-design="bili"] .footer {
+  background: #f0e8de;
+  border-top-color: var(--a-rule);
+}
+/* Keep hero studio car dramatic & readable with crisp white type */
+html[data-theme="light"] .a-hero-sub {
+  background: linear-gradient(100deg, #ffe0c2 0%, #ff8c47 35%, #eb551a 65%, #ffd7b3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-theme="light"] .a-h1 em {
+  background: linear-gradient(100deg, #ffe0c2 0%, #ff8c47 35%, #eb551a 65%, #ffd7b3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-theme="light"] .a-tab {
+  background: var(--a-surf);
+  box-shadow: 0 1px 3px rgba(26, 20, 16, 0.06), inset 0 0 0 1px rgba(26, 20, 16, 0.07);
+}
+html[data-theme="light"] .a-tab:hover {
+  background: var(--a-surf-2);
+}
+html[data-theme="light"] .a-tab[aria-selected="true"] {
+  background: var(--grad-warm);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(217, 75, 18, 0.25);
+}
+html[data-theme="light"] .a-tile,
+html[data-theme="light"] .a-chap-card,
+html[data-theme="light"] .a-step-item {
+  background: var(--a-surf);
+  box-shadow:
+    0 1px 2px rgba(26, 20, 16, 0.04),
+    0 10px 26px rgba(26, 20, 16, 0.05),
+    inset 0 0 0 1px rgba(26, 20, 16, 0.06);
+}
+html[data-theme="light"] .a-tile:hover,
+html[data-theme="light"] .a-chap-card:hover,
+html[data-theme="light"] .a-step-item:hover {
+  background: var(--a-surf-2);
+}
+html[data-theme="light"] .a-step-item.is-on {
+  background: linear-gradient(90deg, rgba(243, 106, 39, 0.14), #ffffff 68%);
+  box-shadow:
+    0 10px 28px rgba(217, 75, 18, 0.1),
+    inset 0 0 0 1px rgba(217, 75, 18, 0.22);
+}
+html[data-theme="light"] .a-tile-ic {
+  background: rgba(217, 75, 18, 0.1);
+  color: #d44810;
+}
+html[data-theme="light"] .a-tile-go,
+html[data-theme="light"] .a-step-item.is-on strong,
+html[data-theme="light"] #app .a-chap[open] summary .icon,
+html[data-theme="light"] #app .a-trust-pillar .icon,
+html[data-theme="light"] .a-manifest summary,
+html[data-theme="light"] #app .a-faq-cols details[open] summary .icon {
+  color: #cc420c;
+}
+html[data-theme="light"] #app .a-trust-pillar .icon {
+  filter: drop-shadow(0 8px 18px rgba(212, 72, 16, 0.2));
+}
+html[data-theme="light"] .a-cta-band .a-h2 {
+  color: #fff;
+}
+
+/* ---------- LIGHT: VARIANT 4 (AURORA — Sunlit Copper-Pearl) ---------- */
+html[data-theme="light"] body[data-home-design="aurora"] {
+  --s-bg: #faf5f0;
+  --s-surf: #ffffff;
+  --s-surf-2: #f4ebe2;
+  --s-surf-3: #ece0d3;
+  --s-ink: #19130f;
+  --s-ink-2: #5b4d42;
+  --s-ink-3: #7b6c5f;
+  --s-accent: #de4c12;
+}
+html[data-theme="light"] body[data-home-design="aurora"]::before {
+  background:
+    radial-gradient(72% 44% at 50% -4%, rgba(244, 118, 52, 0.2), rgba(235, 86, 26, 0.06) 44%, transparent 72%),
+    radial-gradient(42% 32% at 88% 22%, rgba(255, 178, 108, 0.16), transparent 65%),
+    radial-gradient(38% 30% at 10% 34%, rgba(235, 86, 26, 0.08), transparent 65%) !important;
+}
+html[data-theme="light"] body[data-home-design="aurora"] .top {
+  background: rgba(250, 245, 240, 0.88);
+  border-bottom-color: rgba(25, 19, 15, 0.08);
+}
+html[data-theme="light"] body[data-home-design="aurora"] .footer {
+  background: #f1e8de;
+  border-top-color: rgba(25, 19, 15, 0.08);
+}
+html[data-theme="light"] .s-btn-pri {
+  box-shadow: 0 12px 30px rgba(217, 75, 18, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+html[data-theme="light"] .s-btn-sec {
+  background: rgba(25, 19, 15, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(25, 19, 15, 0.1);
+  color: var(--s-ink);
+}
+html[data-theme="light"] .s-btn-sec:hover {
+  background: rgba(25, 19, 15, 0.11);
+}
+html[data-theme="light"] .s-stage-shell {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 1px 2px rgba(25, 19, 15, 0.04),
+    0 20px 50px rgba(25, 19, 15, 0.07),
+    inset 0 0 0 1px rgba(25, 19, 15, 0.06);
+}
+html[data-theme="light"] .s-pill-track {
+  background: #efe6dc;
+  box-shadow: inset 0 1px 2px rgba(25, 19, 15, 0.06);
+}
+html[data-theme="light"] .s-tab {
+  color: var(--s-ink-2);
+}
+html[data-theme="light"] .s-tab:hover {
+  color: var(--s-ink);
+}
+html[data-theme="light"] .s-tab[aria-selected="true"] {
+  color: #fff;
+}
+html[data-theme="light"] .s-tile {
+  background: var(--s-surf-2);
+  box-shadow: inset 0 0 0 1px rgba(25, 19, 15, 0.05);
+}
+html[data-theme="light"] .s-tile:hover {
+  background: var(--s-surf-3);
+}
+html[data-theme="light"] .s-tile-ic,
+html[data-theme="light"] .s-dcard-ic {
+  background: rgba(217, 75, 18, 0.11);
+  color: #d44810;
+}
+html[data-theme="light"] .s-tcard,
+html[data-theme="light"] .s-dcard,
+html[data-theme="light"] .s-trust-item,
+html[data-theme="light"] .s-faq details {
+  background: var(--s-surf);
+  box-shadow:
+    0 1px 2px rgba(25, 19, 15, 0.04),
+    0 12px 32px rgba(25, 19, 15, 0.055),
+    inset 0 0 0 1px rgba(25, 19, 15, 0.06);
+}
+html[data-theme="light"] .s-tcard:nth-child(3),
+html[data-theme="light"] .s-dcard.is-feat {
+  background:
+    radial-gradient(85% 110% at 100% 0%, rgba(244, 118, 52, 0.16), transparent 62%),
+    var(--s-surf);
+  box-shadow:
+    0 12px 34px rgba(217, 75, 18, 0.09),
+    inset 0 0 0 1px rgba(217, 75, 18, 0.18);
+}
+html[data-theme="light"] .s-dcard:not(.is-feat):hover {
+  background: var(--s-surf-2);
+}
+html[data-theme="light"] .s-dcard.is-feat .s-dcard-ic {
+  background: rgba(217, 75, 18, 0.15);
+  color: #c9410d;
+}
+html[data-theme="light"] .s-dir-navbtn:hover {
+  background: rgba(25, 19, 15, 0.05);
+  color: var(--s-ink);
+}
+html[data-theme="light"] .s-dir-navbtn[aria-selected="true"] {
+  background: linear-gradient(90deg, rgba(217, 75, 18, 0.13), rgba(217, 75, 18, 0.03));
+  box-shadow: inset 3px 0 0 #d94b12;
+  color: var(--s-ink);
+}
+html[data-theme="light"] .s-tile:hover .s-tile-arr,
+html[data-theme="light"] .s-dcard-go,
+html[data-theme="light"] .s-trust-ic,
+html[data-theme="light"] #app .s-faq details[open] summary .icon {
+  color: #cc420c;
+}
+html[data-theme="light"] #app .s-trust-ic .icon {
+  filter: drop-shadow(0 8px 18px rgba(212, 72, 16, 0.22));
+}
+html[data-theme="light"] .s-spot::after {
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(235, 91, 32, 0.09), transparent 68%);
+}
+html[data-theme="light"] .s-trust-shield h2 {
+  color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="light"] #app .e-cross-cell:hover .icon,
+  html[data-theme="light"] #app .r-trust-item:hover .icon,
+  html[data-theme="light"] #app .a-trust-pillar:hover .icon,
+  html[data-theme="light"] #app .s-trust-item:hover .s-trust-ic .icon {
+    color: #bf3508;
+    filter: drop-shadow(0 14px 26px rgba(217, 75, 18, 0.34));
+  }
+}
+
+@media (max-width: 1024px) {
+  html[data-theme="light"] .s-dir-navbtn[aria-selected="true"] {
+    box-shadow: inset 0 -2px 0 #d94b12;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
