@@ -434,7 +434,10 @@
     <section class="r-sec">
       <div class="wrap">
         <div class="r-trust-band">
-          <h2 class="r-h2">На чём строится доверие</h2>
+          <div class="r-trust-head">
+            <h2 class="r-h2">На чём строится доверие</h2>
+            <p class="r-note">Отраслевые стандарты и верификация бизнеса</p>
+          </div>
           <div class="r-trust-grid">
             ${TRUST.map((t) => `<div class="r-trust-item">${sym(t.icon)}<b>${t.title}</b><p>${t.text}</p></div>`).join("")}
           </div>
@@ -1006,7 +1009,9 @@
         if (!activeCard) { tiltRaf = 0; return; }
         cx += (tx - cx) * 0.09;
         cy += (ty - cy) * 0.09;
-        activeCard.style.transform = `perspective(900px) rotateX(${cy.toFixed(2)}deg) rotateY(${cx.toFixed(2)}deg) translate3d(0, -3px, 0)`;
+        activeCard.style.transform = design === "luminous"
+          ? `perspective(900px) rotateX(${cy.toFixed(2)}deg) rotateY(${cx.toFixed(2)}deg) scale(1.022)`
+          : `perspective(900px) rotateX(${cy.toFixed(2)}deg) rotateY(${cx.toFixed(2)}deg) translate3d(0, -3px, 0)`;
         if (Math.abs(tx - cx) > 0.03 || Math.abs(ty - cy) > 0.03) {
           tiltRaf = requestAnimationFrame(tickTilt);
         } else {
