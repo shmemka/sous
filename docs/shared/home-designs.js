@@ -16,6 +16,7 @@
   const design = getActiveHomeDesign();
   if (!design) return;
 
+  document.documentElement.dataset.homeDesign = design;
   document.body.dataset.homeDesign = design;
 
   const FONT_HREFS = {
@@ -23,9 +24,10 @@
     luminous: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap",
     bili: "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap",
   };
-  if (FONT_HREFS[design]) {
+  if (FONT_HREFS[design] && !document.querySelector(`link[data-hd-font="${design}"]`)) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
+    link.dataset.hdFont = design;
     link.href = FONT_HREFS[design];
     document.head.appendChild(link);
   }
@@ -771,19 +773,34 @@
     </section>`;
   }
 
-  function updateSlider(track) {
+  function updateSlider(track, instant = false) {
     if (!track) return;
     const cls = track.dataset.sliderCls || "r-pill-slider";
     const slider = track.querySelector("." + cls);
     const active = track.querySelector('[aria-selected="true"]');
     if (!slider || !active) return;
+    if (instant) slider.style.transition = "none";
     slider.style.width = active.offsetWidth + "px";
     slider.style.transform = `translate3d(${active.offsetLeft}px,0,0)`;
+    if (instant) {
+      void slider.offsetWidth;
+      slider.style.transition = "";
+    }
+  }
+
+  function centerTabInTrack(tab, reduced) {
+    const track = tab.closest('[role="tablist"]');
+    if (!track || track.scrollWidth <= track.clientWidth + 2) return;
+    const targetLeft = Math.max(0, tab.offsetLeft - (track.clientWidth - tab.offsetWidth) / 2);
+    track.scrollTo({ left: targetLeft, behavior: reduced ? "auto" : "smooth" });
   }
 
   function wireTablistKeyboard(tablist) {
     const items = Array.from(tablist.querySelectorAll('[role="tab"]'));
     if (items.length < 2) return;
+    items.forEach((it) => {
+      it.tabIndex = it.getAttribute("aria-selected") === "true" ? 0 : -1;
+    });
     tablist.addEventListener("keydown", (e) => {
       const idx = items.indexOf(document.activeElement);
       if (idx < 0) return;
@@ -803,12 +820,31 @@
   function mount() {
     const app = document.getElementById("app");
     if (!app) return;
+    const reduced = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
     if (design === "graphite") app.innerHTML = renderGraphite();
     else if (design === "luminous") app.innerHTML = renderLuminous();
     else if (design === "bili") app.innerHTML = renderBili();
     else if (design === "aurora") app.innerHTML = renderAurora();
 
+    // Immediately position pill sliders with zero initial stretch, then reveal page cleanly (zero FOUC)
+    const syncSlidersInstant = () => app.querySelectorAll("[data-slider-track]").forEach((t) => updateSlider(t, true));
+    syncSlidersInstant();
+    document.documentElement.dataset.hdReady = "1";
+
     app.querySelectorAll('[role="tablist"]').forEach(wireTablistKeyboard);
+
+    // 0. Smooth in-page anchor scrolling (prevents sous.js hashchange from jumping to scrollY 0)
+    app.addEventListener("click", (e) => {
+      const link = e.target.closest('a[href^="#"]');
+      if (!link) return;
+      const href = link.getAttribute("href") || "";
+      if (href.length < 2 || href.startsWith("#/")) return;
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    });
 
     // 1. Role tabs (single switcher per concept — ZERO duplicates)
     const tabs = Array.from(app.querySelectorAll("[data-hd-tab]"));
@@ -816,10 +852,21 @@
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         const id = tab.dataset.hdTab;
-        tabs.forEach((t) => t.setAttribute("aria-selected", t === tab ? "true" : "false"));
-        updateSlider(tab.closest("[data-slider-track]"));
-        tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-        panels.forEach((p) => { p.hidden = p.dataset.hdPanel !== id; });
+        tabs.forEach((t) => {
+          const on = t === tab;
+          t.setAttribute("aria-selected", on ? "true" : "false");
+          t.tabIndex = on ? 0 : -1;
+        });
+        updateSlider(tab.closest("[data-slider-track]"), reduced);
+        centerTabInTrack(tab, reduced);
+        panels.forEach((p) => {
+          const show = p.dataset.hdPanel === id;
+          p.hidden = !show;
+          if (show && p.dataset.hdReveal === "wait") {
+            p.dataset.hdReveal = "in";
+            p.style.transitionDelay = "";
+          }
+        });
       });
     });
 
@@ -847,9 +894,13 @@
     catTabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         const cat = tab.dataset.catTab;
-        catTabs.forEach((t) => t.setAttribute("aria-selected", t === tab ? "true" : "false"));
-        updateSlider(tab.closest("[data-slider-track]"));
-        tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        catTabs.forEach((t) => {
+          const on = t === tab;
+          t.setAttribute("aria-selected", on ? "true" : "false");
+          t.tabIndex = on ? 0 : -1;
+        });
+        updateSlider(tab.closest("[data-slider-track]"), reduced);
+        centerTabInTrack(tab, reduced);
         let visIdx = 0;
         catItems.forEach((it) => {
           const show = it.dataset.catItem === cat;
@@ -867,15 +918,17 @@
     if (moreBtn && rest) {
       moreBtn.addEventListener("click", () => {
         rest.hidden = false;
-        Array.from(rest.children).forEach((el, idx) => {
-          el.style.animation = `hdEnter 1100ms cubic-bezier(0.16, 1, 0.3, 1) ${idx * 105}ms backwards`;
-        });
+        if (!reduced) {
+          Array.from(rest.children).forEach((el, idx) => {
+            el.style.animation = `hdEnter 1100ms cubic-bezier(0.16, 1, 0.3, 1) ${idx * 105}ms backwards`;
+          });
+        }
         moreBtn.remove();
+        if (typeof sweepReveals === "function") requestAnimationFrame(sweepReveals);
       });
     }
 
     // 5. Dreamy interruptible Web Animations API accordion (3x smoother + blur-fade)
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduced) {
       app.addEventListener("click", (e) => {
         const sum = e.target.closest("details > summary");
@@ -994,7 +1047,14 @@
         }
         if (!rafScroll) rafScroll = requestAnimationFrame(tickScroll);
       };
+      const clearParallax = () => {
+        if (!isDesktop()) {
+          if (carImg) carImg.style.transform = "";
+          if (detailImg) detailImg.style.transform = "";
+        }
+      };
       window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", () => { clearParallax(); onScroll(); }, { passive: true });
       onScroll();
     }
 
@@ -1073,51 +1133,97 @@
       });
     }
 
-    // 8. Sliding pills & unhurried staggered blur-glide scroll choreography
-    const syncSliders = () => app.querySelectorAll("[data-slider-track]").forEach(updateSlider);
-    requestAnimationFrame(syncSliders);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSliders);
-    window.addEventListener("resize", syncSliders, { passive: true });
+    // 8. Sliding pills (instant sync on font load/resize) & rock-solid scroll choreography
+    requestAnimationFrame(syncSlidersInstant);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSlidersInstant);
+    window.addEventListener("resize", syncSlidersInstant, { passive: true });
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => syncSlidersInstant());
+      app.querySelectorAll("[data-slider-track]").forEach((t) => ro.observe(t));
+    }
 
+    let sweepReveals = null;
     if (!reduced && typeof IntersectionObserver !== "undefined") {
-      const vh = window.innerHeight || 800;
+      // Strictly non-nested targets so no parent + child ever double-blur or fight bounding boxes
       const revealSel = [
-        // Concept 1 (Graphite)
-        ".e-sec-head", ".e-role-split", ".e-sticky", ".e-chapter",
+        // Variant 1 (Graphite)
+        ".e-sec-head", ".e-role-rail", ".e-role-detail", ".e-sticky", ".e-chapter",
         ".e-toc-group", ".e-cross-cell", ".e-trust-side", ".e-faq", ".e-end",
-        // Concept 2 (Luminous)
-        ".r-sec-head", ".r-role-box", ".r-step",
-        ".r-dir-shell", ".r-trust-band", ".r-trust-item", ".r-orgs", ".r-manifest", ".r-faq", ".r-cta",
-        // Concept 3 (Bili)
-        ".a-sec-head", ".a-tabs", ".a-role-banner", ".a-tiles-4",
-        ".a-step-cards", ".a-photo", ".a-chap",
+        // Variant 2 (Luminous)
+        ".r-sec-head", ".r-role-box", ".r-step", ".r-dir-shell",
+        ".r-trust-head", ".r-trust-item", ".r-orgs", ".r-manifest", ".r-faq", ".r-cta",
+        // Variant 3 (Bili)
+        ".a-sec-head", ".a-tabs", ".a-role-stage", ".a-step-cards", ".a-photo", ".a-chap",
         ".a-trust-head", ".a-trust-pillar", ".a-orgs", ".a-manifest", ".a-faq-cols", ".a-cta-band",
-        // Concept 4 (Aurora)
-        ".s-sec-head", ".s-tcard",
-        ".s-dir-layout", ".s-trust-shield", ".s-trust-item", ".s-faq", ".s-cta",
+        // Variant 4 (Aurora)
+        ".s-sec-head", ".s-tcard", ".s-dir-layout", ".s-trust-shield", ".s-trust-item", ".s-faq", ".s-cta",
       ].join(", ");
 
-      const targets = Array.from(app.querySelectorAll(revealSel));
+      const rawTargets = Array.from(app.querySelectorAll(revealSel));
+      const targetSet = new Set(rawTargets);
+      const targets = rawTargets.filter((el) => {
+        let p = el.parentElement;
+        while (p && p !== app) {
+          if (targetSet.has(p)) return false;
+          p = p.parentElement;
+        }
+        return true;
+      });
+
+      const waiting = new Set();
+      const revealEl = (el, immediate = false) => {
+        if (!waiting.has(el)) return;
+        waiting.delete(el);
+        if (immediate) el.style.transitionDelay = "";
+        el.dataset.hdReveal = "in";
+        io.unobserve(el);
+        setTimeout(() => { el.style.transitionDelay = ""; }, 2300);
+      };
+
       const io = new IntersectionObserver((entries) => {
         entries.forEach((en) => {
           if (!en.isIntersecting) return;
-          en.target.dataset.hdReveal = "in";
-          setTimeout(() => { en.target.style.transitionDelay = ""; }, 2300);
-          io.unobserve(en.target);
+          revealEl(en.target, false);
         });
-      }, { rootMargin: "0px 0px -2% 0px", threshold: 0.02 });
+      }, { rootMargin: "0px 0px 48px 0px", threshold: 0 });
 
+      const vh = window.innerHeight || 800;
       targets.forEach((el) => {
         if (el.hidden) return;
         const rect = el.getBoundingClientRect();
         if (rect.height === 0 && rect.width === 0) return;
-        if (rect.top > vh * 0.86) {
+        // Only hide elements genuinely below the current viewport (never above restored scroll!)
+        if (rect.top > vh * 0.9) {
           const sibIdx = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
           el.dataset.hdReveal = "wait";
-          el.style.transitionDelay = ((Math.max(0, sibIdx) % 4) * 135) + "ms";
+          el.style.transitionDelay = ((Math.max(0, sibIdx) % 4) * 120) + "ms";
+          waiting.add(el);
           io.observe(el);
         }
       });
+
+      // Safety sweep: guarantees NO element can EVER stay stuck invisible on fast scroll, resize, or bottom CTA
+      let sweepRaf = 0;
+      sweepReveals = () => {
+        sweepRaf = 0;
+        if (!waiting.size) return;
+        const curVh = window.innerHeight || 800;
+        const nearBottom = (window.scrollY || 0) + curVh >= document.documentElement.scrollHeight - 40;
+        Array.from(waiting).forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (nearBottom || rect.top <= curVh + 48) {
+            revealEl(el, rect.bottom < 0);
+          }
+        });
+      };
+      const scheduleSweep = () => {
+        if (!sweepRaf && waiting.size) sweepRaf = requestAnimationFrame(sweepReveals);
+      };
+      window.addEventListener("scroll", scheduleSweep, { passive: true });
+      window.addEventListener("resize", scheduleSweep, { passive: true });
+      window.addEventListener("load", scheduleSweep, { passive: true });
+      window.addEventListener("pageshow", scheduleSweep, { passive: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleSweep);
     }
   }
 

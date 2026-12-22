@@ -5,6 +5,16 @@
    и безупречный адаптив 320px–1440px.
    ========================================================================== */
 
+/* Instant anti-FOUC shield before home-designs.js swaps #app */
+html[data-home-design]:not([data-hd-ready]) #app {
+  visibility: hidden;
+}
+html[data-home-design="graphite"] { background: #14110f; }
+html[data-home-design="luminous"] { background: #1b1613; }
+html[data-home-design="bili"] { background: #14100d; }
+html[data-home-design="aurora"] { background: #171210; }
+html[data-theme="light"][data-home-design] { background: #f6f5f3; }
+
 body[data-home-design] {
   color-scheme: dark;
   overflow-x: clip;

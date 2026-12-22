@@ -2546,6 +2546,7 @@ document.addEventListener("click", (e) => {
 
 window.addEventListener("hashchange", () => {
   if (location.hash.startsWith("#!")) return;
+  if (location.hash && !location.hash.startsWith("#/")) return;
   closeDrawer(true);
   closeNav();
   closeModal(true);
