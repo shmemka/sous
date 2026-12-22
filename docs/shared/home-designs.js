@@ -363,7 +363,7 @@
         <p class="r-lead">Заявки на услуги, поиск мастеров, оптовые закупки и проверенные компании в одном пространстве</p>
         <div class="r-hero-acts">
           <a class="r-btn-grad" href="login/#/register">Создать профиль</a>
-          <a class="r-btn-ghost" href="#roles">Выбрать роль</a>
+          <a class="r-btn-ghost" href="login/">Войти</a>
         </div>
       </div>
     </section>
