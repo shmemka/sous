@@ -3206,14 +3206,17 @@ body[data-home-design="aurora"] .footer {
     justify-content: center;
   }
   .e-acts,
+  .e-end-foot,
   .r-hero-acts,
   .a-hero-acts,
   .a-role-banner-acts,
+  .a-cta-in,
   .s-hero-acts,
-  .s-role-hero-acts {
+  .s-role-hero-acts,
+  .s-cta {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 12px;
   }
   .e-link {
     justify-content: center;
@@ -3869,7 +3872,8 @@ html[data-theme="light"] .s-trust-shield h2 {
   }
   body[data-home-design="luminous"] .r-hero-acts {
     display: grid;
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: stretch;
     gap: 8px;
     max-width: 420px;
     margin-inline: auto;
@@ -3906,7 +3910,8 @@ html[data-theme="light"] .s-trust-shield h2 {
     margin-bottom: 14px;
   }
   body[data-home-design="luminous"] .r-pill-track {
-    padding: 4px;
+    padding: 4px 10px 4px 4px;
+    scroll-padding-inline: 10px;
     border-radius: 13px;
   }
   body[data-home-design="luminous"] .r-pill-slider {
@@ -3921,9 +3926,10 @@ html[data-theme="light"] .s-trust-shield h2 {
     border-radius: 9px;
   }
 
-  body[data-home-design="luminous"] .r-stage {
+  body[data-home-design="luminous"] .r-stage:not([hidden]) {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 12px;
   }
   body[data-home-design="luminous"] .r-stage-left {
@@ -3935,18 +3941,22 @@ html[data-theme="light"] .s-trust-shield h2 {
   }
   body[data-home-design="luminous"] .r-stage-desc {
     order: 1;
+    width: 100%;
+    max-width: none;
     margin: 0;
     font-size: 13.5px;
     line-height: 1.46;
   }
   body[data-home-design="luminous"] .r-tiles {
     order: 2;
+    width: 100%;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
   body[data-home-design="luminous"] .r-stage-left > div {
     order: 3;
+    width: 100%;
     margin-top: 2px;
   }
   body[data-home-design="luminous"] .r-btn-light {
@@ -3958,9 +3968,11 @@ html[data-theme="light"] .s-trust-shield h2 {
 
   /* Transform role tiles into crisp native iOS horizontal list rows */
   body[data-home-design="luminous"] .r-tile {
+    width: 100%;
     display: grid;
     grid-template-columns: 28px minmax(0, 1fr) auto;
     align-items: center;
+    justify-content: stretch;
     gap: 12px;
     min-height: 58px;
     padding: 12px 14px;
@@ -3981,7 +3993,9 @@ html[data-theme="light"] .s-trust-shield h2 {
     font-size: 15px;
   }
   body[data-home-design="luminous"] .r-tile.is-main {
+    width: 100%;
     display: flex;
+    flex-direction: row;
     align-items: center;
     min-height: 68px;
     padding: 14px 16px;
@@ -4136,19 +4150,34 @@ html[data-theme="light"] .s-trust-shield h2 {
     line-height: 1.5;
     padding-bottom: 14px;
   }
+  body[data-home-design="luminous"] .r-faq > details:last-of-type,
+  body[data-home-design="luminous"] .r-faq .hd-rest details:last-child {
+    border-bottom: 0;
+  }
+  body[data-home-design="luminous"] .r-faq .hd-rest:not([hidden]) details:first-child {
+    border-top: 1px solid rgba(250, 243, 235, 0.09);
+  }
+  html[data-theme="light"] body[data-home-design="luminous"] .r-faq .hd-rest:not([hidden]) details:first-child {
+    border-top-color: rgba(24, 26, 32, 0.1);
+  }
   body[data-home-design="luminous"] .r-faq .hd-more {
     width: 100%;
-    margin-top: 12px;
+    margin-top: 8px;
     border-radius: 12px;
   }
 
   /* Compact final CTA */
   body[data-home-design="luminous"] .r-cta {
+    flex-direction: column;
+    align-items: stretch;
     padding: 22px 18px;
     border-radius: 22px;
     text-align: center;
     justify-content: center;
     gap: 16px;
+  }
+  body[data-home-design="luminous"] .r-cta .r-btn-grad {
+    width: 100%;
   }
   body[data-home-design="luminous"] .r-cta p {
     font-size: 13.5px;
@@ -4156,10 +4185,13 @@ html[data-theme="light"] .s-trust-shield h2 {
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 400px) {
   body[data-home-design="luminous"] .r-hero-acts {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 360px) {
   body[data-home-design="luminous"] .r-h1 {
     font-size: 25px;
   }
