@@ -104,7 +104,7 @@ const MAP_POINTS = [
 ];
 (() => {
   const org = SousStore.load().organizations?.["org-employer-1"];
-  const c = COMPANIES.find((x) => x.id === "company-001");
+  const c = MAP_POINTS.find((x) => x.id === "company-001");
   if (!org || !c) return;
   if (org.name) c.name = org.name;
   if (org.city) c.city = org.city;
