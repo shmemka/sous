@@ -184,7 +184,7 @@
    Оплата (/payments, /payments/stub-pay/:id, /payments/success, /payments/fail)
    ========================================================= */
 const PAYMENTS = {
-  "inv-2026-01": { id: "inv-2026-01", title: "Тариф «Профессиональный»", desc: "Подписка на 1 месяц, автопродление включено", amount: 2990, recipient: "ООО «СОУС»", date: "15 декабря 2026, 10:00" },
+  "inv-2026-01": { id: "inv-2026-01", title: "Тариф «Профессиональный»", desc: "Подписка на 1 месяц, автопродление включено", amount: 1990, recipient: "ООО «СОУС»", date: "15 декабря 2026, 10:00" },
   "inv-2026-02": { id: "inv-2026-02", title: "Пакет откликов на заявки", desc: "20 откликов без ограничений по сроку", amount: 990, recipient: "ООО «СОУС»", date: "14 декабря 2026, 16:40" },
   "inv-2026-03": { id: "inv-2026-03", title: "Продвижение вакансии на 7 дней", desc: "Закрепление вверху каталога Казани", amount: 650, recipient: "ООО «СОУС»", date: "13 декабря 2026, 11:20" }
 };
@@ -339,7 +339,7 @@ function currentPay() {
     id: state.payId,
     title: "Оплата услуг СОУС",
     desc: "Счёт из личного кабинета",
-    amount: 2990,
+    amount: 1990,
     recipient: "ООО «СОУС»",
     date: new Date().toLocaleString("ru-RU", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })
   };

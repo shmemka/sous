@@ -250,7 +250,7 @@ function headAction() {
   const r = state.role;
   if (r === "employer") return `<button class="btn primary" data-act="create">${icon("plus")}Вакансия</button>`;
   if (r === "worker") return `<a class="btn" href="${pageHref("/specialists/worker-001")}">Резюме</a>`;
-  if (r === "guest") return `<button class="btn" data-act="create">${icon("plus")}Вакансия</button>`;
+  if (r === "guest") return `<button class="btn primary" data-act="create">${icon("plus")}Вакансия</button>`;
   return "";
 }
 

@@ -346,7 +346,7 @@ function saveBlocked() {
 }
 
 const DASH_INVOICES = [
-  { id: "inv-2026-01", title: "Тариф «Профессиональный»", desc: "Подписка на 1 месяц, автопродление включено", amount: 2990 },
+  { id: "inv-2026-01", title: "Тариф «Профессиональный»", desc: "Подписка на 1 месяц, автопродление включено", amount: 1990 },
   { id: "inv-2026-02", title: "Пакет откликов на заявки", desc: "20 откликов без ограничений по сроку", amount: 990 },
   { id: "inv-2026-03", title: "Продвижение вакансии на 7 дней", desc: "Закрепление вверху каталога Казани", amount: 650 }
 ];
@@ -355,12 +355,12 @@ function loadPaidIds() {
 }
 
 const BASE_PAYMENTS = [
-  { id: "pay-6", invoice: "payment-006", title: "Тариф «Профессиональный»", date: "15.12.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Оплачено", tone: "ok" },
+  { id: "pay-6", invoice: "payment-006", title: "Тариф «Профессиональный»", date: "15.12.2026", amount: 1990, period: "1 месяц", method: "Mir 4242", status: "Оплачено", tone: "ok" },
   { id: "pay-5", invoice: "payment-005", title: "Продвижение в каталоге", date: "14.12.2026", amount: 1490, period: "7 дней", method: "СБП", status: "В процессе", tone: "warn" },
   { id: "pay-4", invoice: "payment-004", title: "Пакет откликов", date: "10.12.2026", amount: 990, period: "Разовый", method: "Mir 4242", status: "Ошибка", tone: "danger" },
-  { id: "pay-3", invoice: "payment-003", title: "Тариф «Профессиональный»", date: "15.11.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Оплачено", tone: "ok" },
+  { id: "pay-3", invoice: "payment-003", title: "Тариф «Профессиональный»", date: "15.11.2026", amount: 1990, period: "1 месяц", method: "Mir 4242", status: "Оплачено", tone: "ok" },
   { id: "pay-2", invoice: "payment-002", title: "Пакет откликов", date: "15.09.2026", amount: 990, period: "Разовый", method: "СБП", status: "Оплачено", tone: "ok" },
-  { id: "pay-1", invoice: "payment-001", title: "Тариф «Профессиональный»", date: "15.08.2026", amount: 2990, period: "1 месяц", method: "Mir 4242", status: "Возврат", tone: "muted" }
+  { id: "pay-1", invoice: "payment-001", title: "Тариф «Профессиональный»", date: "15.08.2026", amount: 1990, period: "1 месяц", method: "Mir 4242", status: "Возврат", tone: "muted" }
 ];
 function allPayments() {
   try {
@@ -852,7 +852,7 @@ function billingTab() {
     return `<section class="panel"><h2>Подписка и оплата</h2><p class="prose" style="margin-top:8px">Вы вошли как сотрудник компании. Просмотр и изменение тарифа, а также оплата счетов доступны только владельцу аккаунта.</p></section>`;
   }
   const isFree = state.tariff === "Базовый";
-  const price = isFree ? "0 ₽" : state.tariff === "Бизнес+" ? "5 990 ₽" : "2 990 ₽";
+  const price = isFree ? "0 ₽" : state.tariff === "Бизнес+" ? "5 990 ₽" : "1 990 ₽";
   const hist = allPayments();
   const paid = loadPaidIds();
   const dueInvs = DASH_INVOICES.filter((inv) => !paid.has(inv.id));
@@ -1120,7 +1120,7 @@ function dashboardView() {
 function tariffsModal() {
   const plans = [
     ["Базовый", "0 ₽", "", ["1 активная публикация", "Базовый профиль на карте", "Личные чаты и отклики"]],
-    ["Профессиональный", "2 990 ₽", "Популярный", ["Безлимитные отклики и заявки", "Аналитика рынка по районам", "Приоритет в каталогах"]],
+    ["Профессиональный", "1 990 ₽", "Популярный", ["Безлимитные отклики и заявки", "Аналитика рынка по районам", "Приоритет в каталогах"]],
     ["Бизнес+", "5 990 ₽", "", ["Команда до 10 сотрудников", "Несколько филиалов на карте", "Продвижение и коллективные закупки"]]
   ];
   openModal(`${mHead("Сравнение тарифов", "Можно сменить в любой момент")}

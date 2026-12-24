@@ -44,7 +44,7 @@ for (const f of ["docs/companies/index.html", "docs/specialists/index.html", "do
 }
 const payHtml = fs.readFileSync("docs/payments/index.html", "utf8");
 assert(!payHtml.includes("2900"), "Old 2900 price still present in payments");
-assert(payHtml.includes("2990"), "2990 price missing in payments");
+assert(payHtml.includes("1990"), "1990 price missing in payments");
 
 // Sandboxed SousStore integration tests
 const storage = new Map([

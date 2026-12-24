@@ -263,7 +263,7 @@ function catalogView() {
   document.title = "Компании · СОУС";
   const chipsCount = activeChips().length;
   const head = (search) => `<section class="head"><div class="wrap head-in">
-      <div class="head-row"><h1>Точки сервиса</h1><a class="btn" href="${pageHref("/sous-map")}">${icon("pin")}Карта</a></div>
+      <div class="head-row"><h1>Точки сервиса</h1><a class="btn primary" href="${pageHref("/sous-map")}">${icon("pin")}Карта</a></div>
       <p class="lead">Автомойки, детейлинг-центры и автосервисы</p>
       ${search ? `<div class="reference-tools"><form class="search" role="search" data-act-submit="search">
         <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Название, район или услуга" autocomplete="off"></label>

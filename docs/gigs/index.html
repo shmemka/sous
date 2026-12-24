@@ -248,8 +248,8 @@ function headAction() {
     ? `<button class="btn" data-act="ready" aria-label="Вы в списке">${icon("check")}В списке</button>`
     : `<button class="btn primary" data-act="ready">${icon("zap")}Готов</button>`;
   if (r === "guest") return isGigs()
-    ? `<button class="btn" data-act="create">${icon("plus")}Подработка</button>`
-    : `<button class="btn" data-act="ready">${icon("zap")}Исполнитель</button>`;
+    ? `<button class="btn primary" data-act="create">${icon("plus")}Подработка</button>`
+    : `<button class="btn primary" data-act="ready">${icon("zap")}Исполнитель</button>`;
   return "";
 }
 

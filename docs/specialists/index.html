@@ -252,7 +252,7 @@ function activeChips() {
 function headAction() {
   const r = state.role;
   if (r === "worker") return `<a class="btn" href="#/v/${ME}" aria-label="Моё резюме">Резюме</a>`;
-  if (r === "guest") return `<a class="btn" href="${pageHref("/resume/new")}">${icon("plus")}Резюме</a>`;
+  if (r === "guest") return `<a class="btn primary" href="${pageHref("/resume/new")}">${icon("plus")}Резюме</a>`;
   if (r === "employer") return `<a class="btn" href="${pageHref("/vacancies")}">Вакансии</a>`;
   return "";
 }

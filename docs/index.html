@@ -223,16 +223,26 @@ body::before {
 .s-hero {
   padding: clamp(32px, 4.5vw, 56px) 0 clamp(36px, 5vw, 64px);
 }
+.s-hero-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+.s-hero-top > * {
+  min-width: 0;
+}
 .s-hero-head {
-  text-align: center;
-  max-width: 860px;
-  margin: 0 auto clamp(24px, 3.6vw, 36px);
+  text-align: left;
+  max-width: 600px;
+  margin: 0;
 }
 .s-h1 {
   margin: 0;
-  font-size: clamp(30px, 4.8vw, 54px);
+  font-size: clamp(30px, 3.8vw, 48px);
   font-weight: 700;
-  line-height: 1.07;
+  line-height: 1.08;
   letter-spacing: -0.035em;
   color: var(--s-ink);
   animation: hdHeroIn 1600ms var(--ease-out) 60ms backwards;
@@ -251,15 +261,15 @@ body::before {
   animation: hdTextShimmer 10s ease-in-out infinite;
 }
 .s-lead {
-  margin: var(--sp-4) auto 0;
-  max-width: 720px;
+  margin: var(--sp-4) 0 0;
+  max-width: 560px;
   font-size: 16px;
   line-height: 1.56;
   color: var(--s-ink-2);
   animation: hdHeroIn 1750ms var(--ease-out) 220ms backwards;
 }
 
-/* Блок 5 кнопок ролей и «Все разделы платформы» прямо на основном фоне, без общей подложки */
+/* Блок 5 кнопок ролей (2+2+1) и «Все разделы платформы» справа от заголовка на десктопе, прямо на основном фоне */
 .s-role-controls {
   scroll-margin-top: 80px;
   animation: hdHeroIn 1820ms var(--ease-out) 300ms backwards;
@@ -272,11 +282,14 @@ body::before {
   text-align: center;
 }
 
-/* Все 5 ролей видны одновременно в стиле Тёмного дашборда (без оранжевой заливки) */
+/* Все 5 ролей видны одновременно в сетке 2 + 2 + 1 в стиле Тёмного дашборда */
 .s-role-tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+.s-role-tab:nth-child(5) {
+  grid-column: 1 / -1;
 }
 .s-role-tab {
   position: relative;
@@ -341,7 +354,7 @@ body::before {
   gap: var(--sp-3);
   width: 100%;
   min-height: 48px;
-  margin: var(--sp-3) 0 var(--sp-4);
+  margin: var(--sp-3) 0 0;
   padding: var(--sp-3) var(--sp-5);
   border-radius: var(--rad-md);
   background: var(--grad-all-btn);
@@ -1264,6 +1277,23 @@ html[data-theme="light"] .hd-more:hover {
    АДАПТИВ (320px-1024px) И REDUCED MOTION
    ========================================================================== */
 @media (max-width: 1024px) {
+  .s-hero-top {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-bottom: 0;
+  }
+  .s-hero-head {
+    text-align: center;
+    max-width: 860px;
+    margin: 0 auto clamp(24px, 3.6vw, 36px);
+  }
+  .s-lead {
+    margin: var(--sp-4) auto 0;
+    max-width: 720px;
+  }
+  .s-all-sections-btn {
+    margin: var(--sp-3) 0 var(--sp-4);
+  }
   .s-role-grid,
   .s-dir-layout,
   .s-trust-split,
@@ -1488,45 +1518,47 @@ html[data-theme="light"] .hd-more:hover {
   <!-- 1. Первый экран, 5 ролей, кнопка «Все разделы платформы» и карточка выбранной роли -->
   <section class="s-hero">
     <div class="wrap">
-      <div class="s-hero-head">
-        <h1 class="s-h1">
-          Экосистема сферы<br class="h1-mob-br"> автоуслуг :
-          <span class="s-h1-grad">Детейлинг. Автомойка. Автосервис</span>
-        </h1>
-        <p class="s-lead">Объединяющая автовладельцев, руководителей, работодателей, мастеров, сотрудников, поставщиков и партнёров. Заявки на услуги, работа, закупки и проверенные компании в одном месте.</p>
-      </div>
-
-      <div class="s-role-controls" id="roles">
-        <p class="s-stage-label" id="roles-label">Выберите вашу роль</p>
-
-        <div class="s-role-tabs" role="tablist" aria-labelledby="roles-label">
-          <button class="s-role-tab" type="button" role="tab" id="t-biz" aria-controls="p-biz" data-hd-tab="biz" aria-selected="true" tabindex="0">
-            <span class="s-role-ic" aria-hidden="true"><svg class="icon"><use href="#i-store"/></svg></span>
-            <span>Руководитель</span>
-          </button>
-          <button class="s-role-tab" type="button" role="tab" id="t-own" aria-controls="p-own" data-hd-tab="own" aria-selected="false" tabindex="-1">
-            <span class="s-role-ic" aria-hidden="true"><svg class="icon"><use href="#i-car"/></svg></span>
-            <span>Автовладелец</span>
-          </button>
-          <button class="s-role-tab" type="button" role="tab" id="t-pro" aria-controls="p-pro" data-hd-tab="pro" aria-selected="false" tabindex="-1">
-            <span class="s-role-ic" aria-hidden="true"><svg class="icon"><use href="#i-wrench"/></svg></span>
-            <span>Специалист</span>
-          </button>
-          <button class="s-role-tab" type="button" role="tab" id="t-sup" aria-controls="p-sup" data-hd-tab="sup" aria-selected="false" tabindex="-1">
-            <span class="s-role-ic" aria-hidden="true"><svg class="icon"><use href="#i-box"/></svg></span>
-            <span>Поставщик</span>
-          </button>
-          <button class="s-role-tab" type="button" role="tab" id="t-par" aria-controls="p-par" data-hd-tab="par" aria-selected="false" tabindex="-1">
-            <span class="s-role-ic" aria-hidden="true"><svg class="icon"><use href="#i-puzzle"/></svg></span>
-            <span>Партнёр другой сферы</span>
-          </button>
+      <div class="s-hero-top">
+        <div class="s-hero-head">
+          <h1 class="s-h1">
+            Экосистема сферы<br class="h1-mob-br"> автоуслуг :
+            <span class="s-h1-grad">Детейлинг. Автомойка. Автосервис</span>
+          </h1>
+          <p class="s-lead">Объединяющая автовладельцев, руководителей, работодателей, мастеров, сотрудников, поставщиков и партнёров. Заявки на услуги, работа, закупки и проверенные компании в одном месте.</p>
         </div>
 
-        <a class="s-all-sections-btn" href="#s-dir">
-          <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
-          <span>Все разделы платформы</span>
-          <span class="s-all-sections-arr" aria-hidden="true"><svg class="icon"><use href="#i-down"/></svg></span>
-        </a>
+        <div class="s-role-controls" id="roles">
+          <p class="s-stage-label" id="roles-label">Выберите вашу роль</p>
+
+          <div class="s-role-tabs" role="tablist" aria-labelledby="roles-label">
+            <button class="s-role-tab" type="button" role="tab" id="t-biz" aria-controls="p-biz" data-hd-tab="biz" aria-selected="true" tabindex="0">
+              <span class="s-role-ic" aria-hidden="true"><svg class="icon"><use href="#i-store"/></svg></span>
+              <span>Руководитель</span>
+            </button>
+            <button class="s-role-tab" type="button" role="tab" id="t-own" aria-controls="p-own" data-hd-tab="own" aria-selected="false" tabindex="-1">
+              <span class="s-role-ic" aria-hidden="true"><svg class="icon"><use href="#i-car"/></svg></span>
+              <span>Автовладелец</span>
+            </button>
+            <button class="s-role-tab" type="button" role="tab" id="t-pro" aria-controls="p-pro" data-hd-tab="pro" aria-selected="false" tabindex="-1">
+              <span class="s-role-ic" aria-hidden="true"><svg class="icon"><use href="#i-wrench"/></svg></span>
+              <span>Специалист</span>
+            </button>
+            <button class="s-role-tab" type="button" role="tab" id="t-sup" aria-controls="p-sup" data-hd-tab="sup" aria-selected="false" tabindex="-1">
+              <span class="s-role-ic" aria-hidden="true"><svg class="icon"><use href="#i-box"/></svg></span>
+              <span>Поставщик</span>
+            </button>
+            <button class="s-role-tab" type="button" role="tab" id="t-par" aria-controls="p-par" data-hd-tab="par" aria-selected="false" tabindex="-1">
+              <span class="s-role-ic" aria-hidden="true"><svg class="icon"><use href="#i-puzzle"/></svg></span>
+              <span>Партнёр другой сферы</span>
+            </button>
+          </div>
+
+          <a class="s-all-sections-btn" href="#s-dir">
+            <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+            <span>Все разделы платформы</span>
+            <span class="s-all-sections-arr" aria-hidden="true"><svg class="icon"><use href="#i-down"/></svg></span>
+          </a>
+        </div>
       </div>
 
       <div class="s-stage-shell" id="roles-stage">

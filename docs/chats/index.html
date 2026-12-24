@@ -577,7 +577,7 @@ function renderPage() {
       <aside class="chat-side">
         <div class="chat-side-head">
           <h1>Чаты</h1>
-          <button type="button" class="btn sm icon-only" data-act="compose-hub" aria-label="Новый диалог или канал" title="Новый диалог или канал">${icon("plus")}</button>
+          <button type="button" class="btn sm primary icon-only" data-act="compose-hub" aria-label="Новый диалог или канал" title="Новый диалог или канал">${icon("plus")}</button>
         </div>
         <div class="chat-tabs" role="tablist" aria-label="Фильтр чатов">
           <button type="button" class="chat-tab" role="tab" aria-selected="${state.chatFilter === "all"}" data-act="chat-filter" data-v="all">Все${allUnread ? `<span class="chat-tab-n">${allUnread}</span>` : ""}</button>

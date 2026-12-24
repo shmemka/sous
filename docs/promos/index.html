@@ -465,7 +465,7 @@ function headAction() {
     return `<a class="btn" href="${pageHref("/promos/my")}">${icon("qr")}Мои коды</a>`;
   }
   if (state.role === "supplier") return "";
-  return `<button class="btn" data-act="create">${icon("plus")}Создать</button>`;
+  return `<button class="btn primary" data-act="create">${icon("plus")}Создать</button>`;
 }
 
 function roleNote() {
