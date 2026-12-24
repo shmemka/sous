@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Заявки на закупку · СОУС</title>
-<meta name="description" content="Доска заявок на закупку для студий и сервисов в СОУС: публикация запроса, предложения поставщиков и выбор лучшей цены">
+<meta name="description" content="Доска заявок на закупку для автомоек, детейлинга и автосервисов в СОУС: публикация запроса, предложения поставщиков и выбор лучшей цены">
 <link rel="icon" type="image/png" href="../assets/logo.png?v=20261214v102">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .head-row h1{margin:0}
@@ -41,7 +41,7 @@
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 /* =========================================================
    Заявки на закупку: доска (#/), создание (#/new) и тендер (#/v/id)
@@ -66,10 +66,10 @@ const BASE_REQUESTS = [
     daysLeft: 4,
     daysAgo: 0,
     status: "open",
-    desc: "Нужен оригинал с паспортами безопасности и документами для юрлица. Доставка до студии или самовывоз по Москве.",
+    desc: "Нужен оригинал с паспортами безопасности и документами для юрлица. Доставка до объекта или самовывоз по Москве.",
     offers: [
       { id: "off-1", supplier: "Koch Chemie Россия", verified: true, rating: "10", price: 1850, deliveryDays: 2, minQty: 5, msg: "Оригинал со склада в Москве, документы и ЭДО, доставка бесплатно", chosen: false },
-      { id: "off-2", supplier: "Shine Systems", verified: true, rating: "10", price: 1790, deliveryDays: 3, minQty: 10, msg: "Отгрузим партией 20 л с отсрочкой 5 дней для постоянных студий", chosen: false }
+      { id: "off-2", supplier: "Shine Systems", verified: true, rating: "10", price: 1790, deliveryDays: 3, minQty: 10, msg: "Отгрузим партией 20 л с отсрочкой 5 дней для постоянных клиентов", chosen: false }
     ]
   },
   {
@@ -326,7 +326,7 @@ function newView() {
   document.body.className = "detail-page";
   document.title = "Запросить товар · СОУС";
   if (!["guest", "client", "employer"].includes(state.role)) {
-    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все заявки на закупку</a><div class="empty"><h3>Запрос товара доступен автовладельцам и студиям</h3><p>Поставщики предлагают условия по открытым запросам или создают партии в коллективных закупках</p>${state.role === "supplier" ? `<a class="btn primary" href="${pageHref("/purchases/new")}">Предложить партию</a>` : `<a class="btn primary" href="#/">К заявкам на закупку</a>`}</div></div>`;
+    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все заявки на закупку</a><div class="empty"><h3>Запрос товара доступен автовладельцам и компаниям</h3><p>Поставщики предлагают условия по открытым запросам или создают партии в коллективных закупках</p>${state.role === "supplier" ? `<a class="btn primary" href="${pageHref("/purchases/new")}">Предложить партию</a>` : `<a class="btn primary" href="#/">К заявкам на закупку</a>`}</div></div>`;
   }
   const guest = state.role === "guest";
   const d = state.draft;
@@ -443,7 +443,7 @@ function detailView(id) {
       <aside class="aside">
         ${card}
         <section class="panel org-card">
-          <div class="d-org"><span class="tile">${initials(r.org)}</span><div><b>${esc(r.org)}</b><span>${r.authorRole === "client" ? "Автовладелец, заказчик" : "Студия, заказчик"}</span></div></div>
+          <div class="d-org"><span class="tile">${initials(r.org)}</span><div><b>${esc(r.org)}</b><span>${r.authorRole === "client" ? "Автовладелец, заказчик" : "Компания, заказчик"}</span></div></div>
           <div class="org-line"><span>Город</span><b>${esc(r.city)}</b></div>
           <div class="org-line"><span>Предложений</span><b class="num">${r.offers.length}</b></div>
         </section>
@@ -595,7 +595,7 @@ const PAGE = {
   roleHints: {
     guest: "просмотр и черновик запроса",
     client: "запросы товаров и выбор поставщика",
-    employer: "запросы товаров для студии и выбор поставщика",
+    employer: "запросы товаров для компании и выбор поставщика",
     supplier: "предложения условий на запросы",
   },
   actions: {

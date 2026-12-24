@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .auth-page main{padding-bottom:0}
@@ -199,14 +199,14 @@
 <div id="toast-root" class="toasts" aria-live="polite"></div>
 <div id="proto-root"></div>
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 const ROLES_LIST = [
   ["", "Выберите роль", "Укажите задачу, чтобы настроить личный кабинет"],
-  ["employer", "Руководитель", "Размещение вакансий, поиск мастеров и смен для студии"],
+  ["employer", "Руководитель", "Размещение вакансий, поиск мастеров и смен для компании"],
   ["worker", "Специалист", "Отклик на вакансии, разовые подмены и создание резюме"],
-  ["client", "Автовладелец", "Заявки на услуги для авто, подбор студии и скидки"],
-  ["supplier", "Поставщик", "Просмотр заявок студий на товары, предложения и партии"],
+  ["client", "Автовладелец", "Заявки на услуги для авто, подбор исполнителей и скидки"],
+  ["supplier", "Поставщик", "Просмотр заявок компаний на товары, предложения и партии"],
   ["partner", "Партнёр", "Запуск акций по QR-кодам и программ лояльности"],
 ];
 const VALID_ROLES = new Set(["employer", "worker", "client", "supplier", "partner"]);
@@ -215,8 +215,8 @@ const ORG_ROLES = new Set(["employer", "supplier", "partner"]);
 const ROLE_FIRST_STEP = {
   employer: "Первый шаг после входа: разместите вакансию или найдите мастера на смену.",
   worker: "Первый шаг после входа: заполните резюме или откликнитесь на открытую вакансию.",
-  client: "Первый шаг после входа: оставьте заявку на услугу или выберите студию на карте.",
-  supplier: "Первый шаг после входа: откройте заявки студий на материалы и отправьте предложение.",
+  client: "Первый шаг после входа: оставьте заявку на услугу или выберите исполнителя на карте.",
+  supplier: "Первый шаг после входа: откройте заявки компаний на материалы и отправьте предложение.",
   partner: "Первый шаг после входа: создайте акцию или скидку по QR-коду.",
 };
 
@@ -224,7 +224,7 @@ const NEXT_BY_ROLE = {
   employer: ["/vacancies", "Перейти к вакансиям"],
   worker: ["/resume/new", "Создать резюме"],
   client: ["/orders", "Создать заявку на услугу"],
-  supplier: ["/supply-requests", "Смотреть заявки студий"],
+  supplier: ["/supply-requests", "Смотреть заявки на закупку"],
   partner: ["/promos", "Создать акцию"],
 };
 

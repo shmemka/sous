@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .bl-head-in{padding:14px 0 8px;gap:10px}
@@ -77,17 +77,17 @@
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 const BL_ROLES = [
   ["all", "Нарушители"],
-  ["employer", "Руководители и студии"],
+  ["employer", "Руководители и компании"],
   ["client", "Автовладельцы"],
   ["worker", "Специалисты"],
   ["supplier", "Поставщики"]
 ];
 const ROLE_LABELS = {
-  employer: "Руководители и студии",
+  employer: "Руководители и компании",
   client: "Автовладельцы",
   worker: "Специалисты",
   supplier: "Поставщики"
@@ -114,12 +114,12 @@ let ENTRIES = [
     reports: 4,
     amount: "64 000 ₽",
     summary: "Отгрузка рулонов без заводской маркировки под видом брендового полиуретана. После установки клеевой слой мутнеет через две недели.",
-    evidence: "Счета-фактуры, фото упаковки и 4 независимых обращения студий"
+    evidence: "Счета-фактуры, фото упаковки и 4 независимых обращения компаний"
   },
   {
     id: "bl-2",
     role: "employer",
-    subject: "Студия «АвтоБлеск Юг»",
+    subject: "Компания «АвтоБлеск Юг»",
     identifier: "Казань, ул. Аделя Кутуя",
     city: "Казань",
     reason: "Неоплата смен",
@@ -159,7 +159,7 @@ let ENTRIES = [
     reports: 3,
     amount: "31 000 ₽",
     summary: "Забрал оплату наличными за две химчистки и полировальную машинку, не закрыл смену и заблокировал контакты администратора.",
-    evidence: "Акт инвентаризации, смена в табеле и подтверждения двух студий"
+    evidence: "Акт инвентаризации, смена в табеле и подтверждения двух компаний"
   },
   {
     id: "bl-5",
@@ -219,7 +219,7 @@ let ENTRIES = [
     reports: 5,
     amount: "118 000 ₽",
     summary: "Систематическая неоплата выполненных подрядных работ по предпродажной подготовке автомобилей по постоплатным договорам.",
-    evidence: "Акты приёмки без оплаты, 5 подтверждений от студий"
+    evidence: "Акты приёмки без оплаты, 5 подтверждений от компаний"
   }
 ];
 
@@ -245,7 +245,7 @@ Object.assign(state, {
 function searchPlaceholder(role) {
   if (role === "client") return "Госномер авто или ID клиента (например, А742МР или #CL-4082)";
   if (role === "worker") return "Личный ID сотрудника (например, #SP-1847)";
-  if (role === "employer") return "Название компании или студии";
+  if (role === "employer") return "Название компании или автосервиса";
   if (role === "supplier") return "Название поставщика или ИНН";
   return "Номер авто, личный ID или название компании";
 }
@@ -254,7 +254,7 @@ function addSubjectMeta(role) {
   if (role === "client") return ["Госномер автомобиля или ID клиента (без ФИО)", "Например, Авто А742МР 77, ID #CL-4082"];
   if (role === "worker") return ["Личный ID сотрудника в СОУС (без ФИО)", "Например, ID #SP-1847"];
   if (role === "supplier") return ["Название поставщика или бренда (без ФИО)", "Например, ООО «Полимер-Трейд»"];
-  return ["Название компании или студии", "Например, Студия «АвтоБлеск»"];
+  return ["Название компании или автосервиса", "Например, «АвтоБлеск»"];
 }
 
 function filtered() {

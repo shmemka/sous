@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>СОУС | Экосистема сферы автоуслуг : Детейлинг. Автомойка. Автосервис</title>
-<meta name="description" content="Заявки на услуги, вакансии и смены, оптовые закупки и проверенные студии на карте. Экосистема для автовладельцев, студий, мастеров и поставщиков.">
+<meta name="description" content="Заявки на услуги, вакансии и смены, оптовые закупки и проверенные компании на карте. Экосистема для автовладельцев, компаний, мастеров и поставщиков.">
 <link rel="icon" type="image/png" href="assets/logo.png?v=20261214v102">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark";}catch(e){}</script>
 <style>
 /* ==========================================================================
@@ -17,35 +17,36 @@
    ========================================================================== */
 :root {
   /* Скругления (отступы --sp-* и палитра берутся из shared/sous.css) */
-  --rad-sm: 9px;
-  --rad-md: 11px;
-  --rad-lg: 18px;
-  --rad-xl: 22px;
-  --rad-2xl: 26px;
+  --rad-sm: 10px;
+  --rad-md: 14px;
+  --rad-lg: 16px;
+  --rad-xl: 20px;
+  --rad-2xl: 22px;
 
-  /* Тёплая тёмная палитра СОУС (единый источник из sous.css) */
+  /* Коньячная палитра СОУС Финал / Тёмный дашборд (единый источник из sous.css) */
   --s-bg: var(--bg);
   --s-footer: var(--sunken);
   --s-surf: var(--surface);
-  --s-surf-2: var(--surface-2);
-  --s-surf-3: var(--surface-hover);
+  --s-surf-2: #1e130e;
+  --s-surf-3: #281912;
+  --s-card-active: linear-gradient(135deg, rgba(255, 112, 51, 0.34) 0%, rgba(255, 112, 51, 0.18) 65%, #2f1b11 100%);
   --s-ink: var(--text);
   --s-ink-2: var(--text-2);
   --s-ink-3: var(--text-3);
   --s-accent: var(--primary);
   --s-accent-soft: var(--primary-hover);
-  --s-accent-bright: #ffae75;
+  --s-accent-bright: #ffaa72;
   --s-border: var(--line);
-  --s-inset: rgba(255, 226, 198, 0.08);
+  --s-inset: var(--edge-top);
 
   /* Фирменные градиенты */
   --grad-warm: var(--accent-fill);
   --grad-text: linear-gradient(100deg, #ffe0c2 0%, #ff8c47 35%, #eb551a 65%, #ffd7b3 100%);
-  --grad-role-hero: linear-gradient(145deg, #ff813e 0%, #e04d14 58%, #9e2d08 100%);
-  --grad-all-btn: linear-gradient(135deg, #b54516 0%, #8a310d 100%);
-  --grad-all-btn-hover: linear-gradient(135deg, #c74d1a 0%, #9b3810 100%);
-  --grad-shield: linear-gradient(155deg, #2f180c 0%, #6d2c0e 58%, #ba4212 100%);
-  --grad-cta: linear-gradient(128deg, #2d160b 0%, #993910 52%, #ff7a36 100%);
+  --grad-role-hero: linear-gradient(145deg, #f26c29 0%, #d9460e 56%, #992a06 100%);
+  --grad-all-btn: linear-gradient(180deg, #c74a15 0%, #9b350b 100%);
+  --grad-all-btn-hover: linear-gradient(180deg, #d85219 0%, #ab3c0d 100%);
+  --grad-shield: linear-gradient(155deg, #2b1308 0%, #66260b 58%, #b03a0e 100%);
+  --grad-cta: linear-gradient(128deg, #271208 0%, #8f320c 52%, #e85f20 100%);
 
   /* Кривые и длительности анимаций */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -68,8 +69,31 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 body::before {
-  background: radial-gradient(78% 44% at 50% -6%, rgba(255, 134, 66, 0.20) 0%, rgba(235, 86, 26, 0.065) 46%, transparent 78%);
   animation: hdLightBreathe 18s ease-in-out infinite;
+}
+
+/* Янтарный верхний контур в стиле СОУС Финал на всех карточках и кнопках главной */
+:is(.s-role-tab, .s-stage-shell, .s-tile, .s-tcard, .s-dcard, .s-trust-item, .s-faq details, .hd-more) {
+  position: relative;
+}
+:is(.s-role-tab, .s-stage-shell, .s-tile, .s-tcard, .s-dcard, .s-trust-item, .s-faq details, .hd-more)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--edge-top) 0%, var(--edge-mid) 45%, transparent 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: background 0.18s var(--ease-out);
+}
+:is(.s-role-tab, .s-tile, .s-tcard, .s-dcard, .s-trust-item, .s-faq details, .hd-more):hover::before {
+  background: linear-gradient(180deg, var(--edge-hover-top) 0%, var(--edge-hover-mid) 50%, transparent 100%);
+}
+.s-role-tab[aria-selected="true"]::before {
+  background: linear-gradient(180deg, var(--edge-hover-top) 0%, var(--edge-hover-mid) 50%, transparent 100%);
 }
 
 /* Однотонный навбар и футер в едином тоне страницы */
@@ -235,44 +259,36 @@ body::before {
   animation: hdHeroIn 1750ms var(--ease-out) 220ms backwards;
 }
 
-/* Основная сцена ролей */
-.s-stage-shell {
-  border-radius: var(--rad-2xl);
-  padding: clamp(16px, 2.6vw, 28px);
-  background:
-    radial-gradient(60% 70% at 50% 0%, rgba(255, 134, 66, 0.14), transparent 62%),
-    linear-gradient(180deg, rgba(44, 34, 28, 0.94), rgba(29, 23, 19, 0.98));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 218, 184, 0.14),
-    0 28px 72px rgba(0, 0, 0, 0.36);
+/* Блок 5 кнопок ролей и «Все разделы платформы» прямо на основном фоне, без общей подложки */
+.s-role-controls {
   scroll-margin-top: 80px;
-  animation: hdHeroIn 1900ms var(--ease-out) 360ms backwards;
+  animation: hdHeroIn 1820ms var(--ease-out) 300ms backwards;
 }
 .s-stage-label {
   margin: 0 0 var(--sp-3);
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--s-ink-2);
   text-align: center;
 }
 
-/* Все 5 ролей видны одновременно, без горизонтального свайпа */
+/* Все 5 ролей видны одновременно в стиле Тёмного дашборда (без оранжевой заливки) */
 .s-role-tabs {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--sp-2);
+  gap: 10px;
 }
 .s-role-tab {
   position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  min-height: 52px;
+  min-height: 54px;
   padding: var(--sp-3) var(--sp-3);
   border-radius: var(--rad-md);
   background: var(--s-surf-2);
-  box-shadow: inset 0 1px 0 var(--s-inset);
   color: var(--s-ink);
   font-size: 14px;
   font-weight: 600;
@@ -280,7 +296,7 @@ body::before {
   text-align: left;
   cursor: pointer;
   transition:
-    background-color var(--dur-hover) var(--ease-out),
+    background var(--dur-hover) var(--ease-out),
     color var(--dur-hover) var(--ease-out),
     transform var(--dur-hover) var(--ease-out),
     box-shadow var(--dur-hover) var(--ease-out);
@@ -290,12 +306,12 @@ body::before {
   align-items: center;
   justify-content: center;
   flex: none;
-  color: var(--s-accent-soft);
+  color: var(--s-accent);
   transition: color var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out);
 }
 .s-role-tab .s-role-ic .icon {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
 }
 .s-role-tab:hover {
   background: var(--s-surf-3);
@@ -304,18 +320,18 @@ body::before {
   transform: scale(0.98);
 }
 .s-role-tab[aria-selected="true"] {
-  background: var(--grad-warm);
-  color: #ffffff;
+  background: var(--s-card-active);
+  color: var(--s-ink);
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    inset 0 0 0 1.5px rgba(255, 112, 51, 0.72),
+    0 6px 18px rgba(255, 108, 42, 0.16);
 }
 .s-role-tab[aria-selected="true"] .s-role-ic {
-  color: #ffffff;
-  transform: scale(1.08);
+  color: var(--s-accent);
+  transform: scale(1.06);
 }
 
-/* Длинная залитая кнопка «Все разделы платформы» под блоком 5 ролей */
+/* Длинная залитая кнопка «Все разделы платформы» под блоком 5 ролей, без подложки */
 .s-all-sections-btn {
   position: relative;
   overflow: hidden;
@@ -325,20 +341,20 @@ body::before {
   gap: var(--sp-3);
   width: 100%;
   min-height: 48px;
-  margin: var(--sp-3) 0 var(--sp-5);
+  margin: var(--sp-3) 0 var(--sp-4);
   padding: var(--sp-3) var(--sp-5);
   border-radius: var(--rad-md);
   background: var(--grad-all-btn);
   box-shadow:
-    inset 0 1px 0 rgba(255, 214, 178, 0.22),
-    inset 0 0 0 1px rgba(255, 160, 102, 0.18),
-    0 2px 8px rgba(0, 0, 0, 0.22);
+    inset 0 1px 0 rgba(255, 224, 194, 0.34),
+    inset 0 0 0 1px rgba(255, 168, 112, 0.22),
+    0 4px 14px rgba(217, 65, 10, 0.20);
   color: #ffffff;
   font-size: 14.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
   transition:
-    background-color var(--dur-hover) var(--ease-out),
+    background var(--dur-hover) var(--ease-out),
     filter var(--dur-hover) var(--ease-out),
     transform var(--dur-hover) var(--ease-out),
     box-shadow var(--dur-hover) var(--ease-out);
@@ -356,7 +372,7 @@ body::before {
   width: 18px;
   height: 18px;
   flex: none;
-  color: rgba(255, 240, 226, 0.92);
+  color: rgba(255, 240, 226, 0.94);
 }
 .s-all-sections-arr {
   display: inline-flex;
@@ -367,9 +383,9 @@ body::before {
   .s-all-sections-btn:hover {
     background: var(--grad-all-btn-hover);
     box-shadow:
-      inset 0 1px 0 rgba(255, 224, 194, 0.28),
-      inset 0 0 0 1px rgba(255, 172, 120, 0.28),
-      0 4px 12px rgba(0, 0, 0, 0.26);
+      inset 0 1px 0 rgba(255, 230, 204, 0.40),
+      inset 0 0 0 1px rgba(255, 182, 130, 0.30),
+      0 6px 18px rgba(217, 65, 10, 0.26);
   }
   .s-all-sections-btn:hover::before {
     transform: translate3d(130%, 0, 0);
@@ -380,6 +396,17 @@ body::before {
 }
 .s-all-sections-btn:active {
   transform: scale(0.99);
+}
+
+/* Подложка начинается ТОЛЬКО с блока выбранной роли (оранжевая карточка + 4 плитки) */
+.s-stage-shell {
+  border-radius: var(--rad-2xl);
+  padding: clamp(16px, 2.2vw, 24px);
+  background:
+    radial-gradient(60% 70% at 50% 0%, rgba(255, 112, 51, 0.12), transparent 64%),
+    linear-gradient(180deg, rgba(28, 16, 11, 0.96), rgba(18, 10, 7, 0.99));
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+  animation: hdHeroIn 1920ms var(--ease-out) 380ms backwards;
 }
 
 /* Асимметричная сетка выбранной роли: фирменная оранжевая карточка + 4 плитки действий */
@@ -521,7 +548,6 @@ body::before {
   padding: var(--sp-5);
   border-radius: var(--rad-lg);
   background: var(--s-surf-2);
-  box-shadow: inset 0 1px 0 var(--s-inset);
   transition:
     background-color var(--dur-hover) var(--ease-out),
     transform var(--dur-hover) var(--ease-out);
@@ -622,24 +648,18 @@ body::before {
   position: relative;
   padding: var(--sp-7) var(--sp-6);
   border-radius: var(--rad-xl);
-  background: var(--s-surf);
-  box-shadow: inset 0 1px 0 var(--s-inset);
+  background: linear-gradient(155deg, rgba(255, 108, 42, 0.08) 0%, rgba(24, 13, 8, 0.96) 62%);
   transition:
-    background-color var(--dur-hover) var(--ease-out),
+    background var(--dur-hover) var(--ease-out),
     transform var(--dur-hover) var(--ease-out);
 }
 .s-tcard:nth-child(2) {
   margin-top: var(--sp-7);
-  background:
-    linear-gradient(150deg, rgba(255, 148, 82, 0.06) 0%, rgba(245, 114, 48, 0.025) 45%, rgba(235, 92, 32, 0) 100%),
-    var(--s-surf);
+  background: linear-gradient(150deg, rgba(255, 118, 52, 0.12) 0%, rgba(26, 14, 9, 0.96) 60%);
 }
 .s-tcard:nth-child(3) {
   margin-top: 56px;
-  background:
-    linear-gradient(135deg, rgba(255, 148, 82, 0.13) 0%, rgba(245, 114, 48, 0.07) 32%, rgba(235, 92, 32, 0.025) 64%, rgba(235, 92, 32, 0) 100%),
-    var(--s-surf-2);
-  box-shadow: inset 0 1px 0 rgba(255, 224, 198, 0.15);
+  background: linear-gradient(142deg, rgba(255, 126, 58, 0.17) 0%, rgba(30, 17, 11, 0.98) 58%);
 }
 .s-tcard:hover {
   transform: translateY(-3px);
@@ -730,10 +750,9 @@ body::before {
   min-height: 152px;
   padding: var(--sp-6);
   border-radius: var(--rad-xl);
-  background: var(--s-surf);
-  box-shadow: inset 0 1px 0 var(--s-inset);
+  background: linear-gradient(155deg, rgba(255, 108, 42, 0.09) 0%, rgba(24, 13, 8, 0.96) 60%);
   transition:
-    background-color var(--dur-hover) var(--ease-out),
+    background var(--dur-hover) var(--ease-out),
     transform var(--dur-hover) var(--ease-out);
   animation: hdEnter var(--dur-panel) var(--ease-out) backwards;
 }
@@ -745,16 +764,13 @@ body::before {
   display: none;
 }
 .s-dcard:hover {
-  background: var(--s-surf-2);
+  background: linear-gradient(155deg, rgba(255, 118, 52, 0.15) 0%, rgba(34, 18, 11, 0.98) 60%);
   transform: translateY(-2px);
 }
 .s-dcard.is-feat {
   grid-column: 1 / -1;
   min-height: 176px;
-  background:
-    linear-gradient(132deg, rgba(255, 152, 88, 0.12) 0%, rgba(242, 112, 46, 0.06) 34%, rgba(235, 92, 32, 0.02) 68%, rgba(235, 92, 32, 0) 100%),
-    var(--s-surf-2);
-  box-shadow: inset 0 1px 0 rgba(255, 226, 198, 0.14);
+  background: linear-gradient(140deg, rgba(255, 124, 54, 0.17) 0%, rgba(28, 15, 10, 0.98) 58%);
 }
 .s-dcard-top {
   display: flex;
@@ -892,8 +908,7 @@ body::before {
 .s-trust-item {
   padding: var(--sp-6) var(--sp-5);
   border-radius: var(--rad-xl);
-  background: var(--s-surf);
-  box-shadow: inset 0 1px 0 var(--s-inset);
+  background: linear-gradient(155deg, rgba(255, 108, 42, 0.08) 0%, rgba(24, 13, 8, 0.96) 62%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -949,13 +964,10 @@ body::before {
   border-radius: var(--rad-lg);
   padding: 0 var(--sp-6);
   background: var(--s-surf);
-  box-shadow: inset 0 1px 0 var(--s-inset);
   transition: background-color var(--dur-hover) var(--ease-out);
 }
 .s-faq details[open] {
-  background:
-    linear-gradient(125deg, rgba(255, 148, 82, 0.08) 0%, rgba(235, 92, 32, 0.02) 55%, rgba(235, 92, 32, 0) 100%),
-    var(--s-surf-2);
+  background: linear-gradient(140deg, rgba(255, 116, 48, 0.12) 0%, rgba(28, 16, 11, 0.98) 60%);
 }
 .s-faq summary {
   display: flex;
@@ -1091,6 +1103,7 @@ html[data-theme="light"] {
   --s-surf: #ffffff;
   --s-surf-2: #f4f3f1;
   --s-surf-3: #eceae7;
+  --s-card-active: linear-gradient(135deg, rgba(217, 65, 10, 0.18) 0%, rgba(217, 65, 10, 0.08) 65%, #fff6f1 100%);
   --s-ink: #161413;
   --s-ink-2: #4c4845;
   --s-ink-3: #6e6864;
@@ -1099,6 +1112,9 @@ html[data-theme="light"] {
   --s-accent-bright: #b83406;
   --s-border: rgba(24, 26, 32, 0.09);
   --s-inset: rgba(24, 26, 32, 0.07);
+}
+html[data-theme="light"] :is(.s-role-tab, .s-stage-shell, .s-tile, .s-tcard, .s-dcard, .s-trust-item, .s-faq details, .hd-more)::before {
+  display: none;
 }
 html[data-theme="light"] body::before,
 html[data-theme="light"] .s-spot::after {
@@ -1126,17 +1142,20 @@ html[data-theme="light"] .s-stage-shell {
     inset 0 0 0 1px rgba(24, 26, 32, 0.08);
 }
 html[data-theme="light"] .s-role-tab {
-  background: var(--s-surf-2);
-  box-shadow: inset 0 0 0 1px rgba(24, 26, 32, 0.08);
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(26, 20, 17, 0.06), inset 0 0 0 1px rgba(24, 26, 32, 0.08);
   color: var(--s-ink);
 }
 html[data-theme="light"] .s-role-tab:hover {
-  background: var(--s-surf-3);
+  background: #f5efea;
 }
 html[data-theme="light"] .s-role-tab[aria-selected="true"] {
-  background: var(--s-ink);
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(24, 26, 32, 0.14);
+  background: var(--s-card-active);
+  color: var(--s-ink);
+  box-shadow: inset 0 0 0 1.5px rgba(217, 65, 10, 0.55), 0 4px 14px rgba(217, 65, 10, 0.12);
+}
+html[data-theme="light"] .s-role-tab[aria-selected="true"] .s-role-ic {
+  color: var(--s-accent);
 }
 html[data-theme="light"] .s-all-sections-btn {
   background: #9a3412;
@@ -1477,7 +1496,7 @@ html[data-theme="light"] .hd-more:hover {
         <p class="s-lead">Объединяющая автовладельцев, руководителей, работодателей, мастеров, сотрудников, поставщиков и партнёров. Заявки на услуги, работа, закупки и проверенные компании в одном месте.</p>
       </div>
 
-      <div class="s-stage-shell" id="roles">
+      <div class="s-role-controls" id="roles">
         <p class="s-stage-label" id="roles-label">Выберите вашу роль</p>
 
         <div class="s-role-tabs" role="tablist" aria-labelledby="roles-label">
@@ -1508,14 +1527,16 @@ html[data-theme="light"] .hd-more:hover {
           <span>Все разделы платформы</span>
           <span class="s-all-sections-arr" aria-hidden="true"><svg class="icon"><use href="#i-down"/></svg></span>
         </a>
+      </div>
 
+      <div class="s-stage-shell" id="roles-stage">
         <!-- Панель: Руководитель -->
         <div class="s-role-grid" role="tabpanel" id="p-biz" aria-labelledby="t-biz" data-hd-panel="biz">
           <div class="s-role-hero-card">
             <div class="s-watermark" aria-hidden="true"><svg class="icon"><use href="#i-store"/></svg></div>
             <div>
               <h3>Руководитель</h3>
-              <p>Мастера на смену, клиенты из заявок, закупки и прогноз спроса в одном кабинете</p>
+              <p>Подбор мастеров, клиенты из заявок, закупки и учёт расхода химии в одном кабинете</p>
             </div>
             <div class="s-role-hero-acts">
               <a class="s-white-pill" href="vacancies/#/new"><span>Разместить вакансию</span><span aria-hidden="true">→</span></a>
@@ -1525,19 +1546,19 @@ html[data-theme="light"] .hd-more:hover {
           <div class="s-sub-tiles">
             <a class="s-tile s-spot" href="gigs/#/new">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Найти подмену</b><small>Мастер на горящую смену</small></div>
+              <div><b>Найти мастера на смену</b><small>Срочная подмена в график</small></div>
             </a>
             <a class="s-tile s-spot" href="specialists/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-users"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>База специалистов</b><small>Резюме и сертификаты</small></div>
+              <div><b>База специалистов</b><small>Резюме и квалификация</small></div>
             </a>
             <a class="s-tile s-spot" href="orders/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-order"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Заявки клиентов</b><small>Предложите свою цену</small></div>
+              <div><b>Заявки автовладельцев</b><small>Откликайтесь со своей ценой</small></div>
             </a>
             <a class="s-tile s-spot" href="calculator/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-calc"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Калькулятор химии</b><small>Расчёт на авто и месяц</small></div>
+              <div><b>Калькулятор расхода</b><small>Расчёт химии на месяц или на одно авто</small></div>
             </a>
           </div>
         </div>
@@ -1548,29 +1569,29 @@ html[data-theme="light"] .hd-more:hover {
             <div class="s-watermark" aria-hidden="true"><svg class="icon"><use href="#i-car"/></svg></div>
             <div>
               <h3>Автовладелец</h3>
-              <p>Проверенные студии рядом, прямые заявки с ценой и скидки по QR</p>
+              <p>Надёжные компании рядом, прямые заявки на обслуживание и скидки по QR-коду</p>
             </div>
             <div class="s-role-hero-acts">
-              <a class="s-white-pill" href="orders/#/new"><span>Создать заявку</span><span aria-hidden="true">→</span></a>
+              <a class="s-white-pill" href="orders/#/new"><span>Создать заявку на услугу</span><span aria-hidden="true">→</span></a>
               <a class="s-glass-pill" href="login/?role=client#/register">Войти как автовладелец</a>
             </div>
           </div>
           <div class="s-sub-tiles">
             <a class="s-tile s-spot" href="sous-map/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-pin"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Исполнители на карте</b><small>Рейтинг и отзывы рядом</small></div>
+              <div><b>Исполнители на карте</b><small>Репутация и отзывы</small></div>
             </a>
             <a class="s-tile s-spot" href="companies/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Каталог студий</b><small>Проверенная база</small></div>
+              <div><b>Каталог исполнителей</b><small>Надёжная база</small></div>
             </a>
             <a class="s-tile s-spot" href="promos/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-tag"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Акции и скидки</b><small>Промокоды по QR</small></div>
+              <div><b>Акции и скидки</b><small>Скидки и кросс-промо на локации</small></div>
             </a>
             <a class="s-tile s-spot" href="orders/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-doc"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Мои заявки</b><small>Статус и отклики</small></div>
+              <div><b>Мои заявки</b><small>Отклики исполнителей</small></div>
             </a>
           </div>
         </div>
@@ -1591,11 +1612,11 @@ html[data-theme="light"] .hd-more:hover {
           <div class="s-sub-tiles">
             <a class="s-tile s-spot" href="gigs/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Взять подмену</b><small>Расчёт в конце смены</small></div>
+              <div><b>Взять подменную смену</b><small>Расчёт в конце дня</small></div>
             </a>
             <a class="s-tile s-spot" href="resume/#/new">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-doc"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Создать резюме</b><small>Его увидят студии</small></div>
+              <div><b>Создать резюме</b><small>Его увидят работодатели</small></div>
             </a>
             <a class="s-tile s-spot" href="orders/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-order"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
@@ -1614,7 +1635,7 @@ html[data-theme="light"] .hd-more:hover {
             <div class="s-watermark" aria-hidden="true"><svg class="icon"><use href="#i-box"/></svg></div>
             <div>
               <h3>Поставщик</h3>
-              <p>Прямые запросы студий на материалы и сбор коллективных оптовых партий</p>
+              <p>Прямые запросы исполнителей на материалы и сбор коллективных оптовых партий</p>
             </div>
             <div class="s-role-hero-acts">
               <a class="s-white-pill" href="supply-requests/"><span>Заявки на закупку</span><span aria-hidden="true">→</span></a>
@@ -1624,19 +1645,19 @@ html[data-theme="light"] .hd-more:hover {
           <div class="s-sub-tiles">
             <a class="s-tile s-spot" href="purchases/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-box"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Предложить опт</b><small>Собрать коллективную партию</small></div>
+              <div><b>Предложить оптовую партию</b><small>Коллективная закупка</small></div>
             </a>
             <a class="s-tile s-spot" href="suppliers/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-cart"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Каталог поставщиков</b><small>Ваша витрина и прайс</small></div>
+              <div><b>Каталог поставщиков</b><small>Ваша карточка и прайс</small></div>
             </a>
             <a class="s-tile s-spot" href="analytics/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-chart"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Аналитика спроса</b><small>Данные по районам</small></div>
+              <div><b>Аналитика спроса</b><small>По районам</small></div>
             </a>
             <a class="s-tile s-spot" href="promos/#/new">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-tag"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Создать акцию</b><small>Спецусловия для студий</small></div>
+              <div><b>Создать акцию</b><small>Предложение для исполнителей</small></div>
             </a>
           </div>
         </div>
@@ -1647,7 +1668,7 @@ html[data-theme="light"] .hd-more:hover {
             <div class="s-watermark" aria-hidden="true"><svg class="icon"><use href="#i-puzzle"/></svg></div>
             <div>
               <h3>Партнёр другой сферы</h3>
-              <p>QR-скидки и кросс-промо для автовладельцев рядом с вашей локацией</p>
+              <p>Кофейни, фитнес, салоны и другие бизнесы запускают акции для автовладельцев</p>
             </div>
             <div class="s-role-hero-acts">
               <a class="s-white-pill" href="promos/#/new"><span>Разместить промокод</span><span aria-hidden="true">→</span></a>
@@ -1657,15 +1678,15 @@ html[data-theme="light"] .hd-more:hover {
           <div class="s-sub-tiles">
             <a class="s-tile s-spot" href="promos/#/new">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-percent"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Создать кросс-промо</b><small>Совместная акция со студиями</small></div>
+              <div><b>Создать кросс-промо</b><small>Предложить исполнителям акцию на локации</small></div>
             </a>
             <a class="s-tile s-spot" href="contacts/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-chat"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Обсудить партнёрство</b><small>Связаться с командой</small></div>
+              <div><b>Обсудить сотрудничество</b><small>Контакты сообщества</small></div>
             </a>
             <a class="s-tile s-spot" href="promos/">
               <div class="s-tile-top"><span class="s-tile-ic" aria-hidden="true"><svg class="icon"><use href="#i-tag"/></svg></span><span class="s-tile-arr" aria-hidden="true">→</span></div>
-              <div><b>Акции участников</b><small>Посмотреть примеры</small></div>
+              <div><b>Акции участников</b><small>Что уже предлагают</small></div>
             </a>
           </div>
         </div>
@@ -1723,21 +1744,21 @@ html[data-theme="light"] .hd-more:hover {
           </a>
           <a class="s-dcard s-spot" href="specialists/" data-cat-item="work">
             <div class="s-dcard-top"><span class="s-dcard-ic" aria-hidden="true"><svg class="icon"><use href="#i-users"/></svg></span><span class="s-dcard-go">Открыть →</span></div>
-            <div><b>Специалисты</b><small>Резюме с опытом и сертификатами</small></div>
+            <div><b>Специалисты и резюме</b><small>Мастера с подтверждённым опытом</small></div>
           </a>
           <a class="s-dcard s-spot" href="gigs/" data-cat-item="work">
             <div class="s-dcard-top"><span class="s-dcard-ic" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span><span class="s-dcard-go">Открыть →</span></div>
-            <div><b>Подмены</b><small>Срочные смены с оплатой в тот же день</small></div>
+            <div><b>Подработки и подмены</b><small>Смены с оплатой в тот же день</small></div>
           </a>
 
           <!-- Автовладельцам -->
           <a class="s-dcard s-spot is-feat" href="orders/" data-cat-item="owners" hidden>
             <div class="s-dcard-top"><span class="s-dcard-ic" aria-hidden="true"><svg class="icon"><use href="#i-order"/></svg></span><span class="s-dcard-go">Открыть →</span></div>
-            <div><b>Заявки на услуги</b><small>Студии откликаются со своей ценой</small></div>
+            <div><b>Заявки на услуги</b><small>Исполнители откликаются со своей ценой</small></div>
           </a>
           <a class="s-dcard s-spot" href="promos/" data-cat-item="owners" hidden>
             <div class="s-dcard-top"><span class="s-dcard-ic" aria-hidden="true"><svg class="icon"><use href="#i-tag"/></svg></span><span class="s-dcard-go">Открыть →</span></div>
-            <div><b>Акции и скидки</b><small>Скидки и кросс-промо по QR</small></div>
+            <div><b>Акции и скидки</b><small>Скидки и кросс-промо по QR-коду</small></div>
           </a>
           <a class="s-dcard s-spot" href="companies/" data-cat-item="owners" hidden>
             <div class="s-dcard-top"><span class="s-dcard-ic" aria-hidden="true"><svg class="icon"><use href="#i-store"/></svg></span><span class="s-dcard-go">Открыть →</span></div>
@@ -1745,31 +1766,31 @@ html[data-theme="light"] .hd-more:hover {
           </a>
           <a class="s-dcard s-spot" href="sous-map/" data-cat-item="owners" hidden>
             <div class="s-dcard-top"><span class="s-dcard-ic" aria-hidden="true"><svg class="icon"><use href="#i-pin"/></svg></span><span class="s-dcard-go">Открыть →</span></div>
-            <div><b>СОУС Карты</b><small>Исполнители на карте города</small></div>
+            <div><b>СОУС Карты</b><small>Исполнители на карте</small></div>
           </a>
 
           <!-- Закупки -->
           <a class="s-dcard s-spot is-feat" href="supply-requests/" data-cat-item="supply" hidden>
             <div class="s-dcard-top"><span class="s-dcard-ic" aria-hidden="true"><svg class="icon"><use href="#i-doc"/></svg></span><span class="s-dcard-go">Открыть →</span></div>
-            <div><b>Заявки на закупку</b><small>Запросы студий на автохимию</small></div>
+            <div><b>Заявки на закупку</b><small>Запросы исполнителей на товары</small></div>
           </a>
           <a class="s-dcard s-spot" href="suppliers/" data-cat-item="supply" hidden>
             <div class="s-dcard-top"><span class="s-dcard-ic" aria-hidden="true"><svg class="icon"><use href="#i-box"/></svg></span><span class="s-dcard-go">Открыть →</span></div>
-            <div><b>Коллективный опт</b><small>Совместные партии со скидкой</small></div>
+            <div><b>Коллективные закупки</b><small>Предложения от поставщиков</small></div>
           </a>
           <a class="s-dcard s-spot" href="suppliers/?tab=suppliers" data-cat-item="supply" hidden>
             <div class="s-dcard-top"><span class="s-dcard-ic" aria-hidden="true"><svg class="icon"><use href="#i-cart"/></svg></span><span class="s-dcard-go">Открыть →</span></div>
-            <div><b>Поставщики</b><small>Дистрибьюторы и прайсы</small></div>
+            <div><b>Каталог поставщиков</b><small>Прайсы и дистрибьюторы</small></div>
           </a>
 
           <!-- Сервисы -->
           <a class="s-dcard s-spot is-feat" href="calculator/" data-cat-item="services" hidden>
             <div class="s-dcard-top"><span class="s-dcard-ic" aria-hidden="true"><svg class="icon"><use href="#i-calc"/></svg></span><span class="s-dcard-go">Открыть →</span></div>
-            <div><b>Калькулятор химии</b><small>Расчёт расхода на месяц или авто</small></div>
+            <div><b>Калькулятор расхода химии</b><small>Расчёт химии на месяц или на одно авто</small></div>
           </a>
           <a class="s-dcard s-spot" href="analytics/" data-cat-item="services" hidden>
             <div class="s-dcard-top"><span class="s-dcard-ic" aria-hidden="true"><svg class="icon"><use href="#i-chart"/></svg></span><span class="s-dcard-go">Открыть →</span></div>
-            <div><b>Аналитика бизнеса</b><small>Прогноз потока и загрузки по адресу</small></div>
+            <div><b>Аналитика для бизнеса</b><small>Прогнозирование спроса и доходов по локации</small></div>
           </a>
 
           <!-- Сообщество -->
@@ -1858,7 +1879,7 @@ html[data-theme="light"] .hd-more:hover {
         <details><summary><span>Какие критерии сертификации мастеров?</span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Очное или дистанционное обучение, теоретический экзамен и практика перед комиссией по стандартам IDA. Сертификат действует 1 год.</p></details>
         <details><summary><span>Что входит в аналитические расчёты?</span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Прогноз потока, пиков загрузки, динамики чеков и рекомендации по вашей локации без раскрытия ИНН и точной выручки.</p></details>
         <div class="hd-rest" hidden>
-          <details><summary><span>Как устроены коллективные закупки?</span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Поставщик публикует оптовую партию с порогом объёма. Студии заявляют нужный литраж и выкупают партию напрямую по оптовой цене.</p></details>
+          <details><summary><span>Как устроены коллективные закупки?</span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Поставщик публикует оптовую партию с порогом объёма. Компании заявляют нужный литраж и выкупают партию напрямую по оптовой цене.</p></details>
           <details><summary><span>Какие гарантии качества предоставляет платформа?</span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Резиденты работают по SOUS Detailing Standard. При споре служба модерации проводит разбор с независимыми экспертами.</p></details>
           <details><summary><span>Как стать отраслевым партнёром?</span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Оставьте запрос через раздел «Контакты», и мы согласуем формат акций, кросс-промо или обучающих программ.</p></details>
           <details><summary><span>Какие международные стандарты применяются?</span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>ISO 9001, ISO 14001, рекомендации IDA и регламенты RCWA, адаптированные к требованиям ГОСТ и законодательства РФ.</p></details>
@@ -1892,7 +1913,7 @@ html[data-theme="light"] .hd-more:hover {
 <div id="proto-root"></div>
 
 <script src="shared/pages.js?v=20261214v102"></script>
-<script src="shared/sous.js?v=20261221v108"></script>
+<script src="shared/sous.js?v=20261221v109"></script>
 <script>
 const PAGE = {
   section: "/",

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .adm-layout{display:grid;grid-template-columns:256px minmax(0,1fr);gap:24px;align-items:start;padding:24px 0 64px}
@@ -73,7 +73,7 @@
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 /* =========================================================
    Админ-панель (19 разделов) и Жалобы (/admin/reports)
@@ -130,7 +130,7 @@ const DEFAULT_ADMIN_DATA = {
   reports: [
     { id: "rp1", target: "Вакансия «Детейлер на полировку»", author: "Дмитрий Козлов", targetUser: "АвтоМир Про", city: "Москва", reason: "Недостоверная зарплата", status: "Открытая", tone: "danger", time: "35 мин назад", text: "В карточке указано 140 000 ₽, на собеседовании предлагают только 45 000 ₽ без оклада." },
     { id: "rp2", target: "Пользователь Михаил Соколов", author: "CleanLab", city: "Москва", reason: "Срыв подтверждённой смены", status: "Открытая", tone: "danger", time: "2 ч назад", text: "Исполнитель подтвердил выход на смену 12 часов и не приехал без предупреждения." },
-    { id: "rp3", target: "Отзыв на студию «Wrap Lab»", author: "Wrap Lab", city: "Санкт-Петербург", reason: "Заказной отзыв", status: "В работе", tone: "warn", time: "4 ч назад", text: "Автор отзыва не обслуживался в студии, номер заказ-наряда не подтверждён." }
+    { id: "rp3", target: "Отзыв на компанию «Wrap Lab»", author: "Wrap Lab", city: "Санкт-Петербург", reason: "Заказной отзыв", status: "В работе", tone: "warn", time: "4 ч назад", text: "Автор отзыва не обслуживался в компании, номер заказ-наряда не подтверждён." }
   ],
   users: [
     { id: "u1", name: "Shine&Go", role: "Руководитель", city: "Казань", phone: "+7 (999) 521-22-51", email: "hello@shinego.ru", joined: "12 марта 2026", items: "12 вакансий", sub: "Бизнес Про", status: "Проверен", tone: "ok" },
@@ -370,7 +370,7 @@ function renderSectionBody() {
     analytics: { link: "/analytics", summary: "Срезы по 4 городам обновлены сегодня в 06:00, AI-разбор доступен." },
     finance: { link: "/payments", summary: "Оборот подписок за месяц 412 000 ₽, возвратов 0, платёжный шлюз активен." },
     support: { link: "/chats#/dm", summary: "2 открытых обращения от резидентов, среднее время ответа 9 минут." },
-    feedback: { link: "/contacts", summary: "11 предложений по улучшению от студий и мастеров за последний месяц." }
+    feedback: { link: "/contacts", summary: "11 предложений по улучшению от компаний и мастеров за последний месяц." }
   }[tab] || { link: "/", summary: "Раздел под контролем модерации СОУС." };
 
   return `<div class="adm-row">

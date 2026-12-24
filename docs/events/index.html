@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .head-row h1{margin:0}
@@ -72,7 +72,7 @@ html[data-theme="light"] .ev-hero{background:#ffffff;box-shadow:0 1px 2px rgba(2
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 /* =========================================================
    Мероприятия: афиши (#/) и подробности с оплатой (#/v/id)
@@ -97,7 +97,7 @@ const EVENTS = [
       ["Кадровый дефицит", "Постоянный штат подменных специалистов для резидентов"],
       ["Привлечение клиентов", "Единая система прямых заявок автовладельцев без посредников"],
       ["Господдержка и налоги", "Льготы, коммунальные платежи и меры стимулирования сервиса"],
-      ["Стандарты квалификации", "Учебный центр СОУС и стажировка на базе студий"]
+      ["Стандарты квалификации", "Учебный центр СОУС и стажировка на базе компаний"]
     ]
   },
   {
@@ -119,16 +119,16 @@ const EVENTS = [
   {
     id: "ev-3",
     kind: "Встреча",
-    title: "Встреча руководителей студий Поволжья",
+    title: "Встреча руководителей автобизнеса Поволжья",
     date: evDate(24, "16:00"),
     city: "Казань",
     place: "Площадка Shine&Go, ул. Пушкина, 24",
     seats: 20,
     price: 1500,
-    lead: "Закрытый разбор экономики детейлинг-студии, коллективных закупок и удержания мастеров.",
+    lead: "Закрытый разбор экономики детейлинг-центра, коллективных закупок и удержания мастеров.",
     program: [
       ["Экономика поста", "Как считать маржинальность полировки, керамики и химчистки"],
-      ["Закупки без заморозки", "Совместные заказы химии и микрофибры со студиями города"]
+      ["Закупки без заморозки", "Совместные заказы химии и микрофибры с компаниями города"]
     ]
   },
   {
@@ -373,7 +373,7 @@ function ticketModal(id) {
 
 function speakerModal() {
   openModal(`${mHead("Заявка на выступление", "Поделитесь опытом на форуме СОУС")}<form class="m-body" id="mform">
-      <label class="field"><span>Тема выступления</span><input class="input" name="topic" required placeholder="Например, Как студии выстроить поток прямых заявок" autofocus></label>
+      <label class="field"><span>Тема выступления</span><input class="input" name="topic" required placeholder="Например, Как компании выстроить поток прямых заявок" autofocus></label>
       <div class="grid2">
         <label class="field"><span>Спикер и компания</span><input class="input" name="who" required value="${esc(ROLES[state.role]?.name || "")}"></label>
         <div class="field"><span>Длительность</span>${dd({ key: "sp-dur", value: "20 минут", options: ["15 минут", "20 минут", "30 минут", "45 минут"] })}</div>

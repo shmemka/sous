@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .map-wrap{padding:20px 0 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
@@ -44,7 +44,7 @@ html[data-theme="light"] .map-verified-box,html[data-theme="light"] .map-list{bo
 #leafletMap .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) sepia(14%) saturate(85%)}
 html[data-theme="light"] .map-canvas-box,html[data-theme="light"] #leafletMap{background:var(--fill)}
 html[data-theme="light"] #leafletMap .leaflet-tile-pane{filter:none}
-.leaflet-control-attribution{background:rgba(23,18,16,.78)!important;color:var(--text-3)!important;font-size:10px!important;padding:2px 6px!important}
+.leaflet-control-attribution{background:rgba(12,9,8,.68)!important;color:var(--text-3)!important;font-size:10px!important;padding:2px 6px!important}
 html[data-theme="light"] .leaflet-control-attribution{background:rgba(255,255,255,.85)!important;color:var(--text-2)!important}
 .leaflet-control-attribution a{color:var(--text-2)!important}
 .sous-pin-wrap{background:none;border:0}
@@ -86,7 +86,7 @@ html[data-theme="light"] .map-card{box-shadow:0 12px 32px rgba(24,26,34,.16),0 0
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 /* =========================================================
    Карта СОУС: реальная карта Leaflet без API-ключей
@@ -290,7 +290,7 @@ function mapView() {
         <h1>СОУС Карты</h1>
         <a class="btn map-catalog-btn" href="${pageHref("/companies")}">Каталог</a>
       </div>
-      <p class="lead">Автомойки, студии и сервисы на карте</p>
+      <p class="lead">Автомойки, детейлинг и автосервисы на карте</p>
       <div class="reference-tools">
         <form class="search" role="search" data-act-submit="search">
           <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Название, услуга или адрес" autocomplete="off"></label>
@@ -379,7 +379,7 @@ const PAGE = {
   authText: () => ["Войдите, чтобы увидеть телефон", "Номер откроется сразу после входа"],
   loginRole: () => "client",
   afterLogin(p) { if (p.kind === "phone" && p.id) { state.phones.add(p.id); syncMap(false); } },
-  roleHints: { guest: "смотрит карту", client: "ищет сервис", worker: "смотрит студии", employer: "проверяет конкурентов", supplier: "ищет клиентов", partner: "ищет партнёров" },
+  roleHints: { guest: "смотрит карту", client: "ищет сервис", worker: "смотрит компании", employer: "проверяет конкурентов", supplier: "ищет клиентов", partner: "ищет партнёров" },
   actions: {
     sheet: filtersSheet,
     cat: (el) => { state.cat = el.dataset.cat; syncMap(true); },

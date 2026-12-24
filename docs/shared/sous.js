@@ -224,7 +224,7 @@ const SousStore = (() => {
       "org-supplier-1": {
         id: "org-supplier-1", ownerProfileId: "prof-supplier-1", role: "supplier", publicId: "sup-001",
         name: "Koch Chemie Россия", city: "Москва", contactPhone: "+7 (495) 555-03-03", email: "b2b@kochchemie.ru",
-        bio: "Официальный дистрибьютор профессиональной автохимии и составов для студий.",
+        bio: "Официальный дистрибьютор профессиональной автохимии и составов для автомоек, детейлинга и автосервисов.",
         avatar: "", avatarRemoved: false, verifiedStatus: "verified",
         branches: [
           { id: "br-sup-1", name: "Основной склад", city: "Москва", address: "ул. Складочная, 6", phone: "+7 (495) 555-03-03", status: "Активен" },
@@ -271,7 +271,7 @@ const SousStore = (() => {
       "prof-supplier-1": {
         id: "prof-supplier-1", accountId: "acc-supplier-1", role: "supplier", organizationId: "org-supplier-1", publicId: "sup-001", publicHidden: false, isDemo: true,
         name: "Koch Chemie Россия", city: "Москва", contactPhone: "+7 (495) 555-03-03", email: "b2b@kochchemie.ru",
-        bio: "Официальный дистрибьютор профессиональной автохимии и составов для студий.",
+        bio: "Официальный дистрибьютор профессиональной автохимии и составов для автомоек, детейлинга и автосервисов.",
         avatar: "", avatarRemoved: false, verifiedStatus: "verified",
         tariff: "Профессиональный", autoPay: true, phoneVisibility: "all",
         privacy: { online: true, messages: true }, prefs: {}, blocked: [], doneTasks: [], pausedIds: [],
@@ -1255,7 +1255,7 @@ function renderFooter() {
       <b>Профессионалам</b>
       <a href="${pageHref("/vacancies")}">Вакансии и работа</a>
       <a href="${pageHref("/specialists")}">Специалисты и резюме</a>
-      <a href="${pageHref("/supply-requests")}">Запросы студий на товары</a>
+      <a href="${pageHref("/supply-requests")}">Запросы компаний на товары</a>
       <a href="${pageHref("/suppliers")}">Каталог поставщиков</a>
       <a href="${pageHref("/calculator")}">Калькулятор расхода химии</a>
     </nav>

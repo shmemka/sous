@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 /* QR-карта в стиле Posh (единая белая карточка для сканера + компактное окно) */
@@ -153,7 +153,7 @@ html[data-theme="light"] .qr-wallet{box-shadow:0 2px 16px rgba(24,26,32,.08),0 0
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 /* =========================================================
    Акции и скидки: данные и состояние
@@ -208,7 +208,7 @@ const BASE_PROMOS = [
     left: "Осталось 18 из 50",
     code: "SOUS-2026-8F42",
     desc: "Скидка 20% на комплекс восстановительной полировки и нанесения керамического покрытия кузова в два слоя.",
-    terms: ["Покажите QR-код или назовите промокод до оплаты", "Не суммируется с другими скидками студии", "Предварительная запись обязательна"],
+    terms: ["Покажите QR-код или назовите промокод до оплаты", "Не суммируется с другими скидками компании", "Предварительная запись обязательна"],
     days: 1,
   },
   {
@@ -223,7 +223,7 @@ const BASE_PROMOS = [
     benefit: "+10% ужин",
     benefitSub: "кросс-промо на локации",
     purchaseRule: "при заказе химчистки салона у партнёра",
-    payoutTerm: "действует по QR-коду в ресторане рядом со студией",
+    payoutTerm: "действует по QR-коду в ресторане рядом с точкой обслуживания",
     benefitVal: 1200,
     until: "До 20 декабря",
     left: "Без ограничений",
@@ -535,10 +535,10 @@ function catalogView() {
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">${tabs}${headAction()}</div>
       <h1>Акции и скидки</h1>
-      <p class="lead">${state.tab === "discounts" ? "Разовые и сезонные скидки от студий и партнёров по QR-коду или промокоду" : "Накопительные предложения и кросс-промо от проверенных студий и партнёров"}</p>
+      <p class="lead">${state.tab === "discounts" ? "Разовые и сезонные скидки от компаний и партнёров по QR-коду или промокоду" : "Накопительные предложения и кросс-промо от проверенных компаний и партнёров"}</p>
       <div class="reference-tools">
         <form class="search" role="search" data-act-submit="search">
-          <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Услуга, акция или студия" autocomplete="off"></label>
+          <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Услуга, акция или компания" autocomplete="off"></label>
           <div class="s-field s-city">${dd({ key: "search-city", name: "city", value: state.city, options: PROMO_CITIES, variant: "bare", iconName: "pin", label: "Город" })}</div>
           <button type="button" class="btn s-filter-btn" data-act="sheet" aria-label="Фильтры">${icon("sliders")}${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
           <button class="btn primary" type="submit">Найти</button>
@@ -741,7 +741,7 @@ function scanView() {
   document.body.className = "detail-page";
   document.title = "Сканер QR · СОУС";
   if (state.role === "guest") {
-    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty">${icon("user", "lg")}<h3>Войдите как руководитель или партнёр</h3><p>Проверка и погашение QR-кодов доступны сотрудникам и руководителям студий</p><button class="btn primary" data-act="login-scan">${icon("login")}Войти</button></div></div>`;
+    return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty">${icon("user", "lg")}<h3>Войдите как руководитель или партнёр</h3><p>Проверка и погашение QR-кодов доступны сотрудникам и руководителям компаний</p><button class="btn primary" data-act="login-scan">${icon("login")}Войти</button></div></div>`;
   }
   if ((state.role !== "partner" && state.role !== "employer") || !canAct("scanQr")) {
     return `<div class="wrap detail"><a class="back" href="#/">${icon("back")}Все акции</a><div class="empty">${icon("info", "lg")}<h3>Нет доступа к сканеру</h3><p>${isEmployeeSession() ? "Проверка QR-кодов на кассе не включена в ваши права сотрудника." : "Этот раздел нужен для проверки QR-кодов автовладельцев на кассе. Ваши скидки находятся в разделе «Мои промокоды»"}</p><a class="btn primary" href="${pageHref(isEmployeeSession() ? "/dashboard" : "/promos/my")}">${isEmployeeSession() ? "В кабинет" : "Мои промокоды"}</a></div></div>`;
@@ -1026,7 +1026,7 @@ function generatorView() {
   document.title = "Создать промокод · СОУС";
   if (!["partner", "employer"].includes(state.role)) {
     return `<section class="head"><div class="wrap head-in"><div class="head-row"><a class="back" href="#/">${icon("back")}Все предложения</a></div><h1>Создать промокод</h1><p class="lead">Выпуск промокодов и QR-материалов доступен руководителям и партнёрам</p></div></section>
-      <div class="wrap detail"><div class="empty">${icon("user", "lg")}<h3>Доступно руководителям и партнёрам</h3><p>Войдите как руководитель студии или партнёр, чтобы выпускать промокоды и QR-коды</p><button class="btn primary" data-act="login-scan">${icon("login")}Войти</button></div></div>`;
+      <div class="wrap detail"><div class="empty">${icon("user", "lg")}<h3>Доступно руководителям и партнёрам</h3><p>Войдите как руководитель компании или партнёр, чтобы выпускать промокоды и QR-коды</p><button class="btn primary" data-act="login-scan">${icon("login")}Войти</button></div></div>`;
   }
   const gd = state.genDraft;
   const linked = PROMOS.find((p) => p.id === gd.promoId);
@@ -1066,7 +1066,7 @@ function generatorView() {
             <h1>Создать промокод</h1>
             <a class="btn sm" href="#/scan">${icon("qr")}Сканер QR</a>
           </div>
-          <p style="margin:-8px 0 14px;font-size:13.5px;color:var(--text-2)">Выпустите промокод и готовый QR-код для стенда в студии, рассылки или кассы.</p>
+          <p style="margin:-8px 0 14px;font-size:13.5px;color:var(--text-2)">Выпустите промокод и готовый QR-код для стойки приёма, рассылки или кассы.</p>
           <form class="gen-form" id="genform" data-act-submit="gen-save">
             <div class="field"><span>Акция или основание</span>${dd({ key: "gen-promo", value: gd.promoId || "custom", options: promoOpts })}</div>
             <label class="field"><span>Промокод или данные для QR</span>
@@ -1609,7 +1609,7 @@ const PAGE = {
     guest: "смотрит без входа",
     client: "получает акции и скидки",
     worker: "получает акции и скидки",
-    employer: "создаёт акции и скидки студии",
+    employer: "создаёт акции и скидки компании",
     partner: "создаёт акции и скидки",
     supplier: "не целевая роль",
   },

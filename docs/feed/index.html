@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .head-row h1{margin:0}
@@ -152,7 +152,7 @@ html[data-theme="light"] .feed-sub-btn[aria-pressed="true"],html[data-theme="lig
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 /* =========================================================
    Лента и автоновости (/feed)
@@ -169,8 +169,8 @@ let POSTS = [
   },
   {
     id: "post-2", author: "Shine&Go", verified: true, sub: true, time: "3 часа назад",
-    title: "Как подготовить студию к зимнему сезону без перерасхода",
-    text: "Собрали чек-лист по запасам щёлочи, антибитума и микрофибры. Коллективная закупка с соседними студиями снижает чек почти на четверть.",
+    title: "Как подготовить автосервис и мойку к зимнему сезону без перерасхода",
+    text: "Собрали чек-лист по запасам щёлочи, антибитума и микрофибры. Коллективная закупка с соседними компаниями снижает чек почти на четверть.",
     likes: 24, comments: [{ who: "CleanLab", text: "Поддерживаем, в этом месяце уже сэкономили на закупке паст." }]
   },
   {
@@ -280,7 +280,7 @@ function openPostModal(id) {
   const sub = isSubAuthor(p.author);
   const likesCount = p.likes + Number(liked);
   const me = myName() || "Участник СОУС";
-  const roleDesc = isPersonAuthor(p.author) ? "Мастер" : "Студия";
+  const roleDesc = isPersonAuthor(p.author) ? "Мастер" : "Компания";
   const subBtn = p.author !== myName()
     ? `<button type="button" class="feed-sub-btn" data-act="sub" data-author="${esc(p.author)}" aria-pressed="${sub}" aria-label="${sub ? "Отписаться от " : "Подписаться на "}${esc(p.author)}" title="${sub ? "Отписаться" : "Подписаться"}">${icon(sub ? "check" : "plus")}</button>`
     : "";
@@ -321,14 +321,14 @@ function openPostModal(id) {
 
 function feedSidebar() {
   const authors = ["АвтоПрофи", "Shine&Go", "Михаил Соколов", "Учебный центр СОУС"];
-  return `<aside class="feed-side" aria-label="Авторы и студии">
+  return `<aside class="feed-side" aria-label="Авторы и компании">
     <section class="feed-side-card">
-      <h3>Авторы и студии</h3>
+      <h3>Авторы и компании</h3>
       <div class="feed-side-list">
         ${authors.map((a) => {
           const isSub = isSubAuthor(a);
           return `<div class="feed-side-row">
-            <div class="feed-side-author">${authorTile(a)}<div><b>${esc(a)}</b><span>${isPersonAuthor(a) ? "Мастер" : "Студия"}</span></div></div>
+            <div class="feed-side-author">${authorTile(a)}<div><b>${esc(a)}</b><span>${isPersonAuthor(a) ? "Мастер" : "Компания"}</span></div></div>
             ${a !== myName() ? `<button type="button" class="feed-sub-btn" data-act="sub" data-author="${esc(a)}" aria-label="${isSub ? "Отписаться от " : "Подписаться на "}${esc(a)}" aria-pressed="${isSub}" title="${isSub ? "Отписаться" : "Подписаться"}">${icon(isSub ? "check" : "plus")}</button>` : ""}
           </div>`;
         }).join("")}
@@ -363,7 +363,7 @@ function renderPage() {
   return `<section class="head"><div class="wrap head-in">
       <div class="head-row">${tabs}</div>
       <h1>Лента и автоновости</h1>
-      <p class="lead">Опыт мастеров, кейсы студий, обучающие разборы и новости рынка</p>
+      <p class="lead">Опыт мастеров, кейсы компаний, обучающие разборы и новости рынка</p>
       <form class="search feed-search" role="search" data-act-submit="search">
         <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Поиск по ленте и авторам" autocomplete="off"></label>
         <button class="btn primary" type="submit">Найти</button>

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .pur-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
@@ -32,7 +32,7 @@
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 /* =========================================================
    Новая коллективная закупка (/purchases/new)
@@ -54,7 +54,7 @@ Object.assign(state, {
     total: "20",
     minPart: "1",
     deadline: "2026-12-15",
-    desc: "Доставка до студии в Москве включена, для регионов отправка СДЭК. Оплата после подтверждения набора объёма."
+    desc: "Доставка до объекта в Москве включена, для регионов отправка СДЭК. Оплата после подтверждения набора объёма."
   }
 });
 
@@ -127,7 +127,7 @@ function renderPage() {
   return `<div class="wrap detail">
     <a class="back" href="${pageHref("/suppliers?tab=purchases")}">${icon("back")}Коллективные закупки</a>
     <h1 style="font:700 34px/1.1 var(--font-display);margin:14px 0 8px">Предложить партию</h1>
-    <p class="lead" style="margin-bottom:20px">Опубликуйте оптовую партию товара для студий и сервисов</p>
+    <p class="lead" style="margin-bottom:20px">Опубликуйте оптовую партию товара для автосервисов, моек и детейлингов</p>
     ${roleNote()}
     <div class="pur-grid">
       <section class="panel">
@@ -199,7 +199,7 @@ function publishPurchase() {
   } catch {}
   state.created = { title: item.title, price: item.price, total: item.total, unit: item.unit };
   render();
-  toast("Закупка опубликована", "Студии могут присоединяться в каталоге");
+  toast("Закупка опубликована", "Компании могут присоединяться в каталоге");
 }
 
 document.addEventListener("input", (e) => {

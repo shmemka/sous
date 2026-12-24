@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 /* Быстрый старт */
@@ -139,7 +139,7 @@ html[data-theme="light"] .rs-edit .ava-edit.btn{box-shadow:0 0 0 3px var(--surfa
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 /* =========================================================
    Резюме: быстрый старт (#/new) и редактор (#/edit)
@@ -220,7 +220,7 @@ const inp = (key, label, { ph = "", cls = "", mode = "", small = "", req = false
   `<label class="field"><span>${label}</span><input class="input ${cls}" id="f-${key}" data-f="${key}" value="${val(R()[key])}"${ph ? ` placeholder="${ph}"` : ""}${mode ? ` inputmode="${mode}"` : ""}${req ? " required" : ""}${ro ? " readonly" : ""}>${small ? `<small>${small}</small>` : ""}</label>`;
 const chk = (key, label) => `<label class="check"><input type="checkbox" id="f-${key}" data-f="${key}" ${R()[key] ? "checked" : ""}><span>${label}</span></label>`;
 /* Что ищу: работа и подработки сочетаются; «Не ищу» отключает обе и помнит выбор до повторного нажатия */
-const SEEK = [["job", "briefcase", "Ищу работу", "Постоянную, в штат студии"], ["gig", "zap", "Беру подработки", "Смены на день или выходные"], ["off", "user", "Не ищу", "Резюме останется портфолио"]];
+const SEEK = [["job", "briefcase", "Ищу работу", "Постоянную, в штат компании"], ["gig", "zap", "Беру подработки", "Смены на день или выходные"], ["off", "user", "Не ищу", "Резюме останется портфолио"]];
 const seekPlates = ({ job, gig, off }, act) => `<div class="seek" role="group" aria-label="Что ищете">${SEEK.map(([v, ic, t, sub]) => {
   const on = v === "off" ? off : !off && (v === "job" ? job : gig), dis = v !== "off" && off;
   return `<button type="button" class="seek-opt" id="${act}-${v}" data-act="${act}" data-v="${v}" aria-pressed="${on}"${dis ? " disabled" : ""}>${icon(ic)}<span class="mark" aria-hidden="true">${on ? icon("check") : ""}</span><b>${t}</b><small>${sub}</small></button>`;
@@ -259,7 +259,7 @@ function newView() {
   </div></section>`;
   if (r === "worker") return `${head}<div class="wrap rs-state"><div class="empty">
     <h3>Резюме уже есть</h3>
-    <p>У специалиста одно резюме. Оно заполнено на ${score()}%: дополните его, чтобы студии чаще приглашали вас</p>
+    <p>У специалиста одно резюме. Оно заполнено на ${score()}%: дополните его, чтобы работодатели чаще приглашали вас</p>
     <div class="parts"><a class="btn primary" href="#/edit">${icon("edit")}Открыть редактор</a><a class="btn" href="${pageHref(MY_PROFILE)}">Как видят руководители</a></div>
   </div></div>`;
   if (r !== "guest") return `${head}<div class="wrap rs-state"><div class="empty">
@@ -285,9 +285,9 @@ function newView() {
     <aside class="panel rs-next">
       <h2>Что будет дальше</h2>
       <ol>
-        <li><span class="n">1</span><span><b>Резюме сразу в каталоге</b>Студии видят имя, специализацию, город и что вы ищете</span></li>
+        <li><span class="n">1</span><span><b>Резюме сразу в каталоге</b>Работодатели видят имя, специализацию, город и что вы ищете</span></li>
         <li><span class="n">2</span><span><b>Дополните в редакторе</b>Опыт, сертификаты и фото работ: такие резюме приглашают чаще</span></li>
-        <li><span class="n">3</span><span><b>Приглашения в сообщения</b>Телефон скрыт, студии пишут вам на платформе</span></li>
+        <li><span class="n">3</span><span><b>Приглашения в сообщения</b>Телефон скрыт, работодатели пишут вам на платформе</span></li>
       </ol>
     </aside>
   </div>`;
@@ -608,7 +608,7 @@ const PAGE = {
     state.draft = null;
     persistResume();
     location.hash = "#/edit";
-    setTimeout(() => toast("Резюме опубликовано", "Оно уже в каталоге. Дополните опыт и портфолио: так студии пригласят быстрее"), 50);
+    setTimeout(() => toast("Резюме опубликовано", "Оно уже в каталоге. Дополните опыт и портфолио: так работодатели пригласят быстрее"), 50);
   },
   roleHints: { guest: "создаёт резюме", worker: "редактирует своё", employer: "не целевая роль", client: "не целевая роль", supplier: "не целевая роль", partner: "не целевая роль" },
   actions: {
@@ -620,7 +620,7 @@ const PAGE = {
       if (!needAuth("resume")) PAGE.afterLogin({ kind: "resume" });
     },
     goto: (el, e, id) => { const s = $("#" + id); s.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); s.querySelector("input:not([type=hidden]), textarea, .dd-btn, button")?.focus({ preventScroll: true }); },
-    visible: (el) => { R().visible = el.checked; persistResume(); saved(); toast(el.checked ? "Резюме снова в поиске" : "Резюме скрыто из поиска", el.checked ? "Студии видят его в каталоге" : "Студии его не видят. Отклики на вакансии работают как раньше"); },
+    visible: (el) => { R().visible = el.checked; persistResume(); saved(); toast(el.checked ? "Резюме снова в поиске" : "Резюме скрыто из поиска", el.checked ? "Работодатели видят его в каталоге" : "Работодатели его не видят. Отклики на вакансии работают как раньше"); },
     photo: photoModal,
     "photo-del": () => { closeModal(); change((r) => { r.photo = false; }, ["Фото удалено"]); },
     "sk-pick": (el) => addSkill(el.dataset.v),

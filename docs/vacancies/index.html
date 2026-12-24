@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <style>
 .app-sub{font-size:13px;color:var(--text-3)}
 .app-list{display:grid}
@@ -47,7 +47,7 @@
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 /* =========================================================
    Вакансии и резюме: данные
@@ -60,15 +60,15 @@ const SALARY_STEPS = [["", "Любая"], ["60000", "от 60 000 ₽"], ["80000"
 
 let VACANCIES = [
   { id: "vac-022", ownerProfileId: "prof-employer-1", organizationId: "org-employer-1", title: "Мастер по PPF", org: "Shine&Go", city: "Казань", from: 90000, to: 125000, schedule: "Полный день", exp: "От 3 лет", spec: "Плёнки и PPF", days: 0, verified: true, responses: 12, fresh: 3,
-    desc: "Ищем мастера по установке полиуретановой плёнки в действующую детейлинг-студию. Современное оборудование, стабильный поток клиентов и понятная система премирования.",
+    desc: "Ищем мастера по установке полиуретановой плёнки в действующий детейлинг-центр. Современное оборудование, стабильный поток клиентов и понятная система премирования.",
     duties: ["Оклейка кузова полиуретановой плёнкой: полная и частичная", "Подготовка поверхности, раскрой и контроль качества", "Фотоотчёт по каждому автомобилю"],
-    terms: ["Оформление по ТК, выплаты два раза в месяц", "Пятидневка, 10:00–19:00", "Плёнку и инструмент даёт студия"] , place: "Казань, ул. Сибирский тракт, филиал «Центральный»" },
+    terms: ["Оформление по ТК, выплаты два раза в месяц", "Пятидневка, 10:00–19:00", "Плёнку и инструмент даёт компания"] , place: "Казань, ул. Сибирский тракт, филиал «Центральный»" },
   { id: "vac-021", title: "Детейлер-полировщик", org: "АвтоПрофи", city: "Москва", from: 110000, to: null, schedule: "Сменный", exp: "От 1 года", spec: "Полировка", days: 1, verified: true,
     desc: "Полировка кузова и фар, восстановительная и защитная обработка. Работа в команде из шести мастеров.",
     duties: ["Абразивная и защитная полировка кузова", "Восстановление фар и оптики", "Нанесение защитных составов"],
     terms: ["График 2/2 по 12 часов", "Оклад и процент от выработки", "Оплачиваемое обучение керамике"], place: "Москва, Варшавское шоссе" },
   { id: "vac-020", title: "Специалист автомойки", org: "CleanLab", city: "Санкт-Петербург", from: 65000, to: 80000, schedule: "Сменный", exp: "Без опыта", spec: "Автомойка", days: 2, verified: true,
-    desc: "Комплексная мойка, сушка и базовая уборка салона. Научим стандартам студии за первую неделю.",
+    desc: "Комплексная мойка, сушка и базовая уборка салона. Научим стандартам компании за первую неделю.",
     duties: ["Двухфазная мойка кузова", "Сушка и уборка салона", "Подготовка поста к следующему автомобилю"],
     terms: ["График 2/2", "Обучение за счёт компании", "Форма и химия выдаются"], place: "Санкт-Петербург, Приморский район" },
   { id: "vac-019", title: "Мастер химчистки салона", org: "Detail House", city: "Екатеринбург", from: 95000, to: null, schedule: "Полный день", exp: "От 1 года", spec: "Химчистка", days: 3, verified: true,
@@ -79,8 +79,8 @@ let VACANCIES = [
     desc: "Подготовка кузова и нанесение керамических покрытий на премиальные автомобили.",
     duties: ["Подготовка лакокрасочного покрытия", "Нанесение керамики в 2–3 слоя", "Сдача автомобиля клиенту"],
     terms: ["Пятидневка", "Оклад и бонус за отзывы", "Работа с составами премиум-брендов"], place: "Москва, Ленинградский проспект" },
-  { id: "vac-017", ownerProfileId: "prof-employer-1", organizationId: "org-employer-1", title: "Администратор детейлинг-студии", org: "Shine&Go", city: "Казань", from: 60000, to: 75000, schedule: "Сменный", exp: "Без опыта", spec: "Администратор", days: 6, verified: true, responses: 5, fresh: 0,
-    desc: "Запись клиентов, приём и выдача автомобилей, работа с CRM студии.",
+  { id: "vac-017", ownerProfileId: "prof-employer-1", organizationId: "org-employer-1", title: "Администратор детейлинг-центра", org: "Shine&Go", city: "Казань", from: 60000, to: 75000, schedule: "Сменный", exp: "Без опыта", spec: "Администратор", days: 6, verified: true, responses: 5, fresh: 0,
+    desc: "Запись клиентов, приём и выдача автомобилей, работа с CRM компании.",
     duties: ["Запись и подтверждение визитов", "Приём автомобиля и фотофиксация", "Ведение клиентской базы"],
     terms: ["График 2/2", "Оклад и бонус от выручки", "Обучение работе с CRM"], place: "Казань, ул. Сибирский тракт, филиал «Центральный»" },
   { id: "vac-016", title: "Оклейщик винилом и PPF", org: "Wrap Lab", city: "Санкт-Петербург", from: 120000, to: null, schedule: "Полный день", exp: "От 3 лет", spec: "Плёнки и PPF", days: 7, verified: true,
@@ -157,8 +157,8 @@ const DEFAULT_APPLICANTS = [
   { id: "app-1", vacId: "vac-022", vacTitle: "Мастер по PPF", name: "Илья Соколов", workerId: "worker-001", city: "Казань", exp: "5 лет опыта", rating: "10/10", verified: true, when: "2 часа назад", note: "Работаю с SunTek и Llumar, готов выйти на тестовую смену на этой неделе.", status: "new" },
   { id: "app-2", vacId: "vac-022", vacTitle: "Мастер по PPF", name: "Артём Громов", workerId: "worker-002", city: "Казань", exp: "4 года опыта", rating: "9/10", verified: true, when: "Вчера", note: "Полная и частичная оклейка, есть портфолио в профиле.", status: "new" },
   { id: "app-3", vacId: "vac-022", vacTitle: "Мастер по PPF", name: "Денис Захаров", workerId: "worker-003", city: "Казань", exp: "3 года опыта", rating: "9/10", verified: false, when: "2 дня назад", note: "Интересует пятидневка и стабильный поток по PPF.", status: "invited" },
-  { id: "app-4", vacId: "vac-017", vacTitle: "Администратор детейлинг-студии", name: "Мария Белова", workerId: "worker-004", city: "Казань", exp: "2 года опыта", rating: "10/10", verified: true, when: "3 дня назад", note: "Опыт работы в YCLIENTS и приёма авто, готова к графику 2/2.", status: "new" },
-  { id: "app-5", vacId: "vac-017", vacTitle: "Администратор детейлинг-студии", name: "Екатерина Орлова", workerId: "worker-005", city: "Казань", exp: "1 год опыта", rating: "9/10", verified: false, when: "4 дня назад", note: "Живу рядом с Сибирским трактом, быстро учусь.", status: "rejected" }
+  { id: "app-4", vacId: "vac-017", vacTitle: "Администратор детейлинг-центра", name: "Мария Белова", workerId: "worker-004", city: "Казань", exp: "2 года опыта", rating: "10/10", verified: true, when: "3 дня назад", note: "Опыт работы в YCLIENTS и приёма авто, готова к графику 2/2.", status: "new" },
+  { id: "app-5", vacId: "vac-017", vacTitle: "Администратор детейлинг-центра", name: "Екатерина Орлова", workerId: "worker-005", city: "Казань", exp: "1 год опыта", rating: "9/10", verified: false, when: "4 дня назад", note: "Живу рядом с Сибирским трактом, быстро учусь.", status: "rejected" }
 ];
 function loadAppStatuses() {
   try {
@@ -377,7 +377,7 @@ function detailView(id) {
       btn = applied ? `<span class="btn lg block done">${icon("check")}Отправлен</span>` : `<button class="btn primary lg block" data-act="apply" data-id="${v.id}">Откликнуться</button>`;
     }
     card = `<section class="panel action-card">
-      ${isInvite && invSt === "pending" ? `<span class="mine-tag">${icon("dot")}Приглашение в студию</span>` : ""}
+      ${isInvite && invSt === "pending" ? `<span class="mine-tag">${icon("dot")}Приглашение в компанию</span>` : ""}
       <div class="money num">${salary(v.from, v.to)}<small>в месяц на руки</small></div>
       ${btn}
       <button class="btn block fav" data-act="fav" data-id="${v.id}" aria-pressed="${state.fav.has(v.id)}">${icon("bookmark")}${state.fav.has(v.id) ? "В избранном" : "Сохранить"}</button>

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .c-car{font-size:13px;font-weight:500;color:var(--text-2);margin-top:2px}
@@ -39,7 +39,7 @@
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 /* =========================================================
    Заявки автовладельцев: данные и состояние
@@ -78,7 +78,7 @@ const BASE_ORDERS = [
     place: "Москва, Центральный район",
     exactAddress: "ул. Покровка, 28",
     offers: [
-      { id: "off-1", name: "CleanLab", kind: "Студия", rating: "10", price: 16000, term: "За 1 день, 29 ноября", msg: "Полная химчистка салона, антибактериальная обработка и озонирование. Покажем фото до и после", chosen: false }
+      { id: "off-1", name: "CleanLab", kind: "Компания", rating: "10", price: 16000, term: "За 1 день, 29 ноября", msg: "Полная химчистка салона, антибактериальная обработка и озонирование. Покажем фото до и после", chosen: false }
     ]
   },
   {
@@ -101,9 +101,9 @@ const BASE_ORDERS = [
     place: "Казань, Вахитовский район",
     exactAddress: "ул. Баумана, 44",
     offers: [
-      { id: "off-2", name: "Shine&Go", kind: "Студия", rating: "10", price: 42000, term: "За 2 дня, 2–3 декабря", msg: "Одношаговая полировка и керамика в 2 слоя, дадим рекомендации по уходу", chosen: false },
+      { id: "off-2", name: "Shine&Go", kind: "Компания", rating: "10", price: 42000, term: "За 2 дня, 2–3 декабря", msg: "Одношаговая полировка и керамика в 2 слоя, дадим рекомендации по уходу", chosen: false },
       { id: "off-3", name: "Михаил Соколов", kind: "Мастер", rating: "10", price: 38000, term: "За 2 дня", msg: "Работаю с премиальной керамикой, есть портфолио по чёрным кузовам", chosen: false },
-      { id: "off-4", name: "АвтоПрофи", kind: "Студия", rating: "9", price: 45000, term: "За 2 дня", msg: "Комплекс под ключ с антидождём на переднюю полусферу в подарок", chosen: false }
+      { id: "off-4", name: "АвтоПрофи", kind: "Компания", rating: "9", price: 45000, term: "За 2 дня", msg: "Комплекс под ключ с антидождём на переднюю полусферу в подарок", chosen: false }
     ]
   },
   {
@@ -147,7 +147,7 @@ const BASE_ORDERS = [
     place: "Екатеринбург, Центр",
     exactAddress: "ул. Ленина, 52",
     offers: [
-      { id: "off-5", name: "Wrap Lab", kind: "Студия", rating: "10", price: 54000, term: "За 1 день", msg: "Оклеим полиуретаном толщиной 200 мкм, гарантия на работу 2 года", chosen: false }
+      { id: "off-5", name: "Wrap Lab", kind: "Компания", rating: "10", price: 54000, term: "За 1 день", msg: "Оклеим полиуретаном толщиной 200 мкм, гарантия на работу 2 года", chosen: false }
     ]
   },
   {
@@ -170,7 +170,7 @@ const BASE_ORDERS = [
     place: "Москва, ЮЗАО",
     exactAddress: "ул. Вавилова, 66",
     offers: [
-      { id: "off-6", name: "Гараж 77", kind: "Студия", rating: "9", price: 22000, term: "За 1 день", msg: "Двухэтапная полировка кузова, восстановление фар и защитный силант", chosen: false }
+      { id: "off-6", name: "Гараж 77", kind: "Компания", rating: "9", price: 22000, term: "За 1 день", msg: "Двухэтапная полировка кузова, восстановление фар и защитный силант", chosen: false }
     ]
   },
   {
@@ -324,7 +324,7 @@ function catalogView() {
   const list = items.length
     ? `<div class="list">${items.map(orderCard).join("")}</div>`
     : (state.role === "client" && state.tab === "mine" && !chips.length && !state.q.trim()
-      ? `<div class="empty">${icon("zap", "lg")}<h3>У вас пока нет заявок</h3><p>Опишите задачу и автомобиль, чтобы студии предложили цену и сроки</p><button class="btn primary" data-act="create">${icon("plus")}Новая заявка</button></div>`
+      ? `<div class="empty">${icon("zap", "lg")}<h3>У вас пока нет заявок</h3><p>Опишите задачу и автомобиль, чтобы исполнители предложили цену и сроки</p><button class="btn primary" data-act="create">${icon("plus")}Новая заявка</button></div>`
       : `<div class="empty">${icon("search", "lg")}<h3>Заявок не нашлось</h3><p>Попробуйте другой город или сбросьте фильтры</p><button class="btn" data-act="reset">Сбросить фильтры</button></div>`);
 
   return `<section class="head"><div class="wrap head-in">
@@ -332,7 +332,7 @@ function catalogView() {
       <h1>Заявки автовладельцев</h1>
       <p class="lead">${(state.role === "employer" || state.role === "worker" || new URLSearchParams(location.search).get("from") === "work")
         ? "Заказы от автовладельцев в вашем городе: выберите подходящую заявку и отправьте предложение по цене и срокам"
-        : "Опубликуйте заявку, чтобы получить предложения от мастеров и студий"}</p>
+        : "Опубликуйте заявку, чтобы получить предложения от мастеров и компаний"}</p>
       <div class="reference-tools">
         <form class="search" role="search" data-act-submit="search">
           <label class="s-field"><span class="sr-only">Поиск</span>${icon("search", "lg")}<input id="q" type="search" value="${esc(state.q)}" placeholder="Услуга, автомобиль или район" autocomplete="off"></label>
@@ -386,7 +386,7 @@ function detailView(id) {
   } else {
     card = `<section class="panel action-card">
       <div class="money num">${budgetText(o)}<small>бюджет</small></div>
-      <p class="hint">Откликаться могут мастера и студии</p>
+      <p class="hint">Откликаться могут мастера и компании</p>
       ${state.role === "client" ? `<button class="btn primary block" data-act="create">${icon("plus")}Новая заявка</button>` : ""}
     </section>`;
     if (state.role === "client") mbar = `<button class="btn primary" data-act="create">Новая заявка</button>`;
@@ -573,7 +573,7 @@ const PAGE = {
     guest: "смотрит без входа",
     client: "оставляет заявки",
     worker: "предлагает услуги",
-    employer: "предлагает от студии",
+    employer: "предлагает от компании",
     supplier: "не целевая роль",
     partner: "не целевая роль",
   },
@@ -596,7 +596,7 @@ const PAGE = {
       const o = ORDERS.find((x) => x.id === id);
       const price = Number(String(d.price).replace(/\D/g, "")) || 0;
       if (o) {
-        o.offers.unshift({ id: "off-" + Date.now(), name: ROLES[state.role].name, kind: state.role === "employer" ? "Студия" : "Мастер", rating: "10", price, term: d.term, msg: d.msg, chosen: false });
+        o.offers.unshift({ id: "off-" + Date.now(), name: ROLES[state.role].name, kind: state.role === "employer" ? "Компания" : "Мастер", rating: "10", price, term: d.term, msg: d.msg, chosen: false });
         saveOrderExtras(o);
       }
       state.responded.add(id);
@@ -665,12 +665,12 @@ const PAGE = {
       state.tab = "mine";
       location.hash = "#/";
       render();
-      toast("Заявка на услугу опубликована", "Мастера и студии уже видят её в каталоге");
+      toast("Заявка на услугу опубликована", "Мастера и компании уже видят её в каталоге");
     },
     unpublish: (el, e, id) => {
       const o = ORDERS.find((x) => x.id === id);
       openModal(`${mHead("Снять заявку с публикации?", o ? esc(o.title) : "")}
-        <div class="m-body"><p class="prose">Заявка исчезнет из каталога, а откликнувшиеся студии не смогут писать по ней.</p></div>
+        <div class="m-body"><p class="prose">Заявка исчезнет из каталога, а откликнувшиеся исполнители не смогут писать по ней.</p></div>
         <div class="m-foot"><button class="btn" data-act="close">Отмена</button><button class="btn danger" data-act="unpublish-send" data-id="${esc(id)}">Снять</button></div>`);
     },
     "unpublish-send": (el, e, id) => {

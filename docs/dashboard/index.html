@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <style>
 .dash-wrap{padding:24px 0 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-width:0}
@@ -258,7 +258,7 @@ html[data-theme="light"] .tariff-card.is-cur{background:rgba(217,65,10,.06);box-
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 /* =========================================================
    Личный кабинет (/dashboard, /dashboard/blocked, /dashboard/billing/history)
@@ -266,14 +266,14 @@ html[data-theme="light"] .tariff-card.is-cur{background:rgba(217,65,10,.06);box-
 const ROLE_DATA = {
   employer: {
     city: "Казань", publicHref: "/companies/company-001", primaryLabel: "Разместить вакансию", primaryHref: "/vacancies#/new", itemsTab: "Вакансии",
-    metrics: [["12", "активных вакансий", "+2 за неделю"], ["38", "откликов", "7 новых"], ["3", "смены на неделе", "1 ждёт подтверждения"], ["10", "рейтинг студии", "42 отзыва"]],
+    metrics: [["12", "активных вакансий", "+2 за неделю"], ["38", "откликов", "7 новых"], ["3", "смены на неделе", "1 ждёт подтверждения"], ["10", "рейтинг компании", "42 отзыва"]],
     tasks: [
       { id: "emp-replies", title: "Ответить на отклики кандидатов", meta: "Мастер по PPF, до завтра", urgent: true, href: "#/responses" },
       { id: "emp-gig", title: "Подтвердить 1 смену", meta: "Михаил Соколов, Универсал на выходные", urgent: false, href: "/gigs/gig-016" },
     ],
     items: [
       { id: "v1", title: "Мастер по PPF", meta: "Казань, полный день", val: "90 000–125 000 ₽", href: "/vacancies/vac-022" },
-      { id: "v3", title: "Администратор студии", meta: "Казань, 2/2", val: "60 000–75 000 ₽", href: "/vacancies/vac-017" }
+      { id: "v3", title: "Администратор автосервиса", meta: "Казань, 2/2", val: "60 000–75 000 ₽", href: "/vacancies/vac-017" }
     ]
   },
   worker: {
@@ -281,7 +281,7 @@ const ROLE_DATA = {
     metrics: [["82%", "заполнено резюме", "+12% за месяц"], ["7", "откликов", "2 приглашения"], ["2", "смены", "ближайшая в сб"], ["10", "рейтинг", "18 отзывов"]],
     tasks: [
       { id: "wrk-invite", title: "Принять приглашение от Shine&Go", meta: "Мастер по PPF, до завтра", urgent: true, href: "/vacancies/#/v/vac-022?invite=1" },
-      { id: "wrk-cert", title: "Добавить сертификат в резюме", meta: "Ускорит отклики студий", urgent: false, href: "/resume/resume-001/edit" },
+      { id: "wrk-cert", title: "Добавить сертификат в резюме", meta: "Ускорит отклики работодателей", urgent: false, href: "/resume/resume-001/edit" },
     ],
     items: [
       { id: "w1", title: "Универсал на выходные", meta: "Shine&Go, суббота", val: "9 500 ₽", href: "/gigs/gig-016" },
@@ -290,7 +290,7 @@ const ROLE_DATA = {
   },
   client: {
     city: "Москва", publicHref: "/orders", primaryLabel: "Новая заявка", primaryHref: "/orders#/new", itemsTab: "Мои заявки",
-    metrics: [["3", "активные заявки", "1 сегодня"], ["12", "предложений", "4 новых"], ["5", "в избранном", "2 студии"], ["4", "скидки по QR", "активны сейчас"]],
+    metrics: [["3", "активные заявки", "1 сегодня"], ["12", "предложений", "4 новых"], ["5", "в избранном", "2 компании"], ["4", "скидки по QR", "активны сейчас"]],
     tasks: [
       { id: "cli-choose", title: "Выбрать исполнителя", meta: "Химчистка RAV4, 3 предложения", urgent: true, href: "/orders/order-001" },
       { id: "cli-receipt", title: "Открыть скидки по QR", meta: "Доступные акции и скидки рядом", urgent: false, href: "/promos" },
@@ -302,9 +302,9 @@ const ROLE_DATA = {
   },
   supplier: {
     city: "Москва", publicHref: "/suppliers/sup-001", primaryLabel: "Запустить закупку", primaryHref: "/purchases/new", itemsTab: "Закупки",
-    metrics: [["3", "активные закупки", "2 почти собраны"], ["25", "студий", "+6 за неделю"], ["186 400 ₽", "объём заказов", "+18%"], ["10", "рейтинг", "42 отзыва"]],
+    metrics: [["3", "активные закупки", "2 почти собраны"], ["25", "компаний", "+6 за неделю"], ["186 400 ₽", "объём заказов", "+18%"], ["10", "рейтинг", "42 отзыва"]],
     tasks: [
-      { id: "sup-reqs", title: "Предложить цену по 3 запросам", meta: "Заявки на автохимию от студий, до пятницы", urgent: true, href: "/supply-requests" },
+      { id: "sup-reqs", title: "Предложить цену по 3 запросам", meta: "Заявки на автохимию от компаний, до пятницы", urgent: true, href: "/supply-requests" },
     ],
     items: [
       { id: "s1", title: "Полировальная паста Heavy Cut H9.02, 20 л", meta: "Собрано 70% (14 из 20 л)", val: "1 850 ₽/л", href: "/suppliers/sup-001" },
@@ -452,7 +452,7 @@ function roleItems(d) {
         orders.filter((o) => !deleted.has(o.id)).forEach((o) => list.push({
           id: "ordref-" + o.id, title: o.title,
           meta: `${o.city || "Москва"}, заявка на услугу`,
-          val: o.budget ? `до ${fmt(o.budget)} ₽` : "Оценка студий", href: `/orders/#/v/${o.id}`
+          val: o.budget ? `до ${fmt(o.budget)} ₽` : "Оценка исполнителей", href: `/orders/#/v/${o.id}`
         }));
       }
     } catch {}
@@ -497,8 +497,8 @@ const DEFAULT_APPLICANTS = [
   { id: "app-1", vacId: "vac-022", vacTitle: "Мастер по PPF", name: "Илья Соколов", workerId: "worker-001", city: "Казань", exp: "5 лет опыта", rating: "10/10", verified: true, when: "2 часа назад", note: "Работаю с SunTek и Llumar, готов выйти на тестовую смену на этой неделе.", status: "new" },
   { id: "app-2", vacId: "vac-022", vacTitle: "Мастер по PPF", name: "Артём Громов", workerId: "worker-002", city: "Казань", exp: "4 года опыта", rating: "9/10", verified: true, when: "Вчера", note: "Полная и частичная оклейка, есть портфолио в профиле.", status: "new" },
   { id: "app-3", vacId: "vac-022", vacTitle: "Мастер по PPF", name: "Денис Захаров", workerId: "worker-003", city: "Казань", exp: "3 года опыта", rating: "9/10", verified: false, when: "2 дня назад", note: "Интересует пятидневка и стабильный поток по PPF.", status: "invited" },
-  { id: "app-4", vacId: "vac-017", vacTitle: "Администратор детейлинг-студии", name: "Мария Белова", workerId: "worker-004", city: "Казань", exp: "2 года опыта", rating: "10/10", verified: true, when: "3 дня назад", note: "Опыт работы в YCLIENTS и приёма авто, готова к графику 2/2.", status: "new" },
-  { id: "app-5", vacId: "vac-017", vacTitle: "Администратор детейлинг-студии", name: "Екатерина Орлова", workerId: "worker-005", city: "Казань", exp: "1 год опыта", rating: "9/10", verified: false, when: "4 дня назад", note: "Живу рядом с Сибирским трактом, быстро учусь.", status: "rejected" }
+  { id: "app-4", vacId: "vac-017", vacTitle: "Администратор детейлинг-центра", name: "Мария Белова", workerId: "worker-004", city: "Казань", exp: "2 года опыта", rating: "10/10", verified: true, when: "3 дня назад", note: "Опыт работы в YCLIENTS и приёма авто, готова к графику 2/2.", status: "new" },
+  { id: "app-5", vacId: "vac-017", vacTitle: "Администратор детейлинг-центра", name: "Екатерина Орлова", workerId: "worker-005", city: "Казань", exp: "1 год опыта", rating: "9/10", verified: false, when: "4 дня назад", note: "Живу рядом с Сибирским трактом, быстро учусь.", status: "rejected" }
 ];
 function loadAppStatuses() {
   try {
@@ -727,21 +727,21 @@ const ROLE_PREFS = {
   employer: [
     ["autoAcceptGigs", "Автоподтверждение постоянных мастеров", "Проверенные специалисты смогут брать срочные смены без ручного одобрения", true],
     ["digestResponses", "Сводка откликов за день", "Уведомления о новых резюме и откликах приходят одним списком вечером", true],
-    ["hideZeroVacancies", "Скрывать закрытые вакансии из публичного профиля", "Клиенты и кандидаты видят только актуальный набор студии", false]
+    ["hideZeroVacancies", "Скрывать закрытые вакансии из публичного профиля", "Клиенты и кандидаты видят только актуальный набор компании", false]
   ],
   worker: [
-    ["openToGigs", "Готов к срочным подработкам", "Студии рядом смогут приглашать вас на разовые смены", true],
+    ["openToGigs", "Готов к срочным подработкам", "Компании рядом смогут приглашать вас на разовые смены", true],
     ["salaryAlerts", "Подсказывать подходящие смены по ставке", "Уведомлять о подработках выше вашей минимальной ставки", true],
     ["hidePhoneUntilReply", "Показывать телефон только после приглашения", "До подтверждения отклика общение идёт в чатах СОУС", true]
   ],
   client: [
-    ["notifyOffers", "Уведомлять о предложениях студий по заявкам", "Получать мгновенные уведомления, когда сервис назовёт цену и срок", true],
+    ["notifyOffers", "Уведомлять о предложениях исполнителей по заявкам", "Получать мгновенные уведомления, когда сервис назовёт цену и срок", true],
     ["promoReminders", "Напоминать об истекающих промокодах", "Присылать подсказку до окончания срока акции или скидки", true],
     ["preferredCityOnly", "Показывать акции только моего города", "Фильтровать каталог акций и скидок по городу профиля", false]
   ],
   supplier: [
-    ["notifySupplyReq", "Новые заявки студий на закупку", "Мгновенные уведомления по категориям из вашего прайса", true],
-    ["autoInvoice", "Подставлять реквизиты юрлица в отклики", "Студии сразу видят условия оплаты и минимальную партию", true],
+    ["notifySupplyReq", "Новые заявки компаний на закупку", "Мгновенные уведомления по категориям из вашего прайса", true],
+    ["autoInvoice", "Подставлять реквизиты юрлица в отклики", "Компании сразу видят условия оплаты и минимальную партию", true],
     ["showMinOrder", "Показывать минимальный порог партии в каталоге", "Ускоряет сбор коллективных закупок", true]
   ],
   partner: [
@@ -852,7 +852,7 @@ function billingTab() {
     return `<section class="panel"><h2>Подписка и оплата</h2><p class="prose" style="margin-top:8px">Вы вошли как сотрудник компании. Просмотр и изменение тарифа, а также оплата счетов доступны только владельцу аккаунта.</p></section>`;
   }
   const isFree = state.tariff === "Базовый";
-  const price = isFree ? "0 ₽" : state.tariff === "Студия+" ? "5 990 ₽" : "2 990 ₽";
+  const price = isFree ? "0 ₽" : state.tariff === "Бизнес+" ? "5 990 ₽" : "2 990 ₽";
   const hist = allPayments();
   const paid = loadPaidIds();
   const dueInvs = DASH_INVOICES.filter((inv) => !paid.has(inv.id));
@@ -1121,7 +1121,7 @@ function tariffsModal() {
   const plans = [
     ["Базовый", "0 ₽", "", ["1 активная публикация", "Базовый профиль на карте", "Личные чаты и отклики"]],
     ["Профессиональный", "2 990 ₽", "Популярный", ["Безлимитные отклики и заявки", "Аналитика рынка по районам", "Приоритет в каталогах"]],
-    ["Студия+", "5 990 ₽", "", ["Команда до 10 сотрудников", "Несколько филиалов на карте", "Продвижение и коллективные закупки"]]
+    ["Бизнес+", "5 990 ₽", "", ["Команда до 10 сотрудников", "Несколько филиалов на карте", "Продвижение и коллективные закупки"]]
   ];
   openModal(`${mHead("Сравнение тарифов", "Можно сменить в любой момент")}
     <div class="m-body"><div class="tariff-grid">${plans.map(([name, price, tag, feats]) => {

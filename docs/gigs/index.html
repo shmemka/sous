@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .when-line{display:flex;align-items:center;gap:12px;color:var(--text-2);font-size:15px;margin-top:12px}
@@ -27,7 +27,7 @@
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 /* =========================================================
    Подработки и подмены: данные
@@ -46,7 +46,7 @@ function fmtGigWhen(offset) {
 
 let GIGS = [
   { id: "gig-016", title: "Универсал на выходные", org: "Shine&Go", city: "Казань", area: "Сибирский тракт", spec: "Автомойка", day: 3, when: `${fmtGigWhen(3)} (2 дня)`, time: "09:00–18:00", hours: 18, pay: 9500, unit: "за 2 смены", urgent: false, verified: true, posted: 3,
-    desc: "Нужен универсальный детейлер на два дня: комплексная мойка, уборка салона и помощь мастерам. Работа по регламенту студии, старший мастер покажет пост и стандарт сдачи.",
+    desc: "Нужен универсальный детейлер на два дня: комплексная мойка, уборка салона и помощь мастерам. Работа по регламенту компании, старший мастер покажет пост и стандарт сдачи.",
     tasks: ["Комплексная мойка кузова и дисков", "Уборка салона и багажника", "Подготовка автомобиля к полировке"],
     bring: ["Опыт комплексной мойки от полугода", "Сменная обувь, форму выдаём", "Химия и инвентарь на месте"],
     place: "Казань, Сибирский тракт, филиал «Центральный»", payout: "на карту в конце каждой смены" },
@@ -71,7 +71,7 @@ let GIGS = [
     bring: ["Опыт подготовки под PPF", "Аккуратность с кромками"],
     place: "Санкт-Петербург, Выборгский район", payout: "на карту в конце смены" },
   { id: "gig-011", title: "Керамика на два автомобиля", org: "Гараж 77", city: "Москва", area: "Ленинградский проспект", spec: "Керамика", day: 5, when: fmtGigWhen(5), time: "09:00–21:00", hours: 12, pay: 12000, unit: "за смену", urgent: false, verified: false, posted: 48,
-    desc: "Подготовка и нанесение керамики на два автомобиля после полировки. Составы предоставляет студия.",
+    desc: "Подготовка и нанесение керамики на два автомобиля после полировки. Составы предоставляет компания.",
     tasks: ["Обезжиривание после полировки", "Нанесение керамики в два слоя", "Контроль под лампой"],
     bring: ["Опыт работы с керамикой от года", "Сертификат производителя будет плюсом"],
     place: "Москва, Ленинградский проспект", payout: "на карту после сдачи" },
@@ -95,7 +95,7 @@ const RESP = {
     { id: "worker-003", name: "Дмитрий Ким", role: "Специалист автомойки", rating: "9", shifts: 14, rate: 9500, fresh: false, msg: "Готов выйти, живу рядом с филиалом" },
   ],
   "gig-009": [
-    { id: "worker-005", name: "Елена Орлова", role: "Администратор студии", rating: "9", shifts: 4, rate: 3000, fresh: false, msg: "Работала в CRM студии, знаю приёмку с фотофиксацией" },
+    { id: "worker-005", name: "Елена Орлова", role: "Администратор автосервиса", rating: "9", shifts: 4, rate: 3000, fresh: false, msg: "Работала в CRM компании, знаю приёмку с фотофиксацией" },
   ],
 };
 const responses = (g) => RESP[g.id] || [];
@@ -548,7 +548,7 @@ function readyModal() {
       <fieldset class="field" style="border:0;margin:0;padding:0"><span>Когда свободны</span><div class="checks-row">${WHEN.map(([k, l]) => checkPick({ name: "free", value: k, label: l, checked: me.free.includes(k) })).join("")}</div></fieldset>
       <label class="field"><span>Желаемая ставка за смену от, ₽</span><input class="input num" name="rate" inputmode="numeric" value="${fmt(me.rate)}"></label>
     </form>
-    <div class="m-foot">${state.ready ? `<button class="btn" data-act="ready-off">Скрыть из списка</button>` : `<button class="btn" data-act="close">Отмена</button>`}<button class="btn primary" data-act="ready-send">${state.ready ? "Сохранить" : "Показать студиям"}</button></div>`);
+    <div class="m-foot">${state.ready ? `<button class="btn" data-act="ready-off">Скрыть из списка</button>` : `<button class="btn" data-act="close">Отмена</button>`}<button class="btn primary" data-act="ready-send">${state.ready ? "Сохранить" : "Показать компаниям"}</button></div>`);
 }
 
 function offerModal(id, selectedGigId) {
@@ -666,7 +666,7 @@ const PAGE = {
       apply: ["Войдите, чтобы откликнуться", `После входа вернём вас к смене «${esc(GIGS.find((g) => g.id === id)?.title || "")}», и отклик можно будет отправить сразу`],
       fav: ["Войдите, чтобы сохранить", "Избранные подработки сохраняются в этом браузере"],
       offer: ["Войдите как руководитель", "Предложить смену исполнителю можно после входа в аккаунт компании"],
-      ready: ["Войдите как специалист", "Студии увидят, когда вы свободны, и сами предложат смену"],
+      ready: ["Войдите как специалист", "Компании увидят, когда вы свободны, и сами предложат смену"],
       "create-pub": ["Войдите как руководитель", "Черновик подработки сохранён, после входа сразу вернётесь к публикации"],
     }[kind];
   },
@@ -712,7 +712,7 @@ const PAGE = {
     "ready-send": () => {
       const f = $("#mform"), me = WORKERS.find((w) => w.me);
       const free = [...f.querySelectorAll("[name=free]:checked")].map((i) => i.value);
-      if (!free.length) { toast("Отметьте хотя бы один день", "Иначе студии не поймут, когда вас звать", "info"); return; }
+      if (!free.length) { toast("Отметьте хотя бы один день", "Иначе компании не поймут, когда вас звать", "info"); return; }
       me.free = free; me.rate = Number(String(f.rate.value).replace(/\D/g, "")) || me.rate;
       me.freeText = "Свободен " + free.map((k) => WHEN.find(([w]) => w === k)[1].toLowerCase()).join(", ").replace(/, ([^,]+)$/, " и $1");
       const was = state.ready; state.ready = true;

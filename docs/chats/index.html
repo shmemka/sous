@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v113">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v114">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .chat-wrap{padding:16px 0 32px}
@@ -172,7 +172,7 @@ html[data-theme="light"] .msg-ctx .bubble{box-shadow:0 12px 32px rgba(24,26,34,.
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v108"></script>
+<script src="../shared/sous.js?v=20261221v109"></script>
 <script>
 /* =========================================================
    Единый раздел общения (/chats):
@@ -182,7 +182,7 @@ html[data-theme="light"] .msg-ctx .bubble{box-shadow:0 12px 32px rgba(24,26,34,.
 const BASE_DIALOGS = [
   { id: "company-001", contactId: "company-001", isPerson: false, name: "Shine&Go", init: "SG", role: "Детейлинг-центр, Казань", unread: 2, verified: true, href: "/companies/company-001", topic: "Коллективная закупка пасты", last: "Отправили условия закупки" },
   { id: "worker-001", contactId: "worker-001", isPerson: true, name: "Михаил Соколов", init: "МС", role: "Специалист, Москва", unread: 0, verified: true, href: "/specialists/worker-001", topic: "Отклик на смену в субботу", last: "Готов выйти на смену в субботу" },
-  { id: "sup-001", contactId: "sup-001", isPerson: false, name: "Koch Chemie Россия", init: "KC", role: "Поставщик автохимии", unread: 1, verified: true, href: "/suppliers/sup-001", topic: "Прайс для студий", last: "Прайс и остатки обновлены" },
+  { id: "sup-001", contactId: "sup-001", isPerson: false, name: "Koch Chemie Россия", init: "KC", role: "Поставщик автохимии", unread: 1, verified: true, href: "/suppliers/sup-001", topic: "Прайс для компаний", last: "Прайс и остатки обновлены" },
   { id: "client-001", contactId: "client-001", isPerson: true, name: "Иван Михайлов", init: "ИМ", role: "Автовладелец", unread: 0, verified: false, href: "/orders/order-001", topic: "Антибактериальная химчистка RAV4", last: "Спасибо за отличную химчистку" }
 ];
 const LEGACY_ID_MAP = { mike: "worker-001", shine: "company-001", ivan: "client-001", koch: "sup-001" };
@@ -215,7 +215,7 @@ const THREADS = (() => {
       { id: "m5", text: "Машину забрал, всё чисто и без запаха. Спасибо за работу!", time: "Вчера", mine: false }
     ],
     "sup-001": [
-      { id: "m6", text: "Обновили прайс на пасты и составы для кожи. Скидка для студий до 30%.", time: "Пн", mine: false }
+      { id: "m6", text: "Обновили прайс на пасты и составы для кожи. Скидка для компаний до 30%.", time: "Пн", mine: false }
     ]
   };
   try {
@@ -239,7 +239,7 @@ const DEFAULT_CHANNELS = [
   { id: "ppf", name: "PPF и защита", init: "P", topic: "Оклейка полиуретаном", owner: "АвтоПрофи", ownerRole: "employer", members: 486, online: "32", unread: 1, locked: false, joined: true, pinnedMsgId: null, rules: "Разборы лекал и сложных бамперов каждую неделю.", roster: ["АвтоПрофи", "Александр Волков"], last: "АвтоПрофи: Новый разбор установки" },
   { id: "business", name: "Бизнес и закупки", init: "Б", topic: "Поставки и экономика", owner: "Koch Chemie Россия", ownerRole: "supplier", members: 624, online: "41", unread: 0, locked: false, joined: true, pinnedMsgId: null, rules: "Коллективные закупки и обсуждение условий поставки.", roster: ["Koch Chemie Россия", "Shine&Go"], last: "Открылась закупка микрофибры" },
   { id: "jobs", name: "Работа и подмены", init: "Р", topic: "Смены и подработки", owner: "CleanLab", ownerRole: "employer", members: 892, online: "54", unread: 2, locked: false, joined: true, pinnedMsgId: null, rules: "Срочные смены публикуйте также в разделе Подработки.", roster: ["CleanLab", "Руслан Галиев"], last: "CleanLab: Нужен специалист автомойки на субботу" },
-  { id: "directors", name: "Директорский клуб", init: "ДК", topic: "Управление студиями", owner: "Дмитрий Орлов", ownerRole: "employer", members: 142, online: "12", unread: 0, locked: true, joined: true, pinnedMsgId: null, rules: "Закрытый канал для руководителей студий по приглашениям.", roster: ["Дмитрий Орлов", "Shine&Go", "CleanLab"], last: "Обсуждение крупного тендера" }
+  { id: "directors", name: "Директорский клуб", init: "ДК", topic: "Управление бизнесом", owner: "Дмитрий Орлов", ownerRole: "employer", members: 142, online: "12", unread: 0, locked: true, joined: true, pinnedMsgId: null, rules: "Закрытый канал для руководителей компаний по приглашениям.", roster: ["Дмитрий Орлов", "Shine&Go", "CleanLab"], last: "Обсуждение крупного тендера" }
 ];
 
 const DEFAULT_CH_MESSAGES = {
@@ -450,7 +450,7 @@ function renderDmPane(cur) {
       <div class="chat-guest-pane">
         <span class="tile">${icon("message", "lg")}</span>
         <h2>Личные чаты и компании</h2>
-        <p>Войдите по телефону, чтобы писать специалистам, студиям и поставщикам. Публичные каналы сообщества доступны слева без входа.</p>
+        <p>Войдите по телефону, чтобы писать специалистам, компаниям и поставщикам. Публичные каналы сообщества доступны слева без входа.</p>
         <button type="button" class="btn primary" data-act="login">${icon("login")}Войти по телефону</button>
       </div>`;
   }
@@ -584,7 +584,7 @@ function renderPage() {
           <button type="button" class="chat-tab" role="tab" aria-selected="${state.chatFilter === "dm"}" data-act="chat-filter" data-v="dm">Личные${dmUnread ? `<span class="chat-tab-n">${dmUnread}</span>` : ""}</button>
           <button type="button" class="chat-tab" role="tab" aria-selected="${state.chatFilter === "channels"}" data-act="chat-filter" data-v="channels">Каналы${chUnread ? `<span class="chat-tab-n">${chUnread}</span>` : ""}</button>
         </div>
-        <div class="chat-search">${icon("search")}<input class="input" id="cq" type="text" value="${esc(state.q)}" placeholder="Поиск по людям, студиям и каналам">${state.q ? `<button type="button" class="chat-search-clear" data-act="reset-q" aria-label="Закрыть поиск">${icon("x")}</button>` : ""}</div>
+        <div class="chat-search">${icon("search")}<input class="input" id="cq" type="text" value="${esc(state.q)}" placeholder="Поиск по людям, компаниям и каналам">${state.q ? `<button type="button" class="chat-search-clear" data-act="reset-q" aria-label="Закрыть поиск">${icon("x")}</button>` : ""}</div>
         <div class="chat-items" id="chItems">${renderSidebarItems(state.activeKind, cur?.id)}</div>
       </aside>
       <section class="chat-main">
@@ -893,7 +893,7 @@ const PAGE = {
     send: ["Войдите, чтобы написать", "Сообщение сохранено и отправится сразу после входа"],
     join: ["Войдите, чтобы вступить в канал", "После входа вы сможете читать и писать в канале"],
     create: ["Войдите, чтобы создать чат", "После входа откроется создание диалога или канала"],
-    "req-access": ["Войдите как руководитель", "Закрытый канал открыт для руководителей студий и сервисов"],
+    "req-access": ["Войдите как руководитель", "Закрытый канал открыт для руководителей компаний и сервисов"],
   },
   loginRole: (p) => p?.kind === "req-access" ? "employer" : "worker",
   afterLogin(p) {
