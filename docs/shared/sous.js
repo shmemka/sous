@@ -1511,30 +1511,6 @@ const currentProtoPage = () => window.SOUS_PAGES.flatMap((group) => group.pages)
 const pageAvailable = (page) => page.href && ["review", "done"].includes(pageStatus(page));
 const pageSearchText = (value) => value.toLowerCase().replaceAll("ё", "е");
 
-const HOME_DESIGNS = [
-  { id: "current", title: "Текущая версия" },
-  { id: "graphite", title: "Вариант 1" },
-  { id: "luminous", title: "Вариант 2" },
-  { id: "bili", title: "Вариант 3" },
-  { id: "aurora", title: "Вариант 4" },
-];
-function homeDesign() {
-  if (PAGE.section !== "/") return "";
-  const searchParam = new URLSearchParams(location.search).get("design");
-  if (searchParam && HOME_DESIGNS.some((d) => d.id === searchParam)) return searchParam;
-  const [, hashQuery = ""] = route().split("?");
-  const hashParam = new URLSearchParams(hashQuery).get("design");
-  if (hashParam && HOME_DESIGNS.some((d) => d.id === hashParam)) return hashParam;
-  return "current";
-}
-function homeDesignHref(id) {
-  const root = pageHref("/");
-  if (id === "current") return root;
-  if (window.parent !== window) return `../home/#/?design=${id}`;
-  const base = location.protocol === "file:" && !root.endsWith(".html") ? `${root}index.html` : root;
-  return `${base}?design=${id}`;
-}
-
 function vacancyDesign() {
   if (PAGE.section !== "/vacancies") return "";
   const [path, query] = route().split("?");
@@ -1549,16 +1525,6 @@ function vacancyDesign() {
 }
 
 function vacancyDesignsMarkup() {
-  const curHome = homeDesign();
-  const renderHomeItem = ({ id, title }) => {
-    const active = PAGE.section === "/" && curHome === id;
-    return `
-    <li><a class="pp-design" data-act="page-go" href="${esc(homeDesignHref(id))}"${active ? ' aria-current="true"' : ""}>
-      <span class="pp-swatch pp-swatch-home-${id}" aria-hidden="true"></span>
-      <span><b>${title}</b></span>
-      ${icon(active ? "check" : "right")}
-    </a></li>`;
-  };
   const current = vacancyDesign() || "sous-v3";
   const href = pageHref("/vacancies");
   const inArchive = VACANCY_DESIGNS_ARCHIVE.some((d) => d.id === current);
@@ -1568,11 +1534,7 @@ function vacancyDesignsMarkup() {
       <span><b>${title}</b></span>
       ${icon(id === current ? "check" : "right")}
     </a></li>`;
-  return `<section class="pp-designs" aria-label="Варианты дизайна главной">
-    <h4>Главная</h4>
-    <ul>${HOME_DESIGNS.map(renderHomeItem).join("")}</ul>
-  </section>
-  <section class="pp-designs" aria-label="Варианты дизайна вакансий">
+  return `<section class="pp-designs" aria-label="Варианты дизайна вакансий">
     <h4>Вакансии</h4>
     <ul>${VACANCY_DESIGNS.map(renderItem).join("")}</ul>
     <details class="pp-archive"${inArchive ? " open" : ""}>
