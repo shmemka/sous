@@ -44,16 +44,6 @@ function inlinePage(pageDir, html) {
     () => `<style>\n${sharedCss}\n</style>`
   );
 
-  // Inline local designs.css if present
-  const designsPath = path.join(DOCS, pageDir, "designs.css");
-  if (fs.existsSync(designsPath)) {
-    const designsCss = fs.readFileSync(designsPath, "utf8");
-    out = out.replace(
-      /<link\s+rel="stylesheet"\s+href="designs\.css(?:\?v=[^"]*)?"\s*>/,
-      () => `<style>\n${designsCss}\n</style>`
-    );
-  }
-
   // Inline shared JS (escape </script> safely)
   const safeScript = (code) => `<script>\n${code.replace(/<\/script>/gi, "<\\/script>")}\n</script>`;
   out = out.replace(

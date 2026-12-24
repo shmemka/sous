@@ -1484,65 +1484,10 @@ function toast(title, text = "", kind = "ok") {
 const pageStatus = (page) => page.status || "todo";
 const ST_LABEL = { review: "На проверке", done: "Готово", wip: "В работе", todo: "Не начато" };
 const PAGE_FILTERS = [["pages", "Страницы"], ["modals", "Модалки"]];
-const VACANCY_DESIGNS = [
-  { id: "sous-v3", title: "СОУС Финал (по умолчанию)" },
-];
-const VACANCY_DESIGNS_ARCHIVE = [
-  { id: "sous-v2", title: "Нео-журнал" },
-  { id: "sous-v2-steel", title: "Техно-мандарин" },
-  { id: "sous-v2-amber", title: "Студийный" },
-  { id: "sous-v2-poster", title: "Плакатный" },
-  { id: "sous-v2-silk", title: "Мягкий шёлк" },
-  { id: "sous-v2-dash", title: "Тёплый дашборд" },
-  { id: "sous-fresh", title: "СОУС Свежий" },
-  { id: "original-html", title: "Классика СОУС" },
-  { id: "sprint", title: "Графит и медь" },
-  { id: "redline", title: "Список и превью" },
-  { id: "ember", title: "Витрина направлений" },
-  { id: "editorial", title: "Афиша" },
-  { id: "pillbox", title: "Нео-капсула" },
-  { id: "bento", title: "Бенто-сетка" },
-  { id: "crimson", title: "Киноварь" },
-  { id: "proto-ref", title: "Оригинальный HTML" },
-];
-const ALL_VACANCY_DESIGNS = [...VACANCY_DESIGNS, ...VACANCY_DESIGNS_ARCHIVE];
 const currentProtoPage = () => window.SOUS_PAGES.flatMap((group) => group.pages)
   .find((page) => page.path === (PAGE.currentPath?.() || PAGE.section));
 const pageAvailable = (page) => page.href && ["review", "done"].includes(pageStatus(page));
 const pageSearchText = (value) => value.toLowerCase().replaceAll("ё", "е");
-
-function vacancyDesign() {
-  if (PAGE.section !== "/vacancies") return "";
-  const [path, query] = route().split("?");
-  const param = new URLSearchParams(query).get("design");
-  if (param && ALL_VACANCY_DESIGNS.some((d) => d.id === param)) {
-    state.lastVacancyDesign = param;
-    return param;
-  }
-  if (path.startsWith("/v/") && state.lastVacancyDesign) return state.lastVacancyDesign;
-  if (path === "/") state.lastVacancyDesign = "";
-  return "";
-}
-
-function vacancyDesignsMarkup() {
-  const current = vacancyDesign() || "sous-v3";
-  const href = pageHref("/vacancies");
-  const inArchive = VACANCY_DESIGNS_ARCHIVE.some((d) => d.id === current);
-  const renderItem = ({ id, title }) => `
-    <li><a class="pp-design" data-act="page-go" href="${id === "sous-v3" ? href : `${href}?design=${id}`}" ${id === current ? 'aria-current="true"' : ""}>
-      <span class="pp-swatch pp-swatch-${id}" aria-hidden="true"></span>
-      <span><b>${title}</b></span>
-      ${icon(id === current ? "check" : "right")}
-    </a></li>`;
-  return `<section class="pp-designs" aria-label="Варианты дизайна вакансий">
-    <h4>Вакансии</h4>
-    <ul>${VACANCY_DESIGNS.map(renderItem).join("")}</ul>
-    <details class="pp-archive"${inArchive ? " open" : ""}>
-      <summary><span>Архив (${VACANCY_DESIGNS_ARCHIVE.length})</span>${icon("down", "chev")}</summary>
-      <ul>${VACANCY_DESIGNS_ARCHIVE.map(renderItem).join("")}</ul>
-    </details>
-  </section>`;
-}
 
 function pageStatusDot(page) {
   const status = pageStatus(page);
@@ -1651,26 +1596,21 @@ function refreshPageList() {
 }
 function pagesPanel() {
   const filter = state.pageFilter || "pages";
-  const design = state.pagePanelTab === "design";
   const counts = pageFilterCounts();
-  return `<section class="pages-panel" id="pages-panel" role="dialog" aria-label="Страницы и дизайн прототипа">
+  return `<section class="pages-panel" id="pages-panel" role="dialog" aria-label="Страницы прототипа">
     <div class="pp-head">
       <div class="pp-title">
         <h3>Страницы</h3>
-        <div class="pp-tabs" role="group" aria-label="Раздел панели">
-          <button data-act="pp-tab" data-tab="pages" aria-pressed="${!design}">Экраны</button>
-          <button data-act="pp-tab" data-tab="design" aria-pressed="${design}">Дизайн</button>
-        </div>
         <button class="btn sm icon-only" data-act="pages" aria-label="Закрыть страницы">${icon("x")}</button>
       </div>
-      ${design ? "" : `<div class="pp-bar">
+      <div class="pp-bar">
         <label class="pp-search">${icon("search")}<input type="search" aria-label="Поиск страниц" placeholder="Название или /путь" value="${esc(state.pageQuery || "")}"></label>
         <div class="pp-filters" role="group" aria-label="Какие страницы показать">
           ${PAGE_FILTERS.map(([value, label]) => `<button data-act="pp-filter" data-filter="${value}" aria-pressed="${filter === value}">${label}<span class="pp-fcount num">${counts[value]}</span></button>`).join("")}
         </div>
-      </div>`}
+      </div>
     </div>
-    <div class="pp-scroll">${design ? vacancyDesignsMarkup() : `${currentPageMarkup(currentProtoPage())}<div class="pp-list">${pageListMarkup()}</div>`}</div>
+    <div class="pp-scroll">${currentPageMarkup(currentProtoPage())}<div class="pp-list">${pageListMarkup()}</div></div>
   </section>`;
 }
 function dlPanel() {
@@ -1739,9 +1679,7 @@ function syncMobileSearchFilters() {
   const city = $(".s-city", search);
   if (city) city.after(btn); else search.appendChild(btn);
 
-  const design = document.documentElement.dataset.vacancyDesign || "";
-  const hasSidebar = design === "sous-fresh" || design === "sprint" || design === "crimson";
-  if (!hasSidebar && !search.closest(".reference-tools")) {
+  if (!search.closest(".reference-tools")) {
     const tools = document.createElement("div");
     tools.className = "reference-tools";
     search.parentNode.insertBefore(tools, search);
@@ -2201,11 +2139,10 @@ function downloadHtmlFile(filename, html) {
 const safeScriptTag = (code) => "<" + "script>\n" + code.replace(/<\/script>/gi, "<\\/script>") + "\n</" + "script>";
 async function buildLiveBundle(dirs) {
   const getText = (u) => fetch(u, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(u); return r.text(); });
-  const [sharedCss, pagesJs, sousJs, designsCss, logoBlob, ...rawPages] = await Promise.all([
+  const [sharedCss, pagesJs, sousJs, logoBlob, ...rawPages] = await Promise.all([
     getText("../shared/sous.css"),
     getText("../shared/pages.js"),
     getText("../shared/sous.js"),
-    dirs.includes("vacancies") ? getText("../vacancies/designs.css") : Promise.resolve(""),
     fetch("../assets/logo.png", { cache: "no-store" }).then((r) => r.blob()),
     ...dirs.map((d) => getText(`../${d}/index.html`)),
   ]);
@@ -2214,7 +2151,6 @@ async function buildLiveBundle(dirs) {
   dirs.forEach((d, i) => {
     bundled[d] = rawPages[i]
       .replace(/<link\s+rel="stylesheet"\s+href="\.\.\/shared\/sous\.css(?:\?v=[^"]*)?"\s*>/, () => `<style>\n${sharedCss}\n</style>`)
-      .replace(/<link\s+rel="stylesheet"\s+href="designs\.css(?:\?v=[^"]*)?"\s*>/, () => `<style>\n${designsCss}\n</style>`)
       .replace(/<script\s+src="\.\.\/shared\/pages\.js(?:\?v=[^"]*)?"\s*><\/script>/, () => safeScriptTag(pagesJs))
       .replace(/<script\s+src="\.\.\/shared\/sous\.js(?:\?v=[^"]*)?"\s*><\/script>/, () => safeScriptTag(sousJs))
       .replaceAll("../assets/logo.png", logoUri);
@@ -2436,11 +2372,6 @@ const SHARED_ACTIONS = {
     }
   },
   pages: togglePages,
-  "pp-tab": (el) => {
-    state.pagePanelTab = el.dataset.tab;
-    renderProto();
-    $(".pp-tabs [aria-pressed=true]")?.focus({ preventScroll: true });
-  },
   "pp-filter": (el) => {
     state.pageFilter = el.dataset.filter;
     for (const button of $$(".pp-filters button")) button.setAttribute("aria-pressed", button === el);

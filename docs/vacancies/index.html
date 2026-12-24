@@ -8,9 +8,8 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;700&family=Geologica:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600&family=Onest:wght@500;600;700&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Tektur:wght@600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v104">
-<link rel="stylesheet" href="designs.css?v=20261214v102">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v105">
 <style>
 .app-sub{font-size:13px;color:var(--text-3)}
 .app-list{display:grid}
@@ -48,7 +47,7 @@
 <div id="proto-root"></div>
 
 <script src="../shared/pages.js?v=20261214v102"></script>
-<script src="../shared/sous.js?v=20261221v106"></script>
+<script src="../shared/sous.js?v=20261221v107"></script>
 <script>
 /* =========================================================
    Вакансии и резюме: данные
@@ -134,7 +133,6 @@ Object.assign(state, {
   sort: "new",
   applied: loadFav("sous-vac-applied"),
   fav: loadFav("sous-fav-vacancies"),
-  previewId: null,
   createDraft: null,
 });
 const isMine = (v) => {
@@ -295,94 +293,14 @@ function vacancyCard(v) {
   </article>`;
 }
 
-function specCounts() {
-  const active = VACANCIES.filter((v) => !v.paused);
-  return SPECS
-    .filter((spec) => active.some((v) => v.spec === spec))
-    .map((spec) => [spec, active.filter((v) => v.spec === spec).length]);
-}
-
-function quickSpecsBar() {
-  return `<div class="spec-pills" role="group" aria-label="Быстрый выбор специализации">
-    ${specCounts().map(([spec, count]) => `<button type="button" class="spec-pill" data-act="quick-spec" data-spec="${esc(spec)}" aria-pressed="${state.f.spec.has(spec)}">
-      <span>${spec}</span><span class="c num">${count}</span>
-    </button>`).join("")}
-  </div>`;
-}
-
-function specShowcase() {
-  return `<section class="spec-showcase" aria-label="Направления">
-    ${specCounts().map(([spec, count]) => `<button type="button" class="spec-tile" data-act="quick-spec" data-spec="${esc(spec)}" aria-pressed="${state.f.spec.has(spec)}">
-      <b class="num">${count}</b>
-      <span>${spec}</span>
-    </button>`).join("")}
-  </section>`;
-}
-
-function spotlightPreview(items) {
-  if (!items.length) return "";
-  const v = items.find((x) => x.id === state.previewId) || items[0];
-  const mine = isMine(v);
-  const applied = state.applied.has(v.id);
-  const r = state.role;
-  let action = `<a class="btn primary" href="#/v/${v.id}">Открыть вакансию</a>`;
-  if (!mine && (r === "guest" || r === "worker")) {
-    action = applied
-      ? `<span class="verified" style="color:var(--ok);font-weight:600">${icon("check")}Отправлен</span>`
-      : `<button class="btn primary" data-act="apply" data-id="${v.id}">Откликнуться</button>`;
-  } else if (mine) {
-    action = `<a class="btn primary" href="#/v/${v.id}">Отклики<span class="count">${v.responses}</span></a>`;
-  }
-  return `<aside class="spotlight" aria-label="Предпросмотр вакансии">
-    <div class="spotlight-head">
-      <div>
-        <div class="c-org">${esc(v.org)}${v.verified ? verifiedMark() : ""}</div>
-        <h3><a href="#/v/${v.id}">${esc(v.title)}</a></h3>
-      </div>
-      <div class="money num">${salary(v.from, v.to)}<small>в месяц на руки</small></div>
-    </div>
-    <div class="meta"><span>${icon("pin")}${v.city}</span><span>${icon("clock")}${v.schedule}</span><span>${icon("briefcase")}${v.exp}</span><span>${v.days === 0 ? "Сегодня" : ago(v.days)}</span></div>
-    <p class="spotlight-desc">${esc(v.desc)}</p>
-    <div class="spotlight-block">
-      <b>Обязанности</b>
-      <ul class="bullets">${v.duties.map((d) => `<li>${icon("right")}<span>${esc(d)}</span></li>`).join("")}</ul>
-    </div>
-    <div class="spotlight-block">
-      <b>Условия</b>
-      <ul class="bullets">${v.terms.map((d) => `<li>${icon("check")}<span>${esc(d)}</span></li>`).join("")}</ul>
-    </div>
-    <div class="spotlight-actions">
-      ${action}
-    </div>
-  </aside>`;
-}
-
-function redlineRow(v, activeId) {
-  const active = v.id === activeId;
-  return `<article class="card row-card ${active ? "is-selected" : ""}" data-preview-id="${v.id}">
-    <div class="c-main">
-      <h2 class="c-title"><a href="#/v/${v.id}" data-act="select-preview" data-id="${v.id}">${esc(v.title)}</a></h2>
-      <div class="c-org">${esc(v.org)}${v.verified ? verifiedMark() : ""}</div>
-      <div class="meta"><span>${icon("pin")}${v.city}</span><span>${icon("clock")}${v.schedule}</span><span>${v.days === 0 ? "Сегодня" : ago(v.days)}</span></div>
-    </div>
-    <div class="c-side">
-      <div class="money num">${salary(v.from, v.to)}</div>
-    </div>
-  </article>`;
-}
-
 function resultsMarkup() {
   const items = filtered();
   const chips = activeChips();
-  const word = plural(items.length, "вакансия", "вакансии", "вакансий");
-  const design = vacancyDesign();
-  const activeId = (items.find((x) => x.id === state.previewId) || items[0])?.id;
 
   const list = items.length
-    ? `<div class="list">${design === "redline" ? items.map((v) => redlineRow(v, activeId)).join("") : items.map(vacancyCard).join("")}</div>`
+    ? `<div class="list">${items.map(vacancyCard).join("")}</div>`
     : `<div class="empty">${icon("search", "lg")}<h3>Ничего не нашлось</h3><p>Попробуйте другой город, уберите требования к опыту или сбросьте фильтры</p><button class="btn" data-act="reset">Сбросить фильтры</button></div>`;
 
-  const hasSidebar = design === "sous-fresh" || design === "sprint" || design === "crimson";
   const toolbar = `<div class="toolbar">
       ${countHtml(items.length, "вакансия", "вакансии", "вакансий", "На данный момент актуальных вакансий нет")}
       <button class="btn sm filters-btn" data-act="sheet">${icon("sliders")}Фильтры${chips.length ? `<span class="badge-n num">${chips.length}</span>` : ""}</button>
@@ -391,11 +309,6 @@ function resultsMarkup() {
     ${chips.length ? `<div class="chips">${chips.map(([k, v, l]) => `<button class="chip" data-act="unchip" data-k="${k}" data-v="${esc(v)}" aria-label="Убрать фильтр «${esc(l)}»">${esc(l)}${icon("x")}</button>`).join("")}<button class="link" data-act="reset" style="font-size:13px">Сбросить всё</button></div>` : ""}
     ${roleNote()}`;
 
-  if (design === "sprint" || design === "pillbox") return `${quickSpecsBar()}${toolbar}${list}`;
-  if (design === "ember") return `${specShowcase()}${toolbar}${list}`;
-  if (design === "redline") {
-    return `${toolbar}<div class="split-view">${list}${spotlightPreview(items)}</div>`;
-  }
   return `${toolbar}${list}`;
 }
 
@@ -409,41 +322,17 @@ function searchForm() {
   </form>`;
 }
 
-function workLinks() {
-  return `<nav class="work-links" aria-label="Работа">
-    <a class="btn primary" href="#/?design=original-html" aria-current="page">Вакансии</a>
-    <a class="btn" href="${pageHref("/specialists")}">Резюме</a>
-    <a class="btn" href="${pageHref("/companies")}">Компании</a>
-    <a class="btn" href="${pageHref("/gigs")}">Подработки</a>
-  </nav>`;
-}
-
-function catalogFilters() {
-  return `<aside class="filters" aria-label="Фильтры">
-    <div class="filters-head"><h2>Фильтры</h2>${activeChips().length ? `<button class="link" data-act="reset">Сбросить</button>` : ""}</div>
-    ${filtersMarkup()}
-  </aside>`;
-}
-
 function catalogView() {
   document.body.className = "catalog-page";
   document.title = "Вакансии · СОУС";
-  const design = vacancyDesign();
-  const lead = design && design !== "sous-fresh"
-    ? ""
-    : `<p class="lead">Постоянная работа. Разовые смены в разделе <a class="link accent" href="${pageHref("/gigs")}">Подработки</a></p>`;
-  const isOrigRef = design === "original-html" || design === "proto-ref";
-  const heading = `<div class="head-row">${design === "proto-ref" ? `<div><div class="proto-eyebrow">Работа</div><h1>Вакансии и резюме</h1></div>` : `<h1>${isOrigRef ? "Вакансии и резюме" : "Вакансии"}</h1>`}${isOrigRef ? "" : headAction()}</div>`;
+  const lead = `<p class="lead">Постоянная работа. Разовые смены в разделе <a class="link accent" href="${pageHref("/gigs")}">Подработки</a></p>`;
+  const heading = `<div class="head-row"><h1>Вакансии</h1>${headAction()}</div>`;
   const results = `<section id="results" aria-live="polite">${resultsMarkup()}</section>`;
-  const hasSidebar = design === "sous-fresh" || design === "sprint" || design === "crimson";
-  const hasTopTools = !design || isOrigRef || design.startsWith("sous-v") || design === "redline" || design === "ember" || design === "editorial" || design === "pillbox" || design === "bento";
   return `<section class="head"><div class="wrap head-in">
       ${heading}${lead}
-      ${isOrigRef ? workLinks() : ""}
-      ${hasTopTools ? `<div class="reference-tools">${searchForm()}<button class="btn" data-act="sheet">${icon("sliders")}Фильтры${activeChips().length ? `<span class="badge-n num">${activeChips().length}</span>` : ""}</button>${isOrigRef ? headAction() : ""}</div>` : searchForm()}
+      <div class="reference-tools">${searchForm()}<button class="btn" data-act="sheet">${icon("sliders")}Фильтры${activeChips().length ? `<span class="badge-n num">${activeChips().length}</span>` : ""}</button></div>
     </div></section>
     <div class="wrap catalog">
-      ${hasSidebar ? catalogFilters() : ""}
       ${results}
     </div>`;
 }
@@ -452,7 +341,7 @@ function catalogView() {
    Детальная вакансии
    ========================================================= */
 function detailView(id) {
-  const catalogHref = state.vacancyCatalogHref || "#/";
+  const catalogHref = "#/";
   document.body.className = "detail-page";
   const v = VACANCIES.find((x) => x.id === id);
   if (!v) return `<div class="wrap detail"><a class="back" href="${catalogHref}">${icon("back")}Назад</a><div class="empty"><h3>Вакансия не найдена</h3><a class="btn" href="${catalogHref}">К вакансиям</a></div></div>`;
@@ -697,16 +586,7 @@ const PAGE = {
   },
   onRoute() {
     if (route() === "/resumes") location.replace(pageHref("/specialists"));
-    const design = vacancyDesign();
-    const root = document.documentElement;
-    if (design) {
-      root.dataset.vacancyDesign = design;
-      root.dataset.theme = read("sous-design-theme", "dark");
-    } else {
-      delete root.dataset.vacancyDesign;
-      root.dataset.theme = read("sous-design-theme", "dark");
-    }
-    if (!route().startsWith("/v/")) state.vacancyCatalogHref = design ? `#/?design=${design}` : "#/";
+    document.documentElement.dataset.theme = read("sous-design-theme", "dark");
     if (route() === "/new") {
       if (canCreateAt("/vacancies#/new")) setTimeout(() => { if (!modalOpen() && route() === "/new") createModal(); }, 50);
       else history.replaceState(null, "", "#/");
@@ -736,19 +616,6 @@ const PAGE = {
   roleHints: { guest: "смотрит без входа", worker: "ищет работу", employer: "размещает вакансии", client: "не целевая роль", supplier: "не целевая роль", partner: "не целевая роль" },
   actions: {
     reset: resetFilters,
-    "quick-spec": (el) => {
-      const spec = el.dataset.spec;
-      if (state.f.spec.has(spec)) state.f.spec.delete(spec);
-      else state.f.spec.add(spec);
-      syncFilterInputs(); renderResults();
-      $$("[data-act=quick-spec]").find((button) => button.dataset.spec === spec)?.focus({ preventScroll: true });
-    },
-    "select-preview": (el, e) => {
-      if (vacancyDesign() !== "redline" || window.innerWidth <= 960) return;
-      e.preventDefault();
-      state.previewId = el.dataset.id;
-      renderResults();
-    },
     unchip: (el, e, id) => {
       const { k, v } = el.dataset;
       if (k === "city") state.city = "Все города";
@@ -828,7 +695,7 @@ const PAGE = {
       VACANCIES.unshift({ id: "vac-" + Date.now(), ownerProfileId: sess.profileId, organizationId: sess.organizationId, isCustom: true, paused: false, title: d.title, org: orgName, city, from: num(d.from), to: num(d.to) || null, schedule: d.schedule, exp: d.exp, spec: d.spec || inferSpec(d.title), days: 0, verified: SousStore.currentOrg()?.verifiedStatus === "verified", responses: 0, fresh: 0,
         desc, duties, terms: ["Условия уточняются у руководителя"], place: d.city || city });
       saveVacState();
-      closeModal(); location.hash = state.vacancyCatalogHref || "#/"; render(); toast("Вакансия размещена", `Опубликована в городе ${city}`);
+      closeModal(); location.hash = "#/"; render(); toast("Вакансия размещена", `Опубликована в городе ${city}`);
     },
     unpublish: (el, e, id) => unpublishModal(id),
     "invite-reply": (el, e, id) => {
@@ -841,7 +708,7 @@ const PAGE = {
       const v = VACANCIES.find((x) => x.id === id);
       if (v) v.paused = true;
       saveVacState();
-      closeModal(); location.hash = state.vacancyCatalogHref || "#/"; toast("Вакансия снята с публикации", "Вернуть её можно в кабинете");
+      closeModal(); location.hash = "#/"; toast("Вакансия снята с публикации", "Вернуть её можно в кабинете");
     },
     restore: (el, e, id) => {
       const v = VACANCIES.find((x) => x.id === id);
