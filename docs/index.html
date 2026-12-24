@@ -279,6 +279,7 @@ body::before {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
 }
 .s-role-tab {
   position: relative;
@@ -343,7 +344,7 @@ body::before {
   gap: var(--sp-3);
   width: 100%;
   min-height: 48px;
-  margin: var(--sp-3) 0 var(--sp-5);
+  margin: var(--sp-4) 0 0;
   padding: var(--sp-3) var(--sp-5);
   border-radius: var(--rad-md);
   background: var(--grad-all-btn);
@@ -1502,12 +1503,6 @@ html[data-theme="light"] .hd-more:hover {
           </button>
         </div>
 
-        <a class="s-all-sections-btn" href="#s-dir">
-          <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
-          <span>Все разделы платформы</span>
-          <span class="s-all-sections-arr" aria-hidden="true"><svg class="icon"><use href="#i-down"/></svg></span>
-        </a>
-
         <!-- Панель: Руководитель -->
         <div class="s-role-grid" role="tabpanel" id="p-biz" aria-labelledby="t-biz" data-hd-panel="biz">
           <div class="s-role-hero-card">
@@ -1668,6 +1663,12 @@ html[data-theme="light"] .hd-more:hover {
             </a>
           </div>
         </div>
+
+        <a class="s-all-sections-btn" href="#s-dir">
+          <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+          <span>Все разделы платформы</span>
+          <span class="s-all-sections-arr" aria-hidden="true"><svg class="icon"><use href="#i-down"/></svg></span>
+        </a>
       </div>
     </div>
   </section>
