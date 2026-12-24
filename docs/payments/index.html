@@ -934,11 +934,11 @@ document.addEventListener("submit", (e) => {
       const rs = String(f.rs?.value || "").replace(/\D/g, "");
       const legalAddr = String(f.legalAddr?.value || "").trim();
       let ok = true;
-      if (!/^\d{10}(\d{2})?$/.test(inn)) { setModalFieldErr(f, "inn", "ИНН — 10 или 12 цифр"); ok = false; }
+      if (!/^\d{10}(\d{2})?$/.test(inn)) { setModalFieldErr(f, "inn", "Укажите 10 или 12 цифр ИНН"); ok = false; }
       if (inn.length === 10 && !/^\d{9}$/.test(kpp)) { setModalFieldErr(f, "kpp", "Для ООО нужен КПП (9 цифр)"); ok = false; }
       if (!orgName) { setModalFieldErr(f, "orgName", "Укажите название организации или ИП"); ok = false; }
-      if (!/^\d{9}$/.test(bik)) { setModalFieldErr(f, "bik", "БИК банка — 9 цифр"); ok = false; }
-      if (!/^\d{20}$/.test(rs)) { setModalFieldErr(f, "rs", "Расчётный счёт — 20 цифр"); ok = false; }
+      if (!/^\d{9}$/.test(bik)) { setModalFieldErr(f, "bik", "БИК банка должен содержать 9 цифр"); ok = false; }
+      if (!/^\d{20}$/.test(rs)) { setModalFieldErr(f, "rs", "Расчётный счёт должен содержать 20 цифр"); ok = false; }
       if (!ok) { f.querySelector("[aria-invalid='true']")?.focus(); return; }
       const item = {
         id: "bill-" + Date.now(),
