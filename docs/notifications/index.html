@@ -4,18 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Уведомления · СОУС</title>
+<link rel="icon" type="image/png" href="../assets/logo.png?v=20261214v102">
 <meta name="description" content="Уведомления по откликам, сменам, заказам, закупкам и сообщениям в СОУС">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v107">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v108">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .n-wrap{max-width:860px;padding:28px 0 72px;display:grid;gap:16px}
 .n-list{display:grid;gap:10px}
 .n-item{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;gap:14px;padding:18px 20px;border-radius:var(--r-card);background:var(--surface);text-align:left;transition:background-color .16s var(--ease)}
 .n-item:hover{background:var(--surface-hover)}
-.n-item.unread{background:var(--surface-2)}
+.n-item.unread{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--primary)}
+html[data-theme="light"] .n-item.unread{background:#ffffff;box-shadow:inset 3px 0 0 var(--primary),0 1px 2px rgba(24,26,32,.04),inset 0 0 0 1px rgba(24,26,32,.08)}
 .n-ico{width:44px;height:44px;border-radius:12px;background:var(--fill);color:var(--text-2);display:grid;place-items:center;flex:none}
 .n-item.unread .n-ico{color:var(--primary)}
 .n-body{min-width:0;display:grid;gap:4px}

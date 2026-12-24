@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Калькулятор расхода химии · СОУС</title>
 <meta name="description" content="Калькулятор расхода автохимии и материалов СОУС на один автомобиль или автопарк">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=20261214v102">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v107">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v108">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 .head-row h1{margin:0}
@@ -87,7 +87,7 @@ html[data-theme="light"] .body-card[aria-checked="true"] .car-rim{stroke:var(--b
 .zone-btn[aria-pressed="true"] small{color:rgba(255,255,255,.82)}
 .prod-grid{display:grid;gap:8px}
 .prod-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--fill)}
-.prod-row.is-on{background:var(--surface-2)}
+.prod-row.is-on{background:var(--fill-2);box-shadow:inset 0 0 0 1px var(--line-2)}
 .prod-rate{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-3)}
 .prod-rate .num-step{width:128px;min-height:38px}
 .prod-rate .num-step button,.prod-rate .num-step input{height:38px}
@@ -120,7 +120,7 @@ html[data-theme="light"] .res-rows{background:var(--fill)}
 .saved-item-go small{color:var(--text-3);font-size:12px}
 .saved-item-del{flex:none;color:var(--text-3)}
 .saved-item-del:hover{color:var(--text);background:var(--fill-2)}
-.mbar{border-top:1px solid var(--edge-hover-top);background:var(--surface-2);box-shadow:0 -8px 24px rgba(0,0,0,.38);z-index:45;flex-wrap:nowrap}
+.mbar{border-top:1px solid var(--line);background:var(--surface);box-shadow:0 -8px 24px rgba(0,0,0,.34);z-index:45;flex-wrap:nowrap}
 html[data-theme="light"] .mbar{box-shadow:0 -4px 18px rgba(24,26,34,.08)}
 @media (max-width:960px){.calc-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){

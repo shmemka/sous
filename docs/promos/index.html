@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Акции и скидки · СОУС</title>
 <meta name="description" content="Акции и скидки партнёров СОУС: накопительные предложения, кросс-промо и разовые скидки по QR-коду и промокоду, фильтры по услугам">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=20261214v102">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v107">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v108">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 /* QR-карта в стиле Posh (единая белая карточка для сканера + компактное окно) */
@@ -99,7 +99,7 @@ html[data-theme="light"] .qr-wallet{box-shadow:0 2px 16px rgba(24,18,14,.08),0 0
 .promo-facts span{font-size:11px;color:var(--text-3)}
 .promo-facts b{font-size:13px;font-weight:600}
 .promo-seg{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:4px;border-radius:10px;background:var(--fill)}
-.promo-seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:8px;background:var(--surface-2);box-shadow:var(--shadow);transform:translateX(calc(var(--seg-i,0) * 100%));transition:transform .24s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.promo-seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:8px;background:var(--seg-on);box-shadow:0 1px 4px rgba(0,0,0,.18);transform:translateX(calc(var(--seg-i,0) * 100%));transition:transform .24s cubic-bezier(.22,1,.36,1);pointer-events:none}
 .promo-seg button{position:relative;z-index:1;min-height:36px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--text-2);background:transparent;transition:color .18s var(--ease)}
 .promo-seg button[aria-pressed="true"]{color:var(--text)}
 .promo-collapse{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .24s cubic-bezier(.22,1,.36,1),opacity .18s var(--ease)}

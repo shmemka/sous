@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Аналитика для бизнеса · СОУС</title>
 <meta name="description" content="Прогноз потока автомобилей, загрузки по дням и диапазона выручки по адресу объекта">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=20261214v102">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v107">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v108">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 #app{min-width:0;width:100%}
@@ -109,7 +109,7 @@ html[data-theme="light"] :is(.an-row-card,.an-draft-card):hover{background:#ffff
 /* Меню трёх точек */
 .item-menu{position:relative;display:inline-flex}
 .item-menu .btn.icon-only{width:44px;height:44px;min-width:44px}
-.item-menu-pop{position:absolute;top:calc(100% + 4px);right:0;z-index:50;min-width:216px;padding:4px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);display:none;gap:2px}
+.item-menu-pop{position:absolute;top:calc(100% + 4px);right:0;z-index:50;min-width:216px;padding:4px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow),0 0 0 1px var(--line);display:none;gap:2px}
 .item-menu.drop-up .item-menu-pop{top:auto;bottom:calc(100% + 4px)}
 .item-menu-pop :is(button,a){display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-2);text-align:left;white-space:nowrap;transition:background-color .12s var(--ease),color .12s var(--ease)}
 .item-menu-pop :is(button,a):hover{background:var(--fill-2);color:var(--text)}
@@ -176,7 +176,7 @@ html[data-theme="light"] :is(.an-row-card,.an-draft-card):hover{background:#ffff
 
 /* Автоподсказки адреса (OpenStreetMap Nominatim) */
 .an-addr-wrap{position:relative}
-.an-addr-pop{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:60;max-height:260px;overflow:auto;padding:4px;border-radius:12px;background:var(--surface-2);box-shadow:var(--shadow),0 0 0 1px var(--edge-top);display:grid;gap:2px}
+.an-addr-pop{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:60;max-height:260px;overflow:auto;padding:4px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow),0 0 0 1px var(--line);display:grid;gap:2px}
 .an-addr-opt{display:grid;gap:2px;width:100%;padding:9px 12px;border-radius:8px;text-align:left;color:var(--text);font-size:14px;line-height:1.3;transition:background-color .12s var(--ease)}
 .an-addr-opt:hover,.an-addr-opt.active{background:var(--fill-2)}
 .an-addr-opt small{font-size:12px;color:var(--text-3)}
@@ -296,7 +296,7 @@ html[data-theme="light"] .an-range{
 .an-season-row[data-lvl="3"] .an-season-dot{background:#e5b84b}
 .an-season-row[data-lvl="4"] .an-season-dot{background:#f28c38}
 .an-season-row[data-lvl="5"] .an-season-dot{background:var(--primary)}
-.an-season-row .dd-btn{min-height:40px;padding:0 10px;font-size:14px;background:var(--surface-2)}
+.an-season-row .dd-btn{min-height:40px;padding:0 10px;font-size:14px;background:var(--surface)}
 .an-season-row .dd-btn:hover{background:var(--surface-hover)}
 .an-season-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:4px}
 .an-season-meta{font-size:13px;color:var(--text-3)}
