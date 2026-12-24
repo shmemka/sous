@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v108">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v109">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 #app{min-width:0;width:100%}
@@ -187,7 +187,7 @@ html[data-theme="light"] :is(.an-row-card,.an-draft-card):hover{background:#ffff
 .an-checks.one{grid-template-columns:minmax(0,1fr)}
 .an-checks .check{min-height:42px;font-size:15px;color:var(--text)}
 .an-radios{display:flex;flex-wrap:wrap;gap:8px}
-.an-radio-btn{min-height:44px;padding:0 14px;border-radius:var(--r-control);background:var(--fill);color:var(--text-2);font-size:14.5px;font-weight:500;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.an-radio-btn{min-height:44px;padding:0 14px;border-radius:var(--r-control);background:var(--fill);box-shadow:inset 0 0 0 1px var(--line);color:var(--text-2);font-size:14.5px;font-weight:500;transition:background-color .14s var(--ease),color .14s var(--ease)}
 .an-radio-btn:hover{background:var(--fill-2);color:var(--text)}
 .an-radio-btn[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);font-weight:600;box-shadow:var(--accent-ring),0 4px 14px rgba(235,76,18,.28)}
 
@@ -199,17 +199,18 @@ html[data-theme="light"] :is(.an-row-card,.an-draft-card):hover{background:#ffff
 .an-days-panel{padding:24px;border-radius:var(--r-panel);display:grid;gap:18px;min-width:0}
 .an-days-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .an-days-head h2{font:600 18px/1.25 var(--font-display);margin:0;color:var(--text)}
-.an-day-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--seg);min-width:0}
-.an-day-tab{min-width:0;min-height:46px;padding:6px 6px;border-radius:9px;display:grid;gap:2px;justify-items:center;align-content:center;color:var(--text-2);font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .16s var(--ease),color .16s var(--ease),box-shadow .16s var(--ease)}
-.an-day-tab:hover{color:var(--text)}
+.an-day-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;border-radius:14px;background:var(--seg);box-shadow:inset 0 0 0 1px var(--line);min-width:0}
+.an-day-tab{min-width:0;min-height:48px;padding:6px 8px;border-radius:10px;display:grid;gap:2px;justify-items:center;align-content:center;color:var(--text-2);font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .16s var(--ease),color .16s var(--ease),box-shadow .16s var(--ease)}
+.an-day-tab:hover{background:var(--fill);color:var(--text)}
 .an-day-tab small{font-size:11.5px;font-weight:500;color:var(--text-3);font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.an-day-tab[aria-selected="true"]{background:var(--seg-on);color:var(--text);font-weight:600;box-shadow:inset 0 1px 0 var(--edge-top)}
-html[data-theme="light"] .an-day-tab[aria-selected="true"]{background:#fff;box-shadow:0 1px 3px rgba(24,26,34,.10)}
+.an-day-tab[aria-selected="true"]{background:var(--accent-fill);color:var(--on-primary);font-weight:600;box-shadow:var(--accent-ring),0 6px 16px rgba(235,86,26,.24)}
+.an-day-tab[aria-selected="true"] small{color:rgba(255,255,255,.86)}
+html[data-theme="light"] .an-day-tab[aria-selected="true"]{background:var(--accent-fill);color:#fff;box-shadow:0 2px 8px rgba(217,65,10,.22)}
 .an-day-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
-.an-day-mode{min-width:0;min-height:42px;padding:0 8px;border-radius:var(--r-control);background:var(--fill);color:var(--text-2);font-size:13.5px;font-weight:500;white-space:nowrap;text-align:center;transition:background-color .14s var(--ease),color .14s var(--ease),box-shadow .14s var(--ease)}
+.an-day-mode{min-width:0;min-height:42px;padding:0 10px;border-radius:var(--r-control);background:var(--fill);box-shadow:inset 0 0 0 1px var(--line);color:var(--text-2);font-size:13.5px;font-weight:500;white-space:nowrap;text-align:center;transition:background-color .14s var(--ease),color .14s var(--ease),box-shadow .14s var(--ease)}
 .an-day-mode:hover{background:var(--fill-2);color:var(--text)}
-.an-day-mode[aria-pressed="true"]{background:var(--seg-on);color:var(--text);font-weight:600;box-shadow:inset 0 1px 0 var(--edge-top)}
-html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(24,26,34,.10)}
+.an-day-mode[aria-pressed="true"]{background:var(--primary-soft);color:var(--text);font-weight:600;box-shadow:inset 0 0 0 1.5px rgba(255,126,58,.62)}
+html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:rgba(217,65,10,.10);color:var(--primary);box-shadow:inset 0 0 0 1.5px rgba(217,65,10,.42)}
 .an-day-fields{display:grid;gap:16px;min-width:0}
 .an-day-row2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:12px;align-items:start;min-width:0}
 .an-time-pair,.an-range-pair{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);gap:6px;align-items:center;min-width:0}
@@ -220,7 +221,7 @@ html[data-theme="light"] .an-day-mode[aria-pressed="true"]{background:#fff;box-s
 
 /* Шаг 3: сетка периодов (не обрезается на 320px!) */
 .an-periods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.an-period-btn{min-height:46px;padding:8px 10px;border-radius:var(--r-control);background:var(--fill);color:var(--text-2);font-size:15px;font-weight:500;text-align:center;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.an-period-btn{min-height:46px;padding:8px 10px;border-radius:var(--r-control);background:var(--fill);box-shadow:inset 0 0 0 1px var(--line);color:var(--text-2);font-size:15px;font-weight:500;text-align:center;transition:background-color .14s var(--ease),color .14s var(--ease)}
 .an-period-btn:hover{background:var(--fill-2);color:var(--text)}
 .an-period-btn[aria-pressed="true"]{background:var(--accent-fill);color:var(--on-primary);font-weight:600;box-shadow:var(--accent-ring),0 6px 20px rgba(235,76,18,.30)}
 .an-period-btn[aria-pressed="true"]:hover{background:var(--accent-fill-hover)}
