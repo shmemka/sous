@@ -462,7 +462,7 @@ function headAction() {
     return `<button class="btn primary" data-act="create">${icon("plus")}${isDisc ? "Создать скидку" : "Создать акцию"}</button>`;
   }
   if (state.role === "client" || state.role === "worker") {
-    return `<a class="btn" href="${pageHref("/promos/my")}">${icon("qr")}Мои коды</a>`;
+    return `<a class="btn primary" href="${pageHref("/promos/my")}">${icon("qr")}Мои коды</a>`;
   }
   if (state.role === "supplier") return "";
   return `<button class="btn primary" data-act="create">${icon("plus")}Создать</button>`;
