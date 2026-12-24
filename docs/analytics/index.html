@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/sous.css?v=20261221v106">
+<link rel="stylesheet" href="../shared/sous.css?v=20261221v107">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("sous-design-theme")||"dark"}catch(e){}</script>
 <style>
 #app{min-width:0;width:100%}
@@ -27,27 +27,19 @@ body.catalog-page section.head .head-in .an-head-copy .an-lead{order:1}
 /* Ошибка хранилища */
 .an-storage-warn{padding:12px 16px;border-radius:var(--r-control);background:rgba(255,105,97,.12);color:var(--danger);font-size:14px;line-height:1.45}
 
-/* Фирменная верхняя грань и свечение поверхностей СОУС (как у .panel/.card в sous.css) */
+/* Единая система поверхностей СОУС (как на главной и в sous.css) */
 .an-row-card,.an-draft-card,.an-summary-box,.an-group,.an-days-panel,.an-acc,.an-rep-hero,.an-info-acc,.an-loading-box,.an-mob-summary,.an-gate{
   position:relative;
   background:var(--surface);
-  box-shadow:var(--shadow);
+  box-shadow:inset 0 1px 0 var(--edge-top);
   transition:background-color .24s var(--ease-out),border-color .24s var(--ease-out),box-shadow .28s var(--ease-out),transform .24s var(--ease-out);
 }
-.an-row-card::before,.an-draft-card::before,.an-summary-box::before,.an-group::before,.an-days-panel::before,.an-acc::before,.an-rep-hero::before,.an-info-acc::before,.an-loading-box::before,.an-mob-summary::before,.an-gate::before{
-  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
-  background:linear-gradient(180deg,var(--edge-top) 0%,var(--edge-mid) 46%,transparent 100%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;
+html[data-theme="light"] :is(.an-row-card,.an-draft-card,.an-summary-box,.an-group,.an-days-panel,.an-acc,.an-rep-hero,.an-info-acc,.an-loading-box,.an-mob-summary,.an-gate){
+  background:#ffffff;
+  box-shadow:0 1px 2px rgba(24,26,32,.04),inset 0 0 0 1px rgba(24,26,32,.08);
 }
-html[data-theme="light"] :is(.an-row-card,.an-draft-card,.an-summary-box,.an-group,.an-days-panel,.an-acc,.an-rep-hero,.an-info-acc,.an-loading-box,.an-mob-summary,.an-gate)::before{
-  background:var(--edge-top);
-}
-.an-row-card:hover,.an-draft-card:hover{background:var(--surface-hover)}
-.an-row-card:hover::before,.an-draft-card:hover::before{
-  background:linear-gradient(180deg,var(--edge-hover-top) 0%,var(--edge-hover-mid) 52%,transparent 100%);
-}
-html[data-theme="light"] :is(.an-row-card,.an-draft-card):hover::before{background:var(--edge-hover-top)}
+.an-row-card:hover,.an-draft-card:hover{background:var(--surface-2);box-shadow:inset 0 1px 0 var(--edge-hover-top)}
+html[data-theme="light"] :is(.an-row-card,.an-draft-card):hover{background:#ffffff;box-shadow:0 2px 6px rgba(24,26,32,.06),inset 0 0 0 1px rgba(24,26,32,.13)}
 
 /* Анимации появления в стиле sous.css (is-entering) */
 @keyframes anRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
