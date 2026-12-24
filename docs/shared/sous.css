@@ -18,13 +18,13 @@
   --danger-ring:inset 0 1px 0 rgba(255,215,212,.34),inset 0 0 0 1px rgba(255,190,185,.18);
   --bg:#171210;--surface:#211a16;--surface-2:#2b221c;--surface-hover:#362a22;--sunken:#130f0d;
   --line:rgba(255,232,210,.10);--line-2:rgba(255,232,210,.16);--line-3:rgba(255,232,210,.26);
-  --edge-top:rgba(255,226,198,.11);--edge-mid:rgba(255,226,198,.05);
-  --edge-hover-top:rgba(255,226,198,.20);--edge-hover-mid:rgba(255,226,198,.09);
+  --edge-top:rgba(255,226,198,.09);--edge-mid:rgba(255,226,198,.035);
+  --edge-hover-top:rgba(255,226,198,.16);--edge-hover-mid:rgba(255,226,198,.06);
   --input-bg:#2b221c;--input-bg-hover:#362a22;
   --text:#faf5ef;--text-2:#cfc0b4;--text-3:#968679;
   --ok:#42c97a;--danger:#ff6961;
   --top-bg:rgba(23,18,16,.96);--top-grad:linear-gradient(180deg,#171210 0%,#171210 68%,rgba(23,18,16,.88) 84%,rgba(23,18,16,0) 100%);--backdrop:rgba(15,11,9,.64);
-  --fill:rgba(255,232,212,.095);--fill-2:rgba(255,232,212,.16);--seg:rgba(255,232,212,.055);--seg-on:rgba(255,232,212,.16);--ring:0 0 0 2px rgba(255,110,45,.55);
+  --fill:rgba(255,232,212,.055);--fill-2:rgba(255,232,212,.10);--seg:rgba(255,232,212,.04);--seg-on:rgba(255,232,212,.11);--ring:0 0 0 2px rgba(255,110,45,.55);
   --glow-a:rgba(255,134,66,.14);--glow-b:rgba(235,86,26,.045);
   --shadow:0 16px 40px rgba(0,0,0,.32);
   --ease:cubic-bezier(.33,0,.2,1);
